@@ -1,7 +1,8 @@
 // Sammelrunde als Bericht (D-014): Input gegliedert nach Abteilungen und Teams, wie ein Dokument.
 import { t } from '../i18n'
-import { report, stationPointFor, type ReportSection } from '../lib/flow'
+import { report, stationPointFor, today, type ReportSection } from '../lib/flow'
 import { unitById, type Round, type State } from '../lib/model'
+import { fmtDate } from './format'
 
 type Select = { keep: string[]; toggle: (stationPointId: string) => void }
 
@@ -27,6 +28,15 @@ function Section({ state, r, station, sec, depth, select }: { state: State; r: R
   return (
     <section className={`report-sec d${Math.min(depth, 3)}`}>
       {H && <H>{t('reportFrom', { level, unit: unit?.name ?? '' })}</H>}
+      {depth > 0 && !sec.own.length && !sec.children.length && (
+        <p className={'report-missing' + (sec.state === 'open' && sec.deadline && sec.deadline < today() ? ' late' : '')}>
+          {sec.state === 'held'
+            ? t('reportHeld')
+            : sec.deadline
+              ? t('reportMissingDue', { date: fmtDate(sec.deadline) }) + (sec.deadline < today() ? ` (${t('overdue')})` : '')
+              : t('reportMissing')}
+        </p>
+      )}
       {sec.own.length > 0 && (
         <ul className="report-points">
           {sec.own.map((p) => {

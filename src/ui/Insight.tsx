@@ -4,17 +4,17 @@ import { X } from 'lucide-react'
 import { t } from '../i18n'
 import { canSee, insight, today } from '../lib/flow'
 import { personById, unitLabel, type Person, type State } from '../lib/model'
-import { DirBadge } from './bits'
+import { StateChip } from './bits'
 import { fmtDate } from './format'
 import { Report } from './Report'
 
 export type Focus = { kind: 'unit' | 'person'; id: string }
 
-export function Insight({ state, me, focus, onClose }: { state: State; me: Person; focus: Focus; onClose: () => void }) {
+export function Insight({ state, me, focus, roundId, onClose }: { state: State; me: Person; focus: Focus; roundId: string; onClose: () => void }) {
   const person = focus.kind === 'person' ? personById(state.org, focus.id) : undefined
   const unitId = person ? person.unitId : focus.id
   if (!canSee(state, me, unitId)) return null
-  const entries = insight(state, unitId, person?.id)
+  const entries = insight(state, unitId, person?.id, roundId)
   const now = today()
   return (
     <section className="insight">
@@ -31,13 +31,8 @@ export function Insight({ state, me, focus, onClose }: { state: State; me: Perso
       <ul className="cards">
         {entries.map(({ round, station, points, deadline }) => (
           <li key={round.id} className="insight-round">
-            <span className="row">
-              <DirBadge dir={round.direction} />
-              <span className={`state s-${station.state}`}>{t(station.state === 'open' ? `state_open_${round.direction}` : `state_${station.state}`)}</span>
-            </span>
-            <strong>{round.title}</strong>
             <span className="meta">
-              {t('meetingOn', { date: fmtDate(round.date) })}
+              <StateChip state={state} round={round} unitId={station.unitId} />
               {deadline && station.state === 'open' && (
                 <>
                   {' · '}
@@ -53,7 +48,9 @@ export function Insight({ state, me, focus, onClose }: { state: State; me: Perso
             ) : points.length === 0 ? (
               <p className="empty">{t('noPointsYet')}</p>
             ) : (
-              <ul className="points">
+              <article className="report">
+                {round.direction === 'down' && <h3 className="report-title">{t('reportMeeting', { date: fmtDate(round.date) })}</h3>}
+                <ul className="points">
                 {points.map((p) => (
                   <li key={p.id} className={p.forwarded === false ? 'dropped' : ''}>
                     <span>
@@ -63,7 +60,8 @@ export function Insight({ state, me, focus, onClose }: { state: State; me: Perso
                     {p.forwarded !== null && <span className={`fwd fwd-${p.forwarded}`}>{t(p.forwarded ? 'fwd_true' : 'fwd_false')}</span>}
                   </li>
                 ))}
-              </ul>
+                </ul>
+              </article>
             )}
           </li>
         ))}

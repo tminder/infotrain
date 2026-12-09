@@ -4,10 +4,8 @@ import { t } from './i18n'
 import { isOrganizer, personById, unitById } from './lib/model'
 import { useStore, useViewAs } from './lib/store'
 import { Compose } from './ui/Compose'
-import { Detail } from './ui/Detail'
+import { Detail, type View } from './ui/Detail'
 import { Inbox } from './ui/Inbox'
-import { Insight, type Focus } from './ui/Insight'
-import { OrgTree } from './ui/OrgTree'
 import { Structure } from './ui/Structure'
 import { ViewAs } from './ui/ViewAs'
 import { Overview } from './ui/Overview'
@@ -27,11 +25,13 @@ function useWide(): boolean {
   )
 }
 
-// Geöffnete Runde in der Adresse (D-015): #/runde/<id>, damit sich eine Runde verlinken und mit Zurück verlassen lässt
-const ROUTE = /^#\/runde\/([^/?#]+)/
-function roundFromUrl(): string | null {
+// Geöffnete Runde in der Adresse (D-015): #/runde/<id> (Bericht) oder #/runde/<id>/hierarchie,
+// damit sich eine Runde verlinken und mit Zurück verlassen lässt
+const ROUTE = /^#\/runde\/([^/?#]+)(?:\/(hierarchie))?/
+type Open = { id: string; view: View } | null
+function roundFromUrl(): Open {
   const m = location.hash.match(ROUTE)
-  return m ? decodeURIComponent(m[1]) : null
+  return m ? { id: decodeURIComponent(m[1]), view: m[2] === 'hierarchie' ? 'hierarchie' : 'bericht' } : null
 }
 
 export default function App() {
@@ -39,14 +39,15 @@ export default function App() {
   const viewAs = useViewAs()
   const wide = useWide()
   const [tab, setTab] = useState<Tab>('inbox')
-  const [open, setOpenState] = useState<string | null>(roundFromUrl)
-  const setOpen = (id: string | null) => {
-    setOpenState(id)
-    const hash = id ? `#/runde/${encodeURIComponent(id)}` : ''
+  const [route, setRoute] = useState<Open>(roundFromUrl)
+  const open = route?.id ?? null
+  const setOpen = (id: string | null, view: View = 'bericht') => {
+    setRoute(id ? { id, view } : null)
+    const hash = id ? `#/runde/${encodeURIComponent(id)}${view === 'hierarchie' ? '/hierarchie' : ''}` : ''
     if (location.hash !== hash) history.pushState(null, '', hash || location.pathname + location.search)
   }
   useEffect(() => {
-    const sync = () => setOpenState(roundFromUrl())
+    const sync = () => setRoute(roundFromUrl())
     window.addEventListener('popstate', sync)
     window.addEventListener('hashchange', sync)
     return () => {
@@ -54,8 +55,6 @@ export default function App() {
       window.removeEventListener('hashchange', sync)
     }
   }, [])
-  // Einblick aus dem Baum (D-013): zeigt eine Einheit oder Person darunter, ohne „Ansehen als“ zu wechseln
-  const [focus, setFocus] = useState<Focus | null>(null)
   const me = personById(s.org, viewAs) ?? s.org.people[0]
   const unit = me && unitById(s.org, me.unitId)
 
@@ -64,7 +63,6 @@ export default function App() {
 
   const go = (next: Tab) => {
     setOpen(null)
-    setFocus(null)
     setTab(next)
   }
 
@@ -74,19 +72,18 @@ export default function App() {
     ) : tab === 'overview' ? (
       <Overview state={s} onOpen={setOpen} openId={open} />
     ) : null
-  const detail = me && open ? <Detail state={s} me={me} roundId={open} onBack={() => setOpen(null)} /> : null
-
-  const tree = me ? (
-    <OrgTree
-      state={s}
-      me={me}
-      focus={focus}
-      onFocus={(f) => {
-        setOpen(null)
-        setFocus(f)
-      }}
-    />
-  ) : null
+  const detail =
+    me && route ? (
+      <Detail
+        key={`${route.id}-${me.id}`}
+        state={s}
+        me={me}
+        roundId={route.id}
+        view={route.view}
+        onView={(v) => setOpen(route.id, v)}
+        onBack={() => setOpen(null)}
+      />
+    ) : null
 
   return (
     <div className={wide ? 'app wide' : 'app'}>
@@ -113,10 +110,7 @@ export default function App() {
         <ViewAs
           org={s.org}
           value={me?.id ?? ''}
-          onChange={() => {
-            setOpen(null)
-            setFocus(null)
-          }}
+          onChange={() => setOpen(null)}
         />
       </header>
       <nav className="tabs" aria-label={t('navLabel')}>
@@ -129,19 +123,9 @@ export default function App() {
           </button>
         ))}
       </nav>
-      {wide ? (
-        <aside className="side">{tree}</aside>
-      ) : (
-        <details className="side-mobile">
-          <summary>{t('showOrgTree')}</summary>
-          {tree}
-        </details>
-      )}
-      <main className={wide && list && !focus ? 'split' : undefined}>
+      <main className={wide && list ? 'split' : undefined}>
         {!me || !unit ? (
           <p className="empty">{t('noPeople')}</p>
-        ) : focus ? (
-          <Insight state={s} me={me} focus={focus} onClose={() => setFocus(null)} />
         ) : wide && list ? (
           <>
             <div className="list-pane">{list}</div>

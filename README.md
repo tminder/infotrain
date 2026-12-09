@@ -1,6 +1,6 @@
 # Infotrain
 
-Informationen in einem Unternehmen Stufe für Stufe weitergeben, rund um die Sitzungen der Geschäftsleitung. **Sammelrunde** vor der Sitzung: Die Teams liefern Punkte, jede Stufe lässt Unwichtiges weg und gibt gebündelt nach oben. **Verteilrunde** nach der Sitzung: Die Informationen gehen Stufe für Stufe nach unten, jede Stufe lässt Vertrauliches weg. Das Sekretariat der GL startet die Runden und setzt Fristen. Gebaut für den Computer; links zeigt ein Baum die Hierarchie ab der eigenen Stufe.
+Informationen in einem Unternehmen Stufe für Stufe weitergeben, rund um die Sitzungen der Geschäftsleitung. **Sammelrunde** vor der Sitzung: Die Teams liefern Punkte, jede Stufe lässt Unwichtiges weg und gibt gebündelt nach oben. **Verteilrunde** nach der Sitzung: Die Informationen gehen Stufe für Stufe nach unten, jede Stufe lässt Vertrauliches weg. Das Sekretariat der GL startet die Runden und setzt Fristen. Gebaut für den Computer. Jede Runde hat einen Bericht und eine Hierarchie ab der eigenen Stufe.
 
 **Demo:** https://tminder.github.io/infotrain/ – Beispielfirma „Muster AG“. Oben unter „Ansehen als“ jede Person wählen und die Abläufe allein durchspielen. Das Sekretariat ist Eva Roth. Daten bleiben nur im eigenen Browser.
 
@@ -23,7 +23,7 @@ Ein Push auf `main` prüft alles und veröffentlicht auf GitHub Pages.
 - `src/lib/flow.ts` – Ablauf: Runden starten, Punkte beitragen, weitergeben, anhalten, Fristen
 - `src/lib/structure.ts` – Organisationsstruktur bearbeiten
 - `src/lib/demo.ts` – Beispielfirma
-- `src/ui/` – Oberfläche (`OrgTree.tsx`: Hierarchie als Baum)
+- `src/ui/` – Oberfläche (`Report.tsx`: Bericht, `OrgTree.tsx`: Hierarchie einer Runde)
 - `supabase/schema.sql` – Datenbank (vorbereitet, noch ohne Firmendaten)
 
 ## Planung

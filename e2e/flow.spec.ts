@@ -2,7 +2,6 @@ import { expect, test, type Page } from '@playwright/test'
 
 const viewAs = (page: Page, name: string) => page.getByLabel('Ansehen als').selectOption({ label: name })
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name })
-// Neueste Runde zuerst (laufende vor der letzten Sitzung)
 const round = (page: Page, name: RegExp) => page.getByRole('main').getByRole('button', { name }).first()
 
 test.beforeEach(async ({ page }) => {
@@ -56,7 +55,9 @@ test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input m
   await expect(page.getByRole('heading', { name: 'Information aus Abteilung Produktion' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Information aus Team Montage' })).toBeVisible()
   await expect(page.getByText('Ferien Ende Januar, wenig Personal')).toBeVisible()
-  await expect(page.getByText('Noch ausstehend: Verkauf')).toBeVisible()
+  // Fehlende Rückmeldung steht im Bericht
+  await expect(page.getByRole('heading', { name: 'Information aus Abteilung Verkauf' })).toBeVisible()
+  await expect(page.getByText(/Rückmeldung fehlt noch, Frist/).first()).toBeVisible()
 })
 
 test('Sekretariat startet eine Sammelrunde, Teams sehen sie mit Frist', async ({ page }) => {
@@ -85,31 +86,32 @@ test('Organisationsstruktur ändern bleibt nach dem Neuladen', async ({ page }) 
   await expect(page.getByLabel('Ansehen als').locator('optgroup[label="Verkauf · Bereich"]')).toHaveCount(1)
 })
 
-test('Hierarchie als Baum: Einblick in Einheiten und Personen darunter, ohne die Sicht zu wechseln', async ({ page }) => {
+test('Hierarchie pro Runde: Stand und Einblick nur für diese Runde, ohne die Sicht zu wechseln', async ({ page }) => {
   const tree = page.getByRole('tree')
-  const show = async () => {
-    if (!(await tree.isVisible())) await page.getByText('Hierarchie anzeigen').click()
-  }
   await viewAs(page, 'Claudia Keller (Leitung)')
-  await show()
-  // Sandra Meier hat in beiden Runden etwas zu tun
-  await expect(tree.getByRole('button', { name: /Sandra Meier \(Leitung\)/ }).locator('.tree-count')).toHaveText('2')
+  await round(page, /Vor GL-Sitzung/).click()
+  await page.getByRole('button', { name: 'Hierarchie', exact: true }).click()
+  await expect(page).toHaveURL(/#\/runde\/demo-sammelrunde\/hierarchie$/)
+  // Stand der Einheiten und offene Aufgaben in dieser Runde
+  await expect(tree.getByRole('button', { name: /Logistik.*weitergegeben/ })).toBeVisible()
+  await expect(tree.getByRole('button', { name: /Sandra Meier \(Leitung\)/ })).toContainText('zu tun')
+  await expect(tree.getByRole('button', { name: /Anna Steiner/ })).not.toContainText('zu tun')
 
-  // Klick auf eine Person: Einblick in ihre Beiträge, „Ansehen als“ bleibt
+  // Klick auf eine Person: ihre Beiträge in dieser Runde, „Ansehen als“ bleibt
   await tree.getByRole('button', { name: /Nico Frei/ }).click()
   await expect(page.getByRole('heading', { name: 'Einblick: Nico Frei, Innendienst (Team)' })).toBeVisible()
-  await expect(page.getByText('Alpina Bau: Vertrag unterschrieben, erste Abrufe im Februar')).toBeVisible()
+  await expect(page.getByText(/Alpina Bau ist bereit für einen Rahmenvertrag/)).toBeVisible()
   await expect(page.getByLabel('Ansehen als')).toHaveValue('p-claudia')
 
-  // Klick auf eine Einheit: Bericht, auch mit Punkten, die nicht weitergegeben sind
-  await show()
-  await tree.getByRole('button', { name: /Montage/ }).click()
+  // Klick auf eine Einheit: Bericht, auch mit Punkten, die noch nicht weitergegeben sind
+  await tree.getByRole('button', { name: /^Montage/ }).click()
   await expect(page.getByRole('heading', { name: 'Einblick: Montage (Team)' })).toBeVisible()
   await expect(page.getByText(/Kaffeemaschine im Pausenraum defekt/)).toBeVisible()
 
   // Verkauf sieht nichts darüber und nichts daneben
   await viewAs(page, 'Sandra Meier (Leitung)')
-  await show()
+  await round(page, /Vor GL-Sitzung/).click()
+  await page.getByRole('button', { name: 'Hierarchie', exact: true }).click()
   await expect(tree.getByText('Geschäftsleitung')).toHaveCount(0)
   await expect(tree.getByText('Produktion')).toHaveCount(0)
   await expect(tree.getByRole('button', { name: /Nico Frei/ })).toBeVisible()
@@ -118,11 +120,11 @@ test('Hierarchie als Baum: Einblick in Einheiten und Personen darunter, ohne die
 test('Runde in der Adresse: Link öffnet die Runde, Zurück schliesst sie', async ({ page }) => {
   await viewAs(page, 'Sandra Meier (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
-  await expect(page).toHaveURL(/#\/runde\/demo-nach-letzte$/)
+  await expect(page).toHaveURL(/#\/runde\/demo-verteilrunde$/)
   await page.reload()
   await expect(page.getByRole('button', { name: 'Weitergeben an Innendienst, Aussendienst' })).toBeVisible()
   await page.goBack()
   await expect(page.getByRole('button', { name: 'Weitergeben an Innendienst, Aussendienst' })).toHaveCount(0)
-  await page.goto('/#/runde/demo-vor-naechste')
+  await page.goto('/#/runde/demo-sammelrunde')
   await expect(page.getByRole('heading', { name: 'Information von Verkauf an Geschäftsleitung' })).toBeVisible()
 })

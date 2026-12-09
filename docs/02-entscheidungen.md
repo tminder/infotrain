@@ -13,6 +13,7 @@ Stand: 2026-12-09 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-012 · Sammelrunde und Verteilrunde rund um die GL-Sitzung
 - D-013 · Einblick: Vorgesetzte sehen alles darunter, auch Weggelassenes
 - D-014 · Sammelrunde als Bericht
+- D-016 · Jede Runde ist eine eigene Instanz mit Bericht und Hierarchie
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -22,7 +23,7 @@ Stand: 2026-12-09 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-008 · Oberfläche auf Deutsch und Englisch
 - D-009 · Nicht in Suchmaschinen, solange im Aufbau
 - D-010 · Automatische Tests vor jedem Veröffentlichen
-- D-011 · Am Computer zuerst, Hierarchie als Baum, jede Person sieht nur ihre Stufe und darunter
+- D-011 · Am Computer zuerst, jede Person sieht nur ihre Stufe und darunter
 - D-015 · Geöffnete Runde in der Adresse
 
 ## Produkt
@@ -49,7 +50,7 @@ Stand: 2026-12-09 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-006 · Testen mit Demo-Firma und „Ansehen als“
 
-- **Entscheidung:** Die App startet mit der Beispielfirma „Muster AG“ (3 Stufen, 7 Einheiten, 15 Personen, darunter das Sekretariat Eva Roth) und einer zusammenhängenden Geschichte (Hersteller von Metallbauteilen: Grosskunde Alpina Bau, verspäteter Stahllieferant, volles Lager, zusätzliche Schicht): ein vollständiger Bericht aus der Sammelrunde für die GL-Sitzung vor zwei Tagen, die Verteilrunde mit den Entscheiden dieser Sitzung (wartet bei den Abteilungen, enthält einen vertraulichen Punkt) und eine laufende Sammelrunde für die Sitzung in einer Woche (Logistik und Innendienst haben weitergegeben, Montage und Aussendienst sammeln noch). Die Daten sind relativ zum heutigen Tag. Oben wählt man unter „Ansehen als“ jede Person und sieht die App aus ihrer Sicht, ohne Anmeldung. Ein Klick im Baum wechselt die Sicht nicht, sondern öffnet den Einblick (D-013). „Alle Runden“ zeigt, wo jede Runde gerade wartet, und öffnet sie aus Sicht der wartenden Person. In der Verwaltung (Zahnrad) lässt sich die Demo zurücksetzen.
+- **Entscheidung:** Die App startet mit der Beispielfirma „Muster AG“ (3 Stufen, 7 Einheiten, 15 Personen, darunter das Sekretariat Eva Roth) und einer zusammenhängenden Geschichte (Hersteller von Metallbauteilen: Grosskunde Alpina Bau, verspäteter Stahllieferant, volles Lager, zusätzliche Schicht): eine Verteilrunde mit den Entscheiden der GL-Sitzung vor zwei Tagen (wartet bei den Abteilungen, enthält einen vertraulichen Punkt) und eine Sammelrunde für die Sitzung in einer Woche, die an diese Entscheide anknüpft (Logistik und Innendienst haben weitergegeben, Montage, Aussendienst und die Abteilungen sammeln noch). Beide haben genug Punkte, um einen ganzen Bericht zu ergeben. Die Daten sind relativ zum heutigen Tag. Oben wählt man unter „Ansehen als“ jede Person und sieht die App aus ihrer Sicht, ohne Anmeldung. Ein Klick in der Hierarchie einer Runde wechselt die Sicht nicht, sondern öffnet den Einblick (D-013). „Alle Runden“ zeigt, wo jede Runde gerade wartet, und öffnet sie aus Sicht der wartenden Person. In der Verwaltung (Zahnrad) lässt sich die Demo zurücksetzen.
 - **Begründung:** Die App ist für viele Personen auf mehreren Stufen gedacht; ohne Rollenwechsel bräuchte jeder Test mehrere Konten und Geräte. Annahme von Claude, weil der Inhaber die Frage offen liess (Alternativen: mehrere Test-Logins oder beides). Lässt sich jederzeit ändern.
 - **Folgen:** Mit echter Anmeldung (F-001) bleibt „Ansehen als“ nur im Demo-Modus erhalten. Für einen Pilot mit Kollegen braucht es zusätzlich echte Logins.
 
@@ -67,7 +68,7 @@ Stand: 2026-12-09 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-013 · Einblick: Vorgesetzte sehen alles darunter, auch Weggelassenes
 
-- **Entscheidung:** Ein Klick auf eine Einheit oder Person im Baum öffnet den Einblick, ohne „Ansehen als“ zu wechseln. Er zeigt pro Runde, was dort vorliegt: bei einer Einheit den ganzen Bericht ihrer Station (D-014), bei einer Person ihre eigenen Beiträge mit „weitergegeben“ oder „weggelassen“. So sieht etwa die GL die einzelnen Beiträge aller Einheiten darunter, auch Punkte, die eine Leitung unterwegs weggelassen hat. Einblick gibt es nur in die eigene Einheit und darunter (D-011).
+- **Entscheidung:** Ein Klick auf eine Einheit oder Person in der Hierarchie einer Runde (D-016) öffnet den Einblick, ohne „Ansehen als“ zu wechseln. Er zeigt, was dort in dieser Runde vorliegt: bei einer Einheit den ganzen Bericht ihrer Station (D-014), bei einer Person ihre eigenen Beiträge mit „weitergegeben“ oder „weggelassen“. So sieht etwa die GL die einzelnen Beiträge aller Einheiten darunter, auch Punkte, die eine Leitung unterwegs weggelassen hat. Einblick gibt es nur in die eigene Einheit und darunter (D-011).
 - **Begründung:** Vorgabe des Inhabers: Die GL soll die individuellen Informationen aller nachgelagerten Stufen anschauen können.
 - **Folgen:** Weglassen kürzt, was standardmässig weitergeht, versteckt aber nichts vor Vorgesetzten. Ob Mitglieder das wissen müssen, gehört zu F-007. Mit echten Daten muss der Server dieselbe Regel durchsetzen (S-009).
 
@@ -76,6 +77,12 @@ Stand: 2026-12-09 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** Was in einer Sammelrunde bei einer Einheit liegt, erscheint als zusammenhängendes Dokument: Titel „Information an die Geschäftsleitung“ (bzw. „Information von Produktion an Geschäftsleitung“), darunter Abschnitte „Information aus Abteilung …“ und darin „Information aus Team …“, jeweils mit den Punkten und dem Namen der Person. Die Leitung wählt die Punkte direkt im Bericht ab. Die Verteilrunde erscheint ebenso als Dokument („Information aus der GL-Sitzung vom …“). Der Bericht lässt sich drucken (oder als PDF speichern); dabei fallen Navigation und Bedienelemente weg.
 - **Begründung:** Vorgabe des Inhabers: Die Informationen sollen wie ein Bericht daherkommen, nicht als Liste einzelner Meldungen. Die Gliederung zeigt die Herkunft, ohne sie in jedem Punkt zu wiederholen.
 - **Folgen:** Die Herkunft wird über die weitergegebenen Punkte (`src`) bis zur Einheit zurückverfolgt. Export als Word oder PDF-Datei ist noch nicht gebaut.
+
+### D-016 · Jede Runde ist eine eigene Instanz mit Bericht und Hierarchie
+
+- **Entscheidung:** Eine Runde wird als abgeschlossene Einheit behandelt. Geöffnet hat sie zwei Ansichten: **Bericht** (was bei der eigenen Einheit liegt, mit Auswahl und Weitergeben, D-014) und **Hierarchie** (Baum ab der eigenen Einheit mit dem Stand jeder Einheit in dieser Runde, „zu tun“ bei Personen, die in dieser Runde etwas erledigen müssen, und Einblick per Klick, D-013). Es gibt keinen rundenübergreifenden Baum und keine Zähler über alle Runden.
+- **Begründung:** Vorgabe des Inhabers: offene Punkte pro Runde anzeigen, nicht global; jede Runde ist eine eigene, abgeschlossene Instanz.
+- **Folgen:** Wer wissen will, was bei einer Person über alle Runden offen ist, sieht das nur im Eingang dieser Person (über „Ansehen als“).
 
 ## Technik und Betrieb
 
@@ -111,18 +118,17 @@ Stand: 2026-12-09 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-010 · Automatische Tests vor jedem Veröffentlichen
 
-- **Entscheidung:** Der Workflow auf GitHub prüft vor jedem Veröffentlichen Lint, Unit-Tests (`tests/`: Abläufe, Aufbau, Texte, Schema mit PGlite) und Oberflächen-Tests (`e2e/`: Sammel- und Verteilrunde, neue Runde, Organisationsstruktur und Baum im Browser, am Bildschirm und im Handy-Format). Schlägt etwas fehl, wird nicht veröffentlicht.
+- **Entscheidung:** Der Workflow auf GitHub prüft vor jedem Veröffentlichen Lint, Unit-Tests (`tests/`: Abläufe, Aufbau, Texte, Schema mit PGlite) und Oberflächen-Tests (`e2e/`: Sammel- und Verteilrunde, neue Runde, Organisationsstruktur, Hierarchie pro Runde und Adresse im Browser, am Bildschirm und im Handy-Format). Schlägt etwas fehl, wird nicht veröffentlicht.
 - **Begründung:** Fehler im Ablauf würden Vertrauliches an die falsche Stufe geben (Z-2).
 - **Folgen:** Neue Abläufe brauchen Tests im selben Commit.
 
-### D-011 · Am Computer zuerst, Hierarchie als Baum, jede Person sieht nur ihre Stufe und darunter
+### D-011 · Am Computer zuerst, jede Person sieht nur ihre Stufe und darunter
 
-- **Entscheidung:** Infotrain ist eine Business-Anwendung und wird zuerst für den Computer gebaut. Ab 1000 px Breite: Kopf mit „Ansehen als“, links die Hierarchie als Baum, rechts die Bereiche; im Eingang und bei „Alle Runden“ stehen Liste und geöffnete Runde nebeneinander. Schmaler bleibt die einspaltige Ansicht, der Baum ist dort aufklappbar. Im Baum und im Stand einer Runde sieht jede Person nur ihre eigene Einheit und alles darunter, nichts darüber und nichts daneben; die Zahl bei jeder Person zeigt ihre offenen Aufgaben. Ein Klick auf eine Einheit oder Person öffnet den Einblick (D-013), „Ansehen als“ bleibt. „Neue Runde“ und „Alle Runden“ sehen nur Sekretariat und GL-Leitung. Die Organisationsstruktur liegt nicht in einem Bereich, sondern hinter dem Zahnrad oben rechts („Verwaltung“), ebenfalls nur für Sekretariat und GL-Leitung; dort kommen später auch Benutzer und weitere Einstellungen hin. Die Oberflächen-Tests laufen am Bildschirm (1440×900) und zusätzlich im Handy-Format (390×760).
-- **Begründung:** Vorgaben des Inhabers: SaaS für Firmen, nicht primär als Handy-App; jede Person soll im Baum höchstens bis zu ihrer Stufe sehen; die Organisationsstruktur soll versteckt statt als Bereich erscheinen. Leitungen arbeiten am Schreibtisch.
+- **Entscheidung:** Infotrain ist eine Business-Anwendung und wird zuerst für den Computer gebaut. Ab 1000 px Breite stehen im Eingang und bei „Alle Runden“ die Liste und die geöffnete Runde nebeneinander, die Runde in voller Breite. Schmaler bleibt die einspaltige Ansicht. Jede Person sieht nur ihre eigene Einheit und alles darunter, nichts darüber und nichts daneben (Hierarchie einer Runde, D-016; Einblick, D-013). „Neue Runde“ und „Alle Runden“ sehen nur Sekretariat und GL-Leitung. Die Organisationsstruktur liegt nicht in einem Bereich, sondern hinter dem Zahnrad oben rechts („Verwaltung“), ebenfalls nur für Sekretariat und GL-Leitung; dort kommen später auch Benutzer und weitere Einstellungen hin. Die Oberflächen-Tests laufen am Bildschirm (1440×900) und zusätzlich im Handy-Format (390×760).
+- **Begründung:** Vorgaben des Inhabers: SaaS für Firmen, nicht primär als Handy-App; jede Person soll höchstens bis zu ihrer Stufe sehen; die Organisationsstruktur soll versteckt statt als Bereich erscheinen. Leitungen arbeiten am Schreibtisch.
 - **Folgen:** Neue Ansichten zuerst für den Bildschirm entwerfen, aber auf dem Handy bedienbar halten. Die Prüfung von Hand (R-002) beginnt am Computer. „Ansehen als“ zeigt in der Demo weiterhin alle Personen. Die Sichtbarkeit gilt nur in der Oberfläche, die Daten liegen vollständig im Browser (S-009).
-
 ### D-015 · Geöffnete Runde in der Adresse
 
-- **Entscheidung:** Eine geöffnete Runde steht in der Adresse als `#/runde/<id>` (z. B. `tminder.github.io/infotrain/#/runde/demo-vor-naechste`). Ein Link öffnet sie direkt, Zurück im Browser schliesst sie. Die Demo-Runden haben feste IDs (`demo-vor-letzte`, `demo-nach-letzte`, `demo-vor-naechste`). Mit `#` statt eigener Pfade, weil GitHub Pages keine Weiterleitung auf `index.html` kennt.
+- **Entscheidung:** Eine geöffnete Runde steht in der Adresse als `#/runde/<id>` (Bericht) oder `#/runde/<id>/hierarchie` (z. B. `tminder.github.io/infotrain/#/runde/demo-sammelrunde`). Ein Link öffnet sie direkt, Zurück im Browser schliesst sie. Die Demo-Runden haben feste IDs (`demo-sammelrunde`, `demo-verteilrunde`). Mit `#` statt eigener Pfade, weil GitHub Pages keine Weiterleitung auf `index.html` kennt.
 - **Begründung:** Vorgabe des Inhabers. Runden lassen sich so verlinken, etwa in einer Einladung zur GL-Sitzung.
 - **Folgen:** Neu gestartete Runden haben zufällige IDs und liegen nur im eigenen Browser (D-007); ihre Links funktionieren erst mit Supabase auch bei anderen. Ein Link zeigt die Runde aus Sicht der Person, die unter „Ansehen als“ gewählt ist.

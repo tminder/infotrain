@@ -190,8 +190,9 @@ export function inbox(s: State, person: Person): InboxEntry[] {
   return out
 }
 
-/** Anzahl offener Aufgaben einer Person (für den Baum) */
-export const openCount = (s: State, person: Person) => inbox(s, person).filter((e) => e.action !== 'read').length
+/** Anzahl offener Aufgaben einer Person, über alle Runden oder in einer Runde (D-016: der Baum zeigt sie pro Runde) */
+export const openCount = (s: State, person: Person, roundId?: string) =>
+  inbox(s, person).filter((e) => e.action !== 'read' && (!roundId || e.round.id === roundId)).length
 
 /** Darf `viewer` Einblick in die Einheit nehmen? Nur in die eigene Einheit und alles darunter (D-011, D-013) */
 export function canSee(s: State, viewer: Person, unitId: string): boolean {
@@ -206,12 +207,13 @@ export type InsightEntry = { round: Round; station: Station; points: InsightPoin
  * forwarded: Sammelrunde: ging eine Stufe höher (true), wurde weggelassen (false), noch offen (null). Verteilrunde: null.
  * Mit `personId` nur die Punkte, die diese Person beigetragen hat; Verteilrunden so, wie die Person sie sieht.
  */
-export function insight(s: State, unitId: string, personId?: string): InsightEntry[] {
+export function insight(s: State, unitId: string, personId?: string, roundId?: string): InsightEntry[] {
   const unit = unitById(s.org, unitId)
   const person = personId ? personById(s.org, personId) : undefined
   if (!unit) return []
   const out: InsightEntry[] = []
   for (const r of s.rounds) {
+    if (roundId && r.id !== roundId) continue
     const st = stationOf(r, unitId)
     if (!st) continue
     if (r.direction === 'up') {
@@ -230,8 +232,11 @@ export function insight(s: State, unitId: string, personId?: string): InsightEnt
   return out
 }
 
-/** Abschnitt eines Berichts: eigene Punkte der Einheit (mit Person) und die Abschnitte der Einheiten darunter */
-export type ReportSection = { unitId: string; own: Point[]; children: ReportSection[] }
+/**
+ * Abschnitt eines Berichts: eigene Punkte der Einheit (mit Person) und die Abschnitte der Einheiten darunter.
+ * `state` = Stand der Einheit: passed = hat geliefert, open = Rückmeldung fehlt noch, held = nichts weitergegeben.
+ */
+export type ReportSection = { unitId: string; state: Station['state']; deadline?: string; own: Point[]; children: ReportSection[] }
 
 /**
  * Sammelrunde als Bericht (D-014): Was bei einer Einheit liegt, gegliedert nach Herkunft,
@@ -248,9 +253,11 @@ export function report(s: State, r: Round, unitId: string, only?: Set<string>): 
     if (!cst) continue
     const mine = new Set(cst.points.map((p) => p.id))
     const srcs = new Set(points.filter((p) => p.src && mine.has(p.src)).map((p) => p.src!))
+    // Fehlende Rückmeldungen erscheinen im Bericht als eigener Abschnitt ohne Punkte (D-014)
     if (srcs.size) children.push(report(s, r, c.id, srcs))
+    else children.push({ unitId: c.id, state: cst.state, deadline: deadlineOf(s, r, c.id), own: [], children: [] })
   }
-  return { unitId, own, children }
+  return { unitId, state: st?.state ?? 'open', deadline: deadlineOf(s, r, unitId), own, children }
 }
 
 /** Zu einem Punkt im Bericht: der Punkt dieser Station, der ihn enthält (für die Auswahl beim Weitergeben) */

@@ -3,14 +3,21 @@ import { ArrowLeft, Printer } from 'lucide-react'
 import { useState } from 'react'
 import { t } from '../i18n'
 import { addPoint, deadlineOf, hold, missing, passOn, setDeadline, stationOf, today } from '../lib/flow'
-import { childrenOf, isBottom, isOrganizer, personById, subtree, unitById, unitLabel, type Person, type Round, type State, type Station } from '../lib/model'
+import { childrenOf, isBottom, isOrganizer, personById, unitById, type Person, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
 import { Report } from './Report'
-import { fmtDate, unitName } from './format'
+import { Insight, type Focus } from './Insight'
+import { OrgTree } from './OrgTree'
+import { fmtDate } from './format'
 
-export function Detail({ state, me, roundId, onBack }: { state: State; me: Person; roundId: string; onBack: () => void }) {
+export type View = 'bericht' | 'hierarchie'
+
+type DetailProps = { state: State; me: Person; roundId: string; view: View; onView: (v: View) => void; onBack: () => void }
+
+export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps) {
   const r = state.rounds.find((x) => x.id === roundId)
+  const [focus, setFocus] = useState<Focus | null>(null)
   if (!r) return null
   const st = stationOf(r, me.unitId)
   const author = personById(state.org, r.createdBy)
@@ -31,7 +38,38 @@ export function Detail({ state, me, roundId, onBack }: { state: State; me: Perso
       <p className="meta">
         {t('meetingOn', { date: fmtDate(r.date) })} · {t('startedBy', { name: author?.name ?? '–' })}
       </p>
-      {r.direction === 'up' && isOrganizer(state.org, me) && r.date >= today() && <Deadlines state={state} me={me} r={r} />}
+      {/* Jede Runde ist eine eigene Instanz (D-016): Bericht und Hierarchie dieser Runde */}
+      <nav className="subtabs no-print" aria-label={t('roundViews')}>
+        {(['bericht', 'hierarchie'] as View[]).map((v) => (
+          <button key={v} className={view === v ? 'on' : ''} aria-current={view === v ? 'page' : undefined} onClick={() => onView(v)}>
+            {t(v === 'bericht' ? 'view_report' : 'tab_tree')}
+          </button>
+        ))}
+      </nav>
+      {view === 'hierarchie' ? (
+        <div className="round-tree">
+          <OrgTree state={state} me={me} round={r} focus={focus} onFocus={setFocus} />
+          <div>
+            {focus ? (
+              <Insight state={state} me={me} focus={focus} roundId={r.id} onClose={() => setFocus(null)} />
+            ) : (
+              <p className="empty pick">{t('pickTree')}</p>
+            )}
+          </div>
+        </div>
+      ) : (
+        <>
+          {r.direction === 'up' && isOrganizer(state.org, me) && r.date >= today() && <Deadlines state={state} me={me} r={r} />}
+          <MyStation state={state} me={me} r={r} st={st} />
+        </>
+      )}
+    </section>
+  )
+}
+
+function MyStation({ state, me, r, st }: { state: State; me: Person; r: Round; st: Station | undefined }) {
+  return (
+    <>
       {!st ? (
         <p className="empty">{t('notAtYourUnit')}</p>
       ) : r.direction === 'up' ? (
@@ -39,8 +77,7 @@ export function Detail({ state, me, roundId, onBack }: { state: State; me: Perso
       ) : (
         <Distribute key={`${st.unitId}-${st.state}`} state={state} me={me} r={r} st={st} />
       )}
-      <Path state={state} me={me} r={r} />
-    </section>
+    </>
   )
 }
 
@@ -97,9 +134,7 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
           {deadline < today() && ` (${t('overdue')})`}
         </p>
       )}
-      {childrenOf(state.org, st.unitId).length > 0 && open && (
-        <p className="meta">{late.length ? t('missingTitle', { units: late.map((id) => unitName(state.org, id)).join(', ') }) : t('allIn')}</p>
-      )}
+      {childrenOf(state.org, st.unitId).length > 0 && open && !late.length && <p className="meta">{t('allIn')}</p>}
       {open && parent && <p className="hint">{t(me.lead ? 'hintUp' : 'hintContribute')}</p>}
       <Report state={state} r={r} unitId={st.unitId} select={deciding ? { keep, toggle } : undefined} />
       {open && parent && parentSt?.state === 'open' && (
@@ -177,33 +212,6 @@ function Deadlines({ state, me, r }: { state: State; me: Person; r: Round }) {
             />
           </label>
         ))}
-    </div>
-  )
-}
-
-/** Stand der Runde in der eigenen Einheit und darunter (nichts darüber, D-011) */
-function Path({ state, me, r }: { state: State; me: Person; r: Round }) {
-  const units = subtree(state.org, me.unitId).filter((u) => stationOf(r, u.id))
-  if (units.length < 2) return null
-  const render = (unitId: string) => {
-    const st = stationOf(r, unitId)!
-    const kids = childrenOf(state.org, unitId).filter((u) => stationOf(r, u.id))
-    return (
-      <li key={unitId}>
-        {/* Oberste Einheit der Sammelrunde gibt nicht weiter: dort liegt der Input */}
-        {r.direction === 'up' && !unitById(state.org, unitId)?.parentId ? (
-          <span className="state s-passed">{t('state_input')}</span>
-        ) : (
-          <span className={`state s-${st.state}`}>{t(st.state === 'open' ? `state_open_${r.direction}` : `state_${st.state}`)}</span>
-        )} {unitLabel(state.org, unitId)} · {t('points', { n: st.points.length })}
-        {kids.length > 0 && <ul>{kids.map((k) => render(k.id))}</ul>}
-      </li>
-    )
-  }
-  return (
-    <div className="path">
-      <h3>{t('pathTitle')}</h3>
-      <ul>{render(me.unitId)}</ul>
     </div>
   )
 }

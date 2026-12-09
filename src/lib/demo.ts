@@ -61,73 +61,55 @@ function collect(s: State, roundId: string, unitId: string, contribs: Contrib[],
 }
 
 /**
- * Demo-Firma (D-006) mit einer zusammenhängenden Geschichte, Daten relativ zu heute:
- * 1. Sammelrunde für die letzte GL-Sitzung (vor 2 Tagen), vollständig: ergibt einen ganzen Bericht an die GL.
- * 2. Verteilrunde aus dieser Sitzung mit den Entscheiden der GL, wartet bei den Abteilungen.
- * 3. Sammelrunde für die nächste GL-Sitzung (in 7 Tagen): Logistik und Innendienst haben weitergegeben, Montage,
- *    Aussendienst und die Abteilungen sind noch offen.
+ * Demo-Firma (D-006) mit einer zusammenhängenden Geschichte, Daten relativ zu heute.
  * Muster AG: Hersteller von Metallbauteilen für die Bauindustrie, rund 120 Mitarbeitende.
+ * 1. Verteilrunde aus der letzten GL-Sitzung (vor 2 Tagen): Entscheide der GL, wartet bei den Abteilungen.
+ * 2. Sammelrunde für die nächste GL-Sitzung (in 7 Tagen), knüpft an die Entscheide an: Logistik und Innendienst
+ *    haben weitergegeben, Montage, Aussendienst und beide Abteilungen sammeln noch.
  */
 export function demoState(): State {
   let s: State = { org: demoOrg(), rounds: [] }
   const next = addDays(today(), 7)
   const last = addDays(today(), -2)
 
-  // 1. Letzte Sitzung: Bericht ist vollständig bei der GL
-  s = named(startCollect(s, 'p-eva', `Vor GL-Sitzung ${shortDate(last)}`, last), 'demo-vor-letzte')
-  let id = s.rounds[0].id
-  s = collect(s, id, 'u-pr-mo', [
-    ['p-elena', 'Neue Schraubstation läuft stabil, die Taktzeit ist um 8 % gesunken'],
-    ['p-tim', 'Zwei Monteure sind ab Januar drei Wochen in Weiterbildung, Ersatz fehlt noch'],
-    ['p-elena', 'Kaffeemaschine im Pausenraum defekt'],
-    ['p-luca', 'Ausschussquote im November bei 1,2 % (Ziel 1,5 %)'],
-  ], ['Kaffeemaschine im Pausenraum defekt'])
+  s = startDistribute(s, 'p-eva', `Nach GL-Sitzung ${shortDate(last)}`, last, [
+    'Umsatz bis Ende November 4 % über Vorjahr – danke allen für den Einsatz',
+    'Samstagsschichten im Dezember werden mit 25 % Zuschlag vergütet',
+    'Lieferprobleme bei Ferrum AG: Der Einkauf holt Offerten für einen zweiten Stahllieferanten ein',
+    'Ab Februar ist in der Montage eine zusätzliche Schicht geplant, falls der Rahmenvertrag mit Alpina Bau zustande kommt',
+    'Swissbau im Januar: Der Stand ist gebucht, der Aussendienst plant die Kundentermine',
+    'Vertraulich: Gespräche über Übernahme der Firma Beispiel GmbH laufen',
+    'Neue Kantine öffnet am 1. Februar',
+    'Weihnachtsessen am 19. Dezember im Restaurant Löwen',
+  ])
+  s = named(s, 'demo-verteilrunde')
+
+  s = named(startCollect(s, 'p-eva', `Vor GL-Sitzung ${shortDate(next)}`, next), 'demo-sammelrunde')
+  const id = s.rounds[0].id
   s = collect(s, id, 'u-pr-lo', [
-    ['p-ben', 'Stahllieferant Ferrum AG liefert seit drei Wochen 5 bis 7 Tage zu spät'],
+    ['p-ben', 'Ferrum AG liefert weiterhin 5 bis 7 Tage zu spät'],
     ['p-ben', 'Lager zu 95 % ausgelastet, Paletten stehen im Gang'],
+    ['p-anna', 'Zweiter Stahllieferant: Offerte der Acciaio SA liegt vor, 4 % teurer, Lieferzeit 10 Tage'],
     ['p-anna', 'Vorschlag: Zusatzfläche in Halle C mieten, rund CHF 4000 pro Monat'],
   ])
-  s = collect(s, id, 'u-pr', [['p-peter', 'Die Liefertermine im Dezember halten wir nur mit Samstagsschichten']])
   s = collect(s, id, 'u-vk-in', [
-    ['p-nico', 'Alpina Bau möchte einen Rahmenvertrag 2027 über 1200 Einheiten'],
+    ['p-nico', 'Alpina Bau ist bereit für einen Rahmenvertrag 2027 über 1200 Einheiten, Entscheid bis 20. Dezember'],
     ['p-sara', 'Reklamationen im November halbiert (12 statt 24)'],
     ['p-sara', 'Neuer Drucker im Büro wäre schön'],
     ['p-lea', 'Angebotsvorlagen sind auf die neue Preisliste umgestellt'],
   ], ['Neuer Drucker im Büro wäre schön'])
-  s = collect(s, id, 'u-vk-out', [
-    ['p-mia', 'Swissbau im Januar: schon 40 Terminanfragen für unseren Stand'],
-    ['p-jonas', 'Mitbewerber senkt die Preise um 5 %, zwei Stammkunden fragen nach'],
-  ])
-  s = collect(s, id, 'u-vk', [['p-sandra', 'Umsatz im 4. Quartal voraussichtlich 3 % über Budget']])
-
-  // 2. Entscheide der GL aus dieser Sitzung, Abteilungen müssen noch weitergeben
-  s = startDistribute(s, 'p-eva', `Nach GL-Sitzung ${shortDate(last)}`, last, [
-    'Umsatz 2026 rund 4 % über Vorjahr – danke allen für den Einsatz',
-    'Rahmenvertrag mit Alpina Bau wird abgeschlossen; die Produktion plant ab Februar eine zusätzliche Schicht',
-    'Zusatzfläche in Halle C ist ab Januar gemietet',
-    'Ferrum AG: Der Einkauf sucht einen zweiten Stahllieferanten, Entscheid bis Ende Januar',
-    'Samstagsschichten im Dezember werden mit 25 % Zuschlag vergütet',
-    'Vertraulich: Gespräche über Übernahme der Firma Beispiel GmbH laufen',
-    'Neue Kantine öffnet am 1. Februar',
-  ])
-  s = named(s, 'demo-nach-letzte')
-
-  // 3. Nächste Sitzung: Sammelrunde läuft
-  s = named(startCollect(s, 'p-eva', `Vor GL-Sitzung ${shortDate(next)}`, next), 'demo-vor-naechste')
-  id = s.rounds[0].id
-  s = collect(s, id, 'u-pr-lo', [
-    ['p-ben', 'Halle C bezogen, Lagerauslastung auf 78 % gesunken'],
-    ['p-anna', 'Zweiter Stahllieferant: Offerte der Acciaio SA liegt vor, 4 % teurer, Lieferzeit 10 Tage'],
-  ])
-  s = collect(s, id, 'u-vk-in', [
-    ['p-nico', 'Alpina Bau: Vertrag unterschrieben, erste Abrufe im Februar'],
-    ['p-sara', 'Hotline über die Feiertage: Pikettplan steht'],
-  ])
   s = collect(s, id, 'u-pr-mo', [
-    ['p-elena', 'Für die zusätzliche Schicht ab Februar fehlen noch drei Personen'],
-    ['p-elena', 'Kaffeemaschine im Pausenraum immer noch defekt'],
-    ['p-tim', 'Weiterbildung Schweissen: zwei Plätze im März frei, Interessierte bitte melden'],
+    ['p-elena', 'Neue Schraubstation läuft stabil, die Taktzeit ist um 8 % gesunken'],
+    ['p-elena', 'Kaffeemaschine im Pausenraum defekt'],
+    ['p-tim', 'Zwei Monteure sind ab Januar drei Wochen in Weiterbildung, Ersatz fehlt noch'],
+    ['p-tim', 'Für die zusätzliche Schicht ab Februar fehlen noch drei Personen'],
+    ['p-luca', 'Ausschussquote im November bei 1,2 % (Ziel 1,5 %)'],
   ], [], false)
-  s = collect(s, id, 'u-vk-out', [['p-mia', 'Swissbau: 52 Termine fix, Standpersonal eingeteilt']], [], false)
+  s = collect(s, id, 'u-vk-out', [
+    ['p-mia', 'Swissbau: schon 40 Terminanfragen für unseren Stand'],
+    ['p-jonas', 'Mitbewerber senkt die Preise um 5 %, zwei Stammkunden fragen nach'],
+  ], [], false)
+  s = collect(s, id, 'u-pr', [['p-peter', 'Die Liefertermine im Dezember halten wir nur mit den Samstagsschichten']], [], false)
+  s = collect(s, id, 'u-vk', [['p-sandra', 'Umsatz im 4. Quartal voraussichtlich 3 % über Budget']], [], false)
   return s
 }

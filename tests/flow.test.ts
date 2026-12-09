@@ -101,14 +101,15 @@ describe('Verteilrunde (nach unten, nach der GL-Sitzung)', () => {
 })
 
 describe('Demo-Firma', () => {
-  it('hat eine laufende Sammelrunde, eine Verteilrunde und einen vollständigen Bericht der letzten Sitzung', () => {
+  it('hat eine Sammelrunde und eine Verteilrunde unterwegs, beide mit genug Inhalt', () => {
     const s = demoState()
-    expect(s.rounds.map((r) => `${r.direction}:${r.id}`)).toEqual(['up:demo-vor-naechste', 'down:demo-nach-letzte', 'up:demo-vor-letzte'])
-    expect(actions(s, 'p-peter').map((a) => a.split(':')[0])).toEqual(['decide', 'decide', 'read'])
-    expect(actions(s, 'p-anna').map((a) => a.split(':')[0])).toEqual(['read', 'read'])
-    const past = report(s, s.rounds[2], 'u-gl')
-    expect(past.children.map((c) => c.unitId)).toEqual(['u-vk', 'u-pr'])
-    expect(past.children.flatMap((c) => c.children).flatMap((c) => c.own).some((p) => p.text.includes('Drucker'))).toBe(false)
+    expect(s.rounds.map((r) => `${r.direction}:${r.id}`)).toEqual(['up:demo-sammelrunde', 'down:demo-verteilrunde'])
+    expect(actions(s, 'p-peter').map((a) => a.split(':')[0])).toEqual(['decide', 'decide'])
+    expect(actions(s, 'p-anna').map((a) => a.split(':')[0])).toEqual(['read'])
+    expect(s.rounds[0].stations.reduce((n, x) => n + x.points.length, 0)).toBeGreaterThan(15)
+    expect(stationOf(s.rounds[1], 'u-gl')!.points.length).toBeGreaterThanOrEqual(6)
+    // Weggelassenes bleibt im Team, geht nicht nach oben
+    expect(stationOf(s.rounds[0], 'u-vk')!.points.some((x) => x.text.includes('Drucker'))).toBe(false)
     expect(openCount(s, p(s, 'p-sandra'))).toBe(2)
     expect(openCount(s, p(s, 'p-eva'))).toBe(0)
   })
@@ -145,13 +146,15 @@ describe('Bericht (D-014)', () => {
     s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
     const rep = report(s, s.rounds[0], 'u-gl')
     const flat = (x: ReturnType<typeof report>): unknown => ({ u: x.unitId, own: x.own.map((p) => `${p.from}: ${p.text}`), c: x.children.map(flat) })
+    // Verkauf hat noch nicht geliefert: erscheint als fehlende Rückmeldung
+    expect(rep.children[0]).toMatchObject({ unitId: 'u-vk', state: 'open', deadline: '2027-01-13', own: [] })
     expect(flat(rep)).toEqual({
       u: 'u-gl',
       own: [],
-      c: [{ u: 'u-pr', own: ['Peter Huber: P'], c: [{ u: 'u-pr-mo', own: ['Elena Fischer: A'], c: [] }, { u: 'u-pr-lo', own: ['Ben Wyss: B'], c: [] }] }],
+      c: [{ u: 'u-vk', own: [], c: [] }, { u: 'u-pr', own: ['Peter Huber: P'], c: [{ u: 'u-pr-mo', own: ['Elena Fischer: A'], c: [] }, { u: 'u-pr-lo', own: ['Ben Wyss: B'], c: [] }] }],
     })
     // Auswahl im Bericht trifft den Punkt der eigenen Station
-    const a = rep.children[0].children[0].own[0]
+    const a = rep.children[1].children[0].own[0]
     const glPoint = stationPointFor(s.rounds[0], 'u-gl', a.id)
     expect(stationOf(s.rounds[0], 'u-gl')!.points.find((p) => p.id === glPoint)!.text).toBe('A')
   })
