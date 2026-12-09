@@ -33,7 +33,7 @@ export function Insight({ state, me, focus, onClose }: { state: State; me: Perso
           <li key={round.id} className="insight-round">
             <span className="row">
               <DirBadge dir={round.direction} />
-              <span className={`state s-${station.state}`}>{t(`state_${station.state}`)}</span>
+              <span className={`state s-${station.state}`}>{t(station.state === 'open' ? `state_open_${round.direction}` : `state_${station.state}`)}</span>
             </span>
             <strong>{round.title}</strong>
             <span className="meta">

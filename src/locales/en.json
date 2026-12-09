@@ -44,9 +44,8 @@
   "deadlinesTitle": "Deadlines",
   "deadlineFor": "Deadline {level}",
   "pathTitle": "Status by level",
-  "state_open": "open",
   "state_passed": "passed on",
-  "state_held": "held",
+  "state_held": "not passed on",
   "cannotCompose": "Rounds are started by the board's assistant.",
   "composeKind": "Kind of round",
   "composeDate": "Date of the board meeting",
@@ -103,5 +102,7 @@
   "print": "Print",
   "settings": "Administration",
   "structureTitle": "Org structure",
-  "state_input": "input"
+  "state_input": "input",
+  "state_open_up": "still collecting",
+  "state_open_down": "waiting for lead"
 }

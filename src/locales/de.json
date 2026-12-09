@@ -44,9 +44,8 @@
   "deadlinesTitle": "Fristen",
   "deadlineFor": "Frist {level}",
   "pathTitle": "Stand in den Stufen",
-  "state_open": "offen",
   "state_passed": "weitergegeben",
-  "state_held": "angehalten",
+  "state_held": "nicht weitergegeben",
   "cannotCompose": "Runden startet das Sekretariat der Geschäftsleitung.",
   "composeKind": "Art der Runde",
   "composeDate": "Datum der GL-Sitzung",
@@ -103,5 +102,7 @@
   "print": "Drucken",
   "settings": "Verwaltung",
   "structureTitle": "Organisationsstruktur",
-  "state_input": "Input"
+  "state_input": "Input",
+  "state_open_up": "sammelt noch",
+  "state_open_down": "wartet auf Leitung"
 }

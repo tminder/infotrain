@@ -194,7 +194,7 @@ function Path({ state, me, r }: { state: State; me: Person; r: Round }) {
         {r.direction === 'up' && !unitById(state.org, unitId)?.parentId ? (
           <span className="state s-passed">{t('state_input')}</span>
         ) : (
-          <span className={`state s-${st.state}`}>{t(`state_${st.state}`)}</span>
+          <span className={`state s-${st.state}`}>{t(st.state === 'open' ? `state_open_${r.direction}` : `state_${st.state}`)}</span>
         )} {unitLabel(state.org, unitId)} · {t('points', { n: st.points.length })}
         {kids.length > 0 && <ul>{kids.map((k) => render(k.id))}</ul>}
       </li>
