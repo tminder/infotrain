@@ -102,5 +102,6 @@
   "reportMeeting": "Information aus der GL-Sitzung vom {date}",
   "print": "Drucken",
   "settings": "Verwaltung",
-  "structureTitle": "Organisationsstruktur"
+  "structureTitle": "Organisationsstruktur",
+  "state_input": "Input"
 }

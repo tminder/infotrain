@@ -31,7 +31,7 @@ export function Detail({ state, me, roundId, onBack }: { state: State; me: Perso
       <p className="meta">
         {t('meetingOn', { date: fmtDate(r.date) })} · {t('startedBy', { name: author?.name ?? '–' })}
       </p>
-      {r.direction === 'up' && isOrganizer(state.org, me) && <Deadlines state={state} me={me} r={r} />}
+      {r.direction === 'up' && isOrganizer(state.org, me) && r.date >= today() && <Deadlines state={state} me={me} r={r} />}
       {!st ? (
         <p className="empty">{t('notAtYourUnit')}</p>
       ) : r.direction === 'up' ? (
@@ -190,7 +190,12 @@ function Path({ state, me, r }: { state: State; me: Person; r: Round }) {
     const kids = childrenOf(state.org, unitId).filter((u) => stationOf(r, u.id))
     return (
       <li key={unitId}>
-        <span className={`state s-${st.state}`}>{t(`state_${st.state}`)}</span> {unitLabel(state.org, unitId)} · {t('points', { n: st.points.length })}
+        {/* Oberste Einheit der Sammelrunde gibt nicht weiter: dort liegt der Input */}
+        {r.direction === 'up' && !unitById(state.org, unitId)?.parentId ? (
+          <span className="state s-passed">{t('state_input')}</span>
+        ) : (
+          <span className={`state s-${st.state}`}>{t(`state_${st.state}`)}</span>
+        )} {unitLabel(state.org, unitId)} · {t('points', { n: st.points.length })}
         {kids.length > 0 && <ul>{kids.map((k) => render(k.id))}</ul>}
       </li>
     )

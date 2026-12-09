@@ -102,5 +102,6 @@
   "reportMeeting": "Information from the board meeting on {date}",
   "print": "Print",
   "settings": "Administration",
-  "structureTitle": "Org structure"
+  "structureTitle": "Org structure",
+  "state_input": "input"
 }

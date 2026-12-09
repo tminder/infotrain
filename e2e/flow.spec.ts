@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test'
 
 const viewAs = (page: Page, name: string) => page.getByLabel('Ansehen als').selectOption({ label: name })
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name })
-const round = (page: Page, name: RegExp) => page.getByRole('main').getByRole('button', { name })
+// Neueste Runde zuerst (laufende vor der letzten Sitzung)
+const round = (page: Page, name: RegExp) => page.getByRole('main').getByRole('button', { name }).first()
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -97,7 +98,7 @@ test('Hierarchie als Baum: Einblick in Einheiten und Personen darunter, ohne die
   // Klick auf eine Person: Einblick in ihre Beiträge, „Ansehen als“ bleibt
   await tree.getByRole('button', { name: /Nico Frei/ }).click()
   await expect(page.getByRole('heading', { name: 'Einblick: Nico Frei, Innendienst (Team)' })).toBeVisible()
-  await expect(page.getByText('Kunde Y wünscht einen Rahmenvertrag')).toBeVisible()
+  await expect(page.getByText('Alpina Bau: Vertrag unterschrieben, erste Abrufe im Februar')).toBeVisible()
   await expect(page.getByLabel('Ansehen als')).toHaveValue('p-claudia')
 
   // Klick auf eine Einheit: Bericht, auch mit Punkten, die nicht weitergegeben sind

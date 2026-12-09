@@ -101,11 +101,14 @@ describe('Verteilrunde (nach unten, nach der GL-Sitzung)', () => {
 })
 
 describe('Demo-Firma', () => {
-  it('hat eine Sammelrunde und eine Verteilrunde unterwegs', () => {
+  it('hat eine laufende Sammelrunde, eine Verteilrunde und einen vollständigen Bericht der letzten Sitzung', () => {
     const s = demoState()
-    expect(s.rounds.map((r) => r.direction)).toEqual(['up', 'down'])
-    expect(actions(s, 'p-peter').map((a) => a.split(':')[0])).toEqual(['decide', 'decide'])
-    expect(actions(s, 'p-anna').map((a) => a.split(':')[0])).toEqual(['read'])
+    expect(s.rounds.map((r) => r.direction)).toEqual(['up', 'down', 'up'])
+    expect(actions(s, 'p-peter').map((a) => a.split(':')[0])).toEqual(['decide', 'decide', 'read'])
+    expect(actions(s, 'p-anna').map((a) => a.split(':')[0])).toEqual(['read', 'read'])
+    const past = report(s, s.rounds[2], 'u-gl')
+    expect(past.children.map((c) => c.unitId)).toEqual(['u-vk', 'u-pr'])
+    expect(past.children.flatMap((c) => c.children).flatMap((c) => c.own).some((p) => p.text.includes('Drucker'))).toBe(false)
     expect(openCount(s, p(s, 'p-sandra'))).toBe(2)
     expect(openCount(s, p(s, 'p-eva'))).toBe(0)
   })
