@@ -1,5 +1,5 @@
 import { Settings } from 'lucide-react'
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { t } from './i18n'
 import { isOrganizer, personById, unitById } from './lib/model'
 import { useStore, useViewAs } from './lib/store'
@@ -27,12 +27,33 @@ function useWide(): boolean {
   )
 }
 
+// Geöffnete Runde in der Adresse (D-015): #/runde/<id>, damit sich eine Runde verlinken und mit Zurück verlassen lässt
+const ROUTE = /^#\/runde\/([^/?#]+)/
+function roundFromUrl(): string | null {
+  const m = location.hash.match(ROUTE)
+  return m ? decodeURIComponent(m[1]) : null
+}
+
 export default function App() {
   const s = useStore()
   const viewAs = useViewAs()
   const wide = useWide()
   const [tab, setTab] = useState<Tab>('inbox')
-  const [open, setOpen] = useState<string | null>(null)
+  const [open, setOpenState] = useState<string | null>(roundFromUrl)
+  const setOpen = (id: string | null) => {
+    setOpenState(id)
+    const hash = id ? `#/runde/${encodeURIComponent(id)}` : ''
+    if (location.hash !== hash) history.pushState(null, '', hash || location.pathname + location.search)
+  }
+  useEffect(() => {
+    const sync = () => setOpenState(roundFromUrl())
+    window.addEventListener('popstate', sync)
+    window.addEventListener('hashchange', sync)
+    return () => {
+      window.removeEventListener('popstate', sync)
+      window.removeEventListener('hashchange', sync)
+    }
+  }, [])
   // Einblick aus dem Baum (D-013): zeigt eine Einheit oder Person darunter, ohne „Ansehen als“ zu wechseln
   const [focus, setFocus] = useState<Focus | null>(null)
   const me = personById(s.org, viewAs) ?? s.org.people[0]

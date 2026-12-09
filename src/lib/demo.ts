@@ -47,6 +47,11 @@ export function shortDate(date: string): string {
 
 type Contrib = [personId: string, text: string]
 
+/** Feste IDs für die Demo-Runden, damit Links (#/runde/…) in jedem Browser dieselbe Runde öffnen */
+function named(s: State, id: string): State {
+  return { ...s, rounds: [{ ...s.rounds[0], id }, ...s.rounds.slice(1)] }
+}
+
 /** Punkte beitragen und danach die Einheit weitergeben lassen, ohne die Texte in `drop` */
 function collect(s: State, roundId: string, unitId: string, contribs: Contrib[], drop: string[] = [], pass = true): State {
   for (const [who, text] of contribs) s = addPoint(s, roundId, who, text)
@@ -69,7 +74,7 @@ export function demoState(): State {
   const last = addDays(today(), -2)
 
   // 1. Letzte Sitzung: Bericht ist vollständig bei der GL
-  s = startCollect(s, 'p-eva', `Vor GL-Sitzung ${shortDate(last)}`, last)
+  s = named(startCollect(s, 'p-eva', `Vor GL-Sitzung ${shortDate(last)}`, last), 'demo-vor-letzte')
   let id = s.rounds[0].id
   s = collect(s, id, 'u-pr-mo', [
     ['p-elena', 'Neue Schraubstation läuft stabil, die Taktzeit ist um 8 % gesunken'],
@@ -105,9 +110,10 @@ export function demoState(): State {
     'Vertraulich: Gespräche über Übernahme der Firma Beispiel GmbH laufen',
     'Neue Kantine öffnet am 1. Februar',
   ])
+  s = named(s, 'demo-nach-letzte')
 
   // 3. Nächste Sitzung: Sammelrunde läuft
-  s = startCollect(s, 'p-eva', `Vor GL-Sitzung ${shortDate(next)}`, next)
+  s = named(startCollect(s, 'p-eva', `Vor GL-Sitzung ${shortDate(next)}`, next), 'demo-vor-naechste')
   id = s.rounds[0].id
   s = collect(s, id, 'u-pr-lo', [
     ['p-ben', 'Halle C bezogen, Lagerauslastung auf 78 % gesunken'],

@@ -23,6 +23,7 @@ Stand: 2026-12-09 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-009 · Nicht in Suchmaschinen, solange im Aufbau
 - D-010 · Automatische Tests vor jedem Veröffentlichen
 - D-011 · Am Computer zuerst, Hierarchie als Baum, jede Person sieht nur ihre Stufe und darunter
+- D-015 · Geöffnete Runde in der Adresse
 
 ## Produkt
 
@@ -119,3 +120,9 @@ Stand: 2026-12-09 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** Infotrain ist eine Business-Anwendung und wird zuerst für den Computer gebaut. Ab 1000 px Breite: Kopf mit „Ansehen als“, links die Hierarchie als Baum, rechts die Bereiche; im Eingang und bei „Alle Runden“ stehen Liste und geöffnete Runde nebeneinander. Schmaler bleibt die einspaltige Ansicht, der Baum ist dort aufklappbar. Im Baum und im Stand einer Runde sieht jede Person nur ihre eigene Einheit und alles darunter, nichts darüber und nichts daneben; die Zahl bei jeder Person zeigt ihre offenen Aufgaben. Ein Klick auf eine Einheit oder Person öffnet den Einblick (D-013), „Ansehen als“ bleibt. „Neue Runde“ und „Alle Runden“ sehen nur Sekretariat und GL-Leitung. Die Organisationsstruktur liegt nicht in einem Bereich, sondern hinter dem Zahnrad oben rechts („Verwaltung“), ebenfalls nur für Sekretariat und GL-Leitung; dort kommen später auch Benutzer und weitere Einstellungen hin. Die Oberflächen-Tests laufen am Bildschirm (1440×900) und zusätzlich im Handy-Format (390×760).
 - **Begründung:** Vorgaben des Inhabers: SaaS für Firmen, nicht primär als Handy-App; jede Person soll im Baum höchstens bis zu ihrer Stufe sehen; die Organisationsstruktur soll versteckt statt als Bereich erscheinen. Leitungen arbeiten am Schreibtisch.
 - **Folgen:** Neue Ansichten zuerst für den Bildschirm entwerfen, aber auf dem Handy bedienbar halten. Die Prüfung von Hand (R-002) beginnt am Computer. „Ansehen als“ zeigt in der Demo weiterhin alle Personen. Die Sichtbarkeit gilt nur in der Oberfläche, die Daten liegen vollständig im Browser (S-009).
+
+### D-015 · Geöffnete Runde in der Adresse
+
+- **Entscheidung:** Eine geöffnete Runde steht in der Adresse als `#/runde/<id>` (z. B. `tminder.github.io/infotrain/#/runde/demo-vor-naechste`). Ein Link öffnet sie direkt, Zurück im Browser schliesst sie. Die Demo-Runden haben feste IDs (`demo-vor-letzte`, `demo-nach-letzte`, `demo-vor-naechste`). Mit `#` statt eigener Pfade, weil GitHub Pages keine Weiterleitung auf `index.html` kennt.
+- **Begründung:** Vorgabe des Inhabers. Runden lassen sich so verlinken, etwa in einer Einladung zur GL-Sitzung.
+- **Folgen:** Neu gestartete Runden haben zufällige IDs und liegen nur im eigenen Browser (D-007); ihre Links funktionieren erst mit Supabase auch bei anderen. Ein Link zeigt die Runde aus Sicht der Person, die unter „Ansehen als“ gewählt ist.

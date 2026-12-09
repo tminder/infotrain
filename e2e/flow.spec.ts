@@ -114,3 +114,15 @@ test('Hierarchie als Baum: Einblick in Einheiten und Personen darunter, ohne die
   await expect(tree.getByText('Produktion')).toHaveCount(0)
   await expect(tree.getByRole('button', { name: /Nico Frei/ })).toBeVisible()
 })
+
+test('Runde in der Adresse: Link öffnet die Runde, Zurück schliesst sie', async ({ page }) => {
+  await viewAs(page, 'Sandra Meier (Leitung)')
+  await round(page, /Nach GL-Sitzung/).click()
+  await expect(page).toHaveURL(/#\/runde\/demo-nach-letzte$/)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Weitergeben an Innendienst, Aussendienst' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('button', { name: 'Weitergeben an Innendienst, Aussendienst' })).toHaveCount(0)
+  await page.goto('/#/runde/demo-vor-naechste')
+  await expect(page.getByRole('heading', { name: 'Information von Verkauf an Geschäftsleitung' })).toBeVisible()
+})
