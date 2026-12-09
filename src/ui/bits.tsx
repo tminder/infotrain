@@ -1,13 +1,14 @@
-import { ArrowDown, ArrowUp, MessageCircleQuestion } from 'lucide-react'
+import { ArrowDown, ArrowUp } from 'lucide-react'
 import { t } from '../i18n'
-import type { Kind } from '../lib/model'
+import type { Direction } from '../lib/model'
 
-export function KindBadge({ kind }: { kind: Kind }) {
-  const Icon = kind === 'up' ? ArrowUp : kind === 'down' ? ArrowDown : MessageCircleQuestion
+/** Sammelrunde (nach oben) oder Verteilrunde (nach unten), D-012 */
+export function DirBadge({ dir }: { dir: Direction }) {
+  const Icon = dir === 'up' ? ArrowUp : ArrowDown
   return (
-    <span className={`kind k-${kind}`}>
+    <span className={`kind k-${dir}`}>
       <Icon size={14} aria-hidden="true" />
-      {t(`kind_${kind}`)}
+      {t(`dir_${dir}`)}
     </span>
   )
 }

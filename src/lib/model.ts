@@ -1,57 +1,62 @@
-// Datenmodell (D-004): Stufen, Einheiten, Personen und Meldungen, die Stufe für Stufe weitergegeben werden.
+// Datenmodell (D-004): Stufen, Einheiten, Personen und Runden: Sammelrunde nach oben, Verteilrunde nach unten (D-012).
 // Reine Daten ohne Speicher und ohne Oberfläche, damit sich alles in tests/ prüfen lässt.
 
-/** Hierarchiestufe. Reihenfolge im Array = oben nach unten (Index 0 = oberste Stufe, z. B. Geschäftsleitung). */
-export type Level = { id: string; name: string }
+/**
+ * Hierarchiestufe. Reihenfolge im Array = oben nach unten (Index 0 = oberste Stufe, z. B. Geschäftsleitung).
+ * `prepDays` = Standardfrist der Sammelrunde: so viele Tage vor der Sitzung gibt die Stufe weiter (D-012).
+ */
+export type Level = { id: string; name: string; prepDays?: number }
 
 /** Organisationseinheit (GL, Abteilung, Team …) auf einer Stufe. Die oberste Einheit hat keine übergeordnete. */
 export type Unit = { id: string; name: string; levelId: string; parentId: string | null }
 
-/** Person in genau einer Einheit. `lead` = leitet die Einheit und entscheidet, was weitergeht. */
-export type Person = { id: string; name: string; unitId: string; lead: boolean }
-
-/** Ein einzelner Punkt einer Meldung. Punkte können beim Weitergeben weggelassen, aber nicht verändert werden (D-005). */
-export type Point = { id: string; text: string }
-
-/** Antwort auf eine Anfrage. `from` = Person oder Einheit, von der sie stammt. */
-export type Answer = { id: string; text: string; from: string }
+/**
+ * Person in genau einer Einheit. `lead` = leitet die Einheit und entscheidet, was weitergeht.
+ * `secretary` = Sekretariat der GL (nur in der obersten Einheit): startet Sammel- und Verteilrunden und setzt Fristen (D-012).
+ */
+export type Person = { id: string; name: string; unitId: string; lead: boolean; secretary?: boolean }
 
 /**
- * Info nach oben: von Teams Richtung GL, jede Stufe lässt Unwichtiges weg.
- * Info nach unten: von der GL Richtung Teams, jede Stufe lässt Vertrauliches weg.
- * Anfrage: geht nach unten bis zu den Mitgliedern, die Antworten kommen gebündelt zurück nach oben.
+ * Ein Punkt. Punkte werden beim Weitergeben weggelassen, aber nicht verändert (D-005).
+ * `from` = Herkunft, z. B. „Produktion · Montage · Elena Fischer“ (nur Sammelrunde).
  */
-export type Kind = 'up' | 'down' | 'request'
+export type Point = { id: string; text: string; from?: string }
 
 /**
- * Station einer Meldung bei einer Einheit.
- * new = wartet auf die Leitung · passed = weitergegeben (bei „nach unten“ auch für die Mitglieder sichtbar) · held = nicht weitergegeben
+ * Station einer Runde bei einer Einheit.
+ * open = wartet auf die Einheit · passed = weitergegeben · held = nicht weitergegeben
+ * Sammelrunde: `points` = was die Einheit gesammelt hat (eigene Punkte und die der untergeordneten Einheiten).
+ * Verteilrunde: `points` = was bei der Einheit angekommen ist; nach dem Weitergeben die Fassung, die ihre Mitglieder sehen.
  */
-export type Hop = {
+export type Station = {
   unitId: string
-  fromUnitId: string | null
   points: Point[]
-  state: 'new' | 'passed' | 'held'
-  /** Nur Anfrage: eingegangene Antworten (von Mitgliedern oder untergeordneten Einheiten) */
-  answers: Answer[]
-  /** Nur Anfrage: Antworten wurden nach oben gesendet */
-  answered: boolean
+  state: 'open' | 'passed' | 'held'
   at: string
 }
 
-export type Message = {
+/** up = Sammelrunde (vor der GL-Sitzung nach oben) · down = Verteilrunde (nach der GL-Sitzung nach unten) */
+export type Direction = 'up' | 'down'
+
+/**
+ * Runde (D-012): ein Anlass, zu dem Informationen in eine Richtung laufen. Sammel- und Verteilrunde sind unabhängig.
+ * `date` = Datum der GL-Sitzung (Sammelrunde: Sitzung, für die gesammelt wird; Verteilrunde: Sitzung, aus der informiert wird).
+ * `deadlines` = nur Sammelrunde: Frist pro Stufe (JJJJ-MM-TT), aus den Standardfristen berechnet, vom Sekretariat änderbar.
+ */
+export type Round = {
   id: string
-  kind: Kind
+  direction: Direction
   title: string
-  authorId: string
-  originUnitId: string
+  date: string
+  createdBy: string
   createdAt: string
-  hops: Hop[]
+  deadlines: Record<string, string>
+  stations: Station[]
 }
 
 export type Org = { name: string; levels: Level[]; units: Unit[]; people: Person[] }
 
-export type State = { org: Org; messages: Message[] }
+export type State = { org: Org; rounds: Round[] }
 
 let counter = 0
 /** Kurze, eindeutige ID (Zeit + Zufall). In Tests reicht die Eindeutigkeit. */
@@ -74,4 +79,17 @@ export function unitLabel(org: Org, id: string | null): string {
   if (!u) return '–'
   const level = org.levels.find((l) => l.id === u.levelId)
   return level && level.name !== u.name ? `${u.name} (${level.name})` : u.name
+}
+
+export const topUnit = (org: Org) => org.units.find((u) => u.parentId === null)
+/** Darf Runden starten und Fristen setzen: Sekretariat, ersatzweise Leitung der obersten Einheit */
+export function isOrganizer(org: Org, person: Person): boolean {
+  const top = topUnit(org)
+  return !!top && person.unitId === top.id && (!!person.secretary || person.lead)
+}
+
+/** Einheit und alle darunter (Teilbaum), von oben nach unten */
+export function subtree(org: Org, unitId: string): Unit[] {
+  const u = unitById(org, unitId)
+  return u ? [u, ...childrenOf(org, u.id).flatMap((c) => subtree(org, c.id))] : []
 }

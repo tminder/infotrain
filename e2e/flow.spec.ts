@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 const viewAs = (page: Page, name: string) => page.getByLabel('Ansehen als').selectOption({ label: name })
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name })
+const round = (page: Page, name: RegExp) => page.getByRole('main').getByRole('button', { name })
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -9,62 +10,69 @@ test.beforeEach(async ({ page }) => {
   await page.reload()
 })
 
-test('Info nach unten: GL → Abteilung → Team → Mitglied, Vertrauliches fällt weg', async ({ page }) => {
+test('Verteilrunde: GL → Abteilung → Team → Mitglied, Vertrauliches fällt weg', async ({ page }) => {
   await viewAs(page, 'Sandra Meier (Leitung)')
-  await page.getByRole('button', { name: /Ergebnisse 3. Quartal/ }).click()
+  await round(page, /Nach GL-Sitzung/).click()
   await page.getByLabel(/Vertraulich/).uncheck()
   await page.getByRole('button', { name: 'Weitergeben an Innendienst, Aussendienst' }).click()
 
   await viewAs(page, 'Lea Brunner (Leitung)')
-  await page.getByRole('button', { name: /Ergebnisse 3. Quartal/ }).click()
+  await round(page, /Nach GL-Sitzung/).click()
   await expect(page.getByText(/Übernahme/)).toHaveCount(0)
   await page.getByRole('button', { name: 'An die Mitglieder weitergeben' }).click()
 
   await viewAs(page, 'Nico Frei')
-  await page.getByRole('button', { name: /Ergebnisse 3. Quartal/ }).click()
+  await round(page, /Nach GL-Sitzung/).click()
   await expect(page.getByText('Neue Kantine öffnet am 1. Februar')).toBeVisible()
   await expect(page.getByText(/Übernahme/)).toHaveCount(0)
 
-  // Mitglied im anderen Team: dort hat noch niemand weitergegeben
+  // Mitglied in der anderen Abteilung: dort hat noch niemand weitergegeben
   await viewAs(page, 'Ben Wyss')
-  await expect(page.getByRole('button', { name: /Ergebnisse 3. Quartal/ })).toHaveCount(0)
+  await expect(round(page, /Nach GL-Sitzung/)).toHaveCount(0)
 })
 
-test('Anfrage: Mitglied antwortet, Antwort kommt über die Stufen zur GL', async ({ page }) => {
-  await viewAs(page, 'Peter Huber (Leitung)')
-  await page.getByRole('button', { name: /Engpässe im Januar/ }).click()
-  await page.getByRole('button', { name: 'Weitergeben an Montage, Logistik' }).click()
-  await viewAs(page, 'Luca Baumann (Leitung)')
-  await page.getByRole('button', { name: /Engpässe im Januar/ }).click()
-  await page.getByRole('button', { name: 'An die Mitglieder weitergeben' }).click()
-
-  await viewAs(page, 'Elena Fischer')
-  await page.getByRole('button', { name: /Engpässe im Januar/ }).click()
-  await page.getByLabel('Deine Antwort').fill('Ferien Ende Januar')
-  await page.getByRole('button', { name: 'Antworten', exact: true }).click()
+test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input mit Herkunft', async ({ page }) => {
+  await viewAs(page, 'Tim Moser')
+  await round(page, /Vor GL-Sitzung/).click()
+  await page.getByLabel('Dein Punkt').fill('Ferien Ende Januar, wenig Personal')
+  await page.getByRole('button', { name: 'Hinzufügen' }).click()
 
   await viewAs(page, 'Luca Baumann (Leitung)')
-  await page.getByRole('button', { name: /Engpässe im Januar/ }).click()
-  await page.getByRole('button', { name: '1 Antwort an Produktion senden' }).click()
-  await viewAs(page, 'Peter Huber (Leitung)')
-  await page.getByRole('button', { name: /Engpässe im Januar/ }).click()
-  await page.getByRole('button', { name: '1 Antwort an Geschäftsleitung senden' }).click()
+  await round(page, /Vor GL-Sitzung/).click()
+  await page.getByLabel(/Kaffeemaschine/).uncheck()
+  await page.getByRole('button', { name: 'Weitergeben an Produktion' }).click()
 
-  await viewAs(page, 'Claudia Keller (Leitung)')
-  await page.getByRole('button', { name: /Engpässe im Januar/ }).click()
-  await expect(page.getByText('Produktion · Montage · Elena Fischer:')).toBeVisible()
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByText('Alle Einheiten haben weitergegeben.')).toBeVisible()
+  await expect(page.getByText(/Kaffeemaschine/)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Weitergeben an Geschäftsleitung' }).click()
+
+  await viewAs(page, 'Eva Roth (Sekretariat)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByText('Input für die Sitzung')).toBeVisible()
+  await expect(page.getByText('Produktion · Montage · Tim Moser: Ferien Ende Januar, wenig Personal')).toBeVisible()
+  await expect(page.getByText('Noch ausstehend: Verkauf')).toBeVisible()
 })
 
-test('Neue Meldung nach oben von einem Mitglied und Aufbau ändern', async ({ page }) => {
+test('Sekretariat startet eine Sammelrunde, Teams sehen sie mit Frist', async ({ page }) => {
   await viewAs(page, 'Mia Schmid')
-  await tab(page, 'Neu').click()
-  await page.getByLabel('Titel').fill('Kundenwunsch')
-  await page.getByLabel('Punkt 1').fill('Kunde möchte Lieferung am Samstag')
-  await page.getByRole('button', { name: 'Senden' }).click()
-  await viewAs(page, 'Jonas Weber (Leitung)')
-  await expect(page.getByRole('button', { name: /Kundenwunsch/ })).toBeVisible()
+  await expect(tab(page, 'Neue Runde')).toHaveCount(0)
 
-  await tab(page, 'Aufbau').click()
+  await viewAs(page, 'Eva Roth (Sekretariat)')
+  await tab(page, 'Neue Runde').click()
+  await page.getByLabel('Datum der GL-Sitzung').fill('2030-03-15')
+  await expect(page.getByLabel('Titel')).toHaveValue('Vor GL-Sitzung 15.3.2030')
+  await page.getByRole('button', { name: 'Runde starten' }).click()
+
+  await viewAs(page, 'Mia Schmid')
+  const card = round(page, /Vor GL-Sitzung 15.3.2030/)
+  await expect(card).toContainText('Punkte beitragen')
+  await expect(card).toContainText(/Frist .*12\. März 2030/)
+})
+
+test('Organisationsstruktur ändern bleibt nach dem Neuladen', async ({ page }) => {
+  await tab(page, 'Organisationsstruktur').click()
   await page.getByLabel('Name der Stufe').nth(1).fill('Bereich')
   await page.getByLabel('Name der Stufe').nth(1).blur()
   await expect(page.locator('main').getByText('Bereich', { exact: true }).first()).toBeVisible()
@@ -72,13 +80,21 @@ test('Neue Meldung nach oben von einem Mitglied und Aufbau ändern', async ({ pa
   await expect(page.getByLabel('Ansehen als').locator('optgroup[label="Verkauf · Bereich"]')).toHaveCount(1)
 })
 
-test('Hierarchie als Baum: Klick auf eine Person wechselt die Sicht', async ({ page }) => {
+test('Hierarchie als Baum: nur eigene Einheit und darunter, Klick wechselt die Sicht', async ({ page }) => {
   const tree = page.getByRole('tree')
-  if (!(await tree.isVisible())) await page.getByText('Hierarchie anzeigen').click()
-  // Sandra Meier soll die Info nach unten weitergeben: Zahl offener Meldungen im Baum
+  const show = async () => {
+    if (!(await tree.isVisible())) await page.getByText('Hierarchie anzeigen').click()
+  }
+  await show()
+  // GL sieht alle; Sandra Meier hat in beiden Runden etwas zu tun
   const sandra = tree.getByRole('button', { name: /Sandra Meier \(Leitung\)/ })
-  await expect(sandra.locator('.tree-count')).toBeVisible()
+  await expect(sandra.locator('.tree-count')).toHaveText('2')
   await sandra.click()
   await expect(page.getByText(/Du bist Sandra Meier/)).toBeVisible()
+  await show()
   await expect(sandra).toHaveAttribute('aria-current', 'true')
+  // Verkauf sieht nichts darüber und nichts daneben
+  await expect(tree.getByText('Geschäftsleitung')).toHaveCount(0)
+  await expect(tree.getByText('Produktion')).toHaveCount(0)
+  await expect(tree.getByRole('button', { name: /Nico Frei/ })).toBeVisible()
 })

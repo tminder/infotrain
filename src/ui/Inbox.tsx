@@ -1,46 +1,53 @@
+// Eingang: Runden, bei denen die Person etwas tun muss, und Runden, die sie sehen darf (D-012).
 import { t } from '../i18n'
-import { inbox, type InboxEntry } from '../lib/flow'
+import { inbox, today, type InboxEntry } from '../lib/flow'
 import { unitLabel, type Person, type State } from '../lib/model'
-import { KindBadge } from './bits'
+import { DirBadge } from './bits'
+import { fmtDate } from './format'
 
-const ORDER: InboxEntry['action'][] = ['decide', 'answer', 'collect', 'read']
-
-export function Inbox({ state, me, onOpen }: { state: State; me: Person; onOpen: (id: string) => void }) {
-  const entries = inbox(state, me).sort((a, b) => ORDER.indexOf(a.action) - ORDER.indexOf(b.action))
+export function Inbox({ state, me, onOpen, openId }: { state: State; me: Person; onOpen: (id: string) => void; openId?: string | null }) {
+  const entries = inbox(state, me)
   const todo = entries.filter((e) => e.action !== 'read')
   const done = entries.filter((e) => e.action === 'read')
+  const role = me.lead ? 'whoLead' : me.secretary ? 'whoSecretary' : 'whoMember'
   return (
     <section>
-      <p className="who">
-        {t(me.lead ? 'whoLead' : 'whoMember', { name: me.name, unit: unitLabel(state.org, me.unitId) })}
-      </p>
+      <p className="who">{t(role, { name: me.name, unit: unitLabel(state.org, me.unitId) })}</p>
       <h2>{t('todo')}</h2>
-      {todo.length === 0 ? <p className="empty">{t('nothingTodo')}</p> : <List entries={todo} state={state} onOpen={onOpen} />}
+      {todo.length === 0 ? <p className="empty">{t('nothingTodo')}</p> : <List entries={todo} onOpen={onOpen} openId={openId} />}
       {done.length > 0 && (
         <>
           <h2>{t('seen')}</h2>
-          <List entries={done} state={state} onOpen={onOpen} />
+          <List entries={done} onOpen={onOpen} openId={openId} />
         </>
       )}
     </section>
   )
 }
 
-function List({ entries, state, onOpen }: { entries: InboxEntry[]; state: State; onOpen: (id: string) => void }) {
+function List({ entries, onOpen, openId }: { entries: InboxEntry[]; onOpen: (id: string) => void; openId?: string | null }) {
+  const now = today()
   return (
     <ul className="cards">
-      {entries.map(({ message, hop, action }) => (
-        <li key={message.id}>
-          <button className="card" onClick={() => onOpen(message.id)}>
+      {entries.map(({ round, action, deadline }) => (
+        <li key={round.id}>
+          <button className={'card' + (openId === round.id ? ' on' : '')} onClick={() => onOpen(round.id)}>
             <span className="row">
-              <KindBadge kind={message.kind} />
-              {action !== 'read' && <span className={`action a-${action}`}>{t(`action_${action}`)}</span>}
+              <DirBadge dir={round.direction} />
+              {action !== 'read' && <span className="action">{t(`action_${action}`)}</span>}
             </span>
-            <strong>{message.title}</strong>
+            <strong>{round.title}</strong>
             <span className="meta">
-              {hop.fromUnitId ? t('fromUnit', { unit: unitLabel(state.org, hop.fromUnitId) }) : t('ownMessage')} ·{' '}
-              {t('points', { n: hop.points.length })}
-              {message.kind === 'request' && hop.answers.length > 0 && <> · {t('answers', { n: hop.answers.length })}</>}
+              {t('meetingOn', { date: fmtDate(round.date) })}
+              {deadline && (
+                <>
+                  {' · '}
+                  <span className={deadline < now ? 'late' : ''}>
+                    {t('deadline', { date: fmtDate(deadline) })}
+                    {deadline < now && ` (${t('overdue')})`}
+                  </span>
+                </>
+              )}
             </span>
           </button>
         </li>

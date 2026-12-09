@@ -1,10 +1,11 @@
-// Aufbau der Firma (D-003): Stufen, Einheiten und Personen festlegen.
+// Organisationsstruktur der Firma (D-003): Stufen mit Standardfristen, Einheiten und Personen festlegen.
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { t } from '../i18n'
 import { childrenOf, isBottom, membersOf, unitById, type Org, type Unit } from '../lib/model'
 import { store } from '../lib/store'
-import { addLevel, addPerson, addUnit, problems, removeLevel, removePerson, removeUnit, renameLevel, updatePerson } from '../lib/structure'
+import { prepDaysOf } from '../lib/flow'
+import { addLevel, addPerson, addUnit, problems, removeLevel, removePerson, removeUnit, renameLevel, setPrepDays, updatePerson } from '../lib/structure'
 
 const setOrg = (fn: (o: Org) => Org) => store.set((s) => ({ ...s, org: fn(s.org) }))
 
@@ -17,13 +18,25 @@ export function Structure({ state }: { state: { org: Org } }) {
       <h2>{t('levelsTitle')}</h2>
       <p className="hint">{t('levelsHint')}</p>
       <ol className="levels">
-        {org.levels.map((l) => (
+        {org.levels.map((l, i) => (
           <li key={l.id}>
             <input
               defaultValue={l.name}
               aria-label={t('levelName')}
               onBlur={(e) => setOrg((o) => renameLevel(o, l.id, e.target.value))}
             />
+            {i > 0 && (
+              <input
+                type="number"
+                className="days"
+                min={0}
+                max={60}
+                value={prepDaysOf(org, l.id)}
+                aria-label={t('prepDays')}
+                title={t('prepDays')}
+                onChange={(e) => setOrg((o) => setPrepDays(o, l.id, Number(e.target.value)))}
+              />
+            )}
             {!org.units.some((u) => u.levelId === l.id) && org.levels.length > 1 && (
               <button className="icon" aria-label={t('remove')} onClick={() => setOrg((o) => removeLevel(o, l.id))}>
                 <Trash2 size={16} />
@@ -90,6 +103,16 @@ function UnitTree({ org, unit }: { org: Org; unit: Unit }) {
               <input type="checkbox" checked={p.lead} onChange={() => setOrg((o) => updatePerson(o, p.id, { lead: !p.lead }))} />
               {t('lead')}
             </label>
+            {unit.parentId === null && (
+              <label className="lead">
+                <input
+                  type="checkbox"
+                  checked={!!p.secretary}
+                  onChange={() => setOrg((o) => updatePerson(o, p.id, { secretary: !p.secretary }))}
+                />
+                {t('secretary')}
+              </label>
+            )}
             <button className="icon" aria-label={t('remove')} onClick={() => setOrg((o) => removePerson(o, p.id))}>
               <Trash2 size={16} />
             </button>

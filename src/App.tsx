@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react'
 import { t } from './i18n'
-import { personById, unitById } from './lib/model'
+import { isOrganizer, personById, unitById } from './lib/model'
 import { useStore, useViewAs } from './lib/store'
 import { Compose } from './ui/Compose'
 import { Detail } from './ui/Detail'
@@ -34,6 +34,9 @@ export default function App() {
   const me = personById(s.org, viewAs) ?? s.org.people[0]
   const unit = me && unitById(s.org, me.unitId)
 
+  const allowed = tab === 'inbox' || (me && isOrganizer(s.org, me))
+  if (!allowed) setTab('inbox')
+
   const go = (next: Tab) => {
     setOpen(null)
     setTab(next)
@@ -41,11 +44,11 @@ export default function App() {
 
   const list =
     !me || !unit ? null : tab === 'inbox' ? (
-      <Inbox state={s} me={me} onOpen={setOpen} />
+      <Inbox state={s} me={me} onOpen={setOpen} openId={open} />
     ) : tab === 'overview' ? (
-      <Overview state={s} onOpen={setOpen} />
+      <Overview state={s} onOpen={setOpen} openId={open} />
     ) : null
-  const detail = me && open ? <Detail state={s} me={me} messageId={open} onBack={() => setOpen(null)} /> : null
+  const detail = me && open ? <Detail state={s} me={me} roundId={open} onBack={() => setOpen(null)} /> : null
 
   const tree = <OrgTree state={s} current={me?.id ?? ''} onPick={() => setOpen(null)} />
 
@@ -62,7 +65,10 @@ export default function App() {
         <ViewAs org={s.org} value={me?.id ?? ''} onChange={() => setOpen(null)} />
       </header>
       <nav className="tabs" aria-label={t('navLabel')}>
-        {(['inbox', 'compose', 'overview', 'structure'] as Tab[]).map((k) => (
+        {(['inbox', 'compose', 'overview', 'structure'] as Tab[])
+          // Neue Runde, Alle Runden und Aufbau nur für Sekretariat und GL-Leitung: andere sehen nichts über ihrer Stufe (D-011)
+          .filter((k) => k === 'inbox' || (me && isOrganizer(s.org, me)))
+          .map((k) => (
           <button key={k} className={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>
             {t(`tab_${k}`)}
           </button>

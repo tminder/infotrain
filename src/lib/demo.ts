@@ -1,5 +1,5 @@
 // Demo-Firma (D-006): Damit eine Person allein alle Rollen durchspielen kann, ist eine Beispielfirma vorgefüllt.
-import { createMessage, passOn } from './flow'
+import { addDays, addPoint, passOn, startCollect, startDistribute, today } from './flow'
 import type { Org, State } from './model'
 
 export function demoOrg(): Org {
@@ -7,8 +7,8 @@ export function demoOrg(): Org {
     name: 'Muster AG',
     levels: [
       { id: 'l-gl', name: 'Geschäftsleitung' },
-      { id: 'l-abt', name: 'Abteilung' },
-      { id: 'l-team', name: 'Team' },
+      { id: 'l-abt', name: 'Abteilung', prepDays: 2 },
+      { id: 'l-team', name: 'Team', prepDays: 3 },
     ],
     units: [
       { id: 'u-gl', name: 'Geschäftsleitung', levelId: 'l-gl', parentId: null },
@@ -22,6 +22,7 @@ export function demoOrg(): Org {
     people: [
       { id: 'p-claudia', name: 'Claudia Keller', unitId: 'u-gl', lead: true },
       { id: 'p-marco', name: 'Marco Rossi', unitId: 'u-gl', lead: false },
+      { id: 'p-eva', name: 'Eva Roth', unitId: 'u-gl', lead: false, secretary: true },
       { id: 'p-sandra', name: 'Sandra Meier', unitId: 'u-vk', lead: true },
       { id: 'p-peter', name: 'Peter Huber', unitId: 'u-pr', lead: true },
       { id: 'p-lea', name: 'Lea Brunner', unitId: 'u-vk-in', lead: true },
@@ -38,23 +39,33 @@ export function demoOrg(): Org {
   }
 }
 
-/** Demo-Firma mit je einer Beispielmeldung in jeder Richtung, die gerade unterwegs ist */
+/** Datum als „16.12.2026“ für Titel */
+export function shortDate(date: string): string {
+  const [y, m, d] = date.split('-')
+  return `${Number(d)}.${Number(m)}.${y}`
+}
+
+/**
+ * Demo-Firma mit einer Sammelrunde für die nächste GL-Sitzung (Montage und Innendienst sammeln noch, Logistik hat schon
+ * weitergegeben) und einer Verteilrunde aus der letzten GL-Sitzung (wartet bei den Abteilungen). Daten relativ zu heute.
+ */
 export function demoState(): State {
-  let s: State = { org: demoOrg(), messages: [] }
-  s = createMessage(s, 'p-claudia', 'down', 'Ergebnisse 3. Quartal', [
+  let s: State = { org: demoOrg(), rounds: [] }
+  const next = addDays(today(), 7)
+  const last = addDays(today(), -2)
+  s = startDistribute(s, 'p-eva', `Nach GL-Sitzung ${shortDate(last)}`, last, [
     'Umsatz 4 % über Vorjahr',
     'Vertraulich: Gespräche über Übernahme der Firma Beispiel GmbH laufen',
     'Neue Kantine öffnet am 1. Februar',
   ])
-  s = createMessage(s, 'p-claudia', 'request', 'Engpässe im Januar?', ['Wo erwartet ihr im Januar Engpässe bei Personal oder Material?'])
-  s = createMessage(s, 'p-elena', 'up', 'Rückmeldung aus der Montage', [
-    'Neue Schrauber laufen gut',
-    'Kaffeemaschine im Pausenraum defekt',
-    'Lieferant X liefert seit drei Wochen zu spät',
-  ])
-  // Montage-Leitung hat die Meldung schon gekürzt an die Abteilung weitergegeben
-  const up = s.messages.find((m) => m.title === 'Rückmeldung aus der Montage')!
-  const keep = up.hops[0].points.filter((p) => !p.text.startsWith('Kaffee')).map((p) => p.id)
-  s = passOn(s, up.id, 'u-pr-mo', keep)
+  s = startCollect(s, 'p-eva', `Vor GL-Sitzung ${shortDate(next)}`, next)
+  const id = s.rounds[0].id
+  s = addPoint(s, id, 'p-elena', 'Neue Schrauber laufen gut')
+  s = addPoint(s, id, 'p-elena', 'Kaffeemaschine im Pausenraum defekt')
+  s = addPoint(s, id, 'p-tim', 'Lieferant X liefert seit drei Wochen zu spät')
+  s = addPoint(s, id, 'p-ben', 'Lager ist im Januar voll, Zusatzfläche nötig')
+  s = addPoint(s, id, 'p-nico', 'Kunde Y wünscht einen Rahmenvertrag')
+  const lo = s.rounds[0].stations.find((x) => x.unitId === 'u-pr-lo')!
+  s = passOn(s, id, 'u-pr-lo', lo.points.map((p) => p.id))
   return s
 }

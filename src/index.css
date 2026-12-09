@@ -390,9 +390,6 @@ main section {
 .levels li {
   display: list-item;
 }
-.levels input {
-  width: calc(100% - 40px);
-}
 .unit {
   border-left: 2px solid var(--line);
   padding-left: 12px;
@@ -576,4 +573,57 @@ main.split {
 }
 .app.wide .detail-pane .back {
   display: none;
+}
+
+/* Runden (D-012) */
+.k-up {
+  color: var(--up);
+  background: var(--up-soft);
+}
+.card.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.late {
+  color: var(--req);
+  font-weight: 600;
+}
+.deadlines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: flex-end;
+  padding: 10px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+}
+.deadlines h3 {
+  flex-basis: 100%;
+}
+.field.inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.field.inline > span {
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+input[type='date'],
+input.days {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+input.days {
+  width: 72px;
+  margin-left: 8px;
+}
+.levels input:not(.days) {
+  width: calc(100% - 130px);
+}
+.s-open {
+  background: var(--req-soft);
+  color: var(--req);
 }

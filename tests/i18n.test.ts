@@ -25,6 +25,6 @@ describe('Oberflächentexte', () => {
 
   it('Plural und Platzhalter', () => {
     expect(formatMessage(de.points, { n: 1 }, 'de')).toBe('1 Punkt')
-    expect(formatMessage(de.sendAnswers, { n: 3, unit: 'GL' }, 'de')).toBe('3 Antworten an GL senden')
+    expect(formatMessage(de.orgTreeOpen, { n: 3 }, 'de')).toBe('3 offene Aufgaben')
   })
 })

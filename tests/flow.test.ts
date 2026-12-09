@@ -1,109 +1,112 @@
 import { describe, expect, it } from 'vitest'
-import { answer, createMessage, hold, inbox, passOn, sendAnswers } from '../src/lib/flow'
+import { addDays, addPoint, defaultDeadlines, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { personById, type State } from '../src/lib/model'
 
-const fresh = (): State => ({ org: demoOrg(), messages: [] })
+const fresh = (): State => ({ org: demoOrg(), rounds: [] })
 const p = (s: State, id: string) => personById(s.org, id)!
-const actions = (s: State, id: string) => inbox(s, p(s, id)).map((e) => `${e.action}:${e.message.title}`)
+const actions = (s: State, id: string) => inbox(s, p(s, id)).map((e) => `${e.action}:${e.round.title}`)
+const st = (s: State, unit: string) => stationOf(s.rounds[0], unit)!
+const ids = (s: State, unit: string, skip: string[] = []) => st(s, unit).points.filter((x) => !skip.includes(x.text)).map((x) => x.id)
 
-describe('Info nach oben', () => {
-  it('Mitglied → Teamleitung → Abteilung → GL, jede Stufe lässt Unwichtiges weg', () => {
-    let s = createMessage(fresh(), 'p-elena', 'up', 'Montage', ['A', 'B', 'C'])
-    const m = () => s.messages[0]
-    expect(actions(s, 'p-luca')).toEqual(['decide:Montage'])
-    expect(actions(s, 'p-peter')).toEqual([])
-    s = passOn(s, m().id, 'u-pr-mo', m().hops[0].points.filter((x) => x.text !== 'B').map((x) => x.id))
-    expect(m().hops.find((h) => h.unitId === 'u-pr')!.points.map((x) => x.text)).toEqual(['A', 'C'])
+describe('Sammelrunde (nach oben, vor der GL-Sitzung)', () => {
+  it('Sekretariat startet, Teams sammeln, jede Stufe lässt Unwichtiges weg, oben kommt der Input mit Herkunft an', () => {
+    let s = startCollect(fresh(), 'p-eva', 'Vor GL', '2027-01-15')
+    const r = () => s.rounds[0]
+    expect(r().stations).toHaveLength(7)
+    expect(actions(s, 'p-elena')).toEqual(['contribute:Vor GL'])
+    expect(actions(s, 'p-luca')).toEqual(['decide:Vor GL'])
+    expect(actions(s, 'p-claudia')).toEqual(['read:Vor GL'])
+    s = addPoint(s, r().id, 'p-elena', 'A')
+    s = addPoint(s, r().id, 'p-tim', 'B')
+    s = addPoint(s, r().id, 'p-luca', 'C')
+    expect(missing(s, r(), 'u-pr')).toEqual(['u-pr-mo', 'u-pr-lo'])
+    s = passOn(s, r().id, 'u-pr-mo', ids(s, 'u-pr-mo', ['B']))
+    expect(st(s, 'u-pr-mo').state).toBe('passed')
     // Eigene Fassung des Teams bleibt vollständig
-    expect(m().hops[0].points).toHaveLength(3)
-    const abt = m().hops.find((h) => h.unitId === 'u-pr')!
-    s = passOn(s, m().id, 'u-pr', [abt.points[0].id])
-    expect(m().hops.find((h) => h.unitId === 'u-gl')!.points.map((x) => x.text)).toEqual(['A'])
-    expect(actions(s, 'p-claudia')).toEqual(['decide:Montage'])
-    // Andere Teammitglieder sehen Meldungen nach oben nicht
-    expect(actions(s, 'p-tim')).toEqual([])
+    expect(st(s, 'u-pr-mo').points).toHaveLength(3)
+    expect(st(s, 'u-pr').points.map((x) => `${x.from}: ${x.text}`)).toEqual(['Montage · Elena Fischer: A', 'Montage · Luca Baumann: C'])
+    // Nach dem Weitergeben keine Beiträge mehr
+    expect(addPoint(s, r().id, 'p-tim', 'D')).toBe(s)
+    s = hold(s, r().id, 'u-pr-lo')
+    s = addPoint(s, r().id, 'p-peter', 'E')
+    s = passOn(s, r().id, 'u-pr', ids(s, 'u-pr', ['C']))
+    expect(st(s, 'u-gl').points.map((x) => x.from)).toEqual(['Produktion · Montage · Elena Fischer', 'Produktion · Peter Huber'])
+    // Oberste Einheit gibt nicht weiter
+    expect(passOn(s, r().id, 'u-gl', ids(s, 'u-gl'))).toBe(s)
+    expect(hold(s, r().id, 'u-gl')).toBe(s)
   })
 
-  it('Leitung kann eine Meldung anhalten', () => {
-    let s = createMessage(fresh(), 'p-elena', 'up', 'X', ['A'])
-    s = hold(s, s.messages[0].id, 'u-pr-mo')
-    expect(s.messages[0].hops).toHaveLength(1)
-    expect(s.messages[0].hops[0].state).toBe('held')
-    expect(actions(s, 'p-luca')).toEqual(['read:X'])
+  it('Weitergeben ohne Punkt geht nicht, und nicht mehr, wenn die übergeordnete Einheit schon weitergegeben hat', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
+    const id = s.rounds[0].id
+    expect(passOn(s, id, 'u-pr-mo', [])).toBe(s)
+    s = addPoint(s, id, 'p-peter', 'P')
+    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
+    s = addPoint(s, id, 'p-elena', 'zu spät')
+    expect(passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))).toBe(s)
   })
 
-  it('Leitung schreibt direkt an die nächste Stufe', () => {
-    const s = createMessage(fresh(), 'p-luca', 'up', 'X', ['A'])
-    expect(s.messages[0].hops.map((h) => `${h.unitId}:${h.state}`)).toEqual(['u-pr-mo:passed', 'u-pr:new'])
+  it('Fristen pro Stufe aus den Standardfristen, Sekretariat kann sie anpassen', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
+    expect(s.rounds[0].deadlines).toEqual({ 'l-abt': '2027-01-13', 'l-team': '2027-01-12' })
+    expect(inbox(s, p(s, 'p-elena'))[0].deadline).toBe('2027-01-12')
+    s = setDeadline(s, s.rounds[0].id, 'p-eva', 'l-team', '2027-01-08')
+    expect(s.rounds[0].deadlines['l-team']).toBe('2027-01-08')
+    // Nicht nach der Sitzung, nicht durch andere
+    expect(setDeadline(s, s.rounds[0].id, 'p-eva', 'l-team', '2027-01-20')).toBe(s)
+    expect(setDeadline(s, s.rounds[0].id, 'p-sandra', 'l-team', '2027-01-09')).toBe(s)
   })
 
-  it('Weitergeben ohne einen einzigen Punkt geht nicht', () => {
-    const s = createMessage(fresh(), 'p-elena', 'up', 'X', ['A'])
-    expect(passOn(s, s.messages[0].id, 'u-pr-mo', [])).toBe(s)
+  it('Ohne eingestellte Frist: je tiefer, desto früher', () => {
+    const org = demoOrg()
+    org.levels = org.levels.map((l) => ({ id: l.id, name: l.name }))
+    expect(defaultDeadlines(org, '2027-01-15')).toEqual({ 'l-abt': addDays('2027-01-15', -2), 'l-team': addDays('2027-01-15', -3) })
+  })
+
+  it('Nur Sekretariat oder GL-Leitung startet Runden', () => {
+    const s = fresh()
+    expect(startCollect(s, 'p-sandra', 'X', '2027-01-15')).toBe(s)
+    expect(startCollect(s, 'p-marco', 'X', '2027-01-15')).toBe(s)
+    expect(startCollect(s, 'p-claudia', 'X', '2027-01-15').rounds).toHaveLength(1)
+    expect(startCollect(s, 'p-eva', 'X', 'morgen')).toBe(s)
   })
 })
 
-describe('Info nach unten', () => {
+describe('Verteilrunde (nach unten, nach der GL-Sitzung)', () => {
   it('GL → alle Abteilungen → Teams → Mitglieder, Vertrauliches fällt weg', () => {
-    let s = createMessage(fresh(), 'p-claudia', 'down', 'Q3', ['Umsatz', 'Geheim'])
-    const m = () => s.messages[0]
-    expect(m().hops.map((h) => h.unitId)).toEqual(['u-gl', 'u-vk', 'u-pr'])
-    expect(actions(s, 'p-marco')).toEqual(['read:Q3'])
-    const keep = [m().hops[0].points[0].id]
-    s = passOn(s, m().id, 'u-vk', keep)
-    expect(m().hops.filter((h) => h.fromUnitId === 'u-vk').map((h) => h.unitId)).toEqual(['u-vk-in', 'u-vk-out'])
+    let s = startDistribute(fresh(), 'p-eva', 'Nach GL', '2027-01-15', ['Umsatz', 'Geheim'])
+    const r = () => s.rounds[0]
+    expect(r().stations.map((x) => `${x.unitId}:${x.state}`)).toEqual(['u-gl:passed', 'u-vk:open', 'u-pr:open'])
+    expect(actions(s, 'p-marco')).toEqual(['read:Nach GL'])
+    expect(actions(s, 'p-sandra')).toEqual(['decide:Nach GL'])
+    s = passOn(s, r().id, 'u-vk', ids(s, 'u-vk', ['Geheim']))
     expect(actions(s, 'p-nico')).toEqual([])
-    const team = m().hops.find((h) => h.unitId === 'u-vk-in')!
-    expect(team.points.map((x) => x.text)).toEqual(['Umsatz'])
-    s = passOn(s, m().id, 'u-vk-in', [team.points[0].id])
-    expect(actions(s, 'p-nico')).toEqual(['read:Q3'])
+    expect(st(s, 'u-vk-in').points.map((x) => x.text)).toEqual(['Umsatz'])
+    s = passOn(s, r().id, 'u-vk-in', ids(s, 'u-vk-in'))
+    expect(actions(s, 'p-nico')).toEqual(['read:Nach GL'])
     // Produktion hat noch nicht entschieden
     expect(actions(s, 'p-elena')).toEqual([])
+    // Keine Beiträge in einer Verteilrunde
+    expect(addPoint(s, r().id, 'p-nico', 'X')).toBe(s)
   })
 
-  it('Nur Leitungen dürfen nach unten schreiben', () => {
-    const s = fresh()
-    expect(createMessage(s, 'p-nico', 'down', 'X', ['A'])).toBe(s)
-    expect(createMessage(s, 'p-claudia', 'up', 'X', ['A'])).toBe(s)
-  })
-})
-
-describe('Anfrage', () => {
-  it('geht bis zu den Mitgliedern, Antworten kommen gebündelt zurück', () => {
-    let s = createMessage(fresh(), 'p-claudia', 'request', 'Engpässe?', ['Wo?'])
-    const m = () => s.messages[0]
-    const pts = (unit: string) => m().hops.find((h) => h.unitId === unit)!.points.map((x) => x.id)
-    s = passOn(s, m().id, 'u-pr', pts('u-pr'))
-    s = passOn(s, m().id, 'u-pr-mo', pts('u-pr-mo'))
-    expect(actions(s, 'p-elena')).toEqual(['answer:Engpässe?'])
-    s = answer(s, m().id, 'p-elena', 'Ferien Ende Januar')
-    s = answer(s, m().id, 'p-tim', 'Unwichtig')
-    expect(actions(s, 'p-luca')).toEqual(['collect:Engpässe?'])
-    const team = m().hops.find((h) => h.unitId === 'u-pr-mo')!
-    s = sendAnswers(s, m().id, 'u-pr-mo', [team.answers[0].id])
-    expect(actions(s, 'p-elena')).toEqual(['read:Engpässe?'])
-    const abt = m().hops.find((h) => h.unitId === 'u-pr')!
-    expect(abt.answers.map((a) => `${a.from}: ${a.text}`)).toEqual(['Montage · Elena Fischer: Ferien Ende Januar'])
-    s = answer(s, m().id, 'p-peter', 'Material ok')
-    s = sendAnswers(s, m().id, 'u-pr', abt.answers.map((a) => a.id).concat(m().hops.find((h) => h.unitId === 'u-pr')!.answers[1].id))
-    const gl = m().hops.find((h) => h.unitId === 'u-gl')!
-    expect(gl.answers.map((a) => a.from)).toEqual(['Produktion · Montage · Elena Fischer', 'Produktion · Peter Huber'])
-    // Oberste Stufe sendet nicht weiter
-    expect(sendAnswers(s, m().id, 'u-gl', gl.answers.map((a) => a.id))).toBe(s)
-  })
-
-  it('nach dem Senden keine weiteren Antworten', () => {
-    let s = createMessage(fresh(), 'p-lea', 'request', 'R', ['?'])
-    s = answer(s, s.messages[0].id, 'p-nico', 'a')
-    expect(s.messages[0].hops[0].answers).toHaveLength(1)
+  it('Leitung kann anhalten, dann sehen die Mitglieder nichts', () => {
+    let s = startDistribute(fresh(), 'p-eva', 'N', '2027-01-15', ['A'])
+    s = hold(s, s.rounds[0].id, 'u-pr')
+    expect(st(s, 'u-pr').state).toBe('held')
+    expect(s.rounds[0].stations).toHaveLength(3)
+    expect(actions(s, 'p-peter')).toEqual(['read:N'])
   })
 })
 
 describe('Demo-Firma', () => {
-  it('hat Meldungen in allen drei Richtungen, die gerade unterwegs sind', () => {
+  it('hat eine Sammelrunde und eine Verteilrunde unterwegs', () => {
     const s = demoState()
-    expect(s.messages.map((m) => m.kind).sort()).toEqual(['down', 'request', 'up'])
-    expect(actions(s, 'p-peter').sort()).toEqual(['decide:Engpässe im Januar?', 'decide:Ergebnisse 3. Quartal', 'decide:Rückmeldung aus der Montage'])
+    expect(s.rounds.map((r) => r.direction)).toEqual(['up', 'down'])
+    expect(actions(s, 'p-peter').map((a) => a.split(':')[0])).toEqual(['decide', 'decide'])
+    expect(actions(s, 'p-anna').map((a) => a.split(':')[0])).toEqual(['read'])
+    expect(openCount(s, p(s, 'p-sandra'))).toBe(2)
+    expect(openCount(s, p(s, 'p-eva'))).toBe(0)
   })
 })

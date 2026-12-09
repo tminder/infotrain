@@ -14,6 +14,12 @@ export function addLevel(org: Org, name: string): Org {
 }
 
 /** Stufe entfernen: nur wenn keine Einheit darauf liegt und mindestens eine Stufe bleibt */
+/** Standardfrist der Sammelrunde: so viele Tage vor der GL-Sitzung gibt die Stufe weiter (D-012) */
+export function setPrepDays(org: Org, levelId: string, days: number): Org {
+  if (!Number.isInteger(days) || days < 0 || days > 60) return org
+  return { ...org, levels: org.levels.map((l) => (l.id === levelId ? { ...l, prepDays: days } : l)) }
+}
+
 export function removeLevel(org: Org, levelId: string): Org {
   if (org.levels.length <= 1 || org.units.some((u) => u.levelId === levelId)) return org
   return { ...org, levels: org.levels.filter((l) => l.id !== levelId) }
@@ -53,9 +59,12 @@ export function addPerson(org: Org, name: string, unitId: string, lead: boolean)
   return { ...org, people: [...org.people, { id: uid('pe'), name: name.trim(), unitId, lead }] }
 }
 
-export function updatePerson(org: Org, personId: string, patch: { name?: string; lead?: boolean; unitId?: string }): Org {
+export function updatePerson(org: Org, personId: string, patch: { name?: string; lead?: boolean; secretary?: boolean; unitId?: string }): Org {
   if (patch.name !== undefined && !patch.name.trim()) return org
   if (patch.unitId !== undefined && !unitById(org, patch.unitId)) return org
+  // Sekretariat nur in der obersten Einheit (D-012)
+  const unitId = patch.unitId ?? org.people.find((p) => p.id === personId)?.unitId
+  if (patch.secretary && unitById(org, unitId ?? null)?.parentId !== null) return org
   return {
     ...org,
     people: org.people.map((p) => (p.id === personId ? { ...p, ...patch, name: patch.name?.trim() ?? p.name } : p)),

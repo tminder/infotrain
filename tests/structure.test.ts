@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { demoOrg } from '../src/lib/demo'
-import { addLevel, addPerson, addUnit, problems, removeLevel, removeUnit, renameLevel } from '../src/lib/structure'
+import { subtree } from '../src/lib/model'
+import { addLevel, addPerson, addUnit, problems, removeLevel, removeUnit, renameLevel, setPrepDays, updatePerson } from '../src/lib/structure'
 
 describe('Aufbau', () => {
   it('Stufen umbenennen, unten anfügen und leere entfernen', () => {
@@ -29,5 +30,29 @@ describe('Aufbau', () => {
     const o = demoOrg()
     expect(removeUnit(o, 'u-vk')).toBe(o)
     expect(removeUnit(o, 'u-pr-lo')).toBe(o)
+  })
+})
+
+describe('Sichtbarkeit im Baum', () => {
+  it('jede Person sieht ihre Einheit und alles darunter, nichts darüber', () => {
+    const o = demoOrg()
+    expect(subtree(o, 'u-vk').map((u) => u.id)).toEqual(['u-vk', 'u-vk-in', 'u-vk-out'])
+    expect(subtree(o, 'u-pr-mo').map((u) => u.id)).toEqual(['u-pr-mo'])
+    expect(subtree(o, 'u-gl')).toHaveLength(7)
+  })
+})
+
+describe('Sekretariat und Fristen', () => {
+  it('Sekretariat nur in der obersten Einheit', () => {
+    const o = demoOrg()
+    expect(updatePerson(o, 'p-nico', { secretary: true })).toBe(o)
+    expect(updatePerson(o, 'p-marco', { secretary: true }).people.find((p) => p.id === 'p-marco')!.secretary).toBe(true)
+  })
+
+  it('Standardfrist pro Stufe in ganzen Tagen', () => {
+    const o = demoOrg()
+    expect(setPrepDays(o, 'l-team', 5).levels[2].prepDays).toBe(5)
+    expect(setPrepDays(o, 'l-team', -1)).toBe(o)
+    expect(setPrepDays(o, 'l-team', 1.5)).toBe(o)
   })
 })

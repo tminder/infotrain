@@ -1,148 +1,195 @@
+// Eine Runde aus Sicht der gewählten Person (D-012): beitragen, auswählen, weitergeben, Fristen.
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { t } from '../i18n'
-import { answer, hold, passOn, sendAnswers, targetsOf } from '../lib/flow'
-import { personById, unitById, unitLabel, type Hop, type Message, type Person, type State } from '../lib/model'
+import { addPoint, deadlineOf, hold, missing, passOn, setDeadline, stationOf, today } from '../lib/flow'
+import { childrenOf, isBottom, isOrganizer, personById, subtree, unitById, unitLabel, type Person, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
-import { KindBadge } from './bits'
+import { DirBadge } from './bits'
+import { fmtDate, unitName } from './format'
 
-export function Detail({ state, me, messageId, onBack }: { state: State; me: Person; messageId: string; onBack: () => void }) {
-  const m = state.messages.find((x) => x.id === messageId)
-  if (!m) return null
-  const hop = m.hops.find((h) => h.unitId === me.unitId)
-  const author = personById(state.org, m.authorId)
+export function Detail({ state, me, roundId, onBack }: { state: State; me: Person; roundId: string; onBack: () => void }) {
+  const r = state.rounds.find((x) => x.id === roundId)
+  if (!r) return null
+  const st = stationOf(r, me.unitId)
+  const author = personById(state.org, r.createdBy)
   return (
     <section className="detail">
       <button className="back" onClick={onBack}>
         <ArrowLeft size={18} aria-hidden="true" />
         {t('back')}
       </button>
-      <KindBadge kind={m.kind} />
-      <h2 className="title">{m.title}</h2>
-      <p className="meta">{t('startedBy', { name: author?.name ?? '–', unit: unitLabel(state.org, m.originUnitId) })}</p>
-      {hop ? <HopView key={`${hop.unitId}-${hop.state}`} state={state} me={me} m={m} hop={hop} /> : <p className="empty">{t('notAtYourUnit')}</p>}
-      <Path state={state} m={m} />
+      <DirBadge dir={r.direction} />
+      <h2 className="title">{r.title}</h2>
+      <p className="meta">
+        {t('meetingOn', { date: fmtDate(r.date) })} · {t('startedBy', { name: author?.name ?? '–' })}
+      </p>
+      {r.direction === 'up' && isOrganizer(state.org, me) && <Deadlines state={state} me={me} r={r} />}
+      {!st ? (
+        <p className="empty">{t('notAtYourUnit')}</p>
+      ) : r.direction === 'up' ? (
+        <Collect key={`${st.unitId}-${st.state}-${st.points.length}`} state={state} me={me} r={r} st={st} />
+      ) : (
+        <Distribute key={`${st.unitId}-${st.state}`} state={state} me={me} r={r} st={st} />
+      )}
+      <Path state={state} me={me} r={r} />
     </section>
   )
 }
 
-function HopView({ state, me, m, hop }: { state: State; me: Person; m: Message; hop: Hop }) {
-  const [keep, setKeep] = useState<string[]>(hop.points.map((p) => p.id))
-  const deciding = me.lead && hop.state === 'new'
-  const targets = targetsOf(state, m, hop.unitId)
-  const targetNames = targets.map((id) => unitById(state.org, id)?.name ?? '').join(', ')
-  const toggle = (id: string) => setKeep((k) => (k.includes(id) ? k.filter((x) => x !== id) : [...k, id]))
-
+function Points({ st, deciding, keep, toggle }: { st: Station; deciding: boolean; keep: string[]; toggle: (id: string) => void }) {
+  if (!st.points.length) return <p className="empty">{t('noPointsYet')}</p>
   return (
-    <>
-      {hop.fromUnitId && <p className="meta">{t('fromUnit', { unit: unitLabel(state.org, hop.fromUnitId) })}</p>}
-      {deciding && <p className="hint">{t(m.kind === 'up' ? 'hintUp' : 'hintDown')}</p>}
-      <ul className="points">
-        {hop.points.map((p) => (
+    <ul className="points">
+      {st.points.map((p) => {
+        const body = (
+          <span>
+            {p.from && <b>{p.from}: </b>}
+            {p.text}
+          </span>
+        )
+        return (
           <li key={p.id} className={deciding && !keep.includes(p.id) ? 'dropped' : ''}>
             {deciding ? (
               <label>
                 <input type="checkbox" checked={keep.includes(p.id)} onChange={() => toggle(p.id)} />
-                <span>{p.text}</span>
+                {body}
               </label>
             ) : (
-              p.text
+              body
             )}
           </li>
-        ))}
-      </ul>
+        )
+      })}
+    </ul>
+  )
+}
+
+function useKeep(st: Station) {
+  const [keep, setKeep] = useState<string[]>(st.points.map((p) => p.id))
+  return [keep, (id: string) => setKeep((k) => (k.includes(id) ? k.filter((x) => x !== id) : [...k, id]))] as const
+}
+
+/** Sammelrunde: Punkte beitragen; Leitung wählt aus und gibt an die übergeordnete Einheit weiter */
+function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st: Station }) {
+  const [keep, toggle] = useKeep(st)
+  const [text, setText] = useState('')
+  const unit = unitById(state.org, st.unitId)
+  const parent = unit?.parentId ? unitById(state.org, unit.parentId) : undefined
+  const parentSt = parent && stationOf(r, parent.id)
+  const open = st.state === 'open'
+  const deciding = open && me.lead && !!parent && parentSt?.state === 'open'
+  const deadline = deadlineOf(state, r, st.unitId)
+  const late = missing(state, r, st.unitId)
+
+  return (
+    <>
+      {!parent && <h3>{t('inputTitle')}</h3>}
+      {deadline && open && (
+        <p className={'meta' + (deadline < today() ? ' late' : '')}>
+          {t('deadline', { date: fmtDate(deadline) })}
+          {deadline < today() && ` (${t('overdue')})`}
+        </p>
+      )}
+      {childrenOf(state.org, st.unitId).length > 0 && open && (
+        <p className="meta">{late.length ? t('missingTitle', { units: late.map((id) => unitName(state.org, id)).join(', ') }) : t('allIn')}</p>
+      )}
+      {open && parent && <p className="hint">{t(me.lead ? 'hintUp' : 'hintContribute')}</p>}
+      <Points st={st} deciding={deciding} keep={keep} toggle={toggle} />
+      {open && parent && parentSt?.state === 'open' && (
+        <form
+          className="add-inline"
+          onSubmit={(e) => {
+            e.preventDefault()
+            store.set((s) => addPoint(s, r.id, me.id, text))
+            setText('')
+          }}
+        >
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t('yourPoint')} aria-label={t('yourPoint')} />
+          <button type="submit" disabled={!text.trim()}>
+            {t('addPointBtn')}
+          </button>
+        </form>
+      )}
+      {open && parent && parentSt?.state !== 'open' && <p className="status">{t('parentClosed', { unit: parent.name })}</p>}
       {deciding && (
         <div className="actions">
-          <button className="primary" disabled={keep.length === 0} onClick={() => store.set((s) => passOn(s, m.id, hop.unitId, keep))}>
-            {targets.length ? t('passTo', { names: targetNames }) : m.kind === 'up' ? t('passTop') : t('passMembers')}
+          <button className="primary" disabled={!keep.length} onClick={() => store.set((s) => passOn(s, r.id, st.unitId, keep))}>
+            {t('passTo', { names: parent.name })}
           </button>
-          <button onClick={() => store.set((s) => hold(s, m.id, hop.unitId))}>{t('hold')}</button>
+          <button onClick={() => store.set((s) => hold(s, r.id, st.unitId))}>{t('hold')}</button>
         </div>
       )}
-      {hop.state === 'held' && <p className="status">{t('stateHeld')}</p>}
-      {m.kind === 'request' && hop.state === 'passed' && <Answers state={state} me={me} m={m} hop={hop} />}
+      {st.state === 'passed' && <p className="status">{t('statePassedUp')}</p>}
+      {st.state === 'held' && <p className="status">{t('stateHeld')}</p>}
     </>
   )
 }
 
-function Answers({ state, me, m, hop }: { state: State; me: Person; m: Message; hop: Hop }) {
-  const [text, setText] = useState('')
-  const [keep, setKeep] = useState<string[] | null>(null)
-  const chosen = keep ?? hop.answers.map((a) => a.id)
-  const collecting = me.lead && !hop.answered && hop.fromUnitId !== null
-  const parent = hop.fromUnitId && unitById(state.org, hop.fromUnitId)
-  const toggle = (id: string) => setKeep(chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id])
-
+/** Verteilrunde: Leitung lässt Vertrauliches weg und gibt nach unten weiter; Mitglieder lesen die weitergegebene Fassung */
+function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; st: Station }) {
+  const [keep, toggle] = useKeep(st)
+  const unit = unitById(state.org, st.unitId)
+  const deciding = st.state === 'open' && me.lead
+  if (!me.lead && st.state !== 'passed') return <p className="empty">{t('notAtYourUnit')}</p>
+  const targets = unit && !isBottom(state.org, unit) ? childrenOf(state.org, unit.id).map((u) => u.name) : []
   return (
-    <div className="answers">
-      <h3>{t('answersTitle')}</h3>
-      {hop.answers.length === 0 && <p className="empty">{t('noAnswers')}</p>}
-      <ul className="points">
-        {hop.answers.map((a) => (
-          <li key={a.id} className={collecting && !chosen.includes(a.id) ? 'dropped' : ''}>
-            {collecting ? (
-              <label>
-                <input type="checkbox" checked={chosen.includes(a.id)} onChange={() => toggle(a.id)} />
-                <span>
-                  <b>{a.from}:</b> {a.text}
-                </span>
-              </label>
-            ) : (
-              <>
-                <b>{a.from}:</b> {a.text}
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
-      {!hop.answered && (
-        <form
-          className="answer-form"
-          onSubmit={(e) => {
-            e.preventDefault()
-            store.set((s) => answer(s, m.id, me.id, text))
-            setText('')
-          }}
-        >
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t('yourAnswer')} aria-label={t('yourAnswer')} />
-          <button type="submit" disabled={!text.trim()}>
-            {t('addAnswer')}
-          </button>
-        </form>
-      )}
-      {collecting && parent && (
+    <>
+      {deciding && <p className="hint">{t('hintDown')}</p>}
+      <Points st={st} deciding={deciding} keep={keep} toggle={toggle} />
+      {deciding && (
         <div className="actions">
-          <button className="primary" disabled={chosen.length === 0} onClick={() => store.set((s) => sendAnswers(s, m.id, hop.unitId, chosen))}>
-            {t('sendAnswers', { unit: parent.name, n: chosen.length })}
+          <button className="primary" disabled={!keep.length} onClick={() => store.set((s) => passOn(s, r.id, st.unitId, keep))}>
+            {targets.length ? t('passTo', { names: targets.join(', ') }) : t('passMembers')}
           </button>
+          <button onClick={() => store.set((s) => hold(s, r.id, st.unitId))}>{t('hold')}</button>
         </div>
       )}
-      {hop.answered && <p className="status">{t('answersSent')}</p>}
+      {st.state === 'held' && <p className="status">{t('stateHeld')}</p>}
+    </>
+  )
+}
+
+/** Sekretariat: Fristen dieser Sammelrunde pro Stufe anpassen (D-012) */
+function Deadlines({ state, me, r }: { state: State; me: Person; r: Round }) {
+  return (
+    <div className="deadlines">
+      <h3>{t('deadlinesTitle')}</h3>
+      {state.org.levels
+        .filter((l) => l.id in r.deadlines)
+        .map((l) => (
+          <label key={l.id} className="field inline">
+            <span>{t('deadlineFor', { level: l.name })}</span>
+            <input
+              type="date"
+              value={r.deadlines[l.id]}
+              max={r.date}
+              onChange={(e) => store.set((s) => setDeadline(s, r.id, me.id, l.id, e.target.value))}
+            />
+          </label>
+        ))}
     </div>
   )
 }
 
-/** Weg der Meldung durch alle Stufen (D-006): zum Testen und Nachvollziehen sichtbar */
-function Path({ state, m }: { state: State; m: Message }) {
-  const children = (from: string | null) => m.hops.filter((h) => h.fromUnitId === from)
-  const render = (h: Hop) => (
-    <li key={h.unitId}>
-      <span className={`state s-${h.state}`}>{t(`state_${h.state}`)}</span> {unitLabel(state.org, h.unitId)} ·{' '}
-      {t('points', { n: h.points.length })}
-      {m.kind === 'request' && (
-        <>
-          {' '}
-          · {t('answers', { n: h.answers.length })}
-          {h.answered && ` · ${t('answersSentShort')}`}
-        </>
-      )}
-      {children(h.unitId).length > 0 && <ul>{children(h.unitId).map(render)}</ul>}
-    </li>
-  )
+/** Stand der Runde in der eigenen Einheit und darunter (nichts darüber, D-011) */
+function Path({ state, me, r }: { state: State; me: Person; r: Round }) {
+  const units = subtree(state.org, me.unitId).filter((u) => stationOf(r, u.id))
+  if (units.length < 2) return null
+  const render = (unitId: string) => {
+    const st = stationOf(r, unitId)!
+    const kids = childrenOf(state.org, unitId).filter((u) => stationOf(r, u.id))
+    return (
+      <li key={unitId}>
+        <span className={`state s-${st.state}`}>{t(`state_${st.state}`)}</span> {unitLabel(state.org, unitId)} · {t('points', { n: st.points.length })}
+        {kids.length > 0 && <ul>{kids.map((k) => render(k.id))}</ul>}
+      </li>
+    )
+  }
   return (
     <div className="path">
       <h3>{t('pathTitle')}</h3>
-      <ul>{children(null).map(render)}</ul>
+      <ul>{render(me.unitId)}</ul>
     </div>
   )
 }

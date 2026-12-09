@@ -3,7 +3,8 @@ import { useSyncExternalStore } from 'react'
 import { demoState } from './demo'
 import type { State } from './model'
 
-const KEY = 'it:state1'
+// it:state2 seit den Runden (D-012); ältere Demo-Daten werden nicht übernommen (S-004)
+const KEY = 'it:state2'
 const VIEW_KEY = 'it:viewAs'
 
 function load(): State {

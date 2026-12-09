@@ -1,12 +1,15 @@
 // Hierarchie der Firma als Baum (D-011): zeigt Einheiten, Leitungen und Mitglieder auf einen Blick.
+// Jede Person sieht nur ihre eigene Einheit und alles darunter, nichts darüber (D-011).
 // Ein Klick auf eine Person wechselt „Ansehen als“ (D-006); die Zahl zeigt, wie viel bei ihr zu tun ist.
-import { inbox } from '../lib/flow'
-import { childrenOf, membersOf, type Org, type State, type Unit } from '../lib/model'
+import { openCount } from '../lib/flow'
+import { childrenOf, membersOf, personById, unitById, type Org, type State, type Unit } from '../lib/model'
 import { store } from '../lib/store'
 import { t } from '../i18n'
+import { personName } from './format'
 
 export function OrgTree({ state, current, onPick }: { state: State; current: string; onPick: () => void }) {
-  const top = state.org.units.find((u) => u.parentId === null)
+  const me = personById(state.org, current)
+  const top = me ? unitById(state.org, me.unitId) : undefined
   return (
     <section className="orgtree" aria-label={t('orgTreeTitle')}>
       <h2>{t('orgTreeTitle')}</h2>
@@ -35,7 +38,7 @@ function Node({ state, unit, current, onPick }: { state: State; unit: Unit; curr
       </div>
       <ul role="group">
         {people.map((p) => {
-          const open = inbox(state, p).filter((e) => e.action !== 'read').length
+          const open = openCount(state, p)
           return (
             <li key={p.id} role="none">
               <button
@@ -47,7 +50,7 @@ function Node({ state, unit, current, onPick }: { state: State; unit: Unit; curr
                   onPick()
                 }}
               >
-                <span>{p.lead ? t('personLead', { name: p.name }) : p.name}</span>
+                <span>{personName(p)}</span>
                 {open > 0 && (
                   <span className="tree-count" aria-label={t('orgTreeOpen', { n: open })}>
                     {open}

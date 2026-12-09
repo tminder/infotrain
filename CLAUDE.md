@@ -35,7 +35,7 @@ Regeln (Details in `docs/README.md`):
 - React 19, Vite, TypeScript, PWA (`vite-plugin-pwa`), später Supabase. Deployment auf GitHub Pages (tminder.github.io/infotrain/) per Push auf `main` (D-001).
 - `npm run build`, `npm run lint`, `npm test` und `npm run e2e` müssen fehlerfrei durchlaufen, bevor du pushst (D-010).
 - Ablauf- und Aufbau-Logik als reine Funktionen in `src/lib/flow.ts` und `src/lib/structure.ts` (D-004), mit Tests in `tests/`. Neue Abläufe brauchen Tests im selben Commit.
-- Demo-Firma in `src/lib/demo.ts` (D-006): Ändert sich der Ablauf, die Beispielmeldungen so anpassen, dass jede Art beim Start unterwegs ist.
+- Demo-Firma in `src/lib/demo.ts` (D-006): Ändert sich der Ablauf, die Beispielrunden so anpassen, dass Sammel- und Verteilrunde beim Start unterwegs sind.
 - Oberflächentexte: `src/locales/<sprache>.json` im ICU-Format (D-008), alle Sprachen mit denselben Schlüsseln.
 - Datenbank-Änderungen immer in `supabase/schema.sql` nachziehen. Das Skript muss mehrfach ausführbar bleiben (`if not exists`, `drop policy if exists`). Bei jeder Änderung `SCHEMA_VERSION` am Ende des Skripts erhöhen (Kommentar und Funktion `schema_version()`, D-007) und den Inhaber bitten, das Skript auszuführen.
 - Datenschutz: Kommt ein externer Dienst dazu, ihn in der Content-Security-Policy (`vite.config.ts`, D-002) eintragen. Sobald es einen Datenschutztext gibt (F-004), diesen im selben Commit anpassen.

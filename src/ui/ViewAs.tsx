@@ -2,6 +2,7 @@
 import { t } from '../i18n'
 import { levelIndex, type Org } from '../lib/model'
 import { store } from '../lib/store'
+import { personName } from './format'
 
 export function ViewAs({ org, value, onChange }: { org: Org; value: string; onChange: () => void }) {
   // Einheiten von oben nach unten, innerhalb der Stufe in der Reihenfolge des Aufbaus
@@ -24,7 +25,7 @@ export function ViewAs({ org, value, onChange }: { org: Org; value: string; onCh
             <optgroup key={u.id} label={`${u.name} · ${level}`}>
               {people.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.lead ? t('personLead', { name: p.name }) : p.name}
+                  {personName(p)}
                 </option>
               ))}
             </optgroup>
