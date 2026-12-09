@@ -29,6 +29,8 @@ jobs:
       # Tests der Abläufe und des Aufbaus – schlagen sie fehl, wird nicht veröffentlicht
       - run: npm test
       # Oberflächen-Tests der Hauptabläufe im Browser (D-010) – ebenfalls Pflicht vor dem Veröffentlichen
+      # Paketliste zuerst auffrischen: sonst findet apt die Schriften für Chromium manchmal nicht
+      - run: sudo apt-get update
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
       - uses: actions/upload-artifact@v4
