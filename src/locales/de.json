@@ -79,5 +79,11 @@
   "demoTitle": "Demo",
   "demoResetHint": "Stellt die Beispielfirma mit ihren Beispielmeldungen wieder her.",
   "demoReset": "Demo zurücksetzen",
-  "demoResetConfirm": "Alle Änderungen gehen verloren. Demo zurücksetzen?"
+  "demoResetConfirm": "Alle Änderungen gehen verloren. Demo zurücksetzen?",
+  "orgTreeTitle": "Hierarchie",
+  "orgTreeHint": "Klick auf eine Person zeigt die App aus ihrer Sicht. Die Zahl zeigt, was bei ihr offen ist.",
+  "orgTreeViewAs": "Ansehen als {name}",
+  "orgTreeOpen": "{n, plural, one {# offene Meldung} other {# offene Meldungen}}",
+  "showOrgTree": "Hierarchie anzeigen",
+  "pickMessage": "Meldung links auswählen, um sie hier zu öffnen."
 }

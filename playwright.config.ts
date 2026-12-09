@@ -11,11 +11,15 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:4180',
     locale: 'de-DE',
-    viewport: { width: 390, height: 760 },
     // Ohne Animationen: Tests müssen nicht auf Animationen warten
     contextOptions: { reducedMotion: 'reduce' },
     launchOptions: process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {},
   },
+  // Desktop zuerst (D-011): alle Abläufe am Bildschirm, zusätzlich im Handy-Format
+  projects: [
+    { name: 'desktop', use: { viewport: { width: 1440, height: 900 } } },
+    { name: 'handy', use: { viewport: { width: 390, height: 760 }, hasTouch: true } },
+  ],
   webServer: {
     command: 'npm run build:e2e && npx vite preview --outDir dist-e2e --port 4180 --strictPort',
     url: 'http://localhost:4180',

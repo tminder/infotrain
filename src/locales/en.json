@@ -79,5 +79,11 @@
   "demoTitle": "Demo",
   "demoResetHint": "Restores the sample company and its sample messages.",
   "demoReset": "Reset demo",
-  "demoResetConfirm": "All changes will be lost. Reset demo?"
+  "demoResetConfirm": "All changes will be lost. Reset demo?",
+  "orgTreeTitle": "Hierarchy",
+  "orgTreeHint": "Click a person to see the app from their view. The number shows what is open for them.",
+  "orgTreeViewAs": "View as {name}",
+  "orgTreeOpen": "{n, plural, one {# open message} other {# open messages}}",
+  "showOrgTree": "Show hierarchy",
+  "pickMessage": "Select a message on the left to open it here."
 }

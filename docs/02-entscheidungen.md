@@ -10,6 +10,7 @@ Stand: 2026-12-09 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-004 · Datenmodell: Stufe, Einheit, Person, Meldung mit Stationen
 - D-005 · Drei Arten von Meldungen, gekürzt wird durch Weglassen von Punkten
 - D-006 · Testen mit Demo-Firma und „Ansehen als“
+- D-012 · Weitergabe an Sitzungen der GL gekoppelt
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -19,6 +20,7 @@ Stand: 2026-12-09 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-008 · Oberfläche auf Deutsch und Englisch
 - D-009 · Nicht in Suchmaschinen, solange im Aufbau
 - D-010 · Automatische Tests vor jedem Veröffentlichen
+- D-011 · Am Computer zuerst, Hierarchie als Baum
 
 ## Produkt
 
@@ -43,19 +45,30 @@ Stand: 2026-12-09 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
   - Punkte und Antworten werden nur weggelassen, nicht umformuliert. Mindestens ein Punkt muss weitergehen, sonst „Nicht weitergeben“.
   - Nur Leitungen schreiben nach unten und stellen Anfragen.
 - **Begründung:** Weglassen ist schnell, nachvollziehbar und verfälscht nichts. Einzelne Punkte statt Fliesstext machen das Weglassen erst möglich.
-- **Folgen:** Ob Leitungen Punkte zusammenfassen oder ergänzen dürfen, ist offen (F-003). Was passiert, wenn eine Leitung nicht reagiert, ebenfalls (F-006).
+- **Folgen:** Ob Leitungen Punkte zusammenfassen oder ergänzen dürfen, ist offen (F-003). Was passiert, wenn eine Leitung nicht reagiert, ebenfalls (F-006). Das Weglassen bleibt mit D-012 gleich; die drei Arten werden dort zu Vorbereitung und Nachbereitung einer Sitzung, Anfragen als eigene Art fallen weg. Der Code hat noch die drei Arten (S-008).
 
 ### D-006 · Testen mit Demo-Firma und „Ansehen als“
 
-- **Entscheidung:** Die App startet mit der Beispielfirma „Muster AG“ (3 Stufen, 7 Einheiten, 14 Personen) und je einer Beispielmeldung in jeder Richtung, die gerade unterwegs ist. Oben wählt man unter „Ansehen als“ jede Person und sieht die App aus ihrer Sicht, ohne Anmeldung. „Alle Meldungen“ zeigt, wo jede Meldung gerade wartet, und öffnet sie aus Sicht der wartenden Person. Jede Meldung zeigt ihren Weg durch die Stufen. Unter „Aufbau“ lässt sich die Demo zurücksetzen.
+- **Entscheidung:** Die App startet mit der Beispielfirma „Muster AG“ (3 Stufen, 7 Einheiten, 14 Personen) und je einer Beispielmeldung in jeder Richtung, die gerade unterwegs ist. Oben wählt man unter „Ansehen als“ jede Person und sieht die App aus ihrer Sicht, ohne Anmeldung. „Alle Meldungen“ zeigt, wo jede Meldung gerade wartet, und öffnet sie aus Sicht der wartenden Person. Jede Meldung zeigt ihren Weg durch die Stufen. Links zeigt die Hierarchie als Baum alle Einheiten und Personen mit der Zahl ihrer offenen Meldungen; ein Klick wechselt „Ansehen als“ (D-011). Unter „Aufbau“ lässt sich die Demo zurücksetzen.
 - **Begründung:** Die App ist für viele Personen auf mehreren Stufen gedacht; ohne Rollenwechsel bräuchte jeder Test mehrere Konten und Geräte. Annahme von Claude, weil der Inhaber die Frage offen liess (Alternativen: mehrere Test-Logins oder beides). Lässt sich jederzeit ändern.
 - **Folgen:** Mit echter Anmeldung (F-001) bleibt „Ansehen als“ nur im Demo-Modus erhalten. Für einen Pilot mit Kollegen braucht es zusätzlich echte Logins.
+
+### D-012 · Weitergabe an Sitzungen der GL gekoppelt
+
+- **Entscheidung:** Informationen werden nicht einzeln weitergegeben, sondern gehören zu einem Anlass, im MVP zu einer Sitzung der Geschäftsleitung (Datum, oft wiederkehrend).
+  - **Vorbereitung (nach oben):** Das Sekretariat der GL löst für eine Sitzung die Anforderung aus. Sie geht Stufe für Stufe bis zu den Teams. Die Teams liefern Punkte; jede Leitung sieht pro Sitzung eine gebündelte Liste aus ihren Einheiten, lässt Unwichtiges weg und gibt eine Stufe höher. Bei der GL kommt der Input mit Herkunft an.
+  - **Nachbereitung (nach unten):** Nach der Sitzung gehen die Informationen Stufe für Stufe nach unten, jede Stufe lässt Vertrauliches weg (wie D-005).
+  - Jede Stufe hat eine Frist, die sich aus dem Sitzungsdatum ergibt (F-012).
+  - Anfragen als eigene Art gibt es nicht mehr; Fragen der GL gehen über die Vorbereitung einer Sitzung.
+  - Nicht im MVP: einzelne Meldungen ohne Anlass (etwa für Dringendes, später gewünscht) und eigene Sitzungen von Abteilungen und Teams, die sich zur Kette bis zur GL verbinden (vielleicht später).
+- **Begründung:** Vorgabe des Inhabers: In Firmen fliessen Informationen vor allem rund um die GL-Sitzungen, nicht einzeln. Ein festes Datum gibt allen Stufen einen Takt und eine Frist.
+- **Folgen:** Datenmodell (D-004), Abläufe in `flow.ts`, Oberfläche, Demo-Firma und Tests müssen umgebaut werden (S-008). Es braucht eine Rolle „Sekretariat der GL“ (F-013). Fristen machen F-006 kleiner und geben Benachrichtigungen (F-005) einen Anlass.
 
 ## Technik und Betrieb
 
 ### D-001 · Web-App (PWA) auf GitHub Pages, gleiches Setup wie Cart on the Road
 
-- **Entscheidung:** React 19, Vite, TypeScript, PWA (`vite-plugin-pwa`), später Supabase. Veröffentlicht auf GitHub Pages unter tminder.github.io/infotrain/ per Push auf `main`. Lint mit oxlint, Tests mit vitest und Playwright. Planung in `docs/01–05` wie bei Cart on the Road.
+- **Entscheidung:** React 19, Vite, TypeScript, PWA (`vite-plugin-pwa`, vor allem für automatische Updates, D-002; nicht als Handy-App gedacht, D-011), später Supabase. Veröffentlicht auf GitHub Pages unter tminder.github.io/infotrain/ per Push auf `main`. Lint mit oxlint, Tests mit vitest und Playwright. Planung in `docs/01–05` wie bei Cart on the Road.
 - **Begründung:** Bewährtes Setup des Inhabers, ohne Kosten, ohne Installation für Testpersonen.
 - **Folgen:** GitHub Pages erlaubt keine kommerziellen Dienste; für den SaaS-Betrieb braucht es ein anderes Hosting (F-002). Eigene Domain offen (F-009).
 
@@ -88,3 +101,9 @@ Stand: 2026-12-09 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** Der Workflow auf GitHub prüft vor jedem Veröffentlichen Lint, Unit-Tests (`tests/`: Abläufe, Aufbau, Texte, Schema mit PGlite) und Oberflächen-Tests (`e2e/`: die drei Abläufe im Browser). Schlägt etwas fehl, wird nicht veröffentlicht.
 - **Begründung:** Fehler im Ablauf würden Vertrauliches an die falsche Stufe geben (Z-2).
 - **Folgen:** Neue Abläufe brauchen Tests im selben Commit.
+
+### D-011 · Am Computer zuerst, Hierarchie als Baum
+
+- **Entscheidung:** Infotrain ist eine Business-Anwendung und wird zuerst für den Computer gebaut. Ab 1000 px Breite: Kopf mit „Ansehen als“, links die Hierarchie als Baum, rechts die Bereiche; im Eingang und bei „Alle Meldungen“ stehen Liste und geöffnete Meldung nebeneinander. Schmaler bleibt die einspaltige Ansicht, der Baum ist dort aufklappbar. Die Oberflächen-Tests laufen am Bildschirm (1440×900) und zusätzlich im Handy-Format (390×760).
+- **Begründung:** Vorgabe des Inhabers: SaaS für Firmen, nicht primär als Handy-App. Leitungen bereiten Sitzungen am Schreibtisch vor. Der Baum zeigt den Aufbau der Firma auf einen Blick und macht den Rollenwechsel in der Demo schneller.
+- **Folgen:** Neue Ansichten zuerst für den Bildschirm entwerfen, aber auf dem Handy bedienbar halten. Die Prüfung von Hand (R-002) beginnt am Computer.

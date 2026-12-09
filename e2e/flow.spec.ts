@@ -67,7 +67,18 @@ test('Neue Meldung nach oben von einem Mitglied und Aufbau ändern', async ({ pa
   await tab(page, 'Aufbau').click()
   await page.getByLabel('Name der Stufe').nth(1).fill('Bereich')
   await page.getByLabel('Name der Stufe').nth(1).blur()
-  await expect(page.getByText('Bereich', { exact: true }).first()).toBeVisible()
+  await expect(page.locator('main').getByText('Bereich', { exact: true }).first()).toBeVisible()
   await page.reload()
   await expect(page.getByLabel('Ansehen als').locator('optgroup[label="Verkauf · Bereich"]')).toHaveCount(1)
+})
+
+test('Hierarchie als Baum: Klick auf eine Person wechselt die Sicht', async ({ page }) => {
+  const tree = page.getByRole('tree')
+  if (!(await tree.isVisible())) await page.getByText('Hierarchie anzeigen').click()
+  // Sandra Meier soll die Info nach unten weitergeben: Zahl offener Meldungen im Baum
+  const sandra = tree.getByRole('button', { name: /Sandra Meier \(Leitung\)/ })
+  await expect(sandra.locator('.tree-count')).toBeVisible()
+  await sandra.click()
+  await expect(page.getByText(/Du bist Sandra Meier/)).toBeVisible()
+  await expect(sandra).toHaveAttribute('aria-current', 'true')
 })

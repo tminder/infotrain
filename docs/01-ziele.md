@@ -2,27 +2,29 @@
 
 Stand: 2026-12-09
 
-**Kurz:** Eine Web-App (später SaaS), mit der Informationen in einem Unternehmen Stufe für Stufe weitergegeben werden: von den Teams über die Abteilungen zur Geschäftsleitung und zurück. Jede Stufe entscheidet, was weitergeht. Nach oben fällt weg, was für die nächste Stufe unwichtig ist, nach unten, was vertraulich ist. Fragt die Geschäftsleitung etwas nach, geht die Anfrage über die Abteilungen und Teams bis zu den Mitgliedern, und die Antworten kommen gebündelt zurück.
+**Kurz:** Eine Web-App für Firmen (SaaS, am Computer zuerst, D-011), mit der Informationen rund um die Sitzungen der Geschäftsleitung Stufe für Stufe weitergegeben werden (D-012). **Vor der Sitzung** fordert das Sekretariat der GL Input an: Die Teams liefern Punkte, jede Stufe lässt weg, was für die nächste unwichtig ist, und gibt gebündelt nach oben. **Nach der Sitzung** gehen die Informationen der GL Stufe für Stufe nach unten, jede Stufe lässt Vertrauliches weg.
 
-**Zielgruppe:** Unternehmen mit mehreren Hierarchiestufen (vorerst KMU in der Schweiz, etwa 30–500 Mitarbeitende). Genutzt wird die App vor allem von Leitungspersonen (Team-, Abteilungs-, Geschäftsleitung), die heute Sitzungsprotokolle von Hand kürzen und weiterleiten. Mitglieder lesen und antworten.
+**Zielgruppe:** Unternehmen als zahlende Kunden (Business-SaaS, nicht primär Handy-App), mit mehreren Hierarchiestufen (vorerst KMU in der Schweiz, etwa 30–500 Mitarbeitende). Genutzt wird die App vor allem von Leitungspersonen (Team-, Abteilungs-, Geschäftsleitung), die heute Sitzungsprotokolle von Hand kürzen und weiterleiten. Mitglieder lesen und antworten.
 
 ## Kernziele
 
 | ID | Ziel | Woran wir es erkennen |
 | --- | --- | --- |
-| Z-1 | **Stufengerecht informieren.** Jede Stufe bekommt, was sie wissen muss, ohne Protokolle von Hand zu kürzen und weiterzuleiten. | Eine Leitung gibt eine Meldung in unter einer Minute weiter. |
+| Z-1 | **Stufengerecht informieren.** Jede Stufe bekommt, was sie wissen muss, ohne Protokolle von Hand zu kürzen und weiterzuleiten. | Eine Leitung gibt den Input ihrer Einheit für eine Sitzung in wenigen Minuten weiter. |
 | Z-2 | **Vertrauliches bleibt, wo es hingehört.** Jede Stufe entscheidet selbst, was nach unten weitergeht, und der Weg ist nachvollziehbar. | Testpersonen vertrauen der App vertrauliche Punkte an und finden jederzeit, wer was gesehen hat. |
-| Z-3 | **Rückfragen kommen an und zurück.** Eine Anfrage von oben erreicht alle, die antworten sollen, und die Antworten kommen gebündelt und mit Herkunft zurück. | Eine Anfrage der Geschäftsleitung ist innert einer Woche beantwortet, ohne Mails an alle. |
+| Z-3 | **Sitzungen gut vorbereitet.** Die Anforderung zur Vorbereitung erreicht alle Stufen, und der Input kommt rechtzeitig, gebündelt und mit Herkunft bei der GL an. | Der Input liegt vor jeder GL-Sitzung vollständig vor, ohne Mails an alle. |
 | Z-4 | **Passt zu jeder Firma.** Anzahl und Namen der Stufen, Einheiten und Personen sind frei festlegbar (D-003). | Testfirmen bilden ihren Aufbau ohne Hilfe in unter 15 Minuten ab. |
 | Z-5 | **Allein testbar.** Eine Person kann alle Rollen durchspielen, ohne Konten und ohne Kollegen (D-006). | Der Inhaber prüft jede Änderung selbst in wenigen Minuten. |
 
 ## Bewusst nicht (vorerst)
 
 - Kein Chat und keine Diskussionen zu einzelnen Punkten
+- Keine einzelnen Meldungen ohne Anlass (etwa für Dringendes): später, nicht im MVP (D-012)
+- Keine eigenen Sitzungen von Abteilungen und Teams, die sich zu einer Kette bis zur GL verbinden: vielleicht später (D-012)
 - Keine Dokumentablage und kein Intranet
 - Keine Aufgabenverwaltung mit Fristen und Zuständigkeiten
 - Keine echten Firmendaten, bevor Anmeldung und Datenschutz geklärt sind (F-001, F-002)
 
 ## Ziel des MVP
 
-Lernen, ob Leitungspersonen Informationen lieber über die App stufenweise weitergeben als über Protokolle und Mails, und ob die Kürzung durch Weglassen von Punkten (D-005) reicht.
+Lernen, ob Leitungspersonen die Vorbereitung und Nachbereitung von GL-Sitzungen lieber über die App stufenweise erledigen als über Protokolle und Mails, und ob die Kürzung durch Weglassen von Punkten (D-005) reicht.
