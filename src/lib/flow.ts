@@ -164,6 +164,29 @@ export function hold(s: State, roundId: string, unitId: string): State {
   return replaceRound(s, setStation(r, { ...st, state: 'held', at: now() }))
 }
 
+/**
+ * Sammelrunde: Leitung öffnet die eigene Station wieder (D-012), solange die übergeordnete Einheit noch nicht
+ * weitergegeben hat. Was sie schon weitergegeben hat, wird oben wieder entfernt; danach lässt sich ergänzen und neu weitergeben.
+ */
+export function canReopen(s: State, r: Round, unitId: string): boolean {
+  const unit = unitById(s.org, unitId)
+  const st = stationOf(r, unitId)
+  const parent = unit?.parentId ? stationOf(r, unit.parentId) : undefined
+  return r.direction === 'up' && !!st && st.state !== 'open' && parent?.state === 'open'
+}
+
+export function reopen(s: State, roundId: string, unitId: string): State {
+  const r = find(s, roundId)
+  const unit = unitById(s.org, unitId)
+  if (!r || !unit?.parentId || !canReopen(s, r, unitId)) return s
+  const st = stationOf(r, unitId)!
+  const parent = stationOf(r, unit.parentId)!
+  const mine = new Set(st.points.map((p) => p.id))
+  let next = setStation(r, { ...st, state: 'open', at: now() })
+  next = setStation(next, { ...parent, points: parent.points.filter((p) => !p.src || !mine.has(p.src)) })
+  return replaceRound(s, next)
+}
+
 /** contribute = Punkte beitragen · decide = auswählen und weitergeben · read = nur ansehen */
 export type Action = 'contribute' | 'decide' | 'read'
 export type InboxEntry = { round: Round; action: Action; deadline?: string }

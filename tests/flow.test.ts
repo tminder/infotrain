@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, canSee, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
+import { addDays, addPoint, canSee, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { personById, type State } from '../src/lib/model'
 
@@ -157,5 +157,24 @@ describe('Bericht (D-014)', () => {
     const a = rep.children[1].children[0].own[0]
     const glPoint = stationPointFor(s.rounds[0], 'u-gl', a.id)
     expect(stationOf(s.rounds[0], 'u-gl')!.points.find((p) => p.id === glPoint)!.text).toBe('A')
+  })
+})
+
+describe('Wieder öffnen (Sammelrunde)', () => {
+  it('geht, solange die übergeordnete Einheit noch offen ist; Weitergegebenes wird oben entfernt', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-elena', 'A')
+    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    expect(st(s, 'u-pr').points).toHaveLength(1)
+    s = reopen(s, id, 'u-pr-mo')
+    expect(st(s, 'u-pr-mo').state).toBe('open')
+    expect(st(s, 'u-pr').points).toHaveLength(0)
+    s = addPoint(s, id, 'p-tim', 'B')
+    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    expect(st(s, 'u-pr').points.map((x) => x.text)).toEqual(['A', 'B'])
+    // Hat die Abteilung weitergegeben, geht es nicht mehr
+    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
+    expect(reopen(s, id, 'u-pr-mo')).toBe(s)
   })
 })

@@ -34,7 +34,7 @@
   "passMembers": "Pass on to the members",
   "hold": "Do not pass on",
   "stateHeld": "Not passed on.",
-  "statePassedUp": "Passed on. No more points can be added.",
+  "statePassedUp": "Passed on.",
   "parentClosed": "{unit} has already passed on. Your points will not be included.",
   "noPointsYet": "No points yet.",
   "yourPoint": "Your point",
@@ -107,5 +107,8 @@
   "reportHeld": "No information passed on.",
   "view_report": "Report",
   "roundViews": "Round views",
-  "todoShort": "to do"
+  "todoShort": "to do",
+  "canReopen": "You can reopen and add more as long as {unit} has not passed on yet.",
+  "parentPassed": "{unit} has already passed on, no more changes possible.",
+  "reopen": "Reopen"
 }

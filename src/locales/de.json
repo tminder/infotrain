@@ -34,7 +34,7 @@
   "passMembers": "An die Mitglieder weitergeben",
   "hold": "Nicht weitergeben",
   "stateHeld": "Nicht weitergegeben.",
-  "statePassedUp": "Weitergegeben. Neue Punkte sind nicht mehr möglich.",
+  "statePassedUp": "Weitergegeben.",
   "parentClosed": "{unit} hat schon weitergegeben. Deine Punkte kommen nicht mehr mit.",
   "noPointsYet": "Noch keine Punkte.",
   "yourPoint": "Dein Punkt",
@@ -107,5 +107,8 @@
   "reportHeld": "Keine Information weitergegeben.",
   "view_report": "Bericht",
   "roundViews": "Ansichten der Runde",
-  "todoShort": "zu tun"
+  "todoShort": "zu tun",
+  "canReopen": "Du kannst wieder öffnen und ergänzen, solange {unit} noch nicht weitergegeben hat.",
+  "parentPassed": "{unit} hat schon weitergegeben, Änderungen sind nicht mehr möglich.",
+  "reopen": "Wieder öffnen"
 }

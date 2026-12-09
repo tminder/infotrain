@@ -2,7 +2,7 @@
 import { ArrowLeft, Printer } from 'lucide-react'
 import { useState } from 'react'
 import { t } from '../i18n'
-import { addPoint, deadlineOf, hold, missing, passOn, setDeadline, stationOf, today } from '../lib/flow'
+import { addPoint, canReopen, deadlineOf, hold, missing, passOn, reopen, setDeadline, stationOf, today } from '../lib/flow'
 import { childrenOf, isBottom, isOrganizer, personById, unitById, type Person, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
@@ -161,8 +161,17 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
           <button onClick={() => store.set((s) => hold(s, r.id, st.unitId))}>{t('hold')}</button>
         </div>
       )}
-      {st.state === 'passed' && <p className="status">{t('statePassedUp')}</p>}
-      {st.state === 'held' && <p className="status">{t('stateHeld')}</p>}
+      {st.state !== 'open' && (
+        <p className="status">
+          {t(st.state === 'passed' ? 'statePassedUp' : 'stateHeld')}{' '}
+          {parent && (canReopen(state, r, st.unitId) ? t('canReopen', { unit: parent.name }) : t('parentPassed', { unit: parent.name }))}
+        </p>
+      )}
+      {me.lead && canReopen(state, r, st.unitId) && (
+        <div className="actions">
+          <button onClick={() => store.set((s) => reopen(s, r.id, st.unitId))}>{t('reopen')}</button>
+        </div>
+      )}
     </>
   )
 }

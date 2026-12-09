@@ -128,3 +128,16 @@ test('Runde in der Adresse: Link öffnet die Runde, Zurück schliesst sie', asyn
   await page.goto('/#/runde/demo-sammelrunde')
   await expect(page.getByRole('heading', { name: 'Information von Verkauf an Geschäftsleitung' })).toBeVisible()
 })
+
+test('Sammelrunde: Leitung öffnet wieder und ergänzt, solange die Abteilung noch sammelt', async ({ page }) => {
+  await viewAs(page, 'Lea Brunner (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByText(/Du kannst wieder öffnen/)).toBeVisible()
+  await page.getByRole('button', { name: 'Wieder öffnen' }).click()
+  await page.getByLabel('Dein Punkt').fill('Zwei Offerten für Alpina Bau verschickt')
+  await page.getByRole('button', { name: 'Hinzufügen' }).click()
+  await page.getByRole('button', { name: 'Weitergeben an Verkauf' }).click()
+  await viewAs(page, 'Sandra Meier (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByText('Zwei Offerten für Alpina Bau verschickt')).toBeVisible()
+})
