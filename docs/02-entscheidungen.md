@@ -74,8 +74,8 @@ Stand: 2026-12-09 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-014 · Sammelrunde als Bericht
 
-- **Entscheidung:** Was in einer Sammelrunde bei einer Einheit liegt, erscheint als zusammenhängendes Dokument: Titel „Information an die Geschäftsleitung“ (bzw. „Information von Produktion an Geschäftsleitung“), darunter Abschnitte „Information aus Abteilung …“ und darin „Information aus Team …“, jeweils mit den Punkten und dem Namen der Person. Die Leitung wählt die Punkte direkt im Bericht ab. Die Verteilrunde erscheint ebenso als Dokument („Information aus der GL-Sitzung vom …“). Der Bericht lässt sich drucken (oder als PDF speichern); dabei fallen Navigation und Bedienelemente weg.
-- **Begründung:** Vorgabe des Inhabers: Die Informationen sollen wie ein Bericht daherkommen, nicht als Liste einzelner Meldungen. Die Gliederung zeigt die Herkunft, ohne sie in jedem Punkt zu wiederholen.
+- **Entscheidung:** Was in einer Sammelrunde bei einer Einheit liegt, erscheint als zusammenhängendes Dokument: Titel „Information an die Geschäftsleitung“ (bzw. „Information von Produktion an Geschäftsleitung“), darunter Abschnitte „Information aus Abteilung …“ und darin „Information aus Team …“, jeweils mit den Punkten und dem Namen der Person. Einheiten, die noch nicht geliefert haben, stehen mit „Rückmeldung fehlt noch, Frist …“ (überfällig markiert) oder „Keine Information weitergegeben“ direkt im Bericht. Die Leitung wählt die Punkte direkt im Bericht ab. Die Verteilrunde erscheint ebenso als Dokument („Information aus der GL-Sitzung vom …“). Der Bericht lässt sich drucken (oder als PDF speichern); dabei fallen Navigation und Bedienelemente weg.
+- **Begründung:** Vorgaben des Inhabers: Die Informationen sollen wie ein Bericht daherkommen, nicht als Liste einzelner Meldungen, und fehlende Rückmeldungen direkt im Bericht zeigen. Die Gliederung zeigt die Herkunft, ohne sie in jedem Punkt zu wiederholen.
 - **Folgen:** Die Herkunft wird über die weitergegebenen Punkte (`src`) bis zur Einheit zurückverfolgt. Export als Word oder PDF-Datei ist noch nicht gebaut.
 
 ### D-016 · Jede Runde ist eine eigene Instanz mit Bericht und Hierarchie
