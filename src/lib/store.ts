@@ -1,0 +1,70 @@
+// Speicher (D-007): vorerst nur auf diesem Gerät (localStorage). Später Supabase für echte Firmen (F-001).
+import { useSyncExternalStore } from 'react'
+import { demoState } from './demo'
+import type { State } from './model'
+
+const KEY = 'it:state1'
+const VIEW_KEY = 'it:viewAs'
+
+function load(): State {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (raw) return JSON.parse(raw) as State
+  } catch {
+    /* kaputt oder kein Zugriff: Demo */
+  }
+  return demoState()
+}
+
+let state: State = load()
+let viewAs: string = (() => {
+  try {
+    return localStorage.getItem(VIEW_KEY) ?? 'p-claudia'
+  } catch {
+    return 'p-claudia'
+  }
+})()
+const listeners = new Set<() => void>()
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state))
+    localStorage.setItem(VIEW_KEY, viewAs)
+  } catch {
+    /* voll oder gesperrt: bleibt bis zum Neuladen im Speicher */
+  }
+  listeners.forEach((l) => l())
+}
+
+export const store = {
+  get: () => state,
+  set(fn: (s: State) => State) {
+    const next = fn(state)
+    if (next === state) return
+    state = next
+    save()
+  },
+  viewAs: () => viewAs,
+  setViewAs(id: string) {
+    viewAs = id
+    save()
+  },
+  /** Demo-Firma neu laden: alle Änderungen weg */
+  reset() {
+    state = demoState()
+    viewAs = 'p-claudia'
+    save()
+  },
+  subscribe(l: () => void) {
+    listeners.add(l)
+    return () => listeners.delete(l)
+  },
+}
+
+export function useStore(): State {
+  return useSyncExternalStore(store.subscribe, store.get)
+}
+
+export function useViewAs(): string {
+  return useSyncExternalStore(store.subscribe, store.viewAs)
+}

@@ -1,0 +1,44 @@
+# Supabase wach halten (D-007): Gratis-Projekte werden nach 7 Tagen ohne Datenbank-Aktivität pausiert.
+# Ruft täglich die Funktion ping() auf und prüft, ob supabase/schema.sql in der Datenbank ausgeführt ist:
+# Sonst schlägt der Lauf fehl, und GitHub schickt eine Mail. Läuft auch gleich nach jedem Push, der schema.sql ändert.
+# URL und Publishable Key stehen in .env.production (öffentlich, kein Secret). Solange es die Datei nicht gibt
+# (noch kein Supabase-Projekt, F-001), endet der Lauf ohne Fehler.
+
+name: Supabase wach halten
+
+on:
+  schedule:
+    - cron: '23 5 * * *' # täglich 05:23 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [supabase/schema.sql]
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ping
+        run: |
+          if [ ! -f .env.production ]; then echo "Noch kein Supabase-Projekt (.env.production fehlt)."; exit 0; fi
+          set -a; . ./.env.production; set +a
+          URL="$VITE_SUPABASE_URL"
+          KEY="$VITE_SUPABASE_ANON_KEY"
+          code=$(curl -s -o /tmp/out -w '%{http_code}' -X POST "$URL/rest/v1/rpc/ping" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}')
+          echo "ping(): HTTP $code $(cat /tmp/out)"
+          if [ "$code" != "200" ]; then
+            echo "::error::Supabase antwortet nicht (HTTP $code). Pausiert? Im Dashboard „Resume project“. Oder schema.sql noch nicht ausgeführt."
+            exit 1
+          fi
+          want=$(grep -oE '^-- SCHEMA_VERSION [0-9]+' supabase/schema.sql | awk '{print $3}')
+          have=$(curl -s -X POST "$URL/rest/v1/rpc/schema_version" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}')
+          echo "schema_version(): Datenbank $have, Skript $want"
+          if [ "$have" != "$want" ]; then
+            echo "::error::Datenbank nicht auf dem Stand von supabase/schema.sql (Datenbank: $have, Skript: $want). Skript im Supabase-SQL-Editor ausführen."
+            exit 1
+          fi

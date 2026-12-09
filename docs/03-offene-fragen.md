@@ -1,0 +1,17 @@
+# Offene Fragen
+
+Stand: 2026-12-09 · Nur Fragen, die aktuell offen sind.
+
+| ID | Frage | Warum wichtig |
+| --- | --- | --- |
+| F-001 | Wie melden sich Mitarbeitende an: Link per E-Mail, Microsoft-/Google-Konto der Firma oder Benutzername und Passwort? Wer legt Personen an (Admin der Firma, Import aus einer Liste)? | Ohne Anmeldung keine echten Firmendaten und kein Teilen zwischen Geräten (D-007). Firmen mit Microsoft 365 erwarten meist Anmeldung mit dem Firmenkonto. |
+| F-002 | Wo liegen die Daten, und wer darf sie sehen? Supabase-Region (z. B. Zürich oder Frankfurt), Vertrag zur Auftragsverarbeitung, Schweizer DSG. Reicht die Gratis-Stufe für einen Pilot? Welches Hosting für den bezahlten SaaS-Betrieb (GitHub Pages erlaubt keine kommerziellen Dienste)? | Interne, teils vertrauliche Informationen: Firmen fragen als Erstes danach. |
+| F-003 | Dürfen Leitungen Punkte beim Weitergeben umformulieren, zusammenfassen oder eigene Punkte ergänzen? Heute nur weglassen (D-005). | Nach oben wird oft zusammengefasst; Umformulieren macht den Weg aber weniger nachvollziehbar. |
+| F-004 | Ab wann braucht es Startseite, Datenschutzerklärung und Impressum? | Vor dem ersten Pilot mit einer echten Firma. |
+| F-005 | Wie erfahren Leitungen und Mitglieder von neuen Meldungen: E-Mail, Push-Mitteilung, Microsoft Teams oder Slack? | Ohne Benachrichtigung bleiben Meldungen liegen. |
+| F-006 | Was passiert, wenn eine Leitung nicht reagiert: Stellvertretung, Frist mit Erinnerung, automatisches Weitergeben? | Sonst bleibt eine Meldung oder Anfrage auf einer Stufe hängen. |
+| F-007 | Wer sieht was? Sieht der Absender, welche Punkte unterwegs weggelassen wurden? Sieht die GL den ganzen Weg einer Meldung nach unten? Sehen Mitglieder einer Abteilung Meldungen nach unten (heute ja)? | Vertraulichkeit (Z-2) gegen Nachvollziehbarkeit. |
+| F-008 | Wie werden Sonderfälle abgebildet: Äste mit ungleicher Tiefe (Abteilung ohne Teams), Stabsstellen, Personen in mehreren Einheiten (Matrix)? | Viele Firmen sind nicht streng hierarchisch (Z-4). |
+| F-009 | Endgültiger Name und Domain? „Infotrain“ ist der Arbeitstitel. | Vor dem ersten Pilot, damit Adressen und Lesezeichen bleiben. |
+| F-010 | Geschäftsmodell: Preis pro Person und Monat, pro Firma, oder Pilot zuerst gratis? | Bestimmt Hosting, Funktionsumfang und Zielgruppe. |
+| F-011 | Wer testet zuerst (Pilotfirma, Abteilung des Inhabers)? Mit welchen Abläufen? | Ohne echten Test lässt sich das Ziel des MVP nicht prüfen. |

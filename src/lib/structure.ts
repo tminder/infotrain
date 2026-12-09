@@ -1,0 +1,78 @@
+// Aufbau der Firma bearbeiten (D-003): Anzahl und Namen der Stufen, Einheiten und Personen frei festlegbar.
+// Reine Funktionen: Org rein, neue Org raus. Ungültige Änderungen geben die Org unverändert zurück.
+import { childrenOf, levelIndex, membersOf, uid, unitById, type Org } from './model'
+
+export function renameLevel(org: Org, levelId: string, name: string): Org {
+  if (!name.trim()) return org
+  return { ...org, levels: org.levels.map((l) => (l.id === levelId ? { ...l, name: name.trim() } : l)) }
+}
+
+/** Neue Stufe ganz unten (z. B. „Gruppe“ unter „Team“). Oben einfügen ginge nur mit Umhängen aller Einheiten. */
+export function addLevel(org: Org, name: string): Org {
+  if (!name.trim()) return org
+  return { ...org, levels: [...org.levels, { id: uid('l'), name: name.trim() }] }
+}
+
+/** Stufe entfernen: nur wenn keine Einheit darauf liegt und mindestens eine Stufe bleibt */
+export function removeLevel(org: Org, levelId: string): Org {
+  if (org.levels.length <= 1 || org.units.some((u) => u.levelId === levelId)) return org
+  return { ...org, levels: org.levels.filter((l) => l.id !== levelId) }
+}
+
+/**
+ * Neue Einheit unter `parentId` (eine Stufe tiefer). Ohne parentId: oberste Einheit, davon gibt es genau eine.
+ */
+export function addUnit(org: Org, name: string, parentId: string | null): Org {
+  if (!name.trim()) return org
+  let levelId: string | undefined
+  if (parentId === null) {
+    if (org.units.some((u) => u.parentId === null)) return org
+    levelId = org.levels[0]?.id
+  } else {
+    const parent = unitById(org, parentId)
+    if (!parent) return org
+    levelId = org.levels[levelIndex(org, parent.levelId) + 1]?.id
+  }
+  if (!levelId) return org
+  return { ...org, units: [...org.units, { id: uid('u'), name: name.trim(), levelId, parentId }] }
+}
+
+export function renameUnit(org: Org, unitId: string, name: string): Org {
+  if (!name.trim()) return org
+  return { ...org, units: org.units.map((u) => (u.id === unitId ? { ...u, name: name.trim() } : u)) }
+}
+
+/** Einheit entfernen: nur ohne untergeordnete Einheiten und ohne Personen */
+export function removeUnit(org: Org, unitId: string): Org {
+  if (childrenOf(org, unitId).length || membersOf(org, unitId).length) return org
+  return { ...org, units: org.units.filter((u) => u.id !== unitId) }
+}
+
+export function addPerson(org: Org, name: string, unitId: string, lead: boolean): Org {
+  if (!name.trim() || !unitById(org, unitId)) return org
+  return { ...org, people: [...org.people, { id: uid('pe'), name: name.trim(), unitId, lead }] }
+}
+
+export function updatePerson(org: Org, personId: string, patch: { name?: string; lead?: boolean; unitId?: string }): Org {
+  if (patch.name !== undefined && !patch.name.trim()) return org
+  if (patch.unitId !== undefined && !unitById(org, patch.unitId)) return org
+  return {
+    ...org,
+    people: org.people.map((p) => (p.id === personId ? { ...p, ...patch, name: patch.name?.trim() ?? p.name } : p)),
+  }
+}
+
+export function removePerson(org: Org, personId: string): Org {
+  return { ...org, people: org.people.filter((p) => p.id !== personId) }
+}
+
+export type Problem = { kind: 'noLead' | 'emptyLevel' | 'noTop'; id: string }
+
+/** Hinweise, damit Meldungen nicht hängen bleiben: Einheiten ohne Leitung, Stufen ohne Einheit, keine oberste Einheit */
+export function problems(org: Org): Problem[] {
+  const out: Problem[] = []
+  if (!org.units.some((u) => u.parentId === null)) out.push({ kind: 'noTop', id: '' })
+  for (const l of org.levels) if (!org.units.some((u) => u.levelId === l.id)) out.push({ kind: 'emptyLevel', id: l.id })
+  for (const u of org.units) if (!membersOf(org, u.id).some((p) => p.lead)) out.push({ kind: 'noLead', id: u.id })
+  return out
+}
