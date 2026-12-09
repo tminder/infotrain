@@ -1,3 +1,4 @@
+import { Settings } from 'lucide-react'
 import { useState, useSyncExternalStore } from 'react'
 import { t } from './i18n'
 import { isOrganizer, personById, unitById } from './lib/model'
@@ -5,6 +6,7 @@ import { useStore, useViewAs } from './lib/store'
 import { Compose } from './ui/Compose'
 import { Detail } from './ui/Detail'
 import { Inbox } from './ui/Inbox'
+import { Insight, type Focus } from './ui/Insight'
 import { OrgTree } from './ui/OrgTree'
 import { Structure } from './ui/Structure'
 import { ViewAs } from './ui/ViewAs'
@@ -31,6 +33,8 @@ export default function App() {
   const wide = useWide()
   const [tab, setTab] = useState<Tab>('inbox')
   const [open, setOpen] = useState<string | null>(null)
+  // Einblick aus dem Baum (D-013): zeigt eine Einheit oder Person darunter, ohne „Ansehen als“ zu wechseln
+  const [focus, setFocus] = useState<Focus | null>(null)
   const me = personById(s.org, viewAs) ?? s.org.people[0]
   const unit = me && unitById(s.org, me.unitId)
 
@@ -39,6 +43,7 @@ export default function App() {
 
   const go = (next: Tab) => {
     setOpen(null)
+    setFocus(null)
     setTab(next)
   }
 
@@ -50,7 +55,17 @@ export default function App() {
     ) : null
   const detail = me && open ? <Detail state={s} me={me} roundId={open} onBack={() => setOpen(null)} /> : null
 
-  const tree = <OrgTree state={s} current={me?.id ?? ''} onPick={() => setOpen(null)} />
+  const tree = me ? (
+    <OrgTree
+      state={s}
+      me={me}
+      focus={focus}
+      onFocus={(f) => {
+        setOpen(null)
+        setFocus(f)
+      }}
+    />
+  ) : null
 
   return (
     <div className={wide ? 'app wide' : 'app'}>
@@ -62,11 +77,30 @@ export default function App() {
           <span>Infotrain</span>
         </div>
         <p className="demo-note">{t('demoNote', { org: s.org.name })}</p>
-        <ViewAs org={s.org} value={me?.id ?? ''} onChange={() => setOpen(null)} />
+        {me && isOrganizer(s.org, me) && (
+          // Verwaltung (D-011): Organisationsstruktur hinter dem Zahnrad statt als Bereich, nur für Sekretariat und GL-Leitung
+          <button
+            className={'icon settings' + (tab === 'structure' ? ' on' : '')}
+            aria-label={t('settings')}
+            title={t('settings')}
+            aria-current={tab === 'structure' ? 'page' : undefined}
+            onClick={() => go('structure')}
+          >
+            <Settings size={22} />
+          </button>
+        )}
+        <ViewAs
+          org={s.org}
+          value={me?.id ?? ''}
+          onChange={() => {
+            setOpen(null)
+            setFocus(null)
+          }}
+        />
       </header>
       <nav className="tabs" aria-label={t('navLabel')}>
-        {(['inbox', 'compose', 'overview', 'structure'] as Tab[])
-          // Neue Runde, Alle Runden und Aufbau nur für Sekretariat und GL-Leitung: andere sehen nichts über ihrer Stufe (D-011)
+        {(['inbox', 'compose', 'overview'] as const)
+          // Neue Runde und Alle Runden nur für Sekretariat und GL-Leitung: andere sehen nichts über ihrer Stufe (D-011)
           .filter((k) => k === 'inbox' || (me && isOrganizer(s.org, me)))
           .map((k) => (
           <button key={k} className={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>
@@ -82,9 +116,11 @@ export default function App() {
           {tree}
         </details>
       )}
-      <main className={wide && list ? 'split' : undefined}>
+      <main className={wide && list && !focus ? 'split' : undefined}>
         {!me || !unit ? (
           <p className="empty">{t('noPeople')}</p>
+        ) : focus ? (
+          <Insight state={s} me={me} focus={focus} onClose={() => setFocus(null)} />
         ) : wide && list ? (
           <>
             <div className="list-pane">{list}</div>

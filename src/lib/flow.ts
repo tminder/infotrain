@@ -7,6 +7,7 @@ import {
   isOrganizer,
   levelIndex,
   personById,
+  subtree,
   topUnit,
   uid,
   unitById,
@@ -149,7 +150,7 @@ export function passOn(s: State, roundId: string, unitId: string, keepIds: strin
   if (r.direction === 'down') return replaceRound(s, openChildren(s, setStation(r, { ...st, points: kept, state: 'passed', at: now() }), unitId, kept))
   const parent = unit.parentId ? stationOf(r, unit.parentId) : undefined
   if (!parent || parent.state !== 'open') return s
-  const sent = kept.map((p) => ({ id: uid('p'), text: p.text, from: p.from ? `${unit.name} · ${p.from}` : unit.name }))
+  const sent = kept.map((p) => ({ id: uid('p'), text: p.text, from: p.from ? `${unit.name} · ${p.from}` : unit.name, src: p.id }))
   let next = setStation(r, { ...st, state: 'passed', at: now() })
   next = setStation(next, { ...parent, points: [...parent.points, ...sent] })
   return replaceRound(s, next)
@@ -191,3 +192,78 @@ export function inbox(s: State, person: Person): InboxEntry[] {
 
 /** Anzahl offener Aufgaben einer Person (für den Baum) */
 export const openCount = (s: State, person: Person) => inbox(s, person).filter((e) => e.action !== 'read').length
+
+/** Darf `viewer` Einblick in die Einheit nehmen? Nur in die eigene Einheit und alles darunter (D-011, D-013) */
+export function canSee(s: State, viewer: Person, unitId: string): boolean {
+  return subtree(s.org, viewer.unitId).some((u) => u.id === unitId)
+}
+
+export type InsightPoint = Point & { forwarded: boolean | null }
+export type InsightEntry = { round: Round; station: Station; points: InsightPoint[]; deadline?: string }
+
+/**
+ * Einblick (D-013): Was in einer Einheit (oder von einer Person) in jeder Runde vorliegt, auch weggelassene Punkte.
+ * forwarded: Sammelrunde: ging eine Stufe höher (true), wurde weggelassen (false), noch offen (null). Verteilrunde: null.
+ * Mit `personId` nur die Punkte, die diese Person beigetragen hat; Verteilrunden so, wie die Person sie sieht.
+ */
+export function insight(s: State, unitId: string, personId?: string): InsightEntry[] {
+  const unit = unitById(s.org, unitId)
+  const person = personId ? personById(s.org, personId) : undefined
+  if (!unit) return []
+  const out: InsightEntry[] = []
+  for (const r of s.rounds) {
+    const st = stationOf(r, unitId)
+    if (!st) continue
+    if (r.direction === 'up') {
+      const parent = unit.parentId ? stationOf(r, unit.parentId) : undefined
+      const sentIds = new Set(parent?.points.map((p) => p.src) ?? [])
+      const points = st.points
+        .filter((p) => !person || p.from === person.name)
+        .map((p) => ({ ...p, forwarded: st.state === 'open' || !parent ? null : sentIds.has(p.id) }))
+      if (person && !points.length && st.state !== 'open') continue
+      out.push({ round: r, station: st, points, deadline: deadlineOf(s, r, unitId) })
+    } else {
+      if (person && !person.lead && st.state !== 'passed') continue
+      out.push({ round: r, station: st, points: st.points.map((p) => ({ ...p, forwarded: null })) })
+    }
+  }
+  return out
+}
+
+/** Abschnitt eines Berichts: eigene Punkte der Einheit (mit Person) und die Abschnitte der Einheiten darunter */
+export type ReportSection = { unitId: string; own: Point[]; children: ReportSection[] }
+
+/**
+ * Sammelrunde als Bericht (D-014): Was bei einer Einheit liegt, gegliedert nach Herkunft,
+ * z. B. „Information an die GL“ → „aus Produktion“ → „aus Montage“. Ohne Kürzel im Text, die Gliederung zeigt die Herkunft.
+ * `only` = nur diese Punkte der Station (beim Abstieg: nur, was die Einheit weitergegeben hat).
+ */
+export function report(s: State, r: Round, unitId: string, only?: Set<string>): ReportSection {
+  const st = stationOf(r, unitId)
+  const points = (st?.points ?? []).filter((p) => !only || only.has(p.id))
+  const own = points.filter((p) => !p.src).map((p) => ({ ...p, from: p.from?.split(' · ').at(-1) }))
+  const children: ReportSection[] = []
+  for (const c of childrenOf(s.org, unitId)) {
+    const cst = stationOf(r, c.id)
+    if (!cst) continue
+    const mine = new Set(cst.points.map((p) => p.id))
+    const srcs = new Set(points.filter((p) => p.src && mine.has(p.src)).map((p) => p.src!))
+    if (srcs.size) children.push(report(s, r, c.id, srcs))
+  }
+  return { unitId, own, children }
+}
+
+/** Zu einem Punkt im Bericht: der Punkt dieser Station, der ihn enthält (für die Auswahl beim Weitergeben) */
+export function stationPointFor(r: Round, unitId: string, reportPointId: string): string | undefined {
+  const st = stationOf(r, unitId)
+  if (!st) return undefined
+  const byId = new Map(r.stations.flatMap((x) => x.points.map((p) => [p.id, p] as const)))
+  for (const p of st.points) {
+    let cur: Point | undefined = p
+    while (cur) {
+      if (cur.id === reportPointId) return p.id
+      cur = cur.src ? byId.get(cur.src) : undefined
+    }
+  }
+  return undefined
+}

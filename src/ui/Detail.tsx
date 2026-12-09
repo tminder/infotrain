@@ -1,11 +1,12 @@
 // Eine Runde aus Sicht der gewählten Person (D-012): beitragen, auswählen, weitergeben, Fristen.
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Printer } from 'lucide-react'
 import { useState } from 'react'
 import { t } from '../i18n'
 import { addPoint, deadlineOf, hold, missing, passOn, setDeadline, stationOf, today } from '../lib/flow'
 import { childrenOf, isBottom, isOrganizer, personById, subtree, unitById, unitLabel, type Person, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
+import { Report } from './Report'
 import { fmtDate, unitName } from './format'
 
 export function Detail({ state, me, roundId, onBack }: { state: State; me: Person; roundId: string; onBack: () => void }) {
@@ -15,11 +16,17 @@ export function Detail({ state, me, roundId, onBack }: { state: State; me: Perso
   const author = personById(state.org, r.createdBy)
   return (
     <section className="detail">
-      <button className="back" onClick={onBack}>
+      <button className="back no-print" onClick={onBack}>
         <ArrowLeft size={18} aria-hidden="true" />
         {t('back')}
       </button>
-      <DirBadge dir={r.direction} />
+      <div className="row spread">
+        <DirBadge dir={r.direction} />
+        <button className="link no-print" onClick={() => window.print()}>
+          <Printer size={16} aria-hidden="true" />
+          {t('print')}
+        </button>
+      </div>
       <h2 className="title">{r.title}</h2>
       <p className="meta">
         {t('meetingOn', { date: fmtDate(r.date) })} · {t('startedBy', { name: author?.name ?? '–' })}
@@ -84,7 +91,6 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
 
   return (
     <>
-      {!parent && <h3>{t('inputTitle')}</h3>}
       {deadline && open && (
         <p className={'meta' + (deadline < today() ? ' late' : '')}>
           {t('deadline', { date: fmtDate(deadline) })}
@@ -95,7 +101,7 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
         <p className="meta">{late.length ? t('missingTitle', { units: late.map((id) => unitName(state.org, id)).join(', ') }) : t('allIn')}</p>
       )}
       {open && parent && <p className="hint">{t(me.lead ? 'hintUp' : 'hintContribute')}</p>}
-      <Points st={st} deciding={deciding} keep={keep} toggle={toggle} />
+      <Report state={state} r={r} unitId={st.unitId} select={deciding ? { keep, toggle } : undefined} />
       {open && parent && parentSt?.state === 'open' && (
         <form
           className="add-inline"
@@ -136,7 +142,10 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   return (
     <>
       {deciding && <p className="hint">{t('hintDown')}</p>}
-      <Points st={st} deciding={deciding} keep={keep} toggle={toggle} />
+      <article className="report">
+        <h3 className="report-title">{t('reportMeeting', { date: fmtDate(r.date) })}</h3>
+        <Points st={st} deciding={deciding} keep={keep} toggle={toggle} />
+      </article>
       {deciding && (
         <div className="actions">
           <button className="primary" disabled={!keep.length} onClick={() => store.set((s) => passOn(s, r.id, st.unitId, keep))}>

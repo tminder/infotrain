@@ -1,22 +1,23 @@
 // Hierarchie der Firma als Baum (D-011): zeigt Einheiten, Leitungen und Mitglieder auf einen Blick.
 // Jede Person sieht nur ihre eigene Einheit und alles darunter, nichts darüber (D-011).
-// Ein Klick auf eine Person wechselt „Ansehen als“ (D-006); die Zahl zeigt, wie viel bei ihr zu tun ist.
+// Ein Klick auf eine Einheit oder Person öffnet den Einblick (D-013); die Zahl zeigt, wie viel bei ihr zu tun ist.
 import { openCount } from '../lib/flow'
-import { childrenOf, membersOf, personById, unitById, type Org, type State, type Unit } from '../lib/model'
-import { store } from '../lib/store'
+import { childrenOf, membersOf, unitById, type Person, type State, type Unit } from '../lib/model'
 import { t } from '../i18n'
 import { personName } from './format'
+import type { Focus } from './Insight'
 
-export function OrgTree({ state, current, onPick }: { state: State; current: string; onPick: () => void }) {
-  const me = personById(state.org, current)
-  const top = me ? unitById(state.org, me.unitId) : undefined
+type Props = { state: State; me: Person; focus: Focus | null; onFocus: (f: Focus) => void }
+
+export function OrgTree(props: Props) {
+  const top = unitById(props.state.org, props.me.unitId)
   return (
     <section className="orgtree" aria-label={t('orgTreeTitle')}>
       <h2>{t('orgTreeTitle')}</h2>
       <p className="hint">{t('orgTreeHint')}</p>
       {top ? (
         <ul className="tree" role="tree">
-          <Node state={state} unit={top} current={current} onPick={onPick} />
+          <Node {...props} unit={top} />
         </ul>
       ) : (
         <p className="empty">{t('noPeople')}</p>
@@ -25,32 +26,38 @@ export function OrgTree({ state, current, onPick }: { state: State; current: str
   )
 }
 
-function Node({ state, unit, current, onPick }: { state: State; unit: Unit; current: string; onPick: () => void }) {
-  const org: Org = state.org
-  const level = org.levels.find((l) => l.id === unit.levelId)?.name ?? ''
-  const people = membersOf(org, unit.id).sort((a, b) => Number(b.lead) - Number(a.lead))
-  const kids = childrenOf(org, unit.id)
+function Node({ state, me, focus, onFocus, unit }: Props & { unit: Unit }) {
+  const level = state.org.levels.find((l) => l.id === unit.levelId)?.name ?? ''
+  const people = membersOf(state.org, unit.id).sort((a, b) => Number(b.lead) - Number(a.lead))
+  const kids = childrenOf(state.org, unit.id)
+  const on = (f: Focus) => focus?.kind === f.kind && focus.id === f.id
   return (
     <li role="treeitem" aria-expanded="true">
-      <div className="tree-unit">
+      <button
+        className={'tree-unit' + (on({ kind: 'unit', id: unit.id }) ? ' on' : '')}
+        aria-current={on({ kind: 'unit', id: unit.id }) ? 'true' : undefined}
+        title={t('orgTreeShow', { name: unit.name })}
+        onClick={() => onFocus({ kind: 'unit', id: unit.id })}
+      >
         <strong>{unit.name}</strong>
         {level !== unit.name && <span className="tree-level">{level}</span>}
-      </div>
+      </button>
       <ul role="group">
         {people.map((p) => {
           const open = openCount(state, p)
+          const sel = on({ kind: 'person', id: p.id })
           return (
             <li key={p.id} role="none">
               <button
-                className={'tree-person' + (p.id === current ? ' on' : '')}
-                aria-current={p.id === current ? 'true' : undefined}
-                title={t('orgTreeViewAs', { name: p.name })}
-                onClick={() => {
-                  store.setViewAs(p.id)
-                  onPick()
-                }}
+                className={'tree-person' + (sel ? ' on' : '') + (p.id === me.id ? ' me' : '')}
+                aria-current={sel ? 'true' : undefined}
+                title={t('orgTreeShow', { name: p.name })}
+                onClick={() => onFocus({ kind: 'person', id: p.id })}
               >
-                <span>{personName(p)}</span>
+                <span>
+                  {personName(p)}
+                  {p.id === me.id && <span className="tree-level"> · {t('you')}</span>}
+                </span>
                 {open > 0 && (
                   <span className="tree-count" aria-label={t('orgTreeOpen', { n: open })}>
                     {open}
@@ -61,7 +68,7 @@ function Node({ state, unit, current, onPick }: { state: State; unit: Unit; curr
           )
         })}
         {kids.map((k) => (
-          <Node key={k.id} state={state} unit={k} current={current} onPick={onPick} />
+          <Node key={k.id} state={state} me={me} focus={focus} onFocus={onFocus} unit={k} />
         ))}
       </ul>
     </li>

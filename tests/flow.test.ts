@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, defaultDeadlines, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
+import { addDays, addPoint, canSee, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { personById, type State } from '../src/lib/model'
 
@@ -108,5 +108,48 @@ describe('Demo-Firma', () => {
     expect(actions(s, 'p-anna').map((a) => a.split(':')[0])).toEqual(['read'])
     expect(openCount(s, p(s, 'p-sandra'))).toBe(2)
     expect(openCount(s, p(s, 'p-eva'))).toBe(0)
+  })
+})
+
+describe('Einblick (D-013)', () => {
+  it('Vorgesetzte sehen einzelne Beiträge darunter, auch weggelassene', () => {
+    let s = startCollect(fresh(), 'p-eva', 'Vor GL', '2027-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-elena', 'A')
+    s = addPoint(s, id, 'p-elena', 'B')
+    s = addPoint(s, id, 'p-tim', 'C')
+    expect(insight(s, 'u-pr-mo', 'p-elena')[0].points.map((x) => `${x.text}:${x.forwarded}`)).toEqual(['A:null', 'B:null'])
+    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo', ['B']))
+    expect(insight(s, 'u-pr-mo', 'p-elena')[0].points.map((x) => `${x.text}:${x.forwarded}`)).toEqual(['A:true', 'B:false'])
+    expect(insight(s, 'u-pr-mo')[0].points).toHaveLength(3)
+    expect(canSee(s, p(s, 'p-claudia'), 'u-pr-mo')).toBe(true)
+    expect(canSee(s, p(s, 'p-peter'), 'u-pr-mo')).toBe(true)
+    expect(canSee(s, p(s, 'p-sandra'), 'u-pr-mo')).toBe(false)
+    expect(canSee(s, p(s, 'p-luca'), 'u-pr')).toBe(false)
+  })
+})
+
+describe('Bericht (D-014)', () => {
+  it('gliedert den Input nach Abteilungen und Teams', () => {
+    let s = startCollect(fresh(), 'p-eva', 'Vor GL', '2027-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-elena', 'A')
+    s = addPoint(s, id, 'p-elena', 'weg')
+    s = addPoint(s, id, 'p-ben', 'B')
+    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo', ['weg']))
+    s = passOn(s, id, 'u-pr-lo', ids(s, 'u-pr-lo'))
+    s = addPoint(s, id, 'p-peter', 'P')
+    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
+    const rep = report(s, s.rounds[0], 'u-gl')
+    const flat = (x: ReturnType<typeof report>): unknown => ({ u: x.unitId, own: x.own.map((p) => `${p.from}: ${p.text}`), c: x.children.map(flat) })
+    expect(flat(rep)).toEqual({
+      u: 'u-gl',
+      own: [],
+      c: [{ u: 'u-pr', own: ['Peter Huber: P'], c: [{ u: 'u-pr-mo', own: ['Elena Fischer: A'], c: [] }, { u: 'u-pr-lo', own: ['Ben Wyss: B'], c: [] }] }],
+    })
+    // Auswahl im Bericht trifft den Punkt der eigenen Station
+    const a = rep.children[0].children[0].own[0]
+    const glPoint = stationPointFor(s.rounds[0], 'u-gl', a.id)
+    expect(stationOf(s.rounds[0], 'u-gl')!.points.find((p) => p.id === glPoint)!.text).toBe('A')
   })
 })

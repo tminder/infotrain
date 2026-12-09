@@ -1,0 +1,61 @@
+// Sammelrunde als Bericht (D-014): Input gegliedert nach Abteilungen und Teams, wie ein Dokument.
+import { t } from '../i18n'
+import { report, stationPointFor, type ReportSection } from '../lib/flow'
+import { unitById, type Round, type State } from '../lib/model'
+
+type Select = { keep: string[]; toggle: (stationPointId: string) => void }
+
+export function Report({ state, r, unitId, select }: { state: State; r: Round; unitId: string; select?: Select }) {
+  const unit = unitById(state.org, unitId)
+  const parent = unit?.parentId ? unitById(state.org, unit.parentId) : undefined
+  const rep = report(state, r, unitId)
+  const empty = !rep.own.length && !rep.children.length
+  return (
+    <article className="report">
+      <h3 className="report-title">
+        {parent ? t('reportFromTo', { from: unit?.name ?? '', to: parent.name }) : t('reportTo', { unit: unit?.name ?? '' })}
+      </h3>
+      {empty ? <p className="empty">{t('noPointsYet')}</p> : <Section state={state} r={r} station={unitId} sec={rep} depth={0} select={select} />}
+    </article>
+  )
+}
+
+function Section({ state, r, station, sec, depth, select }: { state: State; r: Round; station: string; sec: ReportSection; depth: number; select?: Select }) {
+  const unit = unitById(state.org, sec.unitId)
+  const level = state.org.levels.find((l) => l.id === unit?.levelId)?.name ?? ''
+  const H = depth === 0 ? null : depth === 1 ? 'h4' : 'h5'
+  return (
+    <section className={`report-sec d${Math.min(depth, 3)}`}>
+      {H && <H>{t('reportFrom', { level, unit: unit?.name ?? '' })}</H>}
+      {sec.own.length > 0 && (
+        <ul className="report-points">
+          {sec.own.map((p) => {
+            const sp = select ? stationPointFor(r, station, p.id) : undefined
+            const on = sp ? select!.keep.includes(sp) : true
+            const body = (
+              <span>
+                {p.text}
+                {p.from && <span className="by"> · {p.from}</span>}
+              </span>
+            )
+            return (
+              <li key={p.id} className={select && !on ? 'dropped' : ''}>
+                {select && sp ? (
+                  <label>
+                    <input type="checkbox" checked={on} onChange={() => select.toggle(sp)} />
+                    {body}
+                  </label>
+                ) : (
+                  body
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {sec.children.map((c) => (
+        <Section key={c.unitId} state={state} r={r} station={station} sec={c} depth={depth + 1} select={select} />
+      ))}
+    </section>
+  )
+}

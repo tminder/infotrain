@@ -627,3 +627,185 @@ input.days {
   background: var(--req-soft);
   color: var(--req);
 }
+
+/* Einblick (D-013) */
+button.tree-unit {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  border: none;
+  background: none;
+  padding: 6px 8px 2px;
+  margin-left: -8px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  text-align: left;
+}
+button.tree-unit:hover {
+  background: var(--accent-soft);
+}
+button.tree-unit.on {
+  background: var(--accent);
+  color: var(--card);
+}
+button.tree-unit.on .tree-level,
+button.tree-person.on .tree-level {
+  color: inherit;
+}
+button.tree-person.me {
+  font-weight: 600;
+}
+.insight {
+  max-width: 900px;
+}
+.insight-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.insight-round {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.insight .points li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fwd {
+  font-size: 0.72rem;
+  border-radius: 999px;
+  padding: 1px 7px;
+  white-space: nowrap;
+  align-self: center;
+}
+.fwd-true {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.fwd-false {
+  background: var(--line);
+  color: var(--muted);
+}
+
+/* Bericht (D-014) */
+.row.spread {
+  justify-content: space-between;
+}
+.report {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  line-height: 1.5;
+}
+.detail-pane .report {
+  border: none;
+  padding: 4px 0;
+}
+.report-title {
+  font-size: 1.15rem;
+  border-bottom: 2px solid var(--text);
+  padding-bottom: 6px;
+}
+.report-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.report-sec.d1 {
+  margin-top: 8px;
+}
+.report-sec.d2,
+.report-sec.d3 {
+  margin-left: 18px;
+  margin-top: 4px;
+}
+.report h4 {
+  font-size: 1.02rem;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2px;
+}
+.report h5 {
+  font-size: 0.95rem;
+  margin: 0;
+  font-style: italic;
+}
+.report-points,
+.report .points {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.report .points {
+  list-style: disc;
+}
+.report .points li {
+  background: none;
+  border: none;
+  padding: 0;
+}
+.report-points label,
+.report .points label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.report-points li.dropped span,
+.report .points li.dropped span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.report .by {
+  color: var(--muted);
+  font-size: 0.85em;
+  font-style: italic;
+}
+@media print {
+  .top,
+  .tabs,
+  .side,
+  .side-mobile,
+  .list-pane,
+  .no-print,
+  .actions,
+  .add-inline,
+  .deadlines,
+  .path,
+  .hint {
+    display: none !important;
+  }
+  .app.wide {
+    display: block;
+  }
+  main.split {
+    display: block;
+  }
+  .detail-pane {
+    border: none;
+  }
+}
+button.icon.settings {
+  padding: 8px;
+  border-radius: 10px;
+  align-self: flex-end;
+}
+button.icon.settings:hover,
+button.icon.settings.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}

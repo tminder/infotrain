@@ -15,6 +15,7 @@ export function Structure({ state }: { state: { org: Org } }) {
   const issues = problems(org)
   return (
     <section className="structure">
+      <h2 className="title">{t('settings')}: {t('structureTitle')}</h2>
       <h2>{t('levelsTitle')}</h2>
       <p className="hint">{t('levelsHint')}</p>
       <ol className="levels">
