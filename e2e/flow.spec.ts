@@ -42,10 +42,10 @@ async function answer(page: Page, text: string, point?: RegExp) {
   await page.getByLabel('Deine Antwort').fill(text)
   await page.getByLabel('Deine Antwort').press('Enter')
 }
-/** Rückfrage stellen: am Handy erst den Punkt antippen, dann erscheint „Rückfrage“ (D-018) */
+/** Rückfrage stellen: Punkt anklicken oder antippen, dann im Menü am Punkt „Rückfrage“ (D-032) */
 async function ask(page: Page, point: RegExp, name: string | RegExp = 'Rückfrage') {
   const li = page.getByRole('listitem').filter({ hasText: point }).last()
-  await li.locator('span').first().click()
+  await li.locator(':scope > span, :scope > label > span').first().click()
   await li.getByRole('button', { name }).click()
 }
 /** Weitergeben in zwei Schritten: vorbereiten (Häkchen erscheinen), dann bestätigen */
@@ -143,38 +143,47 @@ test('Organisationsstruktur ändern bleibt nach dem Neuladen', async ({ page }) 
   await expect(page.getByLabel('Ansehen als').locator('optgroup[label="Verkauf · Bereich"]')).toHaveCount(1)
 })
 
-test('Bericht „Mit Details“: Stand jeder Einheit und wer noch etwas tun muss, nur ab der eigenen Einheit (D-030)', async ({ page }) => {
-  const sec = (name: RegExp) => page.locator('summary').filter({ hasText: name }).locator('..')
+test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur Veränderungen, nur ab der eigenen Einheit (D-030)', async ({ page }) => {
+  const row = (name: RegExp) => page.locator('.status-row').filter({ has: page.getByRole('heading', { name }) })
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  // Umschalter „Bericht | Mit Details“ (D-030)
   await expect(page.getByRole('button', { name: 'Bericht', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', { name: 'Mit Details', exact: true }).click()
-  await expect(page).toHaveURL(/#\/runde\/demo-sammelrunde\/alles$/)
+  // „Wartet auf“ steht auch im Bericht
   await expect(page.getByText(/^Wartet auf: .*Sandra Meier/)).toBeVisible()
-  // Stand an der Überschrift, offene Aufgaben bei den Personen
-  await expect(sec(/^Logistik/).locator('> summary')).toContainText('weitergegeben')
-  await expect(sec(/^Verkauf/).locator('> .all-people')).toContainText('Sandra Meier (Leitung)muss weitergeben')
-  await expect(sec(/^Logistik/).locator('> .all-people')).toContainText('Ben WyssRückfrage offen')
-  // Auch Punkte, die noch nicht weitergegeben oder weggelassen sind
-  await expect(sec(/^Montage/)).toContainText('Kaffeemaschine im Pausenraum defekt')
-  await expect(sec(/^Innendienst/).getByRole('listitem').filter({ hasText: 'Neuer Drucker' })).toContainText('weggelassen')
-  // Einklappen
-  await sec(/^Montage/).locator('> summary').click()
-  await expect(page.getByText('Kaffeemaschine im Pausenraum defekt')).toBeHidden()
-  await expect(page.getByLabel('Ansehen als')).toHaveValue('p-claudia')
+  await page.getByRole('button', { name: 'Stand', exact: true }).click()
+  await expect(page).toHaveURL(/#\/runde\/demo-sammelrunde\/stand$/)
+  await expect(page.getByText(/^Wartet auf: .*Sandra Meier/)).toBeVisible()
+  // Stand und offene Aufgaben in der Zeile der Einheit
+  await expect(row(/^Logistik/).locator('.status-head')).toContainText('weitergegeben')
+  await expect(row(/^Verkauf/).locator('.all-people')).toContainText('Sandra Meier (Leitung)muss weitergeben')
+  await expect(row(/^Logistik/).locator('.all-people')).toContainText('Ben WyssRückfrage offen')
+  // Sammelrunde: eigene Beiträge jeder Einheit, auch weggelassene; Weitergegebenes von unten nicht noch einmal
+  await expect(row(/^Montage/)).toContainText('Kaffeemaschine im Pausenraum defekt')
+  await expect(row(/^Innendienst/)).toContainText('4 eigene Punkte · 1 weggelassen')
+  await expect(row(/^Innendienst/).getByRole('listitem').filter({ hasText: 'Neuer Drucker' })).toContainText('weggelassen')
+  await expect(row(/^Verkauf/)).not.toContainText('Neuer Drucker')
+  // Zuklappen einer Einheit lässt die Einheiten darunter stehen
+  await row(/^Produktion/).locator('summary').click()
+  await expect(page.getByText('Die Liefertermine im Dezember halten')).toBeHidden()
+  await expect(page.getByText('Kaffeemaschine im Pausenraum defekt')).toBeVisible()
+
+  // Verteilrunde: zugeklappt, „unverändert“ oder was ergänzt / weggelassen wurde
+  await page.goto('/#/runde/demo-verteilrunde/stand')
+  await expect(row(/^Geschäftsleitung/)).toContainText('2 Rückfragen')
+  await expect(row(/^Innendienst/)).toContainText('noch nicht angekommen')
+  await expect(page.getByText('Weihnachtsessen am 19. Dezember')).toHaveCount(0)
 
   // Verkauf sieht nichts darüber und nichts daneben
   await viewAs(page, 'Sandra Meier (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await page.getByRole('button', { name: 'Mit Details', exact: true }).click()
+  await page.getByRole('button', { name: 'Stand', exact: true }).click()
   await expect(page.getByRole('heading', { name: /^Geschäftsleitung/ })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: /^Produktion/ })).toHaveCount(0)
-  await expect(sec(/^Innendienst/)).toContainText('Nico Frei')
+  await expect(row(/^Innendienst/)).toContainText('Nico Frei')
   // Teams ohne Einheiten darunter haben keinen Umschalter
   await viewAs(page, 'Lea Brunner (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.getByRole('button', { name: 'Mit Details', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Stand', exact: true })).toHaveCount(0)
 })
 
 test('Runde in der Adresse: Link öffnet die Runde, Zurück schliesst sie', async ({ page }) => {
@@ -219,7 +228,7 @@ test('Rückfrage: GL fragt zu einem Punkt, wer ihn beigetragen hat antwortet', a
   // GL sieht die Antwort im Bericht und stellt eine neue Rückfrage
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await page.getByRole('button', { name: 'Mit Details', exact: true }).click()
+  await page.getByRole('button', { name: 'Stand', exact: true }).click()
   await thread(page, /Lager zu 95/)
   await expect(page.getByText('Etwa bis Mitte Januar')).toBeVisible()
   // Wer schon mitschreibt, bekommt keinen zweiten „Rückfrage“-Link (D-029)
@@ -262,6 +271,8 @@ test('Rückfrage: Antwort erhalten, nachfassen und erledigt', async ({ page }) =
   // Verlauf (D-029): weiter nachfassen ist möglich; erledigt lässt sich wieder öffnen
   await expect(page.getByRole('button', { name: 'Nachfassen', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Erledigt', exact: true }).click()
+  // Erledigt: nur noch eine Zeile, ein Klick zeigt den Verlauf
+  await page.getByRole('button', { name: 'Rückfrage von Peter Huber erledigt' }).click()
   await expect(page.locator('.question.done')).toContainText('Ab Mitte Januar')
   await page.getByRole('button', { name: 'Wieder öffnen', exact: true }).click()
   await expect(page.locator('.question.done')).toHaveCount(0)
@@ -434,7 +445,7 @@ test('Rückfrage öffnet den Punkt: Ben passt seinen Punkt an, die GL sieht die 
   await viewAs(page, 'Claudia Keller (Leitung)')
   await expect(round(page, /Vor GL-Sitzung/)).toContainText('Antwort erhalten')
   await round(page, /Vor GL-Sitzung/).click()
-  await page.getByRole('button', { name: 'Mit Details', exact: true }).click()
+  await page.getByRole('button', { name: 'Stand', exact: true }).click()
   await expect(page.getByRole('listitem').filter({ hasText: 'Platz reicht bis Mitte Januar' }).last()).toContainText('(geändert nach Rückfrage)')
 })
 
@@ -451,4 +462,22 @@ test('Exportieren als Word und Text: der Bericht mit Punkten und Rückfragen, oh
     expect(content).not.toContain('Weitergabe vorbereiten')
   }
   await expect(page.getByRole('menuitem', { name: /PDF/ })).toHaveCount(0)
+})
+
+test('Punkt-Menü: Überfahren zeigt keinen Link, Klick auf den Punkt öffnet „Rückfrage“, Escape schliesst (D-032)', async ({ page }) => {
+  await viewAs(page, 'Claudia Keller (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await page.getByRole('button', { name: 'Stand', exact: true }).click()
+  const li = page.getByRole('listitem').filter({ hasText: /Ferrum AG liefert/ }).last()
+  const text = li.locator(':scope > span').first()
+  await text.hover()
+  await expect(li.getByRole('button', { name: 'Rückfrage', exact: true })).toHaveCount(0)
+  await text.click()
+  await expect(li.getByRole('button', { name: 'Rückfrage', exact: true })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(li.getByRole('button', { name: 'Rückfrage', exact: true })).toHaveCount(0)
+  // Klick daneben schliesst ebenfalls
+  await text.click()
+  await page.getByRole('heading', { name: 'Vor GL-Sitzung 17.12.2026' }).click()
+  await expect(li.getByRole('button', { name: 'Rückfrage', exact: true })).toHaveCount(0)
 })

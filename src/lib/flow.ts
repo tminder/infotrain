@@ -789,3 +789,24 @@ export function stationPointFor(r: Round, unitId: string, reportPointId: string)
   }
   return undefined
 }
+
+/**
+ * Ansicht „Stand“ (D-030): nur, was eine Einheit selbst verändert hat, damit sich nichts wiederholt.
+ * Sammelrunde: eigene Punkte der Einheit (ohne Weitergegebenes von unten), mit „weitergegeben“ / „weggelassen“.
+ * Verteilrunde: `added` = bei der Einheit ergänzt, `dropped` = von oben erhalten, aber nicht weitergegeben.
+ * Die oberste Einheit hat in der Verteilrunde nichts, ihr Inhalt ist der Bericht selbst.
+ */
+export function unitChanges(s: State, r: Round, unitId: string): { added: InsightPoint[]; dropped: Point[] } {
+  const st = stationOf(r, unitId)
+  if (!st) return { added: [], dropped: [] }
+  if (r.direction === 'up') return { added: (insight(s, unitId, undefined, r.id)[0]?.points ?? []).filter((p) => !p.src), dropped: [] }
+  const parentId = unitById(s.org, unitId)?.parentId
+  const parent = parentId ? stationOf(r, parentId) : undefined
+  if (!parent) return { added: [], dropped: [] }
+  const mine = new Set(st.points.map((p) => p.id))
+  const above = new Set(parent.points.map((p) => p.id))
+  return {
+    added: st.points.filter((p) => !above.has(p.id) && !p.withdrawn).map((p) => ({ ...p, forwarded: null })),
+    dropped: parent.points.filter((p) => !mine.has(p.id) && !p.withdrawn),
+  }
+}

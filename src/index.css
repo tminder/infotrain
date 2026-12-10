@@ -825,31 +825,81 @@ button.icon.settings.on {
   color: var(--accent);
   font-weight: 600;
 }
-/* „Mit Details“ (D-030): Einheiten als einklappbare Abschnitte mit Stand */
-.all-view {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.all-view .status.ok {
+/* „Stand“ (D-030): eine Zeile pro Einheit, aufklappbar, nur Veränderungen */
+.status.waiting.ok {
   font-weight: normal;
 }
-.all-sec summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  list-style-position: outside;
-  padding: 6px 0 2px;
+.status-row {
   border-bottom: 1px solid var(--line);
 }
-.all-sec summary h3,
-.all-sec summary h4,
-.all-sec summary h5 {
-  margin: 0;
-}
-.all-sec .all-sec {
+.status-row.d1 {
   margin-left: 16px;
+}
+.status-row.d2 {
+  margin-left: 32px;
+}
+.status-row.d3 {
+  margin-left: 48px;
+}
+.status-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  padding: 6px 0 4px;
+}
+summary.status-head {
+  cursor: pointer;
+  list-style: none;
+}
+summary.status-head::-webkit-details-marker {
+  display: none;
+}
+summary.status-head::before {
+  content: '▸';
+  color: var(--muted);
+  width: 10px;
+}
+details[open] > summary.status-head::before {
+  content: '▾';
+}
+div.status-head {
+  padding-left: 18px;
+}
+.status-head h3,
+.status-head h4,
+.status-head h5 {
+  margin: 0;
+  font-size: 1rem;
+}
+.status-sum {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.status-head .all-people {
+  flex-basis: 100%;
+  margin: 0;
+  padding-left: 18px;
+}
+div.status-head .all-people {
+  padding-left: 0;
+}
+.state.s-none {
+  background: none;
+  color: var(--muted);
+  font-style: italic;
+}
+.status-label {
+  margin: 6px 0 2px 18px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.status-row .report-points {
+  margin-left: 18px;
+  margin-bottom: 8px;
 }
 .all-people {
   margin: 4px 0;
@@ -948,13 +998,28 @@ button.link.ask {
   border-color: var(--req);
   color: var(--req);
 }
-/* „Rückfrage“ erst beim Überfahren (Computer) oder nach Antippen des Punkts (Handy) */
-.q-margin > .ask {
-  display: none;
+/* Punkt-Menü (D-032): Überfahren hinterlegt den Punkt, Klick oder Antippen zeigt die Optionen am Punkt */
+.report-points li.can-ask {
+  cursor: pointer;
 }
-li:hover > .q-margin > .ask,
-li:focus-within > .q-margin > .ask {
-  display: inline-flex;
+.report-points li.can-ask:hover > span,
+.report-points li.can-ask:hover > label > span,
+.report-points li.can-ask:has(> .q-margin.menu) > span,
+.report-points li.can-ask:has(> .q-margin.menu) > label > span {
+  background: var(--accent-soft);
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.point-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.08);
 }
 .q-thread,
 .q-backdrop {
@@ -1330,4 +1395,21 @@ button.icon.edit:focus-visible {
 .export-menu button:hover,
 .export-menu button:focus-visible {
   background: var(--accent-soft);
+}
+
+/* Erledigte Rückfrage als eine Zeile (D-027) */
+.q-done-line {
+  font-size: 0.8rem;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-align: left;
+}
+/* Auswahl beim Weitergeben: das Häkchen steht an der Stelle des Aufzählungspunkts */
+.report-points li:has(> label) {
+  list-style: none;
+}
+.report-points li > label > input[type='checkbox'] {
+  margin-left: -22px;
 }

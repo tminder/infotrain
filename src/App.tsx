@@ -24,13 +24,13 @@ function useWide(): boolean {
   )
 }
 
-// Geöffnete Runde in der Adresse (D-015): #/runde/<id> (Bericht) oder #/runde/<id>/alles (Mit Details, D-030),
-// damit sich eine Runde verlinken und mit Zurück verlassen lässt. Alte Links auf /hierarchie öffnen „Mit Details“.
-const ROUTE = /^#\/runde\/([^/?#]+)(?:\/(alles|hierarchie))?/
+// Geöffnete Runde in der Adresse (D-015): #/runde/<id> (Bericht) oder #/runde/<id>/stand (Stand, D-030),
+// damit sich eine Runde verlinken und mit Zurück verlassen lässt. Alte Links auf /alles und /hierarchie öffnen „Stand“.
+const ROUTE = /^#\/runde\/([^/?#]+)(?:\/(stand|alles|hierarchie))?/
 type Open = { id: string; view: View } | null
 function roundFromUrl(): Open {
   const m = location.hash.match(ROUTE)
-  return m ? { id: decodeURIComponent(m[1]), view: m[2] ? 'alles' : 'team' } : null
+  return m ? { id: decodeURIComponent(m[1]), view: m[2] ? 'stand' : 'team' } : null
 }
 
 export default function App() {
@@ -42,7 +42,7 @@ export default function App() {
   const open = route?.id ?? null
   const setOpen = (id: string | null, view: View = 'team') => {
     setRoute(id ? { id, view } : null)
-    const hash = id ? `#/runde/${encodeURIComponent(id)}${view === 'alles' ? '/alles' : ''}` : ''
+    const hash = id ? `#/runde/${encodeURIComponent(id)}${view === 'stand' ? '/stand' : ''}` : ''
     if (location.hash !== hash) history.pushState(null, '', hash || location.pathname + location.search)
   }
   useEffect(() => {

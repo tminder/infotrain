@@ -17,6 +17,6 @@ Stand: 2026-12-10
 | F-011 | Wer testet zuerst (Pilotfirma, Abteilung des Inhabers)? Mit welchen Abläufen? | Ohne echten Test lässt sich das Ziel des MVP nicht prüfen. |
 | F-016 | Bericht am Bildschirm in derselben Schrift wie der Rest der App und die Serifenschrift nur im Ausdruck? | Zwei Schriften nebeneinander wirken am Bildschirm unruhig. |
 | F-017 | Hinweis bei leerem Eingang nur „Nichts zu tun“ statt „… Wähle links oder oben eine andere Person …“? | Der heutige Text ist ein Demo-Hinweis und passt für echte Nutzer nicht. |
-| F-018 | In der Liste „wartet bei 4 Einheiten“ statt aller Namen („wartet bei Verkauf (Abteilung), Produktion (Abteilung), …“)? Die Einzelheiten stehen im Bericht „Mit Details“ (D-030). | Die Karten werden bei vielen offenen Einheiten lang. |
+| F-018 | In der Liste „wartet bei 4 Einheiten“ statt aller Namen („wartet bei Verkauf (Abteilung), Produktion (Abteilung), …“)? Die Einzelheiten stehen im Ansicht „Stand“ (D-030). | Die Karten werden bei vielen offenen Einheiten lang. |
 | F-019 | Verwaltung kürzer: Einheiten einklappbar und „+ Person“ als kleiner Link statt eines Eingabefelds unter jeder Einheit? | Die Seite ist schon mit der Demo-Firma sehr lang. |
 | F-020 | Datumsfeld bei „Neue Runde“ unabhängig vom Browser im Schweizer Format (TT.MM.JJJJ) zeigen, z. B. mit eigenem Datumsfeld? | Je nach Browser erscheint das amerikanische Format (12/17/2026). |

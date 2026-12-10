@@ -1,6 +1,6 @@
 // Rückfragen zu einem Punkt (D-017, D-018). Kein Chat: Frage, Antwort, einmal nachfassen, erledigt.
 import { ArrowUp, Check, MessageCircle, MessageCircleQuestion, Pencil, RotateCcw, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
 import {
   answerQuestion,
@@ -31,7 +31,7 @@ import { store } from '../lib/store'
 
 /**
  * Rückfragen am Punkt (D-018, D-027), wie Kommentare in Word: Am Computer stehen sie in einer Randspalte rechts auf Höhe
- * des Punkts, „Rückfrage“ erscheint dort beim Überfahren. Ist der Bericht schmal (Handy), zeigt der Punkt nur eine
+ * des Punkts. Überfahren hinterlegt den Punkt, ein Klick zeigt dort „Rückfrage“ (D-032). Ist der Bericht schmal (Handy), zeigt der Punkt nur eine
  * Sprechblase mit Zahl; Antippen öffnet die Rückfragen in einem Fenster von unten. Das Element steht im Punkt vor dem
  * Text und fliesst rechts (CSS), damit es oben am Punkt beginnt. Beim Drucken stehen die Rückfragen unter dem Punkt.
  */
@@ -44,6 +44,40 @@ export function Questions({ state, me, r, pointId }: { state: State; me: Person;
   // Nur für schmale Berichte: Fenster von unten offen
   const [open, setOpen] = useState(false)
   const [asking, setAsking] = useState(false)
+  // Punkt-Menü (D-032): Überfahren hinterlegt den Punkt nur, Klick oder Antippen öffnet die Optionen am Punkt
+  const [menu, setMenu] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const li = ref.current?.parentElement
+    if (!mayAsk || li?.tagName !== 'LI') return
+    const onClick = (e: MouseEvent) => {
+      const el = e.target as HTMLElement
+      if (el.closest('a, button, input, textarea, label, .q-margin')) return
+      setMenu((m) => !m)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target === li && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault()
+        setMenu(true)
+      }
+      if (e.key === 'Escape') setMenu(false)
+    }
+    const onOutside = (e: MouseEvent) => {
+      if (!li.contains(e.target as Node)) setMenu(false)
+    }
+    li.classList.add('can-ask')
+    li.tabIndex = 0
+    li.addEventListener('click', onClick)
+    li.addEventListener('keydown', onKey)
+    document.addEventListener('click', onOutside)
+    return () => {
+      li.classList.remove('can-ask')
+      li.tabIndex = -1
+      li.removeEventListener('click', onClick)
+      li.removeEventListener('keydown', onKey)
+      document.removeEventListener('click', onOutside)
+    }
+  }, [mayAsk])
   if (!qs.length && !mayAsk) return null
   // Verteilrunde: Rückfrage geht an die direkte vorgesetzte Person
   const boss = r.direction === 'down' ? superiorName(state, me) : undefined
@@ -52,7 +86,7 @@ export function Questions({ state, me, r, pointId }: { state: State; me: Person;
     setAsking(false)
   }
   return (
-    <div className={'q-margin' + (open ? ' open' : '') + (qs.length || asking ? ' has' : '')}>
+    <div ref={ref} className={'q-margin' + (open ? ' open' : '') + (qs.length || asking ? ' has' : '') + (menu ? ' menu' : '')}>
       {qs.length > 0 && (
         <button
           className={'q-toggle' + (todo ? ' todo' : '')}
@@ -65,17 +99,21 @@ export function Questions({ state, me, r, pointId }: { state: State; me: Person;
           {qs.length}
         </button>
       )}
-      {mayAsk && !asking && (
-        <button
-          className="link ask no-print"
-          onClick={() => {
-            setAsking(true)
-            setOpen(true)
-          }}
-        >
-          <MessageCircleQuestion size={14} aria-hidden="true" />
-          {boss ? t('askTo', { name: boss }) : t('askQuestion')}
-        </button>
+      {mayAsk && !asking && menu && (
+        <div className="point-menu no-print" role="group" aria-label={t('pointMenu')}>
+          <button
+            className="link ask"
+            autoFocus
+            onClick={() => {
+              setMenu(false)
+              setAsking(true)
+              setOpen(true)
+            }}
+          >
+            <MessageCircleQuestion size={14} aria-hidden="true" />
+            {boss ? t('askTo', { name: boss }) : t('askQuestion')}
+          </button>
+        </div>
       )}
       {open && <div className="q-backdrop no-print" onClick={close} />}
       {(qs.length > 0 || asking) && (
@@ -128,6 +166,17 @@ function Item({ state, me, r, pointId, q }: { state: State; me: Person; r: Round
   const targetName = target ? unitAddressee(state, target.id) : undefined
   const parent = target?.parentId ? unitById(state.org, target.parentId) : undefined
   const ctx = { me, r, pointId, q }
+  // Erledigte Rückfragen nur als eine Zeile, aufklappbar: sonst entsteht neben dem Bericht eine grosse Lücke
+  const [shown, setShown] = useState(false)
+  if (qs === 'done' && !shown)
+    return (
+      <div className="question done">
+        <button className="link q-done-line" aria-expanded={false} onClick={() => setShown(true)}>
+          <Check size={13} aria-hidden="true" />
+          {t('questionDone', { name: name(q.by) })}
+        </button>
+      </div>
+    )
   return (
     <div className={`question ${qs}`}>
       <p>

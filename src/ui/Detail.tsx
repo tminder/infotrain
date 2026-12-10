@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, reopen, setDeadline, stationOf, today } from '../lib/flow'
+import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, reopen, setDeadline, stationOf, today, waitingFor } from '../lib/flow'
 import { childrenOf, membersOf, isBottom, isOrganizer, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
@@ -11,11 +11,11 @@ import { Md } from './Md'
 import { LazyEditor as PointsEditor } from './LazyEditor'
 import { Questions } from './Questions'
 import { Report } from './Report'
-import { AllView } from './AllView'
+import { StatusView } from './StatusView'
 import { fmtDate } from './format'
 
-/** Umfang (D-030): Bericht (Standard) oder Mit Details (Stand, wer fehlt, weggelassene Punkte ab der eigenen Einheit) */
-export type View = 'team' | 'alles'
+/** Umschalter (D-030): Bericht (Standard) oder Stand (kompakte Liste der Einheiten ab der eigenen, nur Veränderungen) */
+export type View = 'team' | 'stand'
 
 type DetailProps = { state: State; me: Person; roundId: string; view: View; onView: (v: View) => void; onBack: () => void }
 
@@ -28,6 +28,8 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
   }, [unseen, roundId, me.id])
   if (!r) return null
   const st = stationOf(r, me.unitId)
+  const sub = childrenOf(state.org, me.unitId).length > 0
+  const waiting = sub ? waitingFor(state, r, me.unitId) : []
   return (
     <section className="detail">
       <button className="back no-print" onClick={onBack}>
@@ -42,18 +44,25 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
         <Export title={r.title} source={() => document.querySelector<HTMLElement>('.detail')} />
       </div>
       <h2 className="title">{r.title}</h2>
-      {/* Umfang statt Tabs (D-030): „Bericht“ oder „Mit Details“, nur wer Einheiten unter sich hat */}
-      {childrenOf(state.org, me.unitId).length > 0 && (
-        <div className="scope no-print" role="group" aria-label={t('scope')}>
-          {(['team', 'alles'] as View[]).map((v) => (
-            <button key={v} className={view === v ? 'on' : ''} aria-pressed={view === v} onClick={() => onView(v)}>
-              {t(v === 'team' ? 'scope_team' : 'scope_all')}
-            </button>
-          ))}
-        </div>
+      {/* Umschalter „Bericht | Stand“ (D-030), nur wer Einheiten unter sich hat; darunter immer, wer noch etwas tun muss */}
+      {sub && (
+        <>
+          <div className="scope no-print" role="group" aria-label={t('scope')}>
+            {(['team', 'stand'] as View[]).map((v) => (
+              <button key={v} className={view === v ? 'on' : ''} aria-pressed={view === v} onClick={() => onView(v)}>
+                {t(v === 'team' ? 'scope_team' : 'scope_status')}
+              </button>
+            ))}
+          </div>
+          {(waiting.length > 0 || view === 'stand') && (
+            <p className={'status waiting' + (waiting.length ? '' : ' ok')}>
+              {waiting.length ? t('waitingFor', { names: waiting.map((p) => p.name).join(', ') }) : t('nobodyWaiting')}
+            </p>
+          )}
+        </>
       )}
-      {view === 'alles' && childrenOf(state.org, me.unitId).length > 0 ? (
-        <AllView state={state} me={me} r={r} />
+      {view === 'stand' && sub ? (
+        <StatusView state={state} me={me} r={r} />
       ) : (
         <>
           {r.direction === 'up' && isOrganizer(state.org, me) && r.date >= today() && <Deadlines state={state} me={me} r={r} />}

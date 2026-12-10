@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
+import { addDays, addPoint, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setDeadline, startCollect, startDistribute, stationOf, unitChanges } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -518,5 +518,30 @@ describe('Rückfrage öffnet den Punkt (D-028)', () => {
     // Nach „erledigt“ ist der Punkt wieder zu
     s = closeQuestion(s, r().id, pid, q().id, 'p-peter')
     expect(canRevise(s, r(), p(s, 'p-ben'), pid, q())).toBe(false)
+  })
+})
+
+describe('Stand (D-030): nur Veränderungen je Einheit', () => {
+  it('Verteilrunde: ergänzt und weggelassen gegenüber der Stufe darüber, oberste Einheit ohne', () => {
+    let s = startDistribute(fresh(), 'p-eva', 'Nach GL', '2027-01-15', ['Umsatz', 'Geheim'])
+    const id = s.rounds[0].id
+    expect(unitChanges(s, s.rounds[0], 'u-gl')).toEqual({ added: [], dropped: [] })
+    s = passOn(s, id, 'u-vk', ids(s, 'u-vk', ['Geheim']))
+    const c = unitChanges(s, s.rounds[0], 'u-vk')
+    expect(c.added).toEqual([])
+    expect(c.dropped.map((x) => x.text)).toEqual(['Geheim'])
+    // Noch nicht angekommen: nichts
+    expect(unitChanges(s, s.rounds[0], 'u-pr-mo')).toEqual({ added: [], dropped: [] })
+  })
+
+  it('Sammelrunde: nur eigene Punkte, nicht das Weitergegebene von unten, mit weitergegeben / weggelassen', () => {
+    let s = startCollect(fresh(), 'p-eva', 'Vor GL', '2099-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-nico', 'Drucker')
+    s = addPoint(s, id, 'p-nico', 'Offerte')
+    s = passOn(s, id, 'u-vk-in', ids(s, 'u-vk-in', ['Drucker']))
+    s = addPoint(s, id, 'p-sandra', 'Budget')
+    expect(unitChanges(s, s.rounds[0], 'u-vk-in').added.map((x) => `${x.text}:${x.forwarded}`)).toEqual(['Drucker:false', 'Offerte:true'])
+    expect(unitChanges(s, s.rounds[0], 'u-vk').added.map((x) => x.text)).toEqual(['Budget'])
   })
 })
