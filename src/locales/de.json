@@ -163,11 +163,5 @@
   "doneWaiting": "Fertig gemeldet: {done} von {all} · noch offen: {names}",
   "personDone": "fertig",
   "hintDone": "Wenn deine Punkte vollständig sind: „Ich bin fertig“.",
-  "meetingInfo": "Informationen aus der Sitzung",
-  "action_acknowledge": "Lesen und bestätigen",
-  "readConfirm": "Gelesen",
-  "youRead": "Du hast bestätigt, dass du die Informationen gelesen hast.",
-  "readCount": "Gelesen: {done} von {all}",
-  "readWaiting": "Gelesen: {done} von {all} · noch offen: {names}",
-  "personRead": "gelesen"
+  "meetingInfo": "Informationen aus der Sitzung"
 }

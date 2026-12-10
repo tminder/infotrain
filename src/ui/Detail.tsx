@@ -328,8 +328,6 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   const deciding = open && choosing
   if (!me.lead && st.state !== 'passed') return <p className="empty">{t('notAtYourUnit')}</p>
   const targets = unit && !isBottom(state.org, unit) ? childrenOf(state.org, unit.id).map((u) => u.name) : []
-  const members = membersOf(state.org, st.unitId).filter((p) => !p.lead)
-  const pending = notDone(state, r, st.unitId)
   return (
     <>
       {open && <p className="hint">{t(choosing ? 'hintChoose' : 'hintDown')}</p>}
@@ -348,24 +346,6 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
         />
       )}
       {st.state === 'held' && <p className="status">{t('stateHeld')}</p>}
-      {/* Lesebestätigung (D-025): Mitglieder bestätigen, die Leitung sieht den Stand */}
-      {me.lead && st.state === 'passed' && members.length > 0 && (
-        <p className="meta">
-          {pending.length
-            ? t('readWaiting', { done: members.length - pending.length, all: members.length, names: pending.map((p) => p.name).join(', ') })
-            : t('readCount', { done: members.length, all: members.length })}
-        </p>
-      )}
-      {canMarkDone(state, r, me) &&
-        (isDone(r, me) ? (
-          <p className="status">{t('youRead')}</p>
-        ) : (
-          <div className="actions">
-            <button className="primary" onClick={() => store.set((s) => setDone(s, r.id, me.id, true))}>
-              {t('readConfirm')}
-            </button>
-          </div>
-        ))}
     </>
   )
 }

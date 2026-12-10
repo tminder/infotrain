@@ -86,7 +86,7 @@ describe('Verteilrunde (nach unten, nach der GL-Sitzung)', () => {
     expect(actions(s, 'p-nico')).toEqual([])
     expect(st(s, 'u-vk-in').points.map((x) => x.text)).toEqual(['Umsatz'])
     s = passOn(s, r().id, 'u-vk-in', ids(s, 'u-vk-in'))
-    expect(actions(s, 'p-nico')).toEqual(['acknowledge:Nach GL'])
+    expect(actions(s, 'p-nico')).toEqual(['read:Nach GL'])
     // Produktion hat noch nicht entschieden
     expect(actions(s, 'p-elena')).toEqual([])
     // Keine Beiträge in einer Verteilrunde
@@ -459,23 +459,5 @@ describe('Verteilrunde direkt im Bericht schreiben (D-025)', () => {
     s = passOn(s, id, 'u-pr', st(s, 'u-pr').points.map((x) => x.id))
     expect(st(s, 'u-pr').points.map((x) => x.text)).toEqual(['A2', 'Neu'])
     expect(saveDistributePoints(s, id, 'p-eva', [{ id: a, text: 'zu spät' }])).toBe(s)
-  })
-})
-
-describe('Lesebestätigung in der Verteilrunde (D-025)', () => {
-  it('Mitglieder bestätigen, die Leitung sieht, wer noch fehlt', () => {
-    let s = startDistribute(fresh(), 'p-eva', 'Nach GL', '2026-01-10', ['A'])
-    const id = s.rounds[0].id
-    const k = st(s, 'u-gl').points[0].id
-    s = passOn(s, id, 'u-pr', [k])
-    s = passOn(s, id, 'u-pr-mo', [k])
-    expect(actions(s, 'p-elena')).toEqual(['acknowledge:Nach GL'])
-    expect(setDone(s, id, 'p-luca', true)).toBe(s)
-    s = setDone(s, id, 'p-elena', true)
-    expect(actions(s, 'p-elena')).toEqual(['read:Nach GL'])
-    expect(notDone(s, s.rounds[0], 'u-pr-mo').map((x) => x.id)).toEqual(['p-tim'])
-    // Gelesen lässt sich nicht zurücknehmen; die GL bestätigt nichts
-    expect(setDone(s, id, 'p-elena', false)).toBe(s)
-    expect(setDone(s, id, 'p-marco', true)).toBe(s)
   })
 })

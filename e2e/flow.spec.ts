@@ -37,16 +37,9 @@ test('Verteilrunde: GL → Abteilung → Team → Mitglied, Vertrauliches fällt
   await page.getByRole('button', { name: 'An die Mitglieder weitergeben' }).click()
 
   await viewAs(page, 'Nico Frei')
-  await expect(round(page, /Nach GL-Sitzung/)).toContainText('Lesen und bestätigen')
   await round(page, /Nach GL-Sitzung/).click()
   await expect(page.getByText('Neue Kantine öffnet am 1. Februar')).toBeVisible()
   await expect(page.getByText(/Übernahme/)).toHaveCount(0)
-  // Lesebestätigung (D-025)
-  await page.getByRole('button', { name: 'Gelesen', exact: true }).click()
-  await expect(page.getByText(/Du hast bestätigt/)).toBeVisible()
-  await viewAs(page, 'Lea Brunner (Leitung)')
-  await round(page, /Nach GL-Sitzung/).click()
-  await expect(page.getByText('Gelesen: 1 von 2 · noch offen: Sara Graf')).toBeVisible()
 
   // Mitglied in der anderen Abteilung: dort hat noch niemand weitergegeben
   await viewAs(page, 'Ben Wyss')

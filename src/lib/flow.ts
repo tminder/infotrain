@@ -486,10 +486,7 @@ export function canMarkDone(s: State, r: Round, person: Person): boolean {
   const unit = unitById(s.org, person.unitId)
   const st = stationOf(r, person.unitId)
   const parent = unit?.parentId ? stationOf(r, unit.parentId) : undefined
-  if (person.lead || !st) return false
-  // Verteilrunde: Lesebestätigung, sobald die Informationen bei den Mitgliedern angekommen sind (D-025)
-  if (r.direction === 'down') return st.state === 'passed' && !!unit?.parentId
-  return st.state === 'open' && parent?.state === 'open'
+  return r.direction === 'up' && !person.lead && st?.state === 'open' && parent?.state === 'open'
 }
 
 export const isDone = (r: Round, person: Person) => !!stationOf(r, person.unitId)?.done?.includes(person.id)
@@ -497,8 +494,7 @@ export const isDone = (r: Round, person: Person) => !!stationOf(r, person.unitId
 export function setDone(s: State, roundId: string, personId: string, done: boolean): State {
   const r = find(s, roundId)
   const p = personById(s.org, personId)
-  // Gelesen lässt sich nicht zurücknehmen
-  if (!r || !p || !canMarkDone(s, r, p) || isDone(r, p) === done || (r.direction === 'down' && !done)) return s
+  if (!r || !p || !canMarkDone(s, r, p) || isDone(r, p) === done) return s
   const st = stationOf(r, p.unitId)!
   const list = done ? [...(st.done ?? []), p.id] : (st.done ?? []).filter((x) => x !== p.id)
   return replaceRound(s, setStation(r, { ...st, done: list }))
@@ -589,9 +585,9 @@ export function editQuestion(s: State, roundId: string, pointId: string, questio
 
 /**
  * contribute = Punkte beitragen · decide = auswählen und weitergeben · answer = Rückfrage beantworten
- * waiting = Leitung wartet noch auf Mitglieder (D-024) · acknowledge = lesen und bestätigen (D-025) · answered = Antwort auf eigene Rückfrage erhalten · read = nur ansehen
+ * waiting = Leitung wartet noch auf Mitglieder (D-024) · answered = Antwort auf eigene Rückfrage erhalten · read = nur ansehen
  */
-export type Action = 'contribute' | 'decide' | 'waiting' | 'acknowledge' | 'answer' | 'answered' | 'read'
+export type Action = 'contribute' | 'decide' | 'waiting' | 'answer' | 'answered' | 'read'
 export type InboxEntry = { round: Round; action: Action; deadline?: string; questions?: number; answers?: number }
 
 /**
@@ -620,9 +616,6 @@ export function inbox(s: State, person: Person): InboxEntry[] {
         out.push({ round: r, action, deadline, questions, answers })
       } else out.push({ round: r, action: rest, questions, answers })
     } else if (st.state === 'open' && person.lead) out.push({ round: r, action: 'decide', questions, answers })
-    else if (st.state === 'passed' && !person.lead && person.unitId !== top?.id && !st.done?.includes(person.id))
-      // Verteilrunde: Mitglieder lesen und bestätigen (D-025); die GL war an der Sitzung
-      out.push({ round: r, action: questions ? 'answer' : answers ? 'answered' : 'acknowledge', questions, answers })
     else if (st.state === 'passed' || person.lead) out.push({ round: r, action: rest, questions, answers })
   }
   return out

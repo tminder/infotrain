@@ -61,7 +61,7 @@ function Node({ state, me, round, focus, onFocus, unit }: Props & { unit: Unit }
                   {p.id === me.id && <span className="tree-level"> · {t('you')}</span>}
                 </span>
                 {open > 0 && <span className="tree-count">{t('todoShort')}</span>}
-                {isDone(round, p) && <span className="tree-done">{t(round.direction === 'up' ? 'personDone' : 'personRead')}</span>}
+                {isDone(round, p) && <span className="tree-done">{t('personDone')}</span>}
               </button>
             </li>
           )

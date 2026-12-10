@@ -22,7 +22,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-022 · Weitergeben in zwei Schritten
 - D-023 · Eingang mit „Laufende Runden“ statt Tab „Alle Runden“
 - D-024 · „Ich bin fertig“ für Mitglieder
-- D-025 · Verteilrunde wie Sammelrunde: im Bericht schreiben, Lesebestätigung
+- D-025 · Verteilrunde wie Sammelrunde: im Bericht schreiben
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -152,10 +152,10 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Begründung:** Vorgabe des Inhabers: Auch die tiefste Stufe soll abschliessen können, „vielleicht besser ‚ich bin fertig‘“; Vorschlag mit Stand bei der Leitung bestätigt („Ja“). Mitglieder wählen nichts aus, sie melden nur Vollständigkeit.
 - **Folgen:** Abteilungsleitungen werden weiterhin sofort aufgefordert, auch wenn Teams darunter noch sammeln (fehlende Rückmeldungen zeigt der Bericht, D-014). Die Demo enthält eine Fertigmeldung im Aussendienst; die Montage wartet noch auf zwei Personen.
 
-### D-025 · Verteilrunde wie Sammelrunde: im Bericht schreiben, Lesebestätigung
+### D-025 · Verteilrunde wie Sammelrunde: im Bericht schreiben
 
-- **Entscheidung:** Die Verteilrunde sieht aus und funktioniert wie die Sammelrunde: gleiche Liste und Formatierung, Weitergeben in zwei Schritten (D-022). Das Sekretariat (bzw. die GL) ergänzt und korrigiert die Informationen aus der Sitzung direkt im Bericht, solange noch keine Einheit weitergegeben hat; Löschen von Punkten mit Rückfragen zieht nur zurück (D-020). Statt „Ich bin fertig“ bestätigen Mitglieder mit „Gelesen“ (nicht zurücknehmbar); im Eingang steht bis dahin „Lesen und bestätigen“. Die Leitung sieht „Gelesen: 1 von 2 · noch offen: …“, die Hierarchie „gelesen“ bei der Person. Die GL bestätigt nichts, sie war an der Sitzung.
-- **Begründung:** Vorgabe des Inhabers: „Verteilrunde ebenfalls anpassen“. Die Lesebestätigung ist die Entsprechung zu „Ich bin fertig“ (Empfehlung; Entscheid des Inhabers dazu steht aus).
+- **Entscheidung:** Die Verteilrunde sieht aus und funktioniert wie die Sammelrunde: gleiche Liste und Formatierung, Weitergeben in zwei Schritten (D-022). Das Sekretariat (bzw. die GL) ergänzt und korrigiert die Informationen aus der Sitzung direkt im Bericht, solange noch keine Einheit weitergegeben hat; Löschen von Punkten mit Rückfragen zieht nur zurück (D-020).
+- **Begründung:** Vorgabe des Inhabers: „Verteilrunde ebenfalls anpassen“, auf Nachfrage „Nur Design und Bearbeiten“. Eine Lesebestätigung (Entsprechung zu „Ich bin fertig“) gibt es bewusst nicht.
 - **Folgen:** Ob Leitungen beim Weitergeben nach unten eigene Punkte ergänzen dürfen (z. B. was eine GL-Info fürs Team bedeutet), ist nicht umgesetzt; heute gilt weiterhin nur Weglassen (D-005, F-003).
 
 ## Technik und Betrieb
