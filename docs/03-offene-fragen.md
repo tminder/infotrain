@@ -1,6 +1,6 @@
 # Offene Fragen
 
-Stand: 2026-12-09 · Nur Fragen, die aktuell offen sind.
+Stand: 2026-12-10 · Nur Fragen, die aktuell offen sind.
 
 | ID | Frage | Warum wichtig |
 | --- | --- | --- |
@@ -15,3 +15,4 @@ Stand: 2026-12-09 · Nur Fragen, die aktuell offen sind.
 | F-009 | Endgültiger Name und Domain? „Infotrain“ ist der Arbeitstitel. | Vor dem ersten Pilot, damit Adressen und Lesezeichen bleiben. |
 | F-010 | Geschäftsmodell: Preis pro Person und Monat, pro Firma, oder Pilot zuerst gratis? | Bestimmt Hosting, Funktionsumfang und Zielgruppe. |
 | F-011 | Wer testet zuerst (Pilotfirma, Abteilung des Inhabers)? Mit welchen Abläufen? | Ohne echten Test lässt sich das Ziel des MVP nicht prüfen. |
+| F-012 | Wie sollen Rückfragen (D-017) endgültig funktionieren? **Kritik am heutigen Stand:** (1) Nach der Sitzung bleiben offene Rückfragen für immer „zu tun“. (2) Wer fragt, sieht eine neue Antwort nicht im Eingang. (3) Eine Frage, eine Antwort: kein Nachfassen und kein „erledigt“. (4) Die GL fragt direkt beim Team; die Abteilungsleitung dazwischen merkt es nur zufällig im Bericht und darf nicht antworten, obwohl sie den Punkt weitergegeben hat. (5) Frage und Antwort sieht jeder, der den Punkt sieht, auch Teamkolleginnen. Heikle Fragen der GL landen so im ganzen Team. (6) In der Verteilrunde gibt es keine Rückfragen, obwohl dort „Was heisst das für uns?“ am häufigsten kommt. **Vorschlag:** (a) Rückfrage mit Zustand offen → beantwortet → erledigt. Wer fragt, schliesst sie oder fasst einmal nach; kein freier Chat (Z-3). (b) Frist ist der Sitzungstermin. Danach verschwinden offene Rückfragen aus „zu tun“ und gelten als „nicht beantwortet“. (c) Eingang: „Antwort erhalten“ für die fragende Person, bis sie die Rückfrage öffnet. (d) Weg: Die Frage geht direkt an die Herkunft. Leitungen auf dem Weg dazwischen sehen sie und dürfen auch antworten. (e) Sichtbar nur für die fragende Person, die Antwortberechtigten und die Leitungen auf dem Weg, nicht für das ganze Team. (f) Verteilrunde: Einheiten fragen nach oben zu GL-Punkten. Das Sekretariat oder die GL antwortet, und die Antwort sehen alle, die den Punkt erhalten haben (wie eine FAQ). (g) Antworten erscheinen im gedruckten Bericht direkt beim Punkt. **Zu entscheiden:** Reihenfolge und Umfang von (a) bis (g), vor allem (e) Sichtbarkeit und (f) Verteilrunde. | Rückfragen sind der einzige Rückkanal in Infotrain. Bleiben sie liegen oder landen sie bei den falschen Personen, weichen die Leute wieder auf Mail und Chat aus. Hängt mit F-005 (Benachrichtigung) und F-007 (wer sieht was) zusammen. |

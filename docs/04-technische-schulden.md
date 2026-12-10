@@ -2,7 +2,7 @@
 
 Priorität: **hoch**: vor dem Test mit echten Nutzern beheben · **mittel**: vor einem öffentlichen Start · **niedrig**: wenn es stört
 
-Stand: 2026-12-09 · Nur Schulden, die aktuell im Code bestehen.
+Stand: 2026-12-10 · Nur Schulden, die aktuell im Code bestehen.
 
 | ID | Schuld | Auswirkung | Lösungsidee | Prio |
 | --- | --- | --- | --- | --- |
@@ -14,3 +14,4 @@ Stand: 2026-12-09 · Nur Schulden, die aktuell im Code bestehen.
 | S-006 | Barrierefreiheit nur nebenbei berücksichtigt (Beschriftungen, Tastatur), nicht geprüft. | Firmen müssen Barrierefreiheit teils nachweisen. | Prüfung mit Screenreader und axe in den Oberflächen-Tests. | niedrig |
 | S-007 | `npm audit` meldet mittlere Lücken in `glob` und `minimatch`, über `vite-plugin-pwa` → `workbox-build`. Sie betreffen nur den Build, nicht die App im Browser. Behebbar nur mit einer älteren Version des Plugins. | Kein Risiko für Nutzer; der Audit-Bericht bleibt rot. | Bei R-001 prüfen, ob eine neue Version von `vite-plugin-pwa` die Lücken schliesst. | niedrig |
 | S-009 | Die Sichtbarkeit (jede Person nur ihre Stufe und darunter, D-011) gilt nur in der Oberfläche. Alle Daten liegen vollständig im Browser, und „Ansehen als“ zeigt alle Personen. | Für die Demo gewollt, für echte Firmen nicht sicher. | Mit Supabase (S-001): Zugriffsregeln pro Person, die nur die eigene Einheit und darunter freigeben. | hoch |
+| S-010 | Rückfragen (D-017) haben kein Ende: Offene Rückfragen bleiben nach dem Sitzungstermin im Eingang und im Baum als „zu tun“. Die fragende Person sieht neue Antworten nicht im Eingang. Beim Drucken erscheint das Antwortfeld mit. | Alte Runden bleiben dauerhaft „zu tun“, und Antworten gehen unter. | Mit F-012 umsetzen: Frist bis zur Sitzung, „Antwort erhalten“ im Eingang, Antwortfeld beim Drucken ausblenden. | mittel |
