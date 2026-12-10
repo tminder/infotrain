@@ -15,4 +15,3 @@ Stand: 2026-12-10 · Nur Fragen, die aktuell offen sind.
 | F-009 | Endgültiger Name und Domain? „Infotrain“ ist der Arbeitstitel. | Vor dem ersten Pilot, damit Adressen und Lesezeichen bleiben. |
 | F-010 | Geschäftsmodell: Preis pro Person und Monat, pro Firma, oder Pilot zuerst gratis? | Bestimmt Hosting, Funktionsumfang und Zielgruppe. |
 | F-011 | Wer testet zuerst (Pilotfirma, Abteilung des Inhabers)? Mit welchen Abläufen? | Ohne echten Test lässt sich das Ziel des MVP nicht prüfen. |
-| F-015 | Was passiert, wenn jemand einen Punkt löschen will, zu dem es schon Rückfragen gibt: Löschen sperren, oder „zurückziehen“ (Punkt bleibt durchgestrichen mit Rückfragen sichtbar)? Vorschlag: zurückziehen. | Sonst verschwinden Rückfragen und Antworten, auf die sich andere schon beziehen. |
