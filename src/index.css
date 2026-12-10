@@ -128,6 +128,7 @@ input[type='radio'] {
   flex-wrap: wrap;
 }
 .brand {
+  margin-right: auto;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -158,14 +159,6 @@ input[type='radio'] {
   font-size: 0.95rem;
   padding: 8px 10px;
 }
-.demo-note {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-  background: var(--accent-soft);
-  border-radius: 10px;
-  padding: 8px 12px;
-}
 .tabs {
   display: flex;
   gap: 4px;
@@ -191,7 +184,6 @@ main section {
   flex-direction: column;
   gap: 10px;
 }
-.who,
 .hint,
 .meta,
 .empty,
@@ -515,10 +507,7 @@ button.tree-person.on {
   border-bottom: 1px solid var(--line);
   padding-bottom: 12px;
 }
-.app.wide .top .demo-note {
-  flex: 1;
-}
-.app.wide .tabs {
+.app.wide .top .app.wide .tabs {
   grid-area: tabs;
 }
 .app.wide main {
@@ -546,11 +535,7 @@ main.split {
   padding-top: 80px;
   text-align: center;
 }
-.app:not(.wide) .top .demo-note {
-  order: 3;
-  flex-basis: 100%;
-}
-.app.wide .detail-pane .back {
+.app:not(.wide) .top .app.wide .detail-pane .back {
   display: none;
 }
 
@@ -971,67 +956,81 @@ button.icon.edit:focus-visible {
   background: var(--bg, #fff);
   padding: 8px 0;
 }
-/* Feld „Meine Punkte“ (D-020) */
-.my-points h3 {
-  margin: 12px 0 4px;
-  font-size: 0.95rem;
+/* Eigene Punkte direkt im Bericht (D-020), Editor mit sichtbarer Formatierung (D-021) */
+.report-points li.mine {
+  list-style: none;
 }
 .editor {
-  border: 1px solid var(--line);
+  border: 1px dashed var(--line);
   border-radius: 8px;
-  padding: 4px 8px 8px;
+  padding: 2px 8px 4px;
+  margin: 2px 0 2px -8px;
+}
+.editor:focus-within {
+  border-style: solid;
+  border-color: var(--accent);
 }
 .editor-tools {
   display: flex;
   align-items: center;
   gap: 2px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 4px;
+  opacity: 0.55;
+}
+.editor:focus-within .editor-tools,
+.editor:hover .editor-tools {
+  opacity: 1;
 }
 .editor-tools button.icon {
-  padding: 4px;
+  padding: 3px;
   min-height: 0;
+  border-radius: 4px;
+}
+.editor-tools button.icon.on {
+  background: var(--accent-soft);
 }
 .editor-help {
   margin-left: auto;
   font-size: 0.75rem;
   color: var(--muted);
 }
-.editor-block {
-  position: relative;
-}
-.editor-block textarea {
-  width: 100%;
-  border: 0;
-  resize: none;
-  field-sizing: content;
-  min-height: 1.6em;
-  padding: 3px 24px 3px 14px;
-  font: inherit;
-  background: transparent;
-  color: inherit;
-  border-radius: 4px;
-}
-.editor-block textarea:focus {
+.points-editor {
   outline: none;
-  background: var(--accent-soft);
+  min-height: 1.6em;
 }
-.editor-block::before {
-  content: '•';
-  position: absolute;
-  left: 2px;
-  top: 3px;
+.points-editor > p {
+  display: list-item;
+  list-style: disc;
+  margin: 0 0 4px 1.1em;
+}
+.points-editor ul {
+  margin: 0 0 4px 2.2em;
+  padding: 0;
+  list-style: circle;
+}
+.points-editor ul p {
+  margin: 0;
+}
+.points-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
   color: var(--muted);
+  float: left;
+  height: 0;
+  pointer-events: none;
 }
-.editor-q {
-  position: absolute;
-  right: 4px;
-  top: 4px;
-  display: inline-flex;
-  gap: 2px;
-  align-items: center;
+.points-editor p.has-q::after {
+  content: ' \1F4AC ' attr(data-q);
   font-size: 0.75rem;
   color: var(--req);
+}
+.points-editor p.too-long {
+  text-decoration: underline wavy var(--req);
+  text-decoration-thickness: 1px;
+}
+.mine-questions {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  font-size: 0.9rem;
 }
 .saved {
   font-size: 0.75rem;

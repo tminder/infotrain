@@ -1,7 +1,7 @@
 // Eingang: Runden, bei denen die Person etwas tun muss, und Runden, die sie sehen darf (D-012).
 import { t } from '../i18n'
-import { inbox, today, type InboxEntry } from '../lib/flow'
-import { unitLabel, type Person, type State } from '../lib/model'
+import { inbox, today, waitingAt, type InboxEntry } from '../lib/flow'
+import { isOrganizer, unitLabel, type Person, type Round, type State } from '../lib/model'
 import { DirBadge } from './bits'
 import { fmtDate } from './format'
 
@@ -9,23 +9,30 @@ export function Inbox({ state, me, onOpen, openId }: { state: State; me: Person;
   const entries = inbox(state, me)
   const todo = entries.filter((e) => e.action !== 'read')
   const done = entries.filter((e) => e.action === 'read')
-  const role = me.lead ? 'whoLead' : me.secretary ? 'whoSecretary' : 'whoMember'
+  // Sekretariat und GL sehen bei jeder Runde den Stand (D-023, früher Tab „Alle Runden“)
+  const status = isOrganizer(state.org, me) ? (r: Round) => statusOf(state, r) : undefined
   return (
     <section>
-      <p className="who">{t(role, { name: me.name, unit: unitLabel(state.org, me.unitId) })}</p>
       <h2>{t('todo')}</h2>
-      {todo.length === 0 ? <p className="empty">{t('nothingTodo')}</p> : <List entries={todo} onOpen={onOpen} openId={openId} />}
+      {todo.length === 0 ? <p className="empty">{t('nothingTodo')}</p> : <List entries={todo} onOpen={onOpen} openId={openId} status={status} />}
       {done.length > 0 && (
         <>
-          <h2>{t('seen')}</h2>
-          <List entries={done} onOpen={onOpen} openId={openId} />
+          <h2>{t(status ? 'runningRounds' : 'seen')}</h2>
+          <List entries={done} onOpen={onOpen} openId={openId} status={status} />
         </>
       )}
     </section>
   )
 }
 
-function List({ entries, onOpen, openId }: { entries: InboxEntry[]; onOpen: (id: string) => void; openId?: string | null }) {
+function statusOf(state: State, r: Round): string {
+  const at = waitingAt(state, r)
+  return at.length ? t('waitingAt', { units: at.map((u) => unitLabel(state.org, u)).join(', ') }) : t('nothingWaiting')
+}
+
+type ListProps = { entries: InboxEntry[]; onOpen: (id: string) => void; openId?: string | null; status?: (r: Round) => string }
+
+function List({ entries, onOpen, openId, status }: ListProps) {
   const now = today()
   return (
     <ul className="cards">
@@ -51,6 +58,7 @@ function List({ entries, onOpen, openId }: { entries: InboxEntry[]; onOpen: (id:
                 </>
               )}
             </span>
+            {status && <span className="meta">{status(round)}</span>}
           </button>
         </li>
       ))}

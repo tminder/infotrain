@@ -8,9 +8,8 @@ import { Detail, type View } from './ui/Detail'
 import { Inbox } from './ui/Inbox'
 import { Structure } from './ui/Structure'
 import { ViewAs } from './ui/ViewAs'
-import { Overview } from './ui/Overview'
 
-type Tab = 'inbox' | 'compose' | 'overview' | 'structure'
+type Tab = 'inbox' | 'compose' | 'structure'
 
 // Desktop zuerst (D-011): ab dieser Breite Seitenleiste mit Hierarchie und Liste neben der Meldung
 const WIDE = '(min-width: 1000px)'
@@ -69,8 +68,6 @@ export default function App() {
   const list =
     !me || !unit ? null : tab === 'inbox' ? (
       <Inbox state={s} me={me} onOpen={setOpen} openId={open} />
-    ) : tab === 'overview' ? (
-      <Overview state={s} onOpen={setOpen} openId={open} />
     ) : null
   const detail =
     me && route ? (
@@ -94,7 +91,6 @@ export default function App() {
           </span>
           <span>Infotrain</span>
         </div>
-        <p className="demo-note">{t('demoNote', { org: s.org.name })}</p>
         {me && isOrganizer(s.org, me) && (
           // Verwaltung (D-011): Organisationsstruktur hinter dem Zahnrad statt als Bereich, nur für Sekretariat und GL-Leitung
           <button
@@ -114,8 +110,8 @@ export default function App() {
         />
       </header>
       <nav className="tabs" aria-label={t('navLabel')}>
-        {(['inbox', 'compose', 'overview'] as const)
-          // Neue Runde und Alle Runden nur für Sekretariat und GL-Leitung: andere sehen nichts über ihrer Stufe (D-011)
+        {(['inbox', 'compose'] as const)
+          // Neue Runde nur für Sekretariat und GL-Leitung (D-011); den Stand aller Runden zeigt ihnen der Eingang (D-023)
           .filter((k) => k === 'inbox' || (me && isOrganizer(s.org, me)))
           .map((k) => (
           <button key={k} className={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>

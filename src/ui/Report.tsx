@@ -1,4 +1,5 @@
 // Sammelrunde als Bericht (D-014): Input gegliedert nach Abteilungen und Teams, wie ein Dokument.
+import type { ReactNode } from 'react'
 import { t } from '../i18n'
 import { report, stationPointFor, today, type ReportSection } from '../lib/flow'
 import { Md } from './Md'
@@ -7,25 +8,30 @@ import { Questions } from './Questions'
 import { fmtDate } from './format'
 
 type Select = { keep: string[]; toggle: (stationPointId: string) => void }
+/** Eigene Punkte, die im Bericht als Editor erscheinen (D-020): an der Stelle des ersten eigenen Punkts, sonst am Ende */
+export type Slot = { ids: Set<string>; node: ReactNode }
 
-export function Report({ state, me, r, unitId, select }: { state: State; me: Person; r: Round; unitId: string; select?: Select }) {
+export function Report({ state, me, r, unitId, select, slot }: { state: State; me: Person; r: Round; unitId: string; select?: Select; slot?: Slot }) {
   const unit = unitById(state.org, unitId)
   const parent = unit?.parentId ? unitById(state.org, unit.parentId) : undefined
   const rep = report(state, r, unitId)
-  const empty = !rep.own.length && !rep.children.length
+  const empty = !rep.own.length && !rep.children.length && !slot
   return (
     <article className="report">
       <h3 className="report-title">
         {parent ? t('reportFromTo', { from: unit?.name ?? '', to: parent.name }) : t('reportTo', { unit: unit?.name ?? '' })}
       </h3>
-      {empty ? <p className="empty">{t('noPointsYet')}</p> : <Section state={state} me={me} r={r} station={unitId} sec={rep} depth={0} select={select} />}
+      {empty ? <p className="empty">{t('noPointsYet')}</p> : <Section state={state} me={me} r={r} station={unitId} sec={rep} depth={0} select={select} slot={slot} />}
     </article>
   )
 }
 
-type SectionProps = { state: State; me: Person; r: Round; station: string; sec: ReportSection; depth: number; select?: Select }
+type SectionProps = { state: State; me: Person; r: Round; station: string; sec: ReportSection; depth: number; select?: Select; slot?: Slot }
 
-function Section({ state, me, r, station, sec, depth, select }: SectionProps) {
+function Section({ state, me, r, station, sec, depth, select, slot }: SectionProps) {
+  // Eigene Punkte: einmal als Editor, an der Stelle des ersten eigenen Punkts
+  const firstMine = slot ? sec.own.findIndex((p) => slot.ids.has(p.id)) : -1
+  const own = slot ? sec.own.filter((p, i) => !slot.ids.has(p.id) || i === firstMine) : sec.own
   const unit = unitById(state.org, sec.unitId)
   const level = state.org.levels.find((l) => l.id === unit?.levelId)?.name ?? ''
   const H = depth === 0 ? null : depth === 1 ? 'h4' : 'h5'
@@ -41,9 +47,15 @@ function Section({ state, me, r, station, sec, depth, select }: SectionProps) {
               : t('reportMissing')}
         </p>
       )}
-      {sec.own.length > 0 && (
+      {(own.length > 0 || slot) && (
         <ul className="report-points">
-          {sec.own.map((p) => {
+          {[...own.map((p) => {
+            if (slot?.ids.has(p.id))
+              return (
+                <li key="mine" className="mine">
+                  {slot.node}
+                </li>
+              )
             const sp = select ? stationPointFor(r, station, p.id) : undefined
             const on = sp ? select!.keep.includes(sp) : true
             const body = (
@@ -69,7 +81,15 @@ function Section({ state, me, r, station, sec, depth, select }: SectionProps) {
                 <Questions state={state} me={me} r={r} pointId={p.id} />
               </li>
             )
-          })}
+          }),
+          // Noch keine eigenen Punkte: Editor am Ende, im selben Array, damit er beim ersten Speichern nicht neu startet
+          ...(slot && firstMine < 0
+            ? [
+                <li key="mine" className="mine">
+                  {slot.node}
+                </li>,
+              ]
+            : [])]}
         </ul>
       )}
       {sec.children.map((c) => (

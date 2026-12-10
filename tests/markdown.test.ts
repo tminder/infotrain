@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { htmlToParagraphs, parseBlocks, parseInline, plain, safeUrl, textToParagraphs, type HtmlNode } from '../src/lib/markdown'
+import { docToPoints, htmlToParagraphs, paragraphsToContent, pointsToDoc, parseBlocks, parseInline, plain, safeUrl, textToParagraphs, type HtmlNode } from '../src/lib/markdown'
 
 describe('Formatierung (D-021)', () => {
   it('fett, kursiv, Links und nackte Adressen', () => {
@@ -57,5 +57,26 @@ describe('Einfügen (D-020)', () => {
 
   it('reiner Text: Zeilen werden Punkte, eingerückte Aufzählungen Unterpunkte', () => {
     expect(textToParagraphs('Eins\n\n- Zwei\n  - Zwei a\nDrei')).toEqual(['Eins', 'Zwei\n- Zwei a', 'Drei'])
+  })
+})
+
+describe('Editor im Bericht (D-020)', () => {
+  it('Punkte → Dokument → Punkte bleibt gleich, IDs bleiben', () => {
+    const pts = [
+      { id: 'a', text: 'Umsatz **über** Budget, *knapp*' },
+      { id: 'b', text: 'Halle C mieten\n- frei ab Januar\n- Kündigungsfrist *drei Monate*' },
+      { id: 'c', text: 'Zeile 1\nZeile 2 mit [Link](https://x.ch)' },
+      { id: 'd', text: '**fett *und kursiv***' },
+    ]
+    expect(docToPoints(pointsToDoc(pts))).toEqual(pts)
+  })
+
+  it('leere Absätze zählen nicht, Aufzählung ohne Absatz wird eigener Punkt', () => {
+    const doc = { type: 'doc', content: [{ type: 'bulletList', content: [{ type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'x' }] }] }] }, { type: 'paragraph', attrs: { pid: 'e' } }] }
+    expect(docToPoints(doc)).toEqual([{ id: null, text: '- x' }])
+  })
+
+  it('eingefügte Absätze bekommen keine ID (die vergibt der Editor)', () => {
+    expect(paragraphsToContent(['A', 'B']).map((n) => n.attrs?.pid)).toEqual([null, null])
   })
 })

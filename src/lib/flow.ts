@@ -548,6 +548,12 @@ export function inbox(s: State, person: Person): InboxEntry[] {
   return out
 }
 
+/** Stand einer Runde (D-023): Einheiten, bei denen sie noch wartet (ohne die oberste Einheit) */
+export function waitingAt(s: State, r: Round): string[] {
+  const top = topUnit(s.org)?.id
+  return r.stations.filter((x) => x.state === 'open' && x.unitId !== top).map((x) => x.unitId)
+}
+
 /** Anzahl offener Aufgaben einer Person, über alle Runden oder in einer Runde (D-016: der Baum zeigt sie pro Runde) */
 export const openCount = (s: State, person: Person, roundId?: string) =>
   inbox(s, person).filter((e) => e.action !== 'read' && (!roundId || e.round.id === roundId)).length

@@ -1,195 +1,227 @@
-// Feld „Meine Punkte“ (D-020): schreiben wie in einem Dokument, jeder Absatz ist ein Punkt mit fester ID.
-// Enter = neuer Punkt (Teilen), Rücktaste am Anfang = mit dem Punkt darüber zusammenführen, Umschalt+Enter = neue Zeile im Punkt.
-// Formatierung (D-021) über die Werkzeugleiste oder Markdown-Kürzel.
-import { Bold, Italic, Link, List, MessageCircle } from 'lucide-react'
-import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
+// Eigene Punkte direkt im Bericht schreiben (D-020), mit sichtbarer Formatierung (D-021). Editor: Tiptap (MIT).
+// Jeder Absatz auf oberster Ebene ist ein Punkt mit fester ID (`pid`). Aufzählungen darunter sind Unterpunkte.
+// Enter = neuer Punkt (der erste Teil behält ID und Rückfragen) · Umschalt+Enter = neue Zeile im Punkt
+// Rücktaste am Anfang / Entf am Ende = zusammenführen, gesperrt für Punkte mit Rückfragen.
+import { Extension } from '@tiptap/core'
+import { Plugin, PluginKey } from '@tiptap/pm/state'
+import { Decoration, DecorationSet } from '@tiptap/pm/view'
+import { Placeholder } from '@tiptap/extensions'
+import { EditorContent, useEditor, type Editor } from '@tiptap/react'
+import StarterKit from '@tiptap/starter-kit'
+import { Bold, Italic, Link, List } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { canMerge, type Block } from '../lib/flow'
-import { htmlToParagraphs, textToParagraphs, type HtmlNode } from '../lib/markdown'
-import { uid, type Point } from '../lib/model'
+import { docToPoints, htmlToParagraphs, paragraphsToContent, pointsToDoc, safeUrl, textToParagraphs, type DocPoint, type HtmlNode, type JNode } from '../lib/markdown'
+import { uid } from '../lib/model'
 
-/** Ab so vielen Zeichen weist das Feld auf einen langen Punkt hin (D-020) */
-const LONG = 500
 /** Ab so vielen erkannten Punkten fragt das Einfügen nach (D-020) */
 const MANY = 5
+/** Ab so vielen Zeichen weist der Editor auf einen langen Punkt hin (D-020) */
+const LONG = 500
+
+type Opts = { onBlocked: () => void }
+/** Rückfragen pro Punkt, als Zustand des Plugins (aktualisiert per Transaktion) */
+const qKey = new PluginKey<Map<string, number>>('pointIds')
+
+/** Feste ID pro Punkt, Regeln für Teilen und Zusammenführen, Hinweis auf Rückfragen */
+const PointIds = Extension.create<Opts>({
+  name: 'pointIds',
+  addOptions: () => ({ onBlocked: () => {} }),
+  addGlobalAttributes: () => [
+    {
+      types: ['paragraph'],
+      attributes: {
+        // keepOnSplit: false = beim Teilen bekommt der zweite Teil eine neue ID, der erste behält sie
+        pid: { default: null, keepOnSplit: false, rendered: false },
+      },
+    },
+  ],
+  addKeyboardShortcuts() {
+    const q = (pid: unknown) => typeof pid === 'string' && (qKey.getState(this.editor.state)?.get(pid) ?? 0) > 0
+    return {
+      // Enter am Anfang eines Punkts: leerer Punkt davor, der Punkt behält ID und Rückfragen
+      Enter: ({ editor }) => {
+        const { $from, empty } = editor.state.selection
+        if (!empty || $from.depth !== 1 || $from.parent.type.name !== 'paragraph' || $from.parentOffset > 0 || !$from.parent.content.size) return false
+        editor.view.dispatch(editor.state.tr.insert($from.before(), editor.schema.nodes.paragraph.create()))
+        return true
+      },
+      Backspace: ({ editor }) => {
+        const { $from, empty } = editor.state.selection
+        if (!empty || $from.depth !== 1 || $from.parentOffset > 0 || $from.index(0) === 0 || !q($from.parent.attrs.pid)) return false
+        this.options.onBlocked()
+        return true
+      },
+      Delete: ({ editor }) => {
+        const { $from, empty } = editor.state.selection
+        if (!empty || $from.depth !== 1 || $from.parentOffset < $from.parent.content.size) return false
+        const next = editor.state.doc.maybeChild($from.index(0) + 1)
+        if (!next || !q(next.attrs.pid)) return false
+        this.options.onBlocked()
+        return true
+      },
+    }
+  },
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        key: qKey,
+        state: {
+          init: () => new Map<string, number>(),
+          apply: (tr, v) => (tr.getMeta(qKey) as Map<string, number> | undefined) ?? v,
+        },
+        // Jeder Absatz auf oberster Ebene bekommt eine eindeutige ID (neu, geteilt, eingefügt)
+        appendTransaction: (trs, _old, state) => {
+          if (!trs.some((x) => x.docChanged)) return null
+          const seen = new Set<string>()
+          let tr: ReturnType<typeof state.tr.setNodeMarkup> | null = null
+          state.doc.forEach((node, pos) => {
+            if (node.type.name !== 'paragraph') return
+            const pid = node.attrs.pid as string | null
+            if (pid && !seen.has(pid)) {
+              seen.add(pid)
+              return
+            }
+            const id = uid('p')
+            seen.add(id)
+            tr = (tr ?? state.tr).setNodeMarkup(pos, undefined, { ...node.attrs, pid: id })
+          })
+          return tr
+        },
+        props: {
+          // Punkte mit Rückfragen und lange Punkte sichtbar markieren
+          decorations: (state) => {
+            const decos: Decoration[] = []
+            state.doc.forEach((node, pos) => {
+              const n = qKey.getState(state)?.get(node.attrs.pid as string) ?? 0
+              const cls = [n ? 'has-q' : '', node.textContent.length > LONG ? 'too-long' : ''].filter(Boolean).join(' ')
+              if (cls) decos.push(Decoration.node(pos, pos + node.nodeSize, { class: cls, ...(n ? { 'data-q': String(n) } : {}) }))
+            })
+            return DecorationSet.create(state.doc, decos)
+          },
+        },
+      }),
+    ]
+  },
+})
 
 type Props = {
   label: string
-  initial: Block[]
-  /** bestehende Punkte (für Rückfragen-Hinweis und Sperre beim Zusammenführen) */
-  points?: Point[]
-  onChange: (blocks: Block[]) => void
+  initial: { id: string; text: string }[]
+  /** Anzahl Rückfragen pro Punkt (Hinweis im Editor, Zusammenführen gesperrt) */
+  questioned?: Map<string, number>
+  onChange: (points: DocPoint[]) => void
+  onBlur?: () => void
 }
 
-const empty = (): Block => ({ id: uid('p'), text: '' })
-
-export function PointsEditor({ label, initial, points = [], onChange }: Props) {
-  const [blocks, setBlocks] = useState<Block[]>(initial.length ? initial : [empty()])
+export function PointsEditor({ label, initial, questioned, onChange, onBlur }: Props) {
   const [hint, setHint] = useState('')
-  const refs = useRef(new Map<string, HTMLTextAreaElement>())
-  const active = useRef<string | null>(null)
-  const focusNext = useRef<{ id: string; pos: number; end?: number } | null>(null)
-  const byId = new Map(points.map((p) => [p.id, p]))
-
+  const change = useRef(onChange)
+  const blur = useRef(onBlur)
+  const editorRef = useRef<Editor | null>(null)
   useEffect(() => {
-    const f = focusNext.current
-    if (!f) return
-    focusNext.current = null
-    const el = refs.current.get(f.id)
-    if (el) {
-      el.focus()
-      el.setSelectionRange(f.pos, f.end ?? f.pos)
-    }
+    change.current = onChange
+    blur.current = onBlur
   })
 
-  const update = (next: Block[], focus?: { id: string; pos: number; end?: number }) => {
-    if (focus) focusNext.current = focus
-    setBlocks(next)
-    onChange(next)
-  }
+  const editor = useEditor({
+    // Werkzeugleiste zeigt, ob fett/kursiv gerade aktiv ist
+    shouldRerenderOnTransaction: true,
+    extensions: [
+      StarterKit.configure({
+        // Schlanke Formatierung (D-021): nur fett, kursiv, Aufzählungen, Links
+        heading: false,
+        codeBlock: false,
+        code: false,
+        blockquote: false,
+        horizontalRule: false,
+        orderedList: false,
+        strike: false,
+        underline: false,
+        link: {
+          openOnClick: false,
+          autolink: true,
+          linkOnPaste: false,
+          isAllowedUri: (url) => safeUrl(url),
+          HTMLAttributes: { target: '_blank', rel: 'noopener noreferrer nofollow', referrerpolicy: 'no-referrer' },
+        },
+      }),
+      Placeholder.configure({ placeholder: t('editorPlaceholder') }),
+      PointIds.configure({ onBlocked: () => setHint(t('mergeBlocked')) }),
+    ],
+    content: pointsToDoc(initial),
+    editorProps: {
+      attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': label, class: 'points-editor' },
+      // Einfügen aus Word, Outlook, Webseiten: nur erlaubte Formatierung, je Absatz ein Punkt (D-020, D-021)
+      handlePaste: (_view, event) => {
+        const ed = editorRef.current
+        const html = event.clipboardData?.getData('text/html') ?? ''
+        const text = event.clipboardData?.getData('text/plain') ?? ''
+        if (!ed) return false
+        let paras = html ? htmlToParagraphs(domToNode(new DOMParser().parseFromString(html, 'text/html').body)) : textToParagraphs(text)
+        if (!paras.length || (paras.length === 1 && !html)) return false
+        if (paras.length > MANY && !window.confirm(t('pasteMany', { n: paras.length }))) paras = [paras.join('\n')]
+        ed.commands.insertContent(paragraphsToContent(paras) as never)
+        return true
+      },
+    },
+    onUpdate: ({ editor: ed }) => {
+      setHint('')
+      change.current(docToPoints(ed.getJSON() as JNode).filter((p) => !!p.id))
+    },
+    onBlur: () => blur.current?.(),
+  })
+  useEffect(() => {
+    editorRef.current = editor
+  }, [editor])
 
-  const setText = (i: number, text: string) => update(blocks.map((b, j) => (j === i ? { ...b, text } : b)))
+  // Rückfragen können sich ändern, während der Editor offen ist: Markierungen neu zeichnen
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return
+    editor.view.dispatch(editor.state.tr.setMeta(qKey, questioned ?? new Map()))
+  }, [editor, questioned])
 
-  function onKey(e: KeyboardEvent<HTMLTextAreaElement>, i: number) {
-    const el = e.currentTarget
-    const b = blocks[i]
-    const { selectionStart: a, selectionEnd: z } = el
-    if (e.nativeEvent.isComposing) return
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      // Am Anfang eines Punkts: neuer leerer Punkt davor, der Punkt behält seine ID und Rückfragen
-      if (a === 0 && z === 0 && b.text) {
-        const n = empty()
-        return update([...blocks.slice(0, i), n, ...blocks.slice(i)], { id: b.id, pos: 0 })
-      }
-      // Teilen: der erste Teil behält ID und Rückfragen, der zweite wird ein neuer Punkt
-      const n = { id: uid('p'), text: b.text.slice(z) }
-      return update([...blocks.slice(0, i), { ...b, text: b.text.slice(0, a) }, n, ...blocks.slice(i + 1)], { id: n.id, pos: 0 })
-    }
-    if (e.key === 'Backspace' && a === 0 && z === 0 && i > 0) {
-      e.preventDefault()
-      if (!canMerge(byId.get(b.id))) return setHint(t('mergeBlocked'))
-      const prev = blocks[i - 1]
-      return update([...blocks.slice(0, i - 1), { ...prev, text: prev.text + b.text }, ...blocks.slice(i + 1)], { id: prev.id, pos: prev.text.length })
-    }
-    if (e.key === 'Delete' && a === b.text.length && z === a && i < blocks.length - 1) {
-      e.preventDefault()
-      const next = blocks[i + 1]
-      if (!canMerge(byId.get(next.id))) return setHint(t('mergeBlocked'))
-      return update([...blocks.slice(0, i), { ...b, text: b.text + next.text }, ...blocks.slice(i + 2)], { id: b.id, pos: a })
-    }
-    if (e.key === 'ArrowUp' && a === 0 && z === 0 && i > 0) {
-      e.preventDefault()
-      focusNext.current = { id: blocks[i - 1].id, pos: blocks[i - 1].text.length }
-      return setBlocks([...blocks])
-    }
-    if (e.key === 'ArrowDown' && a === b.text.length && i < blocks.length - 1) {
-      e.preventDefault()
-      focusNext.current = { id: blocks[i + 1].id, pos: 0 }
-      return setBlocks([...blocks])
-    }
-  }
-
-  /** Einfügen aus Word, Outlook, Webseiten: nur erlaubte Formatierung, je Absatz ein Punkt (D-020, D-021) */
-  function onPaste(e: ClipboardEvent<HTMLTextAreaElement>, i: number) {
-    const html = e.clipboardData.getData('text/html')
-    const text = e.clipboardData.getData('text/plain')
-    let paras = html ? htmlToParagraphs(domToNode(new DOMParser().parseFromString(html, 'text/html').body)) : textToParagraphs(text)
-    if (!paras.length) return
-    if (paras.length === 1 && !html) return // ein Absatz reiner Text: normales Einfügen
-    e.preventDefault()
-    if (paras.length > MANY && !window.confirm(t('pasteMany', { n: paras.length }))) paras = [paras.join('\n')]
-    const el = e.currentTarget
-    const b = blocks[i]
-    const before = b.text.slice(0, el.selectionStart)
-    const after = b.text.slice(el.selectionEnd)
-    if (paras.length === 1) return update(blocks.map((x, j) => (j === i ? { ...x, text: before + paras[0] + after } : x)), { id: b.id, pos: before.length + paras[0].length })
-    const added = paras.slice(1).map((p) => ({ id: uid('p'), text: p }))
-    const last = added[added.length - 1]
-    const lastPos = last.text.length
-    last.text += after
-    update([...blocks.slice(0, i), { ...b, text: before + paras[0] }, ...added, ...blocks.slice(i + 1)], { id: last.id, pos: lastPos })
-  }
-
-  /** Werkzeugleiste: wirkt auf den Punkt, in dem zuletzt geschrieben wurde */
-  function format(kind: 'b' | 'i' | 'a' | 'ul') {
-    const id = active.current ?? blocks[blocks.length - 1].id
-    const el = refs.current.get(id)
-    const i = blocks.findIndex((b) => b.id === id)
-    if (!el || i < 0) return
-    const { selectionStart: a, selectionEnd: z } = el
-    const text = blocks[i].text
-    const sel = text.slice(a, z)
-    let ins: string
-    let pos: [number, number]
-    if (kind === 'ul') {
-      ins = (a === 0 || text[a - 1] === '\n' ? '' : '\n') + '- ' + sel
-      pos = [a + ins.length, a + ins.length]
-    } else if (kind === 'a') {
-      const label = sel || t('linkText')
-      ins = `[${label}](https://)`
-      pos = [a + label.length + 3, a + ins.length - 1]
-    } else {
-      const m = kind === 'b' ? '**' : '*'
-      ins = m + sel + m
-      pos = sel ? [a + ins.length, a + ins.length] : [a + m.length, a + m.length]
-    }
-    const next = text.slice(0, a) + ins + text.slice(z)
-    update(
-      blocks.map((b, j) => (j === i ? { ...b, text: next } : b)),
-      { id, pos: pos[0], end: pos[1] },
-    )
+  const link = () => {
+    if (!editor) return
+    const prev = (editor.getAttributes('link').href as string | undefined) ?? 'https://'
+    const url = window.prompt(t('linkPrompt'), prev)
+    if (url === null) return
+    if (!url.trim()) editor.chain().focus().extendMarkRange('link').unsetLink().run()
+    else if (safeUrl(url)) editor.chain().focus().extendMarkRange('link').setLink({ href: url.trim() }).run()
   }
 
   const tools = [
-    { k: 'b' as const, icon: Bold, label: t('fmtBold') },
-    { k: 'i' as const, icon: Italic, label: t('fmtItalic') },
-    { k: 'ul' as const, icon: List, label: t('fmtList') },
-    { k: 'a' as const, icon: Link, label: t('fmtLink') },
+    { label: t('fmtBold'), icon: Bold, on: () => editor?.chain().focus().toggleBold().run(), active: 'bold' },
+    { label: t('fmtItalic'), icon: Italic, on: () => editor?.chain().focus().toggleItalic().run(), active: 'italic' },
+    { label: t('fmtList'), icon: List, on: () => editor?.chain().focus().toggleBulletList().run(), active: 'bulletList' },
+    { label: t('fmtLink'), icon: Link, on: link, active: 'link' },
   ]
 
   return (
-    <div className="editor" role="group" aria-label={label}>
-      <div className="editor-tools" role="toolbar" aria-label={t('fmtTools')}>
-        {tools.map(({ k, icon: Icon, label: l }) => (
-          <button key={k} type="button" className="icon" aria-label={l} title={l} onMouseDown={(e) => e.preventDefault()} onClick={() => format(k)}>
+    <div className="editor">
+      <div className="editor-tools no-print" role="toolbar" aria-label={t('fmtTools')}>
+        {tools.map(({ label: l, icon: Icon, on, active }) => (
+          <button
+            key={l}
+            type="button"
+            className={'icon' + (editor?.isActive(active) ? ' on' : '')}
+            aria-label={l}
+            aria-pressed={!!editor?.isActive(active)}
+            title={l}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={on}
+          >
             <Icon size={15} aria-hidden="true" />
           </button>
         ))}
         <span className="editor-help">{t('editorHelp')}</span>
       </div>
-      {blocks.map((b, i) => {
-        const qs = byId.get(b.id)?.questions?.length ?? 0
-        return (
-          <div key={b.id} className="editor-block">
-            <textarea
-              ref={(el) => {
-                if (el) refs.current.set(b.id, el)
-                else refs.current.delete(b.id)
-              }}
-              rows={1}
-              value={b.text}
-              placeholder={i === 0 ? t('editorPlaceholder') : ''}
-              aria-label={t('pointN', { n: i + 1 })}
-              onFocus={() => {
-                active.current = b.id
-                setHint('')
-              }}
-              onChange={(e) => setText(i, e.target.value)}
-              onKeyDown={(e) => onKey(e, i)}
-              onPaste={(e) => onPaste(e, i)}
-            />
-            {qs > 0 && (
-              <span className="editor-q" title={t('openQuestions', { n: qs })} aria-label={t('openQuestions', { n: qs })}>
-                <MessageCircle size={13} aria-hidden="true" />
-                {qs}
-              </span>
-            )}
-            {b.text.length > LONG && <p className="meta">{t('pointLong')}</p>}
-          </div>
-        )
-      })}
-      {hint && <p className="hint" role="status">{hint}</p>}
+      <EditorContent editor={editor} />
+      {hint && (
+        <p className="hint" role="status">
+          {hint}
+        </p>
+      )}
     </div>
   )
 }

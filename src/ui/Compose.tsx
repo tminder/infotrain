@@ -6,7 +6,7 @@ import { shortDate } from '../lib/demo'
 import { isOrganizer, type Direction, type Person, type State } from '../lib/model'
 import { store } from '../lib/store'
 import { fmtDate } from './format'
-import { PointsEditor } from './PointsEditor'
+import { LazyEditor as PointsEditor } from './LazyEditor'
 
 export function Compose({ state, me, onDone }: { state: State; me: Person; onDone: () => void }) {
   const [dir, setDir] = useState<Direction>('up')

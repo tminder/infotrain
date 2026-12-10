@@ -1,6 +1,6 @@
 // Eine Runde aus Sicht der gewählten Person (D-012): beitragen, auswählen, weitergeben, Fristen.
 import { ArrowLeft, Printer } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { t } from '../i18n'
 import { canEditPoint, canReopen, canWrite, editPoint, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, reopen, setDeadline, stationOf, today } from '../lib/flow'
 import { childrenOf, isBottom, isOrganizer, personById, unitById, type Person, type Round, type State, type Station } from '../lib/model'
@@ -8,7 +8,8 @@ import { store } from '../lib/store'
 import { DirBadge } from './bits'
 import { Editable } from './Editable'
 import { Md } from './Md'
-import { PointsEditor } from './PointsEditor'
+import { plain } from '../lib/markdown'
+import { LazyEditor as PointsEditor } from './LazyEditor'
 import { Questions } from './Questions'
 import { Report } from './Report'
 import { Insight, type Focus } from './Insight'
@@ -165,11 +166,22 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
   )
 }
 
-/** Feld „Meine Punkte“ (D-020): speichert kurz nach dem Schreiben und beim Verlassen */
-function MyPoints({ me, r }: { me: Person; r: Round }) {
+/**
+ * Eigene Punkte direkt im Bericht schreiben (D-020): Editor an der Stelle der eigenen Punkte.
+ * Speichert kurz nach dem Schreiben und beim Verlassen. Rückfragen zu eigenen Punkten stehen darunter.
+ */
+function MyPoints({ state, me, r }: { state: State; me: Person; r: Round }) {
   const pending = useRef<Block[] | null>(null)
   const timer = useRef<number | undefined>(undefined)
   const [saved, setSaved] = useState(true)
+  // Inhalt nur beim Öffnen übernehmen; danach ist der Editor massgebend
+  const [initial] = useState(() => myPoints(r, me).map((p) => ({ id: p.id, text: p.text })))
+  const mine = myPoints(r, me)
+  const withQ = mine.filter((p) => p.questions?.length)
+  const questioned = new Map(withQ.map((p) => [p.id, p.questions!.length]))
+  const qKey = withQ.map((p) => `${p.id}:${p.questions!.length}`).join(',')
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const stableQ = useMemo(() => questioned, [qKey])
   const flush = useCallback(() => {
     window.clearTimeout(timer.current)
     const b = pending.current
@@ -180,23 +192,35 @@ function MyPoints({ me, r }: { me: Person; r: Round }) {
   }, [r.id, me.id])
   useEffect(() => flush, [flush])
   return (
-    <section className="my-points" onBlur={flush}>
-      <h3>{t('myPoints')}</h3>
+    <div className="my-points">
       <PointsEditor
         label={t('myPoints')}
-        initial={myPoints(r, me).map((p) => ({ id: p.id, text: p.text }))}
-        points={stationOf(r, me.unitId)?.points}
+        initial={initial}
+        questioned={stableQ}
+        onBlur={flush}
         onChange={(b) => {
-          pending.current = b
+          pending.current = b.map((x) => ({ id: x.id!, text: x.text }))
           setSaved(false)
           window.clearTimeout(timer.current)
           timer.current = window.setTimeout(flush, 600)
         }}
       />
-      <p className="meta saved" aria-live="polite">
+      <p className="meta saved no-print" aria-live="polite">
         {t(saved ? 'saved' : 'saving')}
       </p>
-    </section>
+      {withQ.length > 0 && (
+        <ul className="mine-questions">
+          {withQ.map((p) => (
+            <li key={p.id}>
+              <span className="by">
+                <Md text={plain(p.text).slice(0, 80)} />
+              </span>
+              <Questions state={state} me={me} r={r} pointId={p.id} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
 
@@ -234,8 +258,18 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
       {open && parent && <p className="hint">{t(choosing ? 'hintChoose' : me.lead ? 'hintUp' : 'hintContribute')}</p>}
       {/* Weitergabe vorbereiten steht oben: Neue Punkte verschieben den Bericht darunter, nicht die Knöpfe */}
       {deciding && !choosing && passUp}
-      {canWrite(state, r, me) && !choosing && <MyPoints key={me.id} me={me} r={r} />}
-      <Report state={state} me={me} r={r} unitId={st.unitId} select={deciding && choosing ? { keep, toggle } : undefined} />
+      <Report
+        state={state}
+        me={me}
+        r={r}
+        unitId={st.unitId}
+        select={deciding && choosing ? { keep, toggle } : undefined}
+        slot={
+          canWrite(state, r, me) && !choosing
+            ? { ids: new Set(myPoints(r, me).map((p) => p.id)), node: <MyPoints key={me.id} state={state} me={me} r={r} /> }
+            : undefined
+        }
+      />
       {open && parent && parentSt?.state !== 'open' && <p className="status">{t('parentClosed', { unit: parent.name })}</p>}
       {deciding && choosing && passUp}
       {st.state !== 'open' && (

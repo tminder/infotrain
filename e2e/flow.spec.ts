@@ -3,13 +3,13 @@ import { expect, test, type Page } from '@playwright/test'
 const viewAs = (page: Page, name: string) => page.getByLabel('Ansehen als').selectOption({ label: name })
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name })
 const round = (page: Page, name: RegExp) => page.getByRole('main').getByRole('button', { name }).first()
-const editor = (page: Page) => page.getByRole('group', { name: 'Meine Punkte' })
-/** Neuen Punkt im Feld „Meine Punkte“ schreiben (D-020) und warten, bis er gespeichert ist */
+const editor = (page: Page) => page.getByRole('textbox', { name: 'Meine Punkte' })
+/** Neuen Punkt direkt im Bericht schreiben (D-020) und warten, bis er gespeichert ist */
 async function write(page: Page, text: string) {
-  const box = editor(page).getByRole('textbox').last()
+  const box = editor(page)
   await box.click()
   await box.press('Control+End')
-  if (await box.inputValue()) await box.press('Enter')
+  if ((await box.innerText()).trim()) await box.press('Enter')
   await page.keyboard.type(text)
   await expect(page.getByText('Gespeichert')).toBeVisible()
 }
@@ -255,35 +255,44 @@ test('Rückfrage in der Verteilrunde: Teamleitung gibt nach oben weiter, Abteilu
   await expect(page.getByText('Gilt der Zuschlag auch für Temporäre?')).toHaveCount(0)
 })
 
-test('Meine Punkte: im Feld schreiben, bearbeiten, teilen und formatieren; eigene Antwort korrigieren', async ({ page }) => {
+test('Meine Punkte: direkt im Bericht schreiben, bearbeiten, teilen und formatieren; eigene Antwort korrigieren', async ({ page }) => {
   await viewAs(page, 'Elena Fischer')
   await round(page, /Vor GL-Sitzung/).click()
-  // Nur die eigenen zwei Punkte stehen im Feld, die von Tim und Luca nicht
-  const boxes = editor(page).getByRole('textbox')
-  await expect(boxes).toHaveCount(2)
-  await boxes.nth(1).fill('Kaffeemaschine im Pausenraum seit Montag defekt')
+  // Nur die eigenen zwei Punkte stehen im Editor, die von Tim und Luca stehen daneben im Bericht
+  const paras = editor(page).locator(':scope > p')
+  await expect(paras).toHaveCount(2)
+  await expect(page.getByRole('listitem').filter({ hasText: /^Zwei Monteure/ })).toBeVisible()
+  await paras.nth(1).click()
+  await page.keyboard.press('End')
+  await page.keyboard.press('Shift+Home')
+  await page.keyboard.type('Kaffeemaschine im Pausenraum seit Montag defekt')
   await expect(page.getByText('Gespeichert')).toBeVisible()
-  await expect(page.getByRole('listitem').filter({ hasText: /^Kaffeemaschine im Pausenraum seit Montag defekt/ })).toBeVisible()
-  // Gleich nach dem Schreiben kein „(bearbeitet)“ (D-020)
   await expect(page.getByText('(bearbeitet)')).toHaveCount(0)
   // Enter am Ende = neuer Punkt, Werkzeugleiste setzt fett
-  await boxes.nth(1).press('Control+End')
-  await boxes.nth(1).press('Enter')
-  await expect(boxes).toHaveCount(3)
+  await page.keyboard.press('End')
+  await page.keyboard.press('Enter')
+  await expect(paras).toHaveCount(3)
   await page.getByRole('button', { name: 'Fett' }).click()
   await page.keyboard.type('Wichtig')
-  await page.keyboard.press('End')
+  await page.getByRole('button', { name: 'Fett' }).click()
   await page.keyboard.type(': Notausgang verstellt')
   await expect(page.getByText('Gespeichert')).toBeVisible()
-  await expect(page.locator('.report strong', { hasText: 'Wichtig' })).toBeVisible()
+  await expect(editor(page).locator('strong', { hasText: 'Wichtig' })).toBeVisible()
   // Rücktaste am Anfang führt mit dem Punkt darüber zusammen
-  await boxes.nth(2).press('Control+Home')
-  await boxes.nth(2).press('Backspace')
-  await expect(boxes).toHaveCount(2)
+  await page.keyboard.press('Home')
+  await page.keyboard.press('Backspace')
+  await expect(paras).toHaveCount(2)
+  await page.keyboard.press('Enter')
+  await expect(paras).toHaveCount(3)
+  await expect(page.getByText('Gespeichert')).toBeVisible()
 
-  // Teamleitung fragt bei eigenen Mitgliedern nach (D-018, Punkt 9)
+  // Gespeichert: andere sehen den Punkt formatiert im Bericht
   await viewAs(page, 'Luca Baumann (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.locator('.report strong', { hasText: 'Wichtig' })).toBeVisible()
+  await expect(page.getByText('Kaffeemaschine im Pausenraum seit Montag defekt')).toBeVisible()
+
+  // Teamleitung fragt bei eigenen Mitgliedern nach (D-018, Punkt 9)
   const li = page.getByRole('listitem').filter({ hasText: /^Neue Schraubstation/ })
   await li.hover()
   await li.getByRole('button', { name: 'Rückfrage' }).click()

@@ -17,9 +17,10 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-017 · Rückfragen zu einzelnen Punkten
 - D-018 · Ausbau der Rückfragen: Zustände, Frist, Sichtbarkeit, Verteilrunde
 - D-019 · Eigene Punkte, Rückfragen und Antworten bearbeiten
-- D-020 · Feld „Meine Punkte“: Punkte schreiben wie in einem Dokument
+- D-020 · Eigene Punkte direkt im Bericht schreiben
 - D-021 · Schlanke Formatierung: fett, kursiv, Aufzählungen, Links
 - D-022 · Weitergeben in zwei Schritten
+- D-023 · Eingang mit „Laufende Runden“ statt Tab „Alle Runden“
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -56,7 +57,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-006 · Testen mit Demo-Firma und „Ansehen als“
 
-- **Entscheidung:** Die App startet mit der Beispielfirma „Muster AG“ (3 Stufen, 7 Einheiten, 15 Personen, darunter das Sekretariat Eva Roth) und einer zusammenhängenden Geschichte (Hersteller von Metallbauteilen: Grosskunde Alpina Bau, verspäteter Stahllieferant, volles Lager, zusätzliche Schicht): eine Verteilrunde mit den Entscheiden der GL-Sitzung vor zwei Tagen (wartet bei den Abteilungen, enthält einen vertraulichen Punkt) und eine Sammelrunde für die Sitzung in einer Woche, die an diese Entscheide anknüpft (Logistik und Innendienst haben weitergegeben, Montage, Aussendienst und die Abteilungen sammeln noch). Beide haben genug Punkte, um einen ganzen Bericht zu ergeben. Die Daten sind relativ zum heutigen Tag. Oben wählt man unter „Ansehen als“ jede Person und sieht die App aus ihrer Sicht, ohne Anmeldung. Ein Klick in der Hierarchie einer Runde wechselt die Sicht nicht, sondern öffnet den Einblick (D-013). „Alle Runden“ zeigt, wo jede Runde gerade wartet, und öffnet sie aus Sicht der wartenden Person. In der Verwaltung (Zahnrad) lässt sich die Demo zurücksetzen.
+- **Entscheidung:** Die App startet mit der Beispielfirma „Muster AG“ (3 Stufen, 7 Einheiten, 15 Personen, darunter das Sekretariat Eva Roth) und einer zusammenhängenden Geschichte (Hersteller von Metallbauteilen: Grosskunde Alpina Bau, verspäteter Stahllieferant, volles Lager, zusätzliche Schicht): eine Verteilrunde mit den Entscheiden der GL-Sitzung vor zwei Tagen (wartet bei den Abteilungen, enthält einen vertraulichen Punkt) und eine Sammelrunde für die Sitzung in einer Woche, die an diese Entscheide anknüpft (Logistik und Innendienst haben weitergegeben, Montage, Aussendienst und die Abteilungen sammeln noch). Beide haben genug Punkte, um einen ganzen Bericht zu ergeben. Die Daten sind relativ zum heutigen Tag. Oben wählt man unter „Ansehen als“ jede Person und sieht die App aus ihrer Sicht, ohne Anmeldung. Ein Klick in der Hierarchie einer Runde wechselt die Sicht nicht, sondern öffnet den Einblick (D-013). Einen Hinweis auf die Demo und eine Zeile „Du bist …“ gibt es nicht mehr; wer man ist, zeigt „Ansehen als“. In der Verwaltung (Zahnrad) lässt sich die Demo zurücksetzen.
 - **Begründung:** Die App ist für viele Personen auf mehreren Stufen gedacht; ohne Rollenwechsel bräuchte jeder Test mehrere Konten und Geräte. Annahme von Claude, weil der Inhaber die Frage offen liess (Alternativen: mehrere Test-Logins oder beides). Lässt sich jederzeit ändern.
 - **Folgen:** Mit echter Anmeldung (F-001) bleibt „Ansehen als“ nur im Demo-Modus erhalten. Für einen Pilot mit Kollegen braucht es zusätzlich echte Logins.
 
@@ -104,25 +105,25 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-019 · Eigene Punkte, Rückfragen und Antworten bearbeiten
 
-- **Entscheidung:** Wer etwas geschrieben hat, kann es korrigieren, solange noch niemand darauf aufbaut. Punkte in der Sammelrunde: die Person, die ihn beigetragen hat, solange ihre Einheit noch nicht weitergegeben hat (nach „Wieder öffnen“ wieder). Punkte der Verteilrunde: das Sekretariat bzw. die GL, solange noch keine Einheit weitergegeben hat. Rückfrage: bis zur Antwort. Antwort: bis zum Nachfassen. Nachfrage: bis zur Antwort darauf. Nach „erledigt“ und nach der Frist nichts mehr. Bearbeitetes trägt den Vermerk „(bearbeitet)“; eine geänderte Antwort erscheint wieder als „Antwort erhalten“. Eigene Punkte der Sammelrunde bearbeitet man im Feld „Meine Punkte“ (D-020), alles andere mit einem Stift, der wie „Rückfrage“ erst beim Überfahren mit der Maus erscheint.
+- **Entscheidung:** Wer etwas geschrieben hat, kann es korrigieren, solange noch niemand darauf aufbaut. Punkte in der Sammelrunde: die Person, die ihn beigetragen hat, solange ihre Einheit noch nicht weitergegeben hat (nach „Wieder öffnen“ wieder). Punkte der Verteilrunde: das Sekretariat bzw. die GL, solange noch keine Einheit weitergegeben hat. Rückfrage: bis zur Antwort. Antwort: bis zum Nachfassen. Nachfrage: bis zur Antwort darauf. Nach „erledigt“ und nach der Frist nichts mehr. Bearbeitetes trägt den Vermerk „(bearbeitet)“; eine geänderte Antwort erscheint wieder als „Antwort erhalten“. Eigene Punkte der Sammelrunde bearbeitet man direkt im Bericht (D-020), alles andere mit einem Stift, der wie „Rückfrage“ erst beim Überfahren mit der Maus erscheint.
 - **Begründung:** Vorgabe des Inhabers: „Punkte sowie fragen und antworten sollen bearbeitbar werden“. Die Grenzen verhindern, dass sich etwas ändert, das andere schon gelesen, weitergegeben oder beantwortet haben.
 - **Folgen:** Leitungen ändern fremde Punkte weiterhin nicht (D-005, F-003). Frühere Fassungen werden nicht gespeichert, nur der Zeitpunkt der letzten Änderung.
 
-### D-020 · Feld „Meine Punkte“: Punkte schreiben wie in einem Dokument
+### D-020 · Eigene Punkte direkt im Bericht schreiben
 
-- **Entscheidung:** In der Sammelrunde schreibt jede Person ihre Punkte in ihrem eigenen Feld „Meine Punkte“ über dem Bericht; jeder Absatz ist ein Punkt mit fester ID. Der Bericht zeigt alle Punkte der Einheit zusammen. Das Sekretariat schreibt die Informationen einer Verteilrunde im selben Feld. Regeln:
-  1. **Feste Identität:** Das Feld besteht aus einem Textfeld pro Absatz, die wie ein durchgehendes Dokument aussehen. So behält jeder Punkt seine ID beim Umstellen, Teilen und Zusammenführen, ohne Block-Editor als zusätzliche Abhängigkeit.
-  2. **Teilen (Enter):** Der erste Teil behält ID und Rückfragen, der zweite wird ein neuer Punkt; Enter am Anfang fügt einen leeren Punkt davor ein. **Zusammenführen (Rücktaste am Anfang, Entf am Ende):** Hat der untere Punkt Rückfragen, ist es gesperrt, mit Hinweis.
-  3. **Unterpunkte:** Zeilen mit „- “ (oder Knopf „Aufzählung“) innerhalb eines Punkts sind Unterpunkte und gehen mit ihm weiter. Umschalt+Enter = neue Zeile im Punkt.
-  4. **Nur eigene Punkte:** Im Feld stehen nur die eigenen, noch nicht weitergegebenen Punkte (D-005, D-019). Hat die Einheit weitergegeben, verschwindet das Feld; nach „Wieder öffnen“ ist es zurück.
-  5. **Löschen:** Absatz leeren oder entfernen. Punkte mit Rückfragen werden nur zurückgezogen: Sie bleiben durchgestrichen mit „zurückgezogen“ im Bericht, Rückfragen und Antworten bleiben sichtbar, weitergegeben werden sie nie.
-  6. **Weglassen und Rückfragen** bleiben im Bericht pro Punkt; im Feld zeigt eine Sprechblase am Rand, welche Punkte Rückfragen haben.
+- **Entscheidung:** In der Sammelrunde schreibt jede Person ihre Punkte direkt im Bericht, an der Stelle ihrer eigenen Punkte (an der Stelle des ersten, sonst am Ende der eigenen Einheit), mit sichtbarer Formatierung (D-021). Es gibt kein separates Feld und keine Vorschau. Die Punkte der anderen stehen daneben wie gewohnt. Editor: Tiptap (Core, StarterKit mit Link; MIT-Lizenz, nichts Kostenpflichtiges), wird erst geladen, wenn jemand schreibt. Das Sekretariat schreibt die Informationen einer neuen Verteilrunde im selben Editor. Regeln:
+  1. **Feste Identität:** Jeder Absatz auf oberster Ebene ist ein Punkt mit eigener ID. Neue, geteilte oder eingefügte Absätze bekommen automatisch eine neue ID.
+  2. **Teilen (Enter):** Der erste Teil behält ID und Rückfragen, der zweite wird ein neuer Punkt; Enter am Anfang fügt einen leeren Punkt davor ein. **Zusammenführen (Rücktaste am Anfang, Entf am Ende):** gesperrt, wenn der untere Punkt Rückfragen hat, mit Hinweis.
+  3. **Unterpunkte:** Aufzählungen direkt unter einem Absatz gehören zu diesem Punkt und gehen mit ihm weiter. Umschalt+Enter = neue Zeile im Punkt.
+  4. **Nur eigene Punkte** sind bearbeitbar (D-005, D-019), und nur, solange die eigene Einheit und die darüber offen sind. Nach „Wieder öffnen“ ist der Editor zurück.
+  5. **Löschen:** Absatz entfernen. Punkte mit Rückfragen werden nur zurückgezogen: durchgestrichen mit „zurückgezogen“ im Bericht, Rückfragen und Antworten bleiben sichtbar, weitergegeben werden sie nie.
+  6. **Rückfragen** zu eigenen Punkten: Der Punkt zeigt im Editor eine Sprechblase mit Zahl; die Rückfragen selbst stehen direkt unter dem Editor.
   7. **Einfügen aus Word, Outlook, Webseiten:** Nur fett, kursiv, Aufzählungen und Links bleiben; Überschriften werden Absätze, Tabellenzeilen je ein Absatz („Zelle · Zelle“), Word-Aufzählungszeichen fallen weg. Ab 6 erkannten Punkten fragt die App, ob sie einzeln oder als ein Punkt übernommen werden.
   8. **„(bearbeitet)“** erscheint erst bei Änderungen mehr als 10 Minuten nach dem Erstellen oder sobald es Rückfragen gibt.
-  9. **Speichern:** automatisch 0,6 Sekunden nach dem Schreiben und beim Verlassen des Felds, mit „Gespeichert“. Gespeichert wird pro Punkt (Abgleich der IDs), damit sich mit Supabase (D-007) zwei Personen nicht gegenseitig überschreiben.
-  10. **Länge:** Hinweis ab 500 Zeichen, keine harte Grenze.
-- **Begründung:** Wahl des Inhabers unter drei Möglichkeiten (freies Feld pro Einheit, Felder pro Punkt, Feld mit erkannten Punkten), dazu „jede person im team soll seine punkte selber sammeln“ und „Ja“ zum Zurückziehen statt Löschen. Die vertiefte Prüfung des Konzepts ergab die Regeln oben. Statt eines Block-Editors (z. B. Tiptap, rund 100 kB) reicht ein Textfeld pro Absatz.
-- **Folgen:** Das Feld zeigt die Markdown-Zeichen (z. B. `**fett**`), formatiert erscheint der Text im Bericht darunter (S-011). Punkte der Verteilrunde bearbeitet das Sekretariat weiterhin mit dem Stift (D-019). Tastatur und Screenreader im Feld sind nicht geprüft (S-006).
+  9. **Speichern:** automatisch 0,6 Sekunden nach dem Schreiben und beim Verlassen, mit „Gespeichert“. Gespeichert wird pro Punkt (Abgleich der IDs), damit sich mit Supabase (D-007) zwei Personen nicht überschreiben.
+  10. **Länge:** Punkte über 500 Zeichen sind im Editor wellig unterstrichen, keine harte Grenze.
+- **Begründung:** Wahl des Inhabers: Punkte schreiben wie in einem Dokument, jede Person sammelt ihre Punkte selbst, Zurückziehen statt Löschen. Die erste Fassung mit eigenem Feld und Vorschau zeigte Markdown-Zeichen und doppelte den Inhalt; der Inhaber hat dann „direkt im Bericht schreiben“ mit Tiptap gewählt („Ok so umsetzen“).
+- **Folgen:** Der Editor ist rund 130 kB gross (komprimiert) und wird nur geladen, wenn jemand schreibt oder eine Verteilrunde startet. Tiptap gehört zu den Abhängigkeiten, die bei R-001 aktualisiert werden. Punkte der Verteilrunde bearbeitet das Sekretariat nach dem Start mit dem Stift (D-019). Tastatur und Screenreader im Editor sind nicht geprüft (S-006).
 
 ### D-021 · Schlanke Formatierung: fett, kursiv, Aufzählungen, Links
 
@@ -134,7 +135,13 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 - **Entscheidung:** Die Häkchen zum Weglassen erscheinen erst nach „Weitergabe vorbereiten“. Danach bestätigt die Leitung mit „Weitergeben an …“ oder bricht ab. „Weitergabe vorbereiten“ und „Nicht weitergeben“ stehen über dem Bericht, „Weitergeben an …“ bleibt beim Auswählen unten sichtbar. Gilt für Sammel- und Verteilrunde.
 - **Begründung:** Vorgabe des Inhabers: „Häcken erst zeigen wenn weitergabe gestartet wird (2 schritte zur weitergabe)“. Der Bericht liest sich ohne Häkchen wie ein Dokument.
-- **Folgen:** Während der Auswahl ist das Feld „Meine Punkte“ ausgeblendet. Die Knöpfe stehen oben, damit neu gespeicherte Punkte sie nicht unter dem Mauszeiger verschieben.
+- **Folgen:** Während der Auswahl ist der Editor für eigene Punkte ausgeblendet. Die Knöpfe stehen oben, damit neu gespeicherte Punkte sie nicht unter dem Mauszeiger verschieben.
+
+### D-023 · Eingang mit „Laufende Runden“ statt Tab „Alle Runden“
+
+- **Entscheidung:** Den Tab „Alle Runden“ gibt es nicht mehr. Sekretariat und GL-Leitung sehen im Eingang bei jeder Runde den Stand („wartet bei …“); Runden ohne Aufgabe stehen unter „Laufende Runden“. Die Details zeigt die Hierarchie jeder Runde (D-016).
+- **Begründung:** Vorschlag, vom Inhaber bestätigt („Ja“): Zwei Listen mit fast denselben Runden verwirren; „Alle Runden“ war vor allem eine Demo-Hilfe.
+- **Folgen:** Ein Klick auf eine Runde wechselt die Sicht nicht mehr automatisch zur wartenden Person; das geht weiterhin über „Ansehen als“.
 
 ## Technik und Betrieb
 
@@ -176,7 +183,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-011 · Am Computer zuerst, jede Person sieht nur ihre Stufe und darunter
 
-- **Entscheidung:** Infotrain ist eine Business-Anwendung und wird zuerst für den Computer gebaut. Ab 1000 px Breite stehen im Eingang und bei „Alle Runden“ die Liste und die geöffnete Runde nebeneinander, die Runde in voller Breite. Schmaler bleibt die einspaltige Ansicht. Jede Person sieht nur ihre eigene Einheit und alles darunter, nichts darüber und nichts daneben (Hierarchie einer Runde, D-016; Einblick, D-013). „Neue Runde“ und „Alle Runden“ sehen nur Sekretariat und GL-Leitung. Die Organisationsstruktur liegt nicht in einem Bereich, sondern hinter dem Zahnrad oben rechts („Verwaltung“), ebenfalls nur für Sekretariat und GL-Leitung; dort kommen später auch Benutzer und weitere Einstellungen hin. Die Oberflächen-Tests laufen am Bildschirm (1440×900) und zusätzlich im Handy-Format (390×760).
+- **Entscheidung:** Infotrain ist eine Business-Anwendung und wird zuerst für den Computer gebaut. Ab 1000 px Breite stehen im Eingang die Liste und die geöffnete Runde nebeneinander, die Runde in voller Breite. Schmaler bleibt die einspaltige Ansicht. Jede Person sieht nur ihre eigene Einheit und alles darunter, nichts darüber und nichts daneben (Hierarchie einer Runde, D-016; Einblick, D-013). „Neue Runde“ sehen nur Sekretariat und GL-Leitung; den Stand aller Runden zeigt ihnen der Eingang (D-023). Die Organisationsstruktur liegt nicht in einem Bereich, sondern hinter dem Zahnrad oben rechts („Verwaltung“), ebenfalls nur für Sekretariat und GL-Leitung; dort kommen später auch Benutzer und weitere Einstellungen hin. Die Oberflächen-Tests laufen am Bildschirm (1440×900) und zusätzlich im Handy-Format (390×760).
 - **Begründung:** Vorgaben des Inhabers: SaaS für Firmen, nicht primär als Handy-App; jede Person soll höchstens bis zu ihrer Stufe sehen; die Organisationsstruktur soll versteckt statt als Bereich erscheinen. Leitungen arbeiten am Schreibtisch.
 - **Folgen:** Neue Ansichten zuerst für den Bildschirm entwerfen, aber auf dem Handy bedienbar halten. Die Prüfung von Hand (R-002) beginnt am Computer. „Ansehen als“ zeigt in der Demo weiterhin alle Personen. Die Sichtbarkeit gilt nur in der Oberfläche, die Daten liegen vollständig im Browser (S-009).
 ### D-015 · Geöffnete Runde in der Adresse

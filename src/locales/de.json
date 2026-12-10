@@ -1,16 +1,11 @@
 {
-  "demoNote": "Demo mit der Beispielfirma „{org}“. Daten bleiben nur auf diesem Gerät.",
   "navLabel": "Bereiche",
   "tab_inbox": "Eingang",
   "tab_compose": "Neue Runde",
-  "tab_overview": "Alle Runden",
   "noPeople": "Noch keine Personen. Lege unter „Verwaltung“ (Zahnrad oben) Einheiten und Personen an.",
   "viewAs": "Ansehen als",
   "personLead": "{name} (Leitung)",
   "personSecretary": "{name} (Sekretariat)",
-  "whoLead": "Du bist {name}, Leitung von {unit}.",
-  "whoMember": "Du bist {name}, Mitglied von {unit}.",
-  "whoSecretary": "Du bist {name}, Sekretariat von {unit}.",
   "todo": "Zu erledigen",
   "seen": "Gesehen",
   "nothingTodo": "Nichts zu tun. Wähle links oder oben eine andere Person, um eine andere Rolle zu sehen.",
@@ -56,7 +51,6 @@
   "addPoint": "Punkt hinzufügen",
   "composeDeadlines": "Fristen: {list}. Anpassen kannst du sie danach in der Runde.",
   "start": "Runde starten",
-  "overviewHint": "Zum Testen: Klick auf eine Runde öffnet sie aus Sicht der Person, bei der sie gerade wartet.",
   "waitingAt": "wartet bei {units}",
   "nothingWaiting": "wartet bei niemandem",
   "levelsTitle": "Stufen",
@@ -154,10 +148,11 @@
   "fmtTools": "Formatierung",
   "editorHelp": "Enter = neuer Punkt · Umschalt+Enter = neue Zeile",
   "editorPlaceholder": "Punkte schreiben, je Absatz ein Punkt …",
-  "pointLong": "Langer Punkt: Lässt er sich kürzen oder teilen?",
   "myPoints": "Meine Punkte",
   "saved": "Gespeichert",
   "saving": "Wird gespeichert …",
   "preparePass": "Weitergabe vorbereiten",
-  "hintChoose": "Häkchen entfernen, was nicht weitergehen soll, dann bestätigen."
+  "hintChoose": "Häkchen entfernen, was nicht weitergehen soll, dann bestätigen.",
+  "linkPrompt": "Link-Adresse (https://…), leer = Link entfernen",
+  "runningRounds": "Laufende Runden"
 }

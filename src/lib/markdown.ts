@@ -28,7 +28,7 @@ export function parseBlocks(text: string): MdBlock[] {
 }
 
 // Reihenfolge zählt: Link vor nackter Adresse, fett (**) vor kursiv (*)
-const TOKEN = /\[([^\]\n]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])|\*\*(.+?)\*\*|\*([^*\s](?:[^*]*[^*\s])?)\*|(?<![\p{L}\d])_([^_\s](?:[^_]*[^_\s])?)_(?![\p{L}\d])/u
+const TOKEN = /\[([^\]\n]+)\]\(([^)\s]+)\)|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])|\*\*(.+?)\*\*(?!\*)|\*([^*\s](?:[^*]*[^*\s])?)\*|(?<![\p{L}\d])_([^_\s](?:[^_]*[^_\s])?)_(?![\p{L}\d])/u
 
 export function parseInline(text: string): Inline[] {
   const out: Inline[] = []
@@ -153,4 +153,120 @@ export function textToParagraphs(text: string): string[] {
     else out.push(v)
   }
   return out
+}
+
+// ---------------------------------------------------------------------------------------------
+// Umwandlung zwischen Punkten (Markdown) und dem Dokument des Editors im Bericht (D-020).
+// Ein Punkt = ein Absatz auf oberster Ebene mit `pid`, dazu die Aufzählung direkt darunter (Unterpunkte).
+// Reine Daten im Format von ProseMirror/Tiptap (JSON), ohne Abhängigkeit vom Editor.
+// ---------------------------------------------------------------------------------------------
+
+export type JMark = { type: 'bold' | 'italic' | 'link'; attrs?: { href?: string } }
+export type JNode = { type: string; attrs?: Record<string, unknown>; content?: JNode[]; text?: string; marks?: JMark[] }
+export type DocPoint = { id: string | null; text: string }
+
+function inlineToJson(xs: Inline[], marks: JMark[] = []): JNode[] {
+  return xs.flatMap((x): JNode[] => {
+    if (x.t === 'text') return x.v ? [{ type: 'text', text: x.v, ...(marks.length ? { marks } : {}) }] : []
+    if (x.t === 'b') return inlineToJson(x.c, [...marks, { type: 'bold' }])
+    if (x.t === 'i') return inlineToJson(x.c, [...marks, { type: 'italic' }])
+    if (x.t === 'a') return inlineToJson(x.c, [...marks, { type: 'link', attrs: { href: x.href } }])
+    return []
+  })
+}
+
+const para = (content: JNode[], pid?: string | null): JNode => ({ type: 'paragraph', ...(pid !== undefined ? { attrs: { pid } } : {}), ...(content.length ? { content } : {}) })
+const bullets = (items: Inline[][]): JNode => ({ type: 'bulletList', content: items.map((i) => ({ type: 'listItem', content: [para(inlineToJson(i))] })) })
+
+/** Punkte → Dokument des Editors */
+export function pointsToDoc(points: { id: string; text: string }[]): JNode {
+  const content: JNode[] = []
+  for (const p of points) {
+    const blocks = parseBlocks(p.text)
+    // Alle Zeilen ausserhalb von Aufzählungen bilden den Absatz des Punkts (mit Zeilenumbrüchen), Aufzählungen folgen
+    const lines = blocks.flatMap((b) => (b.t === 'p' ? b.lines : []))
+    const inl = lines.flatMap((l, i) => [...(i ? [{ type: 'hardBreak' } as JNode] : []), ...inlineToJson(l)])
+    content.push(para(inl, p.id))
+    for (const b of blocks) if (b.t === 'ul') content.push(bullets(b.items))
+  }
+  return { type: 'doc', content: content.length ? content : [para([], null)] }
+}
+
+/** Fett und kursiv mit sauberem Öffnen und Schliessen, auch wenn sie sich überlappen */
+function marksToMd(nodes: JNode[]): string {
+  let out = ''
+  const open: ('**' | '*')[] = []
+  const close = (upto: number) => {
+    while (open.length > upto) out += open.pop()
+  }
+  for (const n of nodes) {
+    const want: ('**' | '*')[] = []
+    if (n.marks?.some((m) => m.type === 'bold')) want.push('**')
+    if (n.marks?.some((m) => m.type === 'italic')) want.push('*')
+    let keep = 0
+    while (keep < open.length && want.includes(open[keep])) keep++
+    close(keep)
+    for (const m of want) if (!open.includes(m)) {
+      open.push(m)
+      out += m
+    }
+    out += n.type === 'hardBreak' ? '\n' : (n.text ?? '')
+  }
+  close(0)
+  return out
+}
+
+function inlineToMd(nodes: JNode[] = []): string {
+  // Aufeinanderfolgende Knoten mit demselben Link bilden eine Gruppe
+  let out = ''
+  let i = 0
+  const href = (n: JNode) => n.marks?.find((m) => m.type === 'link')?.attrs?.href
+  while (i < nodes.length) {
+    const h = href(nodes[i])
+    let j = i
+    while (j < nodes.length && href(nodes[j]) === h) j++
+    const group = nodes.slice(i, j).filter((n) => n.type === 'hardBreak' || (n.type === 'text' && n.text))
+    const md = marksToMd(group)
+    const txt = group.map((n) => n.text ?? '').join('')
+    out += h && safeUrl(h) && txt !== h ? `[${md}](${h})` : md
+    i = j
+  }
+  return out
+}
+
+function listToMd(list: JNode, depth = 0): string[] {
+  const out: string[] = []
+  for (const li of list.content ?? []) {
+    const text = (li.content ?? [])
+      .filter((c) => c.type === 'paragraph')
+      .map((c) => inlineToMd(c.content).replace(/\n/g, ' '))
+      .join(' ')
+      .trim()
+    if (text) out.push(`${'  '.repeat(depth)}- ${text}`)
+    for (const sub of li.content ?? []) if (sub.type === 'bulletList' || sub.type === 'orderedList') out.push(...listToMd(sub, depth + 1))
+  }
+  return out
+}
+
+/** Dokument des Editors → Punkte. Aufzählungen gehören zum Absatz darüber; leere Absätze zählen nicht. */
+export function docToPoints(doc: JNode): DocPoint[] {
+  const out: DocPoint[] = []
+  for (const n of doc.content ?? []) {
+    if (n.type === 'bulletList' || n.type === 'orderedList') {
+      const lines = listToMd(n).map((l) => l.trimStart())
+      if (!lines.length) continue
+      const last = out.at(-1)
+      if (last) last.text = [last.text, ...lines].filter(Boolean).join('\n')
+      else out.push({ id: null, text: lines.join('\n') })
+    } else {
+      const text = n.type === 'paragraph' ? inlineToMd(n.content).trim() : ''
+      out.push({ id: (n.attrs?.pid as string | null | undefined) ?? null, text })
+    }
+  }
+  return out.filter((p) => p.text.trim())
+}
+
+/** Absätze (z. B. aus dem Einfügen) → Inhalt für den Editor, ohne IDs (die vergibt der Editor) */
+export function paragraphsToContent(paras: string[]): JNode[] {
+  return pointsToDoc(paras.map((text) => ({ id: '', text }))).content!.map((n) => (n.type === 'paragraph' ? { ...n, attrs: { pid: null } } : n))
 }
