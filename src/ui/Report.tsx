@@ -1,8 +1,7 @@
 // Sammelrunde als Bericht (D-014): Input gegliedert nach Abteilungen und Teams, wie ein Dokument.
 import { t } from '../i18n'
-import { canEditPoint, editPoint, report, stationPointFor, today, type ReportSection } from '../lib/flow'
-import { store } from '../lib/store'
-import { Editable } from './Editable'
+import { report, stationPointFor, today, type ReportSection } from '../lib/flow'
+import { Md } from './Md'
 import { unitById, type Person, type Round, type State } from '../lib/model'
 import { Questions } from './Questions'
 import { fmtDate } from './format'
@@ -49,27 +48,24 @@ function Section({ state, me, r, station, sec, depth, select }: SectionProps) {
             const on = sp ? select!.keep.includes(sp) : true
             const body = (
               <span>
-                {p.text}
+                <span className={p.withdrawn ? 'struck' : undefined}>
+                  <Md text={p.text} />
+                </span>
                 {p.from && <span className="by"> · {p.from}</span>}
+                {p.withdrawn && <span className="by"> · {t('withdrawn')}</span>}
+                {p.edited && <span className="edited"> {t('edited')}</span>}
               </span>
             )
             return (
               <li key={p.id} className={select && !on ? 'dropped' : ''}>
-                <Editable
-                  text={p.text}
-                  edited={p.edited}
-                  canEdit={canEditPoint(state, r, me, p.id)}
-                  onSave={(text) => store.set((s) => editPoint(s, r.id, p.id, me.id, text))}
-                >
-                  {select && sp ? (
-                    <label>
-                      <input type="checkbox" checked={on} onChange={() => select.toggle(sp)} />
-                      {body}
-                    </label>
-                  ) : (
-                    body
-                  )}
-                </Editable>
+                {select && sp && !p.withdrawn ? (
+                  <label>
+                    <input type="checkbox" checked={on} onChange={() => select.toggle(sp)} />
+                    {body}
+                  </label>
+                ) : (
+                  body
+                )}
                 <Questions state={state} me={me} r={r} pointId={p.id} />
               </li>
             )

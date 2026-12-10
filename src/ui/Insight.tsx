@@ -2,6 +2,7 @@
 // auch Punkte, die nicht weitergegeben wurden. Wechselt nicht „Ansehen als“.
 import { X } from 'lucide-react'
 import { t } from '../i18n'
+import { Md } from './Md'
 import { canSee, insight, today } from '../lib/flow'
 import { personById, unitLabel, type Person, type State } from '../lib/model'
 import { StateChip } from './bits'
@@ -55,7 +56,7 @@ export function Insight({ state, me, focus, roundId, onClose }: { state: State; 
                   <li key={p.id} className={p.forwarded === false ? 'dropped' : ''}>
                     <span>
                       {p.from && !person && <b>{p.from}: </b>}
-                      {p.text}
+                      <Md text={p.text} />
                     </span>
                     {p.forwarded !== null && <span className={`fwd fwd-${p.forwarded}`}>{t(p.forwarded ? 'fwd_true' : 'fwd_false')}</span>}
                   </li>

@@ -1,5 +1,4 @@
 // Neue Runde (D-012): Das Sekretariat startet eine Sammelrunde vor oder eine Verteilrunde nach einer GL-Sitzung.
-import { Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { t } from '../i18n'
 import { addDays, defaultDeadlines, startCollect, startDistribute, today } from '../lib/flow'
@@ -7,6 +6,7 @@ import { shortDate } from '../lib/demo'
 import { isOrganizer, type Direction, type Person, type State } from '../lib/model'
 import { store } from '../lib/store'
 import { fmtDate } from './format'
+import { PointsEditor } from './PointsEditor'
 
 export function Compose({ state, me, onDone }: { state: State; me: Person; onDone: () => void }) {
   const [dir, setDir] = useState<Direction>('up')
@@ -69,24 +69,8 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
       ) : (
         <div className="field">
           <span>{t('composePoints')}</span>
-          {points.map((p, i) => (
-            <div className="point-input" key={i}>
-              <input
-                value={p}
-                aria-label={t('pointN', { n: i + 1 })}
-                onChange={(e) => setPoints(points.map((x, j) => (j === i ? e.target.value : x)))}
-              />
-              {points.length > 1 && (
-                <button type="button" className="icon" aria-label={t('removePoint')} onClick={() => setPoints(points.filter((_, j) => j !== i))}>
-                  <X size={16} />
-                </button>
-              )}
-            </div>
-          ))}
-          <button type="button" className="link" onClick={() => setPoints([...points, ''])}>
-            <Plus size={16} aria-hidden="true" />
-            {t('addPoint')}
-          </button>
+          {/* Dasselbe Feld wie „Meine Punkte“ (D-020): jeder Absatz eine Information aus der Sitzung */}
+          <PointsEditor label={t('composePoints')} initial={[]} onChange={(b) => setPoints(b.map((x) => x.text))} />
         </div>
       )}
       <button className="primary" type="submit" disabled={!valid}>

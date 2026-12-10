@@ -142,5 +142,22 @@
   "save": "Save",
   "cancel": "Cancel",
   "edit": "Edit",
-  "edited": "(edited)"
+  "edited": "(edited)",
+  "withdrawn": "withdrawn",
+  "mergeBlocked": "This point has questions and cannot be merged with another one.",
+  "pasteMany": "{n} points detected. Add them as separate points? (Cancel = everything as one point)",
+  "linkText": "Text",
+  "fmtBold": "Bold",
+  "fmtItalic": "Italic",
+  "fmtList": "List",
+  "fmtLink": "Link",
+  "fmtTools": "Formatting",
+  "editorHelp": "Enter = new point · Shift+Enter = new line",
+  "editorPlaceholder": "Write points, one per paragraph …",
+  "pointLong": "Long point: can it be shortened or split?",
+  "myPoints": "My points",
+  "saved": "Saved",
+  "saving": "Saving …",
+  "preparePass": "Prepare passing on",
+  "hintChoose": "Untick what should not be passed on, then confirm."
 }

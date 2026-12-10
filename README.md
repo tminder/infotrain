@@ -20,7 +20,8 @@ Ein Push auf `main` prüft alles und veröffentlicht auf GitHub Pages.
 ## Aufbau
 
 - `src/lib/model.ts` – Datenmodell (Stufen, Einheiten, Personen, Runden)
-- `src/lib/flow.ts` – Ablauf: Runden starten, Punkte beitragen, weitergeben, anhalten, Fristen
+- `src/lib/flow.ts` – Ablauf: Runden starten, Punkte beitragen (Feld „Meine Punkte“), weitergeben, anhalten, Fristen, Rückfragen
+- `src/lib/markdown.ts` – schlanke Formatierung (fett, kursiv, Aufzählungen, Links) und Einfügen aus Word
 - `src/lib/structure.ts` – Organisationsstruktur bearbeiten
 - `src/lib/demo.ts` – Beispielfirma
 - `src/ui/` – Oberfläche (`Report.tsx`: Bericht, `OrgTree.tsx`: Hierarchie einer Runde)

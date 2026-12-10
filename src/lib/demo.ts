@@ -99,7 +99,7 @@ export function demoState(): State {
     ['p-ben', 'Ferrum AG liefert weiterhin 5 bis 7 Tage zu spät'],
     ['p-ben', 'Lager zu 95 % ausgelastet, Paletten stehen im Gang'],
     ['p-anna', 'Zweiter Stahllieferant: Offerte der Acciaio SA liegt vor, 4 % teurer, Lieferzeit 10 Tage'],
-    ['p-anna', 'Vorschlag: Zusatzfläche in Halle C mieten, rund CHF 4000 pro Monat'],
+    ['p-anna', 'Vorschlag: Zusatzfläche in Halle C mieten, rund CHF 4000 pro Monat\n- frei ab Januar\n- Kündigungsfrist *drei Monate*'],
   ])
   // Rückfragen (D-017, D-018): Produktion hat nachgefragt und eine neue Antwort, die GL wartet noch auf eine Antwort
   const lo = s.rounds[0].stations.find((x) => x.unitId === 'u-pr-lo')!.points
@@ -109,7 +109,7 @@ export function demoState(): State {
   s = answerQuestion(s, id, offer, q, 'p-anna', 'Ja, zertifiziert nach EN 1090, Probelieferung war einwandfrei')
   s = askQuestion(s, id, lo.find((p) => p.text.startsWith('Lager zu 95'))!.id, 'p-claudia', 'Wie lange reicht der Platz ohne Halle C noch?')
   s = collect(s, id, 'u-vk-in', [
-    ['p-nico', 'Alpina Bau ist bereit für einen Rahmenvertrag 2027 über 1200 Einheiten, Entscheid bis 20. Dezember'],
+    ['p-nico', 'Alpina Bau ist bereit für einen Rahmenvertrag 2027 über 1200 Einheiten, **Entscheid bis 20. Dezember**'],
     ['p-sara', 'Reklamationen im November halbiert (12 statt 24)'],
     ['p-sara', 'Neuer Drucker im Büro wäre schön'],
     ['p-lea', 'Angebotsvorlagen sind auf die neue Preisliste umgestellt'],
@@ -121,6 +121,9 @@ export function demoState(): State {
     ['p-tim', 'Für die zusätzliche Schicht ab Februar fehlen noch drei Personen'],
     ['p-luca', 'Ausschussquote im November bei 1,2 % (Ziel 1,5 %)'],
   ], [], false)
+  // Die Teamleitung fragt bei einem eigenen Mitglied nach (D-018, Punkt 9)
+  const mo = s.rounds[0].stations.find((x) => x.unitId === 'u-pr-mo')!.points
+  s = askQuestion(s, id, mo.find((p) => p.text.startsWith('Für die zusätzliche Schicht'))!.id, 'p-luca', 'Hast du schon mit dem Personalbüro gesprochen?')
   s = collect(s, id, 'u-vk-out', [
     ['p-mia', 'Swissbau: schon 40 Terminanfragen für unseren Stand'],
     ['p-jonas', 'Mitbewerber senkt die Preise um 5 %, zwei Stammkunden fragen nach'],

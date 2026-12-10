@@ -1,12 +1,14 @@
 // Eine Runde aus Sicht der gewählten Person (D-012): beitragen, auswählen, weitergeben, Fristen.
 import { ArrowLeft, Printer } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { addPoint, canEditPoint, canReopen, editPoint, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, reopen, setDeadline, stationOf, today } from '../lib/flow'
+import { canEditPoint, canReopen, canWrite, editPoint, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, reopen, setDeadline, stationOf, today } from '../lib/flow'
 import { childrenOf, isBottom, isOrganizer, personById, unitById, type Person, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
 import { Editable } from './Editable'
+import { Md } from './Md'
+import { PointsEditor } from './PointsEditor'
 import { Questions } from './Questions'
 import { Report } from './Report'
 import { Insight, type Focus } from './Insight'
@@ -80,7 +82,7 @@ function MyStation({ state, me, r, st }: { state: State; me: Person; r: Round; s
       {!st ? (
         <p className="empty">{t('notAtYourUnit')}</p>
       ) : r.direction === 'up' ? (
-        <Collect key={`${st.unitId}-${st.state}-${st.points.length}`} state={state} me={me} r={r} st={st} />
+        <Collect key={`${st.unitId}-${st.state}`} state={state} me={me} r={r} st={st} />
       ) : (
         <Distribute key={`${st.unitId}-${st.state}`} state={state} me={me} r={r} st={st} />
       )}
@@ -99,7 +101,7 @@ function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
         const body = (
           <span>
             {p.from && <b>{p.from}: </b>}
-            {p.text}
+            <Md text={p.text} />
           </span>
         )
         return (
@@ -127,22 +129,98 @@ function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
   )
 }
 
+/** Auswahl beim Weitergeben: alles ist ausgewählt, ausser was die Leitung abwählt (neue Punkte sind automatisch dabei) */
 function useKeep(st: Station) {
-  const [keep, setKeep] = useState<string[]>(st.points.map((p) => p.id))
-  return [keep, (id: string) => setKeep((k) => (k.includes(id) ? k.filter((x) => x !== id) : [...k, id]))] as const
+  const [dropped, setDropped] = useState<string[]>([])
+  const keep = st.points.filter((p) => !dropped.includes(p.id) && !p.withdrawn).map((p) => p.id)
+  return [keep, (id: string) => setDropped((d) => (d.includes(id) ? d.filter((x) => x !== id) : [...d, id]))] as const
+}
+
+/**
+ * Weitergeben in zwei Schritten: „Weitergabe vorbereiten“ zeigt die Häkchen, danach bestätigen.
+ * Vorher liest sich der Bericht ohne Häkchen.
+ */
+function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHold }: {
+  choosing: boolean
+  setChoosing: (v: boolean) => void
+  disabled: boolean
+  passLabel: string
+  onPass: () => void
+  onHold: () => void
+}) {
+  return choosing ? (
+    <div className="actions sticky">
+      <button className="primary" disabled={disabled} onClick={onPass}>
+        {passLabel}
+      </button>
+      <button onClick={() => setChoosing(false)}>{t('cancel')}</button>
+    </div>
+  ) : (
+    <div className="actions">
+      <button className="primary" onClick={() => setChoosing(true)}>
+        {t('preparePass')}
+      </button>
+      <button onClick={onHold}>{t('hold')}</button>
+    </div>
+  )
+}
+
+/** Feld „Meine Punkte“ (D-020): speichert kurz nach dem Schreiben und beim Verlassen */
+function MyPoints({ me, r }: { me: Person; r: Round }) {
+  const pending = useRef<Block[] | null>(null)
+  const timer = useRef<number | undefined>(undefined)
+  const [saved, setSaved] = useState(true)
+  const flush = useCallback(() => {
+    window.clearTimeout(timer.current)
+    const b = pending.current
+    if (!b) return
+    pending.current = null
+    store.set((s) => savePoints(s, r.id, me.id, b))
+    setSaved(true)
+  }, [r.id, me.id])
+  useEffect(() => flush, [flush])
+  return (
+    <section className="my-points" onBlur={flush}>
+      <h3>{t('myPoints')}</h3>
+      <PointsEditor
+        label={t('myPoints')}
+        initial={myPoints(r, me).map((p) => ({ id: p.id, text: p.text }))}
+        points={stationOf(r, me.unitId)?.points}
+        onChange={(b) => {
+          pending.current = b
+          setSaved(false)
+          window.clearTimeout(timer.current)
+          timer.current = window.setTimeout(flush, 600)
+        }}
+      />
+      <p className="meta saved" aria-live="polite">
+        {t(saved ? 'saved' : 'saving')}
+      </p>
+    </section>
+  )
 }
 
 /** Sammelrunde: Punkte beitragen; Leitung wählt aus und gibt an die übergeordnete Einheit weiter */
 function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st: Station }) {
   const [keep, toggle] = useKeep(st)
-  const [text, setText] = useState('')
   const unit = unitById(state.org, st.unitId)
   const parent = unit?.parentId ? unitById(state.org, unit.parentId) : undefined
   const parentSt = parent && stationOf(r, parent.id)
   const open = st.state === 'open'
   const deciding = open && me.lead && !!parent && parentSt?.state === 'open'
+  const [choosing, setChoosing] = useState(false)
   const deadline = deadlineOf(state, r, st.unitId)
   const late = missing(state, r, st.unitId)
+  const passUp = deciding && (
+    <PassActions
+      choosing={choosing}
+      setChoosing={setChoosing}
+      disabled={!keep.length}
+      passLabel={t('passTo', { names: parent.name })}
+      onPass={() => store.set((s) => passOn(s, r.id, st.unitId, keep))}
+      onHold={() => store.set((s) => hold(s, r.id, st.unitId))}
+    />
+  )
 
   return (
     <>
@@ -153,32 +231,13 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
         </p>
       )}
       {childrenOf(state.org, st.unitId).length > 0 && open && !late.length && <p className="meta">{t('allIn')}</p>}
-      {open && parent && <p className="hint">{t(me.lead ? 'hintUp' : 'hintContribute')}</p>}
-      <Report state={state} me={me} r={r} unitId={st.unitId} select={deciding ? { keep, toggle } : undefined} />
-      {open && parent && parentSt?.state === 'open' && (
-        <form
-          className="add-inline"
-          onSubmit={(e) => {
-            e.preventDefault()
-            store.set((s) => addPoint(s, r.id, me.id, text))
-            setText('')
-          }}
-        >
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t('yourPoint')} aria-label={t('yourPoint')} />
-          <button type="submit" disabled={!text.trim()}>
-            {t('addPointBtn')}
-          </button>
-        </form>
-      )}
+      {open && parent && <p className="hint">{t(choosing ? 'hintChoose' : me.lead ? 'hintUp' : 'hintContribute')}</p>}
+      {/* Weitergabe vorbereiten steht oben: Neue Punkte verschieben den Bericht darunter, nicht die Knöpfe */}
+      {deciding && !choosing && passUp}
+      {canWrite(state, r, me) && !choosing && <MyPoints key={me.id} me={me} r={r} />}
+      <Report state={state} me={me} r={r} unitId={st.unitId} select={deciding && choosing ? { keep, toggle } : undefined} />
       {open && parent && parentSt?.state !== 'open' && <p className="status">{t('parentClosed', { unit: parent.name })}</p>}
-      {deciding && (
-        <div className="actions">
-          <button className="primary" disabled={!keep.length} onClick={() => store.set((s) => passOn(s, r.id, st.unitId, keep))}>
-            {t('passTo', { names: parent.name })}
-          </button>
-          <button onClick={() => store.set((s) => hold(s, r.id, st.unitId))}>{t('hold')}</button>
-        </div>
-      )}
+      {deciding && choosing && passUp}
       {st.state !== 'open' && (
         <p className="status">
           {t(st.state === 'passed' ? 'statePassedUp' : 'stateHeld')}{' '}
@@ -198,23 +257,27 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
 function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; st: Station }) {
   const [keep, toggle] = useKeep(st)
   const unit = unitById(state.org, st.unitId)
-  const deciding = st.state === 'open' && me.lead
+  const open = st.state === 'open' && me.lead
+  const [choosing, setChoosing] = useState(false)
+  const deciding = open && choosing
   if (!me.lead && st.state !== 'passed') return <p className="empty">{t('notAtYourUnit')}</p>
   const targets = unit && !isBottom(state.org, unit) ? childrenOf(state.org, unit.id).map((u) => u.name) : []
   return (
     <>
-      {deciding && <p className="hint">{t('hintDown')}</p>}
+      {open && <p className="hint">{t(choosing ? 'hintChoose' : 'hintDown')}</p>}
       <article className="report">
         <h3 className="report-title">{t('reportMeeting', { date: fmtDate(r.date) })}</h3>
         <Points state={state} me={me} r={r} st={st} deciding={deciding} keep={keep} toggle={toggle} />
       </article>
-      {deciding && (
-        <div className="actions">
-          <button className="primary" disabled={!keep.length} onClick={() => store.set((s) => passOn(s, r.id, st.unitId, keep))}>
-            {targets.length ? t('passTo', { names: targets.join(', ') }) : t('passMembers')}
-          </button>
-          <button onClick={() => store.set((s) => hold(s, r.id, st.unitId))}>{t('hold')}</button>
-        </div>
+      {open && (
+        <PassActions
+          choosing={choosing}
+          setChoosing={setChoosing}
+          disabled={!keep.length}
+          passLabel={targets.length ? t('passTo', { names: targets.join(', ') }) : t('passMembers')}
+          onPass={() => store.set((s) => passOn(s, r.id, st.unitId, keep))}
+          onHold={() => store.set((s) => hold(s, r.id, st.unitId))}
+        />
       )}
       {st.state === 'held' && <p className="status">{t('stateHeld')}</p>}
     </>

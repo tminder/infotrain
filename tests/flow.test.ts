@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, answerQuestion, editPoint, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, followUp, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
+import { addDays, addPoint, answerQuestion, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, followUp, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { personById, type State } from '../src/lib/model'
 
@@ -191,8 +191,9 @@ describe('Rückfragen (D-017)', () => {
     s = addPoint(s, id, 'p-elena', 'A')
     const a = st(s, 'u-pr-mo').points[0].id
     s = passOn(s, id, 'u-pr-mo', [a])
-    // Gleiche Einheit, Mitglieder und andere Äste fragen nicht
-    expect(canAsk(s, s.rounds[0], p(s, 'p-luca'), a)).toBe(false)
+    // Mitglieder und andere Äste fragen nicht; die eigene Leitung schon (D-018, Punkt 9)
+    expect(canAsk(s, s.rounds[0], p(s, 'p-tim'), a)).toBe(false)
+    expect(canAsk(s, s.rounds[0], p(s, 'p-luca'), a)).toBe(true)
     expect(canAsk(s, s.rounds[0], p(s, 'p-sandra'), a)).toBe(false)
     expect(canAsk(s, s.rounds[0], p(s, 'p-marco'), a)).toBe(false)
     expect(canAsk(s, s.rounds[0], p(s, 'p-eva'), a)).toBe(true)
@@ -333,6 +334,10 @@ describe('Bearbeiten (D-019)', () => {
     expect(editPoint(s, id, a, 'p-luca', 'B')).toBe(s)
     s = editPoint(s, id, a, 'p-elena', 'A2')
     expect(st(s, 'u-pr-mo').points[0].text).toBe('A2')
+    // Gleich nach dem Schreiben kein „(bearbeitet)“, später schon (D-020)
+    expect(st(s, 'u-pr-mo').points[0].edited).toBeUndefined()
+    s = { ...s, rounds: [{ ...s.rounds[0], stations: s.rounds[0].stations.map((x) => ({ ...x, points: x.points.map((q) => ({ ...q, at: '2020-01-01T00:00:00Z' })) })) }] }
+    s = editPoint(s, id, a, 'p-elena', 'A2b')
     expect(st(s, 'u-pr-mo').points[0].edited).toBeTruthy()
     s = passOn(s, id, 'u-pr-mo', [a])
     expect(editPoint(s, id, a, 'p-elena', 'A3')).toBe(s)
@@ -375,5 +380,31 @@ describe('Bearbeiten (D-019)', () => {
     expect(q().followUp!.text).toBe('Welcher Plan genau?')
     s = closeQuestion(s, id, a, q().id, 'p-peter')
     expect(editQuestion(s, id, a, q().id, 'p-peter', 'followUp', 'x')).toBe(s)
+  })
+})
+
+describe('Feld „Meine Punkte“ (D-020)', () => {
+  it('Absätze werden Punkte mit fester ID; Löschen mit Rückfragen zieht nur zurück', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2099-01-15')
+    const id = s.rounds[0].id
+    const elena = () => p(s, 'p-elena')
+    s = addPoint(s, id, 'p-tim', 'Tim 1')
+    s = savePoints(s, id, 'p-elena', [{ id: 'b1', text: 'Eins' }, { id: 'b2', text: ' ' }, { id: 'b3', text: 'Zwei' }])
+    expect(myPoints(s.rounds[0], elena()).map((x) => `${x.id}:${x.text}`)).toEqual(['b1:Eins', 'b3:Zwei'])
+    // Unverändert speichern ändert nichts
+    expect(savePoints(s, id, 'p-elena', [{ id: 'b1', text: 'Eins' }, { id: 'b3', text: 'Zwei' }])).toBe(s)
+    // Fremde IDs werden nicht übernommen, fremde Punkte bleiben
+    s = savePoints(s, id, 'p-elena', [{ id: 'b3', text: 'Zwei!' }, { id: 'b1', text: 'Eins' }, { id: st(s, 'u-pr-mo').points[0].id, text: 'Klau' }])
+    expect(st(s, 'u-pr-mo').points.map((x) => x.text)).toEqual(['Tim 1', 'Zwei!', 'Eins'])
+    // Rückfrage der Leitung, dann löscht Elena den Punkt: zurückgezogen statt weg
+    s = askQuestion(s, id, 'b1', 'p-luca', 'Was genau?')
+    s = savePoints(s, id, 'p-elena', [{ id: 'b3', text: 'Zwei!' }])
+    expect(st(s, 'u-pr-mo').points.map((x) => `${x.text}${x.withdrawn ? ' (zurückgezogen)' : ''}`)).toEqual(['Tim 1', 'Zwei!', 'Eins (zurückgezogen)'])
+    expect(myPoints(s.rounds[0], elena()).map((x) => x.id)).toEqual(['b3'])
+    // Zurückgezogenes geht nicht weiter
+    s = passOn(s, id, 'u-pr-mo', st(s, 'u-pr-mo').points.map((x) => x.id))
+    expect(st(s, 'u-pr').points.map((x) => x.text)).toEqual(['Tim 1', 'Zwei!'])
+    expect(canWrite(s, s.rounds[0], elena())).toBe(false)
+    expect(savePoints(s, id, 'p-elena', [{ id: 'b9', text: 'Neu' }])).toBe(s)
   })
 })

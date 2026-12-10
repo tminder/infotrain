@@ -3,6 +3,18 @@ import { expect, test, type Page } from '@playwright/test'
 const viewAs = (page: Page, name: string) => page.getByLabel('Ansehen als').selectOption({ label: name })
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name })
 const round = (page: Page, name: RegExp) => page.getByRole('main').getByRole('button', { name }).first()
+const editor = (page: Page) => page.getByRole('group', { name: 'Meine Punkte' })
+/** Neuen Punkt im Feld „Meine Punkte“ schreiben (D-020) und warten, bis er gespeichert ist */
+async function write(page: Page, text: string) {
+  const box = editor(page).getByRole('textbox').last()
+  await box.click()
+  await box.press('Control+End')
+  if (await box.inputValue()) await box.press('Enter')
+  await page.keyboard.type(text)
+  await expect(page.getByText('Gespeichert')).toBeVisible()
+}
+/** Weitergeben in zwei Schritten: vorbereiten (Häkchen erscheinen), dann bestätigen */
+const prepare = (page: Page) => page.getByRole('button', { name: 'Weitergabe vorbereiten' }).click()
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -13,12 +25,15 @@ test.beforeEach(async ({ page }) => {
 test('Verteilrunde: GL → Abteilung → Team → Mitglied, Vertrauliches fällt weg', async ({ page }) => {
   await viewAs(page, 'Sandra Meier (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
+  await expect(page.getByLabel(/Vertraulich/)).toHaveCount(0)
+  await prepare(page)
   await page.getByLabel(/Vertraulich/).uncheck()
   await page.getByRole('button', { name: 'Weitergeben an Innendienst, Aussendienst' }).click()
 
   await viewAs(page, 'Lea Brunner (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
   await expect(page.getByText(/Übernahme/)).toHaveCount(0)
+  await prepare(page)
   await page.getByRole('button', { name: 'An die Mitglieder weitergeben' }).click()
 
   await viewAs(page, 'Nico Frei')
@@ -34,11 +49,11 @@ test('Verteilrunde: GL → Abteilung → Team → Mitglied, Vertrauliches fällt
 test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input mit Herkunft', async ({ page }) => {
   await viewAs(page, 'Tim Moser')
   await round(page, /Vor GL-Sitzung/).click()
-  await page.getByLabel('Dein Punkt').fill('Ferien Ende Januar, wenig Personal')
-  await page.getByRole('button', { name: 'Hinzufügen' }).click()
+  await write(page, 'Ferien Ende Januar, wenig Personal')
 
   await viewAs(page, 'Luca Baumann (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
+  await prepare(page)
   await page.getByLabel(/Kaffeemaschine/).uncheck()
   await page.getByRole('button', { name: 'Weitergeben an Produktion' }).click()
 
@@ -46,6 +61,7 @@ test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input m
   await round(page, /Vor GL-Sitzung/).click()
   await expect(page.getByText('Alle Einheiten haben weitergegeben.')).toBeVisible()
   await expect(page.getByText(/Kaffeemaschine/)).toHaveCount(0)
+  await prepare(page)
   await page.getByRole('button', { name: 'Weitergeben an Geschäftsleitung' }).click()
 
   await viewAs(page, 'Eva Roth (Sekretariat)')
@@ -122,9 +138,9 @@ test('Runde in der Adresse: Link öffnet die Runde, Zurück schliesst sie', asyn
   await round(page, /Nach GL-Sitzung/).click()
   await expect(page).toHaveURL(/#\/runde\/demo-verteilrunde$/)
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Weitergeben an Innendienst, Aussendienst' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Weitergabe vorbereiten' })).toBeVisible()
   await page.goBack()
-  await expect(page.getByRole('button', { name: 'Weitergeben an Innendienst, Aussendienst' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Weitergabe vorbereiten' })).toHaveCount(0)
   await page.goto('/#/runde/demo-sammelrunde')
   await expect(page.getByRole('heading', { name: 'Information von Verkauf an Geschäftsleitung' })).toBeVisible()
 })
@@ -134,8 +150,8 @@ test('Sammelrunde: Leitung öffnet wieder und ergänzt, solange die Abteilung no
   await round(page, /Vor GL-Sitzung/).click()
   await expect(page.getByText(/Du kannst wieder öffnen/)).toBeVisible()
   await page.getByRole('button', { name: 'Wieder öffnen' }).click()
-  await page.getByLabel('Dein Punkt').fill('Zwei Offerten für Alpina Bau verschickt')
-  await page.getByRole('button', { name: 'Hinzufügen' }).click()
+  await write(page, 'Zwei Offerten für Alpina Bau verschickt')
+  await prepare(page)
   await page.getByRole('button', { name: 'Weitergeben an Verkauf' }).click()
   await viewAs(page, 'Sandra Meier (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
@@ -204,10 +220,12 @@ test('Rückfrage in der Verteilrunde: Teamleitung gibt nach oben weiter, Abteilu
   await viewAs(page, 'Peter Huber (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
   await expect(page.getByText('Ja, bis 20 Uhr')).toBeVisible()
+  await prepare(page)
   await page.getByRole('button', { name: /^Weitergeben an/ }).click()
 
   await viewAs(page, 'Luca Baumann (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
+  await prepare(page)
   await page.getByRole('button', { name: 'An die Mitglieder weitergeben' }).click()
 
   await viewAs(page, 'Tim Moser')
@@ -237,18 +255,42 @@ test('Rückfrage in der Verteilrunde: Teamleitung gibt nach oben weiter, Abteilu
   await expect(page.getByText('Gilt der Zuschlag auch für Temporäre?')).toHaveCount(0)
 })
 
-test('Bearbeiten: eigenen Punkt und eigene Antwort korrigieren', async ({ page }) => {
+test('Meine Punkte: im Feld schreiben, bearbeiten, teilen und formatieren; eigene Antwort korrigieren', async ({ page }) => {
   await viewAs(page, 'Elena Fischer')
   await round(page, /Vor GL-Sitzung/).click()
-  const point = page.getByRole('listitem').filter({ hasText: /^Kaffeemaschine/ })
-  await point.hover()
-  await point.getByRole('button', { name: 'Bearbeiten' }).click()
-  await page.getByLabel('Text bearbeiten').fill('Kaffeemaschine im Pausenraum seit Montag defekt')
-  await page.getByRole('button', { name: 'Speichern' }).click()
-  await expect(page.getByText('Kaffeemaschine im Pausenraum seit Montag defekt')).toBeVisible()
-  await expect(point.getByText('(bearbeitet)')).toBeVisible()
-  // Punkte anderer bearbeitet man nicht
-  await expect(page.getByRole('listitem').filter({ hasText: /^Zwei Monteure/ }).getByRole('button', { name: 'Bearbeiten' })).toHaveCount(0)
+  // Nur die eigenen zwei Punkte stehen im Feld, die von Tim und Luca nicht
+  const boxes = editor(page).getByRole('textbox')
+  await expect(boxes).toHaveCount(2)
+  await boxes.nth(1).fill('Kaffeemaschine im Pausenraum seit Montag defekt')
+  await expect(page.getByText('Gespeichert')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: /^Kaffeemaschine im Pausenraum seit Montag defekt/ })).toBeVisible()
+  // Gleich nach dem Schreiben kein „(bearbeitet)“ (D-020)
+  await expect(page.getByText('(bearbeitet)')).toHaveCount(0)
+  // Enter am Ende = neuer Punkt, Werkzeugleiste setzt fett
+  await boxes.nth(1).press('Control+End')
+  await boxes.nth(1).press('Enter')
+  await expect(boxes).toHaveCount(3)
+  await page.getByRole('button', { name: 'Fett' }).click()
+  await page.keyboard.type('Wichtig')
+  await page.keyboard.press('End')
+  await page.keyboard.type(': Notausgang verstellt')
+  await expect(page.getByText('Gespeichert')).toBeVisible()
+  await expect(page.locator('.report strong', { hasText: 'Wichtig' })).toBeVisible()
+  // Rücktaste am Anfang führt mit dem Punkt darüber zusammen
+  await boxes.nth(2).press('Control+Home')
+  await boxes.nth(2).press('Backspace')
+  await expect(boxes).toHaveCount(2)
+
+  // Teamleitung fragt bei eigenen Mitgliedern nach (D-018, Punkt 9)
+  await viewAs(page, 'Luca Baumann (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  const li = page.getByRole('listitem').filter({ hasText: /^Neue Schraubstation/ })
+  await li.hover()
+  await li.getByRole('button', { name: 'Rückfrage' }).click()
+  await page.getByLabel('Deine Rückfrage').fill('Gilt das auch für die Nachtschicht?')
+  await page.getByRole('button', { name: 'Fragen' }).click()
+  await viewAs(page, 'Elena Fischer')
+  await expect(round(page, /Vor GL-Sitzung/)).toContainText('1 Rückfrage')
 
   await viewAs(page, 'Ben Wyss')
   await round(page, /Vor GL-Sitzung/).click()

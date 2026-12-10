@@ -103,7 +103,7 @@ export function addPoint(s: State, roundId: string, personId: string, text: stri
   const p = personById(s.org, personId)
   const st = r && p && stationOf(r, p.unitId)
   if (!r || r.direction !== 'up' || !p || !st || st.state !== 'open' || !text.trim()) return s
-  return replaceRound(s, setStation(r, { ...st, points: [...st.points, { id: uid('p'), text: text.trim(), from: p.name, by: p.id }] }))
+  return replaceRound(s, setStation(r, { ...st, points: [...st.points, { id: uid('p'), text: text.trim(), from: p.name, by: p.id, at: now() }] }))
 }
 
 /** Sammelrunde: untergeordnete Einheiten, die noch nicht weitergegeben haben */
@@ -129,7 +129,7 @@ export function startDistribute(s: State, personId: string, title: string, date:
   const r = base(s, personId, 'down', title, date)
   const top = topUnit(s.org)
   if (!r || !top) return s
-  const points = texts.map((x) => x.trim()).filter(Boolean).map((text) => ({ id: uid('p'), text }))
+  const points = texts.map((x) => x.trim()).filter(Boolean).map((text) => ({ id: uid('p'), text, at: now() }))
   if (!points.length) return s
   r.stations = [station(top.id, points, 'passed')]
   return { ...s, rounds: [openChildren(s, r, top.id, points), ...s.rounds] }
@@ -147,7 +147,8 @@ export function passOn(s: State, roundId: string, unitId: string, keepIds: strin
   const unit = unitById(s.org, unitId)
   const st = r && stationOf(r, unitId)
   if (!r || !unit || !st || st.state !== 'open') return s
-  const kept = st.points.filter((p) => keepIds.includes(p.id))
+  // Zurückgezogene Punkte (D-020) gehen nie weiter
+  const kept = st.points.filter((p) => keepIds.includes(p.id) && !p.withdrawn)
   if (!kept.length) return s
   if (r.direction === 'down') return replaceRound(s, openChildren(s, setStation(r, { ...st, points: kept, state: 'passed', at: now() }), unitId, kept))
   const parent = unit.parentId ? stationOf(r, unit.parentId) : undefined
@@ -242,8 +243,11 @@ function superiorUnit(s: State, person: Person): string | undefined {
 export function canAsk(s: State, r: Round, person: Person, pointId: string): boolean {
   const o = originOf(r, pointId)
   if (!o || questionsClosed(r)) return false
+  if (o.point.withdrawn) return false
   if (r.direction === 'up') {
-    if (o.station.unitId === person.unitId || !canSee(s, person, o.station.unitId)) return false
+    // Die Leitung fragt auch bei Punkten der eigenen Mitglieder nach (D-018, Punkt 9)
+    if (o.station.unitId === person.unitId) return person.lead && !!o.point.by && o.point.by !== person.id
+    if (!canSee(s, person, o.station.unitId)) return false
     return person.lead || isOrganizer(s.org, person)
   }
   // Verteilrunde: nur wer den Punkt erhalten hat und eine vorgesetzte Person hat
@@ -401,6 +405,16 @@ export function canEditPoint(s: State, r: Round, person: Person, pointId: string
   return isOrganizer(s.org, person) && r.stations.every((st) => st.unitId === o.station.unitId || st.state === 'open')
 }
 
+/**
+ * „(bearbeitet)“ erst, wenn andere den Punkt sehen konnten (D-020): mehr als 10 Minuten nach dem Erstellen
+ * oder sobald es Rückfragen gibt. Sonst stünde der Vermerk nach jedem Tippfehler.
+ */
+export const EDIT_GRACE_MS = 10 * 60 * 1000
+function edited(p: Point, at: string): Point {
+  const late = !p.at || Date.parse(at) - Date.parse(p.at) > EDIT_GRACE_MS || !!p.questions?.length
+  return late ? { ...p, edited: at } : p
+}
+
 export function editPoint(s: State, roundId: string, pointId: string, personId: string, text: string): State {
   const r = find(s, roundId)
   const p = personById(s.org, personId)
@@ -409,8 +423,67 @@ export function editPoint(s: State, roundId: string, pointId: string, personId: 
   // Verteilrunde: Kopien bei den Einheiten tragen dieselbe ID und werden mitgeändert
   return replaceRound(s, {
     ...r,
-    stations: r.stations.map((st) => ({ ...st, points: st.points.map((x) => (x.id === pointId ? { ...x, text: text.trim(), edited: at } : x)) })),
+    stations: r.stations.map((st) => ({ ...st, points: st.points.map((x) => (x.id === pointId ? edited({ ...x, text: text.trim() }, at) : x)) })),
   })
+}
+
+/**
+ * Feld „Meine Punkte“ (D-020): Jede Person schreibt ihre Punkte in der Sammelrunde in einem eigenen Feld,
+ * jeder Absatz ist ein Punkt mit fester ID. Möglich, solange die eigene Einheit und die darüber noch offen sind.
+ */
+export function canWrite(s: State, r: Round, person: Person): boolean {
+  const unit = unitById(s.org, person.unitId)
+  const st = stationOf(r, person.unitId)
+  const parent = unit?.parentId ? stationOf(r, unit.parentId) : undefined
+  return r.direction === 'up' && st?.state === 'open' && parent?.state === 'open'
+}
+
+/** Eigene, nicht zurückgezogene Punkte der Person in ihrer Station, in der Reihenfolge des Felds */
+export function myPoints(r: Round, person: Person): Point[] {
+  return (stationOf(r, person.unitId)?.points ?? []).filter((p) => !p.src && p.by === person.id && !p.withdrawn)
+}
+
+/** Darf ein Absatz mit dem darüber zusammengeführt werden? Nicht, wenn der Punkt Rückfragen hat (D-020) */
+export const canMerge = (p: Point | undefined) => !p?.questions?.length
+
+export type Block = { id: string; text: string }
+
+/**
+ * Feld speichern: gleicht die eigenen Punkte mit den Absätzen ab.
+ * Gleiche ID = derselbe Punkt (Text wird übernommen) · neue ID = neuer Punkt · fehlende ID = gelöscht,
+ * mit Rückfragen nur zurückgezogen (bleibt durchgestrichen sichtbar). Leere Absätze zählen nicht.
+ * Die eigenen Punkte stehen in der Reihenfolge des Felds an der Stelle des ersten eigenen Punkts.
+ */
+export function savePoints(s: State, roundId: string, personId: string, blocks: Block[]): State {
+  const r = find(s, roundId)
+  const person = personById(s.org, personId)
+  if (!r || !person || !canWrite(s, r, person)) return s
+  const st = stationOf(r, person.unitId)!
+  const mine = new Map(myPoints(r, person).map((p) => [p.id, p]))
+  const taken = new Set(r.stations.flatMap((x) => x.points.map((p) => p.id)))
+  const at = now()
+  const wanted: Point[] = []
+  for (const b of blocks) {
+    const text = b.text.trim()
+    if (!text || wanted.some((w) => w.id === b.id)) continue
+    const old = mine.get(b.id)
+    if (old) wanted.push(old.text === text ? old : edited({ ...old, text }, at))
+    else if (!taken.has(b.id)) wanted.push({ id: b.id, text, from: person.name, by: person.id, at })
+  }
+  const keep = new Set(wanted.map((p) => p.id))
+  const points: Point[] = []
+  let placed = false
+  for (const p of st.points) {
+    if (!mine.has(p.id)) points.push(p)
+    else {
+      if (!placed) points.push(...wanted)
+      placed = true
+      if (!keep.has(p.id) && p.questions?.length) points.push({ ...p, withdrawn: true })
+    }
+  }
+  if (!placed) points.push(...wanted)
+  const same = points.length === st.points.length && points.every((p, i) => p === st.points[i])
+  return same ? s : replaceRound(s, setStation(r, { ...st, points }))
 }
 
 export type QuestionPart = 'question' | 'answer' | 'followUp' | 'followAnswer'

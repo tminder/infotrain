@@ -964,3 +964,84 @@ button.icon.edit:focus-visible {
   display: inline-flex;
   width: 100%;
 }
+/* Bestätigen beim Weitergeben bleibt unten sichtbar, auch bei langen Berichten */
+.actions.sticky {
+  position: sticky;
+  bottom: 0;
+  background: var(--bg, #fff);
+  padding: 8px 0;
+}
+/* Feld „Meine Punkte“ (D-020) */
+.my-points h3 {
+  margin: 12px 0 4px;
+  font-size: 0.95rem;
+}
+.editor {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 8px 8px;
+}
+.editor-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.editor-tools button.icon {
+  padding: 4px;
+  min-height: 0;
+}
+.editor-help {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.editor-block {
+  position: relative;
+}
+.editor-block textarea {
+  width: 100%;
+  border: 0;
+  resize: none;
+  field-sizing: content;
+  min-height: 1.6em;
+  padding: 3px 24px 3px 14px;
+  font: inherit;
+  background: transparent;
+  color: inherit;
+  border-radius: 4px;
+}
+.editor-block textarea:focus {
+  outline: none;
+  background: var(--accent-soft);
+}
+.editor-block::before {
+  content: '•';
+  position: absolute;
+  left: 2px;
+  top: 3px;
+  color: var(--muted);
+}
+.editor-q {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--req);
+}
+.saved {
+  font-size: 0.75rem;
+  margin: 2px 0 0;
+}
+.struck {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.md-list {
+  margin: 2px 0 2px 18px;
+  padding: 0;
+}

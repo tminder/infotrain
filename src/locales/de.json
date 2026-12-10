@@ -142,5 +142,22 @@
   "save": "Speichern",
   "cancel": "Abbrechen",
   "edit": "Bearbeiten",
-  "edited": "(bearbeitet)"
+  "edited": "(bearbeitet)",
+  "withdrawn": "zurückgezogen",
+  "mergeBlocked": "Dieser Punkt hat Rückfragen und lässt sich nicht mit einem anderen zusammenführen.",
+  "pasteMany": "{n} Punkte erkannt. Als einzelne Punkte übernehmen? (Abbrechen = alles als ein Punkt)",
+  "linkText": "Text",
+  "fmtBold": "Fett",
+  "fmtItalic": "Kursiv",
+  "fmtList": "Aufzählung",
+  "fmtLink": "Link",
+  "fmtTools": "Formatierung",
+  "editorHelp": "Enter = neuer Punkt · Umschalt+Enter = neue Zeile",
+  "editorPlaceholder": "Punkte schreiben, je Absatz ein Punkt …",
+  "pointLong": "Langer Punkt: Lässt er sich kürzen oder teilen?",
+  "myPoints": "Meine Punkte",
+  "saved": "Gespeichert",
+  "saving": "Wird gespeichert …",
+  "preparePass": "Weitergabe vorbereiten",
+  "hintChoose": "Häkchen entfernen, was nicht weitergehen soll, dann bestätigen."
 }

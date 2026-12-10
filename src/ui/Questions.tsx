@@ -20,6 +20,7 @@ import {
   type QuestionPart,
 } from '../lib/flow'
 import { Editable } from './Editable'
+import { Md } from './Md'
 import { leadsOf, personById, unitById, type Person, type Question, type Round, type State } from '../lib/model'
 import { store } from '../lib/store'
 
@@ -187,7 +188,7 @@ function Edit({ me, r, pointId, q, part, text, edited }: { me: Person; r: Round;
       canEdit={canEditQuestion(r, me, q, part)}
       onSave={(v) => store.set((s) => editQuestion(s, r.id, pointId, q.id, me.id, part, v))}
     >
-      {text}
+      <Md text={text} />
     </Editable>
   )
 }
