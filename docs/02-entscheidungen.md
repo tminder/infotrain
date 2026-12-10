@@ -18,6 +18,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-018 · Ausbau der Rückfragen: Zustände, Frist, Sichtbarkeit, Verteilrunde
 - D-019 · Eigene Punkte, Rückfragen und Antworten bearbeiten
 - D-020 · Punkte in einem grossen Textfeld schreiben (vorgemerkt)
+- D-021 · Schlanke Formatierung: fett, kursiv, Aufzählungen, Links (vorgemerkt)
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -110,7 +111,26 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 - **Entscheidung:** Neue Punkte schreiben und bearbeiten geschieht künftig in einem grossen Textfeld wie in einem Dokument. Jeder Absatz oder Aufzählungspunkt wird ein Punkt mit fester Identität. Beim Bearbeiten bleiben die Punkte erhalten; Punkte mit Rückfragen sind markiert und warnen vor dem Löschen. Noch nicht umgesetzt; heute gibt es ein Eingabefeld pro neuem Punkt und Bearbeiten pro Punkt (D-019).
 - **Begründung:** Wahl des Inhabers („3 vormerken aber noch nicht umsetzen“) unter drei Möglichkeiten: freies Textfeld pro Einheit (Rückfragen und Weglassen pro Punkt gingen verloren), Felder pro Punkt (wirkt wie ein Formular), Textfeld mit erkannten Punkten. Schreiben fühlt sich an wie in einem Dokument, Rückfragen, Weglassen und Bearbeiten funktionieren trotzdem pro Punkt.
-- **Folgen:** Die Regeln aus D-019 (wer wann bearbeiten darf) gelten im Textfeld weiter. Formatierung ist offen (F-013).
+- **Folgen:** Die Regeln aus D-019 (wer wann bearbeiten darf) gelten im Textfeld weiter. Formatierung: D-021. Vertiefte Prüfung des Konzepts (2026-12-10), Lösungen für die Umsetzung:
+  1. **Feste Identität der Punkte:** Ein einfaches Textfeld kann Absätze beim Umstellen, Teilen und Zusammenführen nicht verlässlich ihren Punkten zuordnen (Vergleich von Texten rät nur). Darum ein Block-Editor (z. B. Tiptap/ProseMirror, läuft im Browser, kein externer Dienst), in dem jeder Punkt ein Block mit eigener ID ist.
+  2. **Teilen (Enter mitten im Punkt):** Der erste Teil behält ID, Rückfragen und Herkunft, der zweite wird ein neuer Punkt. **Zusammenführen (Rücktaste am Anfang):** Der obere Punkt bleibt; hat der untere Rückfragen, ist Zusammenführen gesperrt mit Hinweis.
+  3. **Verschachtelte Aufzählungen:** Nur die oberste Ebene ist ein Punkt; Unterpunkte gehören zu ihrem Punkt und gehen mit ihm weiter oder fallen mit ihm weg. Zeilenumbruch mit Umschalt+Enter bleibt im Punkt.
+  4. **Fremde und gesperrte Punkte:** Punkte anderer Personen und bereits weitergegebene Punkte erscheinen im Feld schreibgeschützt (grau, mit Name), damit D-005 und D-019 gelten. Ob es ein gemeinsames Feld pro Einheit oder eines pro Person gibt, ist offen (F-014).
+  5. **Löschen:** Punkte ohne Rückfragen lassen sich löschen, solange die Einheit nicht weitergegeben hat. Für Punkte mit Rückfragen ist offen, was gilt (F-015).
+  6. **Weglassen und Rückfragen** bleiben im Bericht pro Punkt (Häkchen, Sprechblase); das Textfeld ist nur zum Schreiben. Im Feld zeigt eine Sprechblase am Rand, welche Punkte Rückfragen haben.
+  7. **Einfügen aus Word, Outlook, Webseiten:** Alles ausser fett, kursiv, Aufzählungen und Links wird entfernt (Farben, Schriften, Überschriften, Tabellen, Bilder). Überschriften werden Absätze, Tabellenzeilen je ein Absatz. Ergibt das Einfügen mehr als 5 Punkte, fragt die App nach („12 Punkte erkannt – so übernehmen oder als einen Punkt?“).
+  8. **„(bearbeitet)“:** Erscheint erst bei Änderungen, nachdem andere den Punkt sehen konnten (nach dem Speichern und mehr als 10 Minuten später, oder sobald es Rückfragen gibt). Sonst stünde nach jedem Tippfehler „bearbeitet“.
+  9. **Speichern:** automatisch beim Verlassen des Felds und nach kurzer Pause, mit sichtbarem „gespeichert“. Mit Supabase (D-007) dürfen zwei Personen nicht denselben Punkt gleichzeitig überschreiben: Speichern pro Punkt, nicht pro Feld.
+  10. **Länge:** Sehr lange Punkte machen den Bericht unlesbar. Weicher Hinweis ab etwa 500 Zeichen, keine harte Grenze.
+  11. **Verteilrunde:** Das Sekretariat schreibt die Informationen aus der GL-Sitzung im selben Editor.
+  12. **Handy und Barrierefreiheit:** Block-Editoren sind am Handy und mit Screenreadern heikler als einfache Felder. Am Computer zuerst (D-011), Bedienung per Tastatur und Screenreader bei der Umsetzung prüfen (S-006).
+  13. **Aufwand:** Ein Block-Editor ist eine neue, grössere Abhängigkeit (rund 100 kB). Vor der Umsetzung kurz gegen eine schlankere Lösung abwägen.
+
+### D-021 · Schlanke Formatierung: fett, kursiv, Aufzählungen, Links (vorgemerkt)
+
+- **Entscheidung:** Punkte, Rückfragen und Antworten erlauben fett, kursiv, Aufzählungen und Links, wie in einer kurzen E-Mail. Bedienung über eine kleine Werkzeugleiste, wahlweise mit Markdown-Kürzeln (z. B. `**fett**`). Keine Überschriften, Tabellen, Bilder, Farben oder Schriftgrössen. Noch nicht umgesetzt.
+- **Begründung:** Antwort des Inhabers auf F-013 („Ja“ zum Vorschlag). Reicht für einen Bericht, bleibt im Druck einheitlich; die Gliederung macht der Bericht selbst (D-014).
+- **Folgen:** Gespeichert wird ein eingeschränktes Markdown pro Punkt, angezeigt ohne eigenes HTML (Schutz vor eingeschleustem Code). Links nur mit `https:`, `http:` und `mailto:`, öffnen in neuem Tab ohne Vorschau, damit keine Inhalte an Dritte gehen (Z-2). Aufzählungen innerhalb eines Punkts sind Unterpunkte (D-020, Punkt 3).
 
 ## Technik und Betrieb
 
