@@ -26,6 +26,7 @@ import {
   revisePoint,
 } from '../lib/flow'
 import { Editable } from './Editable'
+import { TextForm } from './TextForm'
 import { Md } from './Md'
 import { plain } from '../lib/markdown'
 import { leadsOf, personById, unitById, type Person, type Question, type Round, type State } from '../lib/model'
@@ -171,6 +172,12 @@ function Item({ state, me, r, pointId, q }: { state: State; me: Person; r: Round
   const ctx = { me, r, pointId, q }
   // Erledigte Rückfragen nur als eine Zeile, aufklappbar: sonst entsteht neben dem Bericht eine grosse Lücke
   const [shown, setShown] = useState(false)
+  // Wird die Rückfrage erledigt, klappt die Karte zur einen Zeile zu
+  const [lastState, setLastState] = useState(qs)
+  if (lastState !== qs) {
+    setLastState(qs)
+    if (qs === 'done') setShown(false)
+  }
   if (qs === 'done' && !shown)
     return (
       <div className="question done">
@@ -180,43 +187,59 @@ function Item({ state, me, r, pointId, q }: { state: State; me: Person; r: Round
         </button>
       </div>
     )
+  const n = q.replies?.length ?? 0
+  // Am Computer kompakt (D-035): erste Frage in einer Zeile und Zahl der Antworten; ein Klick zeigt den Verlauf.
+  // Am Handy (Fenster von unten) steht immer der ganze Verlauf (CSS).
   return (
-    <div className={`question ${qs}`}>
-      <p>
-        <b>{t('msgBy', { name: name(q.by) })}</b> <Edit {...ctx} text={q.text} edited={q.edited} />{' '}
-        <span className="qstate">{t(`qstate_${qs}`)}</span>
-      </p>
-      {/* Verlauf (D-029, D-033): alle Fragenden und wer antworten darf, beliebig oft, bis „erledigt“ */}
-      {(q.replies ?? []).map((m) => {
-        // Nur der Name; Antworten sind am Rand anders gefärbt als Fragen, eine neue Fassung des Punkts ist benannt (D-028)
-        const ask = m.ask ?? m.by === q.by
-        return (
-          <p key={m.id} className={ask ? 'followup' : 'answer'}>
-            <b>{t(m.revised ? 'revisedBy' : 'msgBy', { name: name(m.by) })}</b>{' '}
-            <Edit {...ctx} msgId={m.id} text={m.text} edited={m.edited} />
-          </p>
-        )
-      })}
-      {canReply(state, r, me, pointId, q) && (
-        <Answer
-          label={answerer || joined ? 'sendAnswer' : 'askQuestion'}
-          canDone={canCloseQuestion(state, r, me, pointId, q)}
-          forward={parent && canForward(state, r, me, pointId, q) ? parent.name : undefined}
-          point={canRevise(state, r, me, pointId, q) ? originOf(r, pointId)?.point.text : undefined}
-          onRevise={(text) => store.set((s) => revisePoint(s, r.id, pointId, q.id, me.id, text))}
-          onSend={(a) => store.set((s) => answerQuestion(s, r.id, pointId, q.id, me.id, a))}
-          onForward={() => store.set((s) => forwardQuestion(s, r.id, pointId, q.id, me.id))}
-          onDone={() => store.set((s) => closeQuestion(s, r.id, pointId, q.id, me.id))}
-        />
-      )}
-      {canReopenQuestion(state, r, me, pointId, q) && (
-        <div className="row no-print">
-          <button className="link ask" onClick={() => store.set((s) => reopenQuestion(s, r.id, pointId, q.id, me.id))}>
-            <RotateCcw size={13} aria-hidden="true" />
-            {t('reopen')}
+    <div className={`question ${qs}` + (shown ? '' : ' collapsed')}>
+      <button className="q-compact no-print" aria-expanded={false} onClick={() => setShown(true)}>
+        <span className="q-compact-text">
+          <b>{t('msgBy', { name: name(q.by) })}</b> {plain(q.text)}
+        </span>
+        <span className="q-compact-meta">
+          {t('replyCount', { n })} · {t(`qstate_${qs}`)}
+        </span>
+      </button>
+      <div className="q-full">
+        {shown && (
+          <button className="link q-collapse no-print" aria-expanded={true} onClick={() => setShown(false)}>
+            {t('collapse')}
           </button>
+        )}
+        <div className="msg">
+          <b>{t('msgBy', { name: name(q.by) })}</b> <Edit {...ctx} text={q.text} edited={q.edited} /> <span className="qstate">{t(`qstate_${qs}`)}</span>
         </div>
-      )}
+        {/* Verlauf (D-029, D-033): alle Fragenden und wer antworten darf, beliebig oft, bis „erledigt“ */}
+        {(q.replies ?? []).map((m) => {
+          // Nur der Name; Antworten sind am Rand anders gefärbt als Fragen, eine neue Fassung des Punkts ist benannt (D-028)
+          const ask = m.ask ?? m.by === q.by
+          return (
+            <div key={m.id} className={'msg ' + (ask ? 'followup' : 'answer')}>
+              <b>{t(m.revised ? 'revisedBy' : 'msgBy', { name: name(m.by) })}</b> <Edit {...ctx} msgId={m.id} text={m.text} edited={m.edited} />
+            </div>
+          )
+        })}
+        {canReply(state, r, me, pointId, q) && (
+          <Answer
+            label={answerer || joined ? 'sendAnswer' : 'askQuestion'}
+            canDone={canCloseQuestion(state, r, me, pointId, q)}
+            forward={parent && canForward(state, r, me, pointId, q) ? parent.name : undefined}
+            point={canRevise(state, r, me, pointId, q) ? originOf(r, pointId)?.point.text : undefined}
+            onRevise={(text) => store.set((s) => revisePoint(s, r.id, pointId, q.id, me.id, text))}
+            onSend={(a) => store.set((s) => answerQuestion(s, r.id, pointId, q.id, me.id, a))}
+            onForward={() => store.set((s) => forwardQuestion(s, r.id, pointId, q.id, me.id))}
+            onDone={() => store.set((s) => closeQuestion(s, r.id, pointId, q.id, me.id))}
+          />
+        )}
+        {canReopenQuestion(state, r, me, pointId, q) && (
+          <div className="row no-print">
+            <button className="link ask" onClick={() => store.set((s) => reopenQuestion(s, r.id, pointId, q.id, me.id))}>
+              <RotateCcw size={13} aria-hidden="true" />
+              {t('reopen')}
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   )
 }
@@ -240,7 +263,16 @@ function Edit({ me, r, pointId, q, msgId, text, edited }: { me: Person; r: Round
  * Antworten erst nach Klick (D-027): vorher nur die Links „Antworten“, „Punkt anpassen“ (D-028) und „Weiter an …“.
  * „Punkt anpassen“ öffnet nur diesen Punkt; die neue Fassung gilt als Antwort.
  */
-function Answer({ label, canDone, forward, point, onSend, onRevise, onForward, onDone }: {
+function Answer({
+  label,
+  canDone,
+  forward,
+  point,
+  onSend,
+  onRevise,
+  onForward,
+  onDone,
+}: {
   label: 'sendAnswer' | 'askQuestion'
   canDone: boolean
   forward?: string
@@ -303,46 +335,5 @@ function Answer({ label, canDone, forward, point, onSend, onRevise, onForward, o
         </button>
       )}
     </div>
-  )
-}
-
-function TextForm({ label, button, onSend, onCancel, focus, initial = '' }: { label: string; button: string; onSend: (text: string) => void; onCancel?: () => void; focus?: boolean; initial?: string }) {
-  const [text, setText] = useState(initial)
-  return (
-    <form
-      className="add-inline q-form no-print"
-      onSubmit={(e) => {
-        e.preventDefault()
-        onSend(text)
-        setText('')
-      }}
-    >
-      <textarea
-        autoFocus={focus}
-        rows={2}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => {
-          // Enter sendet, Umschalt+Enter = neue Zeile
-          if (e.key === 'Enter' && !e.shiftKey && text.trim()) {
-            e.preventDefault()
-            e.currentTarget.form?.requestSubmit()
-          }
-          if (e.key === 'Escape') onCancel?.()
-        }}
-        placeholder={label}
-        aria-label={label}
-      />
-      <span className="row">
-        <button type="submit" className="primary" disabled={!text.trim()}>
-          {button}
-        </button>
-        {onCancel && (
-          <button type="button" onClick={onCancel}>
-            {t('cancel')}
-          </button>
-        )}
-      </span>
-    </form>
   )
 }

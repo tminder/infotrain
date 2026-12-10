@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setDeadline, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions } from '../src/lib/flow'
+import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setDeadline, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -571,5 +571,30 @@ describe('Stand (D-030): nur Veränderungen je Einheit', () => {
     s = addPoint(s, id, 'p-sandra', 'Budget')
     expect(unitChanges(s, s.rounds[0], 'u-vk-in').added.map((x) => `${x.text}:${x.forwarded}`)).toEqual(['Drucker:false', 'Offerte:true'])
     expect(unitChanges(s, s.rounds[0], 'u-vk').added.map((x) => x.text)).toEqual(['Budget'])
+  })
+})
+
+describe('Warnung beim Weitergeben (D-037)', () => {
+  it('warnt vor Fristende, solange nicht alle fertig sind; ohne Frist oder danach nicht', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2099-01-15')
+    const id = s.rounds[0].id
+    const r = () => s.rounds[0]
+    const deadline = deadlineOf(s, r(), 'u-pr-mo')!
+    expect(deadline).toBeTruthy()
+    const w = passWarning(s, r(), 'u-pr-mo', '2099-01-01')!
+    expect(w.deadline).toBe(deadline)
+    expect(w.people.map((x) => x.id)).toEqual(['p-elena', 'p-tim'])
+    expect(w.units).toEqual([])
+    // Nach Fristende keine Warnung
+    expect(passWarning(s, r(), 'u-pr-mo', '2099-12-31')).toBeNull()
+    // Alle fertig: keine Warnung
+    s = setDone(s, id, 'p-elena', true)
+    s = setDone(s, id, 'p-tim', true)
+    expect(passWarning(s, r(), 'u-pr-mo', '2099-01-01')).toBeNull()
+    // Abteilung: Teams sammeln noch
+    expect(passWarning(s, r(), 'u-pr', '2099-01-01')?.units).toEqual(['u-pr-mo', 'u-pr-lo'])
+    // Ohne Frist keine Warnung
+    s = { ...s, rounds: [{ ...r(), deadlines: {} }] }
+    expect(passWarning(s, r(), 'u-pr', '2099-01-01')).toBeNull()
   })
 })

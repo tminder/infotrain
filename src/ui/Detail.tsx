@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, reopen, setDeadline, stationOf, today, waitingFor } from '../lib/flow'
+import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, passWarning, reopen, setDeadline, stationOf, today, waitingFor } from '../lib/flow'
 import { childrenOf, membersOf, isBottom, isOrganizer, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
@@ -11,8 +11,9 @@ import { Md } from './Md'
 import { LazyEditor as PointsEditor } from './LazyEditor'
 import { Questions } from './Questions'
 import { Report } from './Report'
+import { DateField } from './DateField'
 import { StatusView } from './StatusView'
-import { fmtDate } from './format'
+import { fmtDate, nameList } from './format'
 
 /** Umschalter (D-030): Bericht (Standard) oder Stand (kompakte Liste der Einheiten ab der eigenen, nur Veränderungen) */
 export type View = 'team' | 'stand'
@@ -56,7 +57,12 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
           </div>
           {(waiting.length > 0 || view === 'stand') && (
             <p className={'status waiting' + (waiting.length ? '' : ' ok')}>
-              {waiting.length ? t('waitingFor', { names: waiting.map((p) => p.name).join(', ') }) : t('nobodyWaiting')}
+              {waiting.length
+                ? // Die eigene Person als „dich“ zuerst (D-035)
+                  waiting.some((p) => p.id === me.id)
+                  ? t('waitingForYou', { names: nameList([t('you'), ...waiting.filter((p) => p.id !== me.id).map((p) => p.name)]) })
+                  : t('waitingFor', { names: waiting.map((p) => p.name).join(', ') })
+                : t('nobodyWaiting')}
             </p>
           )}
         </>
@@ -117,7 +123,7 @@ function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
               text={p.text}
               tail={
                 <>
-                  {p.withdrawn && <span className="by"> · {t('withdrawn')}</span>}
+                  {p.withdrawn && <span className="by">{'\u00a0· '}{t('withdrawn')}</span>}
                   {p.revised ? <span className="edited"> {t('revised')}</span> : p.edited && <span className="edited"> {t('edited')}</span>}
                 </>
               }
@@ -153,7 +159,8 @@ function useKeep(st: Station) {
  * Weitergeben in zwei Schritten: „Weitergabe vorbereiten“ zeigt die Häkchen, danach bestätigen.
  * Vorher liest sich der Bericht ohne Häkchen.
  */
-function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHold }: {
+function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHold, warning }: {
+  warning?: string
   choosing: boolean
   setChoosing: (v: boolean) => void
   disabled: boolean
@@ -163,6 +170,12 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
 }) {
   return choosing ? (
     <div className="actions sticky">
+      {/* Warnung (D-037): Frist läuft noch und nicht alle sind fertig */}
+      {warning && (
+        <p className="status warn" role="alert">
+          {warning}
+        </p>
+      )}
       <button className="primary" disabled={disabled} onClick={onPass}>
         {passLabel}
       </button>
@@ -236,8 +249,17 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
   const late = missing(state, r, st.unitId)
   const members = membersOf(state.org, st.unitId).filter((p) => !p.lead)
   const pending = notDone(state, r, st.unitId)
+  const warn = passWarning(state, r, st.unitId)
   const passUp = deciding && (
     <PassActions
+      warning={
+        warn
+          ? t('passWarning', {
+              date: fmtDate(warn.deadline),
+              names: nameList([...warn.people.map((p) => p.name), ...warn.units.map((u) => unitById(state.org, u)?.name ?? u)]),
+            })
+          : undefined
+      }
       choosing={choosing}
       setChoosing={setChoosing}
       disabled={!keep.length}
@@ -353,11 +375,11 @@ function Deadlines({ state, me, r }: { state: State; me: Person; r: Round }) {
         .map((l) => (
           <label key={l.id} className="field inline">
             <span>{t('deadlineFor', { level: l.name })}</span>
-            <input
-              type="date"
+            <DateField
+              label={t('deadlineFor', { level: l.name })}
               value={r.deadlines[l.id]}
               max={r.date}
-              onChange={(e) => store.set((s) => setDeadline(s, r.id, me.id, l.id, e.target.value))}
+              onChange={(v) => store.set((s) => setDeadline(s, r.id, me.id, l.id, v))}
             />
           </label>
         ))}

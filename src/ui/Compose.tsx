@@ -1,6 +1,7 @@
 // Neue Runde (D-012): Das Sekretariat startet eine Sammelrunde vor oder eine Verteilrunde nach einer GL-Sitzung.
 import { useState } from 'react'
 import { t } from '../i18n'
+import { DateField } from './DateField'
 import { addDays, defaultDeadlines, startCollect, startDistribute, today } from '../lib/flow'
 import { shortDate } from '../lib/demo'
 import { isOrganizer, type Direction, type Person, type State } from '../lib/model'
@@ -51,7 +52,7 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
       </fieldset>
       <label className="field">
         <span>{t('composeDate')}</span>
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <DateField label={t('composeDate')} value={date} onChange={setDate} />
       </label>
       <label className="field">
         <span>{t('composeTitle')}</span>

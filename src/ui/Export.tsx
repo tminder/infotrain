@@ -65,7 +65,7 @@ function download(kind: Exclude<Kind, 'pdf'>, title: string, el: HTMLElement) {
         new Blob(
           [
             `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${escape(title)}</title>` +
-              `<style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt}h2{font-size:16pt}.by,.meta,.edited,.qstate{color:#666;font-size:9pt}.dropped,.struck{text-decoration:line-through;color:#888}.question{margin:2pt 0 6pt 18pt;padding-left:6pt;border-left:2pt solid #ccc;font-size:10pt}</style>` +
+              `<style>body{font-family:Georgia,'Times New Roman',serif;font-size:11pt}h2{font-size:16pt}.by,.meta,.edited,.qstate{color:#666;font-size:9pt}.dropped,.struck{text-decoration:line-through;color:#888}.question{margin:2pt 0 6pt 18pt;padding-left:6pt;border-left:2pt solid #ccc;font-size:10pt}</style>` +
               `</head><body>${body.innerHTML}</body></html>`,
           ],
           { type: 'application/msword' },

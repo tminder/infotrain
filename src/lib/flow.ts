@@ -569,6 +569,18 @@ export function notDone(s: State, r: Round, unitId: string): Person[] {
   return s.org.people.filter((p) => p.unitId === unitId && !p.lead && !st?.done?.includes(p.id))
 }
 
+/**
+ * Warnung beim Weitergeben (D-037): Die Frist der Einheit läuft noch und es sind nicht alle fertig, also Mitglieder ohne
+ * „Ich bin fertig“ oder Einheiten darunter, die noch sammeln. Ohne Frist oder nach Fristende gibt es keine Warnung.
+ */
+export function passWarning(s: State, r: Round, unitId: string, day = today()): { deadline: string; people: Person[]; units: string[] } | null {
+  const deadline = deadlineOf(s, r, unitId)
+  if (!deadline || deadline < day) return null
+  const people = notDone(s, r, unitId)
+  const units = missing(s, r, unitId)
+  return people.length || units.length ? { deadline, people, units } : null
+}
+
 /** Eigene, nicht zurückgezogene Punkte der Person in ihrer Station, in der Reihenfolge des Felds */
 export function myPoints(r: Round, person: Person): Point[] {
   return (stationOf(r, person.unitId)?.points ?? []).filter((p) => !p.src && p.by === person.id && !p.withdrawn)

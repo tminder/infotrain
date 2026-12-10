@@ -65,8 +65,8 @@ function Section({ state, me, r, station, sec, depth, select, slot }: SectionPro
                     text={p.text}
                     tail={
                       <>
-                        {p.from && <span className="by"> · {p.from}</span>}
-                        {p.withdrawn && <span className="by"> · {t('withdrawn')}</span>}
+                        {p.from && <span className="by">{'\u00a0· '}{p.from}</span>}
+                        {p.withdrawn && <span className="by">{'\u00a0· '}{t('withdrawn')}</span>}
                         {p.revised ? <span className="edited"> {t('revised')}</span> : p.edited && <span className="edited"> {t('edited')}</span>}
                       </>
                     }

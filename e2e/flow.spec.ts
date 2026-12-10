@@ -18,7 +18,7 @@ async function write(page: Page, text: string) {
   await page.keyboard.type(text)
   await expect(page.getByText('Gespeichert')).toBeVisible()
 }
-/** Rückfragen zeigen (D-027): am Computer stehen sie in der Randspalte, am Handy die Sprechblase antippen */
+/** Rückfragen zeigen (D-027): am Computer stehen sie in der Randspalte (kompakt, aufklappen), am Handy die Sprechblase antippen */
 async function thread(page: Page, point?: RegExp) {
   if (await page.locator('.q-margin.open').count()) return
   // Editor lädt nachträglich (D-020); seine Rückfragen erscheinen erst danach
@@ -28,6 +28,9 @@ async function thread(page: Page, point?: RegExp) {
   const todo = scope.locator('.q-toggle.todo').first()
   const t = (await todo.count()) ? todo : scope.locator('.q-toggle').first()
   if ((await t.count()) && (await t.isVisible())) await t.click()
+  // Am Computer sind die Karten kompakt (D-035): aufklappen
+  const compact = scope.locator('.q-compact').filter({ visible: true })
+  while (await compact.count()) await compact.first().click()
 }
 /** Fenster mit Rückfragen (Handy) wieder schliessen */
 async function close(page: Page) {
@@ -89,6 +92,8 @@ test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input m
   await viewAs(page, 'Luca Baumann (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
   await prepare(page)
+  // Frist läuft noch, Tim hat nicht „fertig“ gemeldet: Warnung (D-037)
+  await expect(page.getByRole('alert')).toContainText(/Die Frist läuft noch bis .*Tim Moser/)
   await page.getByLabel(/Kaffeemaschine/).uncheck()
   await page.getByRole('button', { name: 'Weitergeben an Produktion' }).click()
 
@@ -123,7 +128,7 @@ test('Sekretariat startet eine Sammelrunde, Teams sehen sie mit Frist', async ({
 
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await tab(page, 'Neue Runde').click()
-  await page.getByLabel('Datum der GL-Sitzung').fill('2030-03-15')
+  await page.getByLabel('Datum der GL-Sitzung').fill('15.03.2030')
   await expect(page.getByLabel('Titel')).toHaveValue('Vor GL-Sitzung 15.3.2030')
   await page.getByRole('button', { name: 'Runde starten' }).click()
 
@@ -222,7 +227,7 @@ test('Rückfrage: GL fragt zu einem Punkt, wer ihn beigetragen hat antwortet', a
   await expect(round(page, /Vor GL-Sitzung/)).toContainText('Rückfrage beantworten')
   await round(page, /Vor GL-Sitzung/).click()
   await thread(page)
-  await expect(page.getByText('Wie lange reicht der Platz ohne Halle C noch?')).toBeVisible()
+  await expect(page.locator('.q-full').getByText('Wie lange reicht der Platz ohne Halle C noch?')).toBeVisible()
   await answer(page, 'Etwa bis Mitte Januar')
 
   // GL sieht die Antwort im Bericht und stellt eine neue Rückfrage
@@ -243,7 +248,7 @@ test('Rückfrage: GL fragt zu einem Punkt, wer ihn beigetragen hat antwortet', a
   await viewAs(page, 'Ben Wyss')
   await round(page, /Vor GL-Sitzung/).click()
   await thread(page, /Ferrum AG liefert/)
-  await expect(page.getByText('Gibt es einen Liefertermin für die Januar-Bestellung?')).toBeVisible()
+  await expect(page.locator('.q-full').getByText('Gibt es einen Liefertermin für die Januar-Bestellung?')).toBeVisible()
 })
 
 test('Rückfrage: Antwort erhalten, weiter schreiben und erledigt', async ({ page }) => {
@@ -258,7 +263,7 @@ test('Rückfrage: Antwort erhalten, weiter schreiben und erledigt', async ({ pag
   await stahl.getByRole('button', { name: 'Antworten', exact: true }).click()
   await page.getByLabel('Deine Antwort').fill('Ab wann könnten sie liefern?')
   await stahl.getByRole('button', { name: 'Antworten', exact: true }).click()
-  await expect(stahl.locator('p', { hasText: 'Ab wann könnten sie liefern?' })).toContainText('Peter Huber:')
+  await expect(stahl.locator('.msg', { hasText: 'Ab wann könnten sie liefern?' })).toContainText('Peter Huber:')
 
   await viewAs(page, 'Anna Steiner (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
@@ -386,8 +391,9 @@ test('Meine Punkte: direkt im Bericht schreiben, bearbeiten, teilen und formatie
   const given = page.locator('.question .answer').filter({ hasText: 'Etwa bis Mitte Januar' })
   await given.hover()
   await given.getByRole('button', { name: 'Bearbeiten' }).click()
+  // Direkt im Text (D-036): Enter speichert
   await page.getByLabel('Text bearbeiten').fill('Etwa bis Ende Januar')
-  await page.getByRole('button', { name: 'Speichern' }).click()
+  await page.getByLabel('Text bearbeiten').press('Enter')
   // Noch niemand hat reagiert: ohne Vermerk, und löschen ginge noch (D-029)
   const fixed = page.locator('.question .answer').filter({ hasText: 'Etwa bis Ende Januar' })
   await expect(fixed).not.toContainText('(bearbeitet)')

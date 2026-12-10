@@ -106,6 +106,7 @@
   "markDone": "Erledigt",
   "forward": "Weiter an {unit}",
   "askTo": "Rückfrage an {name}",
+  "editHelp": "Enter speichert, Escape bricht ab",
   "editText": "Text bearbeiten",
   "save": "Speichern",
   "cancel": "Abbrechen",
@@ -125,6 +126,7 @@
   "myPoints": "Meine Punkte",
   "saved": "Gespeichert",
   "saving": "Wird gespeichert …",
+  "passWarning": "Die Frist läuft noch bis {date}, und noch nicht fertig sind: {names}. Trotzdem weitergeben?",
   "preparePass": "Weitergabe vorbereiten",
   "hintChoose": "Häkchen entfernen, was nicht weitergehen soll, dann bestätigen.",
   "linkPrompt": "Link-Adresse (https://…), leer = Link entfernen",
@@ -172,5 +174,11 @@
   "askedHead": "Mit Rückfragen",
   "questionDone": "Rückfrage erledigt",
   "pointMenu": "Optionen zum Punkt",
-  "msgBy": "{name}:"
+  "msgBy": "{name}:",
+  "datePlaceholder": "TT.MM.JJJJ",
+  "datePick": "Kalender öffnen",
+  "waitingForYou": "Wartet auf {names}",
+  "you": "dich",
+  "replyCount": "{n, plural, =0 {keine Antwort} one {# Antwort} other {# Antworten}}",
+  "collapse": "Zuklappen"
 }

@@ -106,6 +106,7 @@
   "markDone": "Done",
   "forward": "Pass on to {unit}",
   "askTo": "Question to {name}",
+  "editHelp": "Enter saves, Escape cancels",
   "editText": "Edit text",
   "save": "Save",
   "cancel": "Cancel",
@@ -125,6 +126,7 @@
   "myPoints": "My points",
   "saved": "Saved",
   "saving": "Saving …",
+  "passWarning": "The deadline is {date}, and not everyone is done yet: {names}. Pass on anyway?",
   "preparePass": "Prepare passing on",
   "hintChoose": "Untick what should not be passed on, then confirm.",
   "linkPrompt": "Link address (https://…), empty = remove link",
@@ -172,5 +174,11 @@
   "askedHead": "With questions",
   "questionDone": "Question done",
   "pointMenu": "Point options",
-  "msgBy": "{name}:"
+  "msgBy": "{name}:",
+  "datePlaceholder": "DD.MM.YYYY",
+  "datePick": "Open calendar",
+  "waitingForYou": "Waiting for {names}",
+  "you": "you",
+  "replyCount": "{n, plural, =0 {no reply} one {# reply} other {# replies}}",
+  "collapse": "Collapse"
 }

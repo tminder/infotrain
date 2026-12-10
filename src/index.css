@@ -602,7 +602,7 @@ main.split {
   font-weight: 400;
   font-size: 0.9rem;
 }
-input[type='date'],
+.date-field input:not(.date-native),
 input.days {
   border: 1px solid var(--line);
   background: var(--card);
@@ -697,7 +697,6 @@ button.tree-person.me {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
   line-height: 1.5;
 }
 .detail-pane .report {
@@ -932,7 +931,7 @@ details[open] > summary.status-head::before {
   border-left: 2px solid var(--line);
   padding: 2px 0 2px 10px;
 }
-.question p {
+.question .msg {
   margin: 0;
 }
 .question .answer {
@@ -1073,25 +1072,36 @@ button.link.ask {
   padding: 2px;
   min-height: 0;
 }
+/* Ein Eingabefeld für Rückfragen, Antworten und Bearbeiten (D-036): volle Breite, wächst mit, Knöpfe klein darunter */
 .q-form {
+  display: flex;
   flex-direction: column;
   align-items: stretch;
+  gap: 4px;
   margin-top: 4px;
+  width: 100%;
 }
 .q-form textarea {
   width: 100%;
-  resize: vertical;
+  box-sizing: border-box;
+  resize: none;
+  overflow-y: auto;
+  min-height: 2.2em;
+  max-height: 40vh;
   font: inherit;
+  line-height: 1.4;
   padding: 6px 8px;
   border: 1px solid var(--line);
   border-radius: 8px;
 }
-.q-form .row {
+.q-form-buttons {
+  display: flex;
   gap: 6px;
 }
-.q-form button {
-  padding: 4px 12px;
+.q-form-buttons button {
+  padding: 2px 10px;
   min-height: 0;
+  font-size: 0.8rem;
 }
 /*
  * Bezug sichtbar (D-029): Punkt mit Rückfragen dezent hinterlegt, eine feine Linie führt am Computer zur Karte.
@@ -1223,7 +1233,7 @@ button.icon.edit {
   transition: opacity 0.15s;
 }
 li:hover > button.icon.edit,
-.question p:hover button.icon.edit,
+.question .msg:hover button.icon.edit,
 button.icon.edit:focus-visible {
   opacity: 1;
 }
@@ -1233,7 +1243,7 @@ button.icon.edit:focus-visible {
   padding: 0;
   overflow: hidden;
 }
-.question p:hover button.icon.edit,
+.question .msg:hover button.icon.edit,
 .question button.icon.edit:focus-visible {
   width: auto;
   padding: 0 4px;
@@ -1250,9 +1260,15 @@ button.icon.edit:focus-visible {
   color: var(--muted);
   font-size: 0.75rem;
 }
-.edit-inline {
-  display: inline-flex;
-  width: 100%;
+/* Direkt im Text bearbeiten (D-036): kein Feld, nur dezent hinterlegt und unterstrichen */
+.inline-edit {
+  outline: none;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  box-shadow: 0 1px 0 var(--accent);
+  border-radius: 2px;
+  padding: 0 2px;
+  white-space: pre-wrap;
+  cursor: text;
 }
 /* Bestätigen beim Weitergeben bleibt unten sichtbar, auch bei langen Berichten */
 .actions.sticky {
@@ -1449,4 +1465,103 @@ button.icon.edit:focus-visible {
   .export-label {
     display: none;
   }
+}
+
+/* Datumsfeld TT.MM.JJJJ mit Kalender-Knopf (D-035); die Auswahl des Browsers bleibt unsichtbar dahinter */
+.date-field {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.date-field input:not(.date-native) {
+  width: 9.5em;
+}
+.date-field.bad input:not(.date-native) {
+  border-color: var(--req);
+}
+.date-field .date-native {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+}
+
+/* Eine Schrift am Bildschirm; die Serifenschrift nur im Export und Druck (D-035) */
+@media print {
+  .report {
+    font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  }
+}
+/* Handy: Knöpfe zum Weitergeben und Abschliessen in voller Breite untereinander (D-035) */
+@media (max-width: 600px) {
+  .actions > button {
+    flex: 1 1 100%;
+  }
+}
+/* Name nach dem Punkt bleibt am letzten Wort (D-035): nie allein in einer neuen Zeile */
+.report .by {
+  white-space: nowrap;
+}
+
+/* Rückfrage-Karten kompakt (D-035): schmal immer ganzer Verlauf; breit erst nach Klick */
+.q-compact,
+.q-collapse {
+  display: none;
+}
+.q-compact {
+  width: 100%;
+  border: none;
+  background: none;
+  padding: 0;
+  min-height: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  flex-direction: column;
+  gap: 2px;
+}
+.q-compact-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.q-compact-meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+@container (min-width: 720px) {
+  .question.collapsed > .q-compact {
+    display: flex;
+  }
+  .question.collapsed > .q-full {
+    display: none;
+  }
+  .question:not(.collapsed) .q-collapse {
+    display: inline;
+    float: right;
+    font-size: 0.75rem;
+    padding: 0;
+    min-height: 0;
+  }
+}
+@media print {
+  .question.collapsed > .q-full {
+    display: block !important;
+  }
+}
+/* Warnung beim Weitergeben vor Fristende (D-037) */
+.status.warn {
+  flex: 1 1 100%;
+  color: var(--req);
+  background: var(--req-soft);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-weight: 500;
 }

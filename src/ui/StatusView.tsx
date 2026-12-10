@@ -121,7 +121,7 @@ function List({ state, me, r, points, ask }: { state: State; me: Person; r: Roun
               text={p.text}
               tail={
                 <>
-                  {p.from && r.direction === 'up' && <span className="by"> · {p.from}</span>}
+                  {p.from && r.direction === 'up' && <span className="by">{'\u00a0· '}{p.from}</span>}
                   {p.revised ? <span className="edited"> {t('revised')}</span> : p.edited && <span className="edited"> {t('edited')}</span>}
                   {r.direction === 'up' && p.forwarded !== null && <span className={`fwd fwd-${p.forwarded}`}>{t(p.forwarded ? 'fwd_true' : 'fwd_false')}</span>}
                 </>
