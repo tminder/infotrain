@@ -59,12 +59,14 @@ function Row({ state, me, r, unit, depth }: RowProps) {
   const H = depth === 0 ? 'h3' : depth === 1 ? 'h4' : 'h5'
   const head = (
     <>
-      <H>
-        {unit.name}
-        {level !== unit.name && <span className="tree-level"> {level}</span>}
-      </H>
-      {st ? <StateChip state={state} round={r} unitId={unit.id} /> : <span className="state s-none">{t('state_notReached')}</span>}
-      {summary && <span className="status-sum">{summary}</span>}
+      <span className="status-line">
+        <H>
+          {unit.name}
+          {level !== unit.name && <span className="tree-level"> {level}</span>}
+        </H>
+        {st ? <StateChip state={state} round={r} unitId={unit.id} /> : <span className="state s-none">{t('state_notReached')}</span>}
+        {summary && <span className="status-sum">{summary}</span>}
+      </span>
       <span className="all-people">
         {people.map((p, i) => {
           const todo = todoIn(state, p, r.id)

@@ -264,7 +264,8 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
             : t('doneCount', { done: members.length, all: members.length })}
         </p>
       )}
-      {open && <p className="hint">{t(!parent ? 'hintTop' : choosing ? 'hintChoose' : me.lead ? 'hintUp' : 'hintContribute')}</p>}
+      {/* Kein „Trage bei …“ mehr, wenn man nicht mehr schreiben kann (z. B. nach „Ich bin fertig“) */}
+      {open && (me.lead || !parent || canWrite(state, r, me)) && <p className="hint">{t(!parent ? 'hintTop' : choosing ? 'hintChoose' : me.lead ? 'hintUp' : 'hintContribute')}</p>}
       {/* Weitergabe vorbereiten steht oben: Neue Punkte verschieben den Bericht darunter, nicht die Knöpfe */}
       {deciding && !choosing && passUp}
       <Report

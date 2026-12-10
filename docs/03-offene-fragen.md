@@ -20,3 +20,7 @@ Stand: 2026-12-10
 | F-018 | In der Liste „wartet bei 4 Einheiten“ statt aller Namen („wartet bei Verkauf (Abteilung), Produktion (Abteilung), …“)? Die Einzelheiten stehen in der Ansicht „Stand“ (D-030). | Die Karten werden bei vielen offenen Einheiten lang. |
 | F-019 | Verwaltung kürzer: Einheiten einklappbar und „+ Person“ als kleiner Link statt eines Eingabefelds unter jeder Einheit? | Die Seite ist schon mit der Demo-Firma sehr lang. |
 | F-020 | Datumsfeld bei „Neue Runde“ unabhängig vom Browser im Schweizer Format (TT.MM.JJJJ) zeigen, z. B. mit eigenem Datumsfeld? | Je nach Browser erscheint das amerikanische Format (12/17/2026). |
+| F-023 | Am Handy „Weitergabe vorbereiten“ und „Nichts weitergeben“ nebeneinander (kürzere Texte) oder beide in voller Breite statt zwei unterschiedlich breiter Knöpfe untereinander? | Wirkt am Handy unruhig. |
+| F-024 | Lange Rückfrage-Karten am Computer: Folgepunkte weiter nach unten schieben (heute, D-029) oder Karten wie in Word überlappend nach unten rutschen lassen, damit im Bericht keine Lücken entstehen? | Bei mehreren Karten entstehen im Bericht grosse Lücken. |
+| F-025 | Namen nach dem Punkt („· Nico Frei“) nie allein in eine neue Zeile umbrechen? | Ein allein stehender Name sieht wie ein eigener Punkt aus. |
+| F-026 | „Wartet auf: …“ nennt auch die Person selbst („Wartet auf: Sandra Meier, …“ bei Sandra). Stattdessen „Wartet auf dich und Jonas Weber“? | Die eigene Aufgabe sticht so mehr hervor. |

@@ -89,7 +89,7 @@ function UnitTree({ org, unit }: { org: Org; unit: Unit }) {
   return (
     <div className="unit">
       <div className="unit-head">
-        <strong>{unit.name}</strong> <span className="meta">{level}</span>
+        <strong>{unit.name}</strong> {level !== unit.name && <span className="meta">{level}</span>}
         {!kids.length && !people.length && (
           <button className="icon" aria-label={t('remove')} onClick={() => setOrg((o) => removeUnit(o, unit.id))}>
             <Trash2 size={16} />

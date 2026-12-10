@@ -167,7 +167,6 @@ function Item({ state, me, r, pointId, q }: { state: State; me: Person; r: Round
   const answerer = isAnswerer(state, r, me, pointId, q)
   const joined = askersOf(q).has(me.id)
   const target = q.to ? unitById(state.org, q.to) : undefined
-  const targetName = target ? unitAddressee(state, target.id) : undefined
   const parent = target?.parentId ? unitById(state.org, target.parentId) : undefined
   const ctx = { me, r, pointId, q }
   // Erledigte Rückfragen nur als eine Zeile, aufklappbar: sonst entsteht neben dem Bericht eine grosse Lücke
@@ -184,26 +183,23 @@ function Item({ state, me, r, pointId, q }: { state: State; me: Person; r: Round
   return (
     <div className={`question ${qs}`}>
       <p>
-        <b>{t('questionBy', { name: name(q.by) })}</b> <Edit {...ctx} text={q.text} edited={q.edited} />{' '}
+        <b>{t('msgBy', { name: name(q.by) })}</b> <Edit {...ctx} text={q.text} edited={q.edited} />{' '}
         <span className="qstate">{t(`qstate_${qs}`)}</span>
       </p>
       {/* Verlauf (D-029, D-033): alle Fragenden und wer antworten darf, beliebig oft, bis „erledigt“ */}
-      {(q.replies ?? []).map((m, i, all) => {
+      {(q.replies ?? []).map((m) => {
+        // Nur der Name; Antworten sind am Rand anders gefärbt als Fragen, eine neue Fassung des Punkts ist benannt (D-028)
         const ask = m.ask ?? m.by === q.by
-        const again = m.by === q.by || all.slice(0, i).some((x) => x.by === m.by)
         return (
           <p key={m.id} className={ask ? 'followup' : 'answer'}>
-            <b>{t(m.revised ? 'revisedBy' : !ask ? 'answerBy' : again ? 'followUpBy' : 'questionBy', { name: name(m.by) })}</b>{' '}
+            <b>{t(m.revised ? 'revisedBy' : 'msgBy', { name: name(m.by) })}</b>{' '}
             <Edit {...ctx} msgId={m.id} text={m.text} edited={m.edited} />
           </p>
         )
       })}
-      {qs === 'open' && !canAnswer(state, r, me, pointId, q) && (
-        <p className="answer pending">{targetName ? t('answerPendingFrom', { name: targetName }) : t('answerPending')}</p>
-      )}
       {canReply(state, r, me, pointId, q) && (
         <Answer
-          label={answerer ? 'sendAnswer' : joined ? 'followUp' : 'askQuestion'}
+          label={answerer || joined ? 'sendAnswer' : 'askQuestion'}
           canDone={canCloseQuestion(state, r, me, pointId, q)}
           forward={parent && canForward(state, r, me, pointId, q) ? parent.name : undefined}
           point={canRevise(state, r, me, pointId, q) ? originOf(r, pointId)?.point.text : undefined}
@@ -245,7 +241,7 @@ function Edit({ me, r, pointId, q, msgId, text, edited }: { me: Person; r: Round
  * „Punkt anpassen“ öffnet nur diesen Punkt; die neue Fassung gilt als Antwort.
  */
 function Answer({ label, canDone, forward, point, onSend, onRevise, onForward, onDone }: {
-  label: 'sendAnswer' | 'followUp' | 'askQuestion'
+  label: 'sendAnswer' | 'askQuestion'
   canDone: boolean
   forward?: string
   point?: string
@@ -260,7 +256,7 @@ function Answer({ label, canDone, forward, point, onSend, onRevise, onForward, o
     return (
       <TextForm
         focus
-        label={t(label === 'sendAnswer' ? 'yourAnswer' : label === 'followUp' ? 'yourFollowUp' : 'yourQuestion')}
+        label={t(label === 'sendAnswer' ? 'yourAnswer' : 'yourQuestion')}
         button={t(label === 'askQuestion' ? 'ask' : label)}
         onSend={(text) => {
           onSend(text)
@@ -286,7 +282,6 @@ function Answer({ label, canDone, forward, point, onSend, onRevise, onForward, o
   return (
     <div className="row no-print">
       <button className="link ask" onClick={() => setMode('answer')}>
-        {label !== 'sendAnswer' && <MessageCircleQuestion size={14} aria-hidden="true" />}
         {t(label)}
       </button>
       {point !== undefined && (

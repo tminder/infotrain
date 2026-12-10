@@ -30,9 +30,9 @@ export function Export({ title, source }: { title: string; source: () => HTMLEle
   }
   return (
     <div className="export no-print" ref={ref}>
-      <button className="link" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button className="link" aria-haspopup="menu" aria-expanded={open} aria-label={t('export')} title={t('export')} onClick={() => setOpen((o) => !o)}>
         <Download size={16} aria-hidden="true" />
-        {t('export')}
+        <span className="export-label">{t('export')}</span>
       </button>
       {open && (
         <div className="export-menu" role="menu">

@@ -359,6 +359,7 @@ main section {
 .kinds legend {
   font-weight: 600;
   margin-bottom: 6px;
+  padding: 0;
 }
 .kinds label {
   display: flex;
@@ -387,7 +388,9 @@ main section {
 }
 .levels {
   margin: 0;
-  padding-left: 22px;
+  padding-left: 0;
+  list-style: none;
+  counter-reset: level;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -396,7 +399,15 @@ main section {
   vertical-align: middle;
 }
 .levels li {
-  display: list-item;
+  /* Nummer der Stufe auf Höhe des Eingabefelds */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  counter-increment: level;
+}
+.levels li::before {
+  content: counter(level) '.';
+  min-width: 14px;
 }
 .unit {
   border-left: 2px solid var(--line);
@@ -842,11 +853,21 @@ button.icon.settings.on {
   margin-left: 48px;
 }
 .status-head {
+  /* Spalte 1: Pfeil zum Aufklappen, Spalte 2: Name, Stand, Zusammenfassung, Personen (bleiben beim Umbruch bündig) */
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  align-items: baseline;
+  padding: 6px 0 4px;
+}
+.status-head::before {
+  content: '';
+  color: var(--muted);
+}
+.status-line {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   column-gap: 8px;
-  padding: 6px 0 4px;
 }
 summary.status-head {
   cursor: pointer;
@@ -857,14 +878,9 @@ summary.status-head::-webkit-details-marker {
 }
 summary.status-head::before {
   content: '▸';
-  color: var(--muted);
-  width: 10px;
 }
 details[open] > summary.status-head::before {
   content: '▾';
-}
-div.status-head {
-  padding-left: 18px;
 }
 .status-head h3,
 .status-head h4,
@@ -878,12 +894,8 @@ div.status-head {
   color: var(--muted);
 }
 .status-head .all-people {
-  flex-basis: 100%;
+  grid-column: 2;
   margin: 0;
-  padding-left: 18px;
-}
-div.status-head .all-people {
-  padding-left: 0;
 }
 .state.s-none {
   background: none;
@@ -1215,9 +1227,23 @@ li:hover > button.icon.edit,
 button.icon.edit:focus-visible {
   opacity: 1;
 }
+/* In Rückfragen nimmt der versteckte Stift keinen Platz ein, sonst entsteht vor „offen“ eine Lücke */
+.question button.icon.edit {
+  width: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.question p:hover button.icon.edit,
+.question button.icon.edit:focus-visible {
+  width: auto;
+  padding: 0 4px;
+}
 @media (hover: none) {
-  button.icon.edit {
+  button.icon.edit,
+  .question button.icon.edit {
     opacity: 1;
+    width: auto;
+    padding: 0 4px;
   }
 }
 .edited {
@@ -1412,4 +1438,15 @@ button.icon.edit:focus-visible {
 }
 .report-points li > label > input[type='checkbox'] {
   margin-left: -22px;
+}
+
+/* Schmal (Handy): „Ansehen als“ immer in eigener Zeile, sonst wird der Name abgeschnitten; Exportieren nur als Symbol */
+.app:not(.wide) .viewas {
+  flex: 1 1 100%;
+  max-width: none;
+}
+@media (max-width: 600px) {
+  .export-label {
+    display: none;
+  }
 }
