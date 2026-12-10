@@ -15,7 +15,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-014 · Sammelrunde als Bericht
 - D-016 · Jede Runde ist eine eigene Instanz mit Bericht und Hierarchie
 - D-017 · Rückfragen zu einzelnen Punkten
-- D-018 · Rückfragen: Zustände, Sichtbarkeit einstellbar, in der Verteilrunde an die direkte Leitung
+- D-018 · Ausbau der Rückfragen: Zustände, Frist, Sichtbarkeit, Verteilrunde
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -90,13 +90,13 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 - **Entscheidung:** In einer Sammelrunde können Leitungen und das Sekretariat einer höheren Stufe zu jedem Punkt aus einer Einheit unter ihnen eine Rückfrage stellen („Rückfrage“ beim Punkt im Bericht). Die Rückfrage hängt am ursprünglichen Punkt und ist überall sichtbar, wo der Punkt im Bericht steht. Antworten können die Person, die den Punkt beigetragen hat, und die Leitung ihrer Einheit. Offene Rückfragen erscheinen im Eingang („Rückfrage beantworten“) und in der Hierarchie als „zu tun“, auch wenn die Einheit schon weitergegeben hat. Mitglieder, Kolleginnen in derselben Einheit und andere Äste fragen nicht. Die Demo enthält eine beantwortete Rückfrage der Produktion und eine offene der GL an die Logistik.
 - **Begründung:** Vorgabe des Inhabers: Höhere Stufen sollen zu einzelnen Punkten nachfragen können, ohne Mail oder Chat (Z-3). Die Antwort bleibt beim Punkt und damit im Bericht nachvollziehbar.
-- **Folgen:** Es gibt keinen Verlauf mit mehreren Antworten pro Rückfrage und keine Benachrichtigung (F-005). In der Verteilrunde gibt es noch keine Rückfragen (D-018). Weitere Verbesserungen sind in F-012 offen. „Bewusst nicht: kein Chat“ (Ziele) bleibt: Rückfragen sind kurz und an einen Punkt gebunden.
+- **Folgen:** Heute gibt es kein Nachfassen und keine Benachrichtigung (F-005). In der Verteilrunde gibt es noch keine Rückfragen (D-018). D-018 legt fest, wie Rückfragen ausgebaut werden. „Bewusst nicht: kein Chat“ (Ziele) bleibt: Rückfragen sind kurz und an einen Punkt gebunden.
 
-### D-018 · Rückfragen: Zustände, Sichtbarkeit einstellbar, in der Verteilrunde an die direkte Leitung
+### D-018 · Ausbau der Rückfragen: Zustände, Frist, Sichtbarkeit, Verteilrunde
 
-- **Entscheidung:** (1) Wer eine Rückfrage samt Antwort sieht, ist eine Einstellung für die ganze Firma, nicht pro Rückfrage: nur die Beteiligten (fragende Person, wer antworten darf, Leitungen auf dem Weg dazwischen) oder alle, die den Punkt sehen. Standard: nur die Beteiligten. (2) Auch in der Verteilrunde gibt es Rückfragen. Wer einen Punkt erhalten hat, fragt standardmässig bei der direkten Leitung der Stufe darüber nach, nicht direkt bei der GL. Weiss die Leitung die Antwort nicht, gibt sie die Rückfrage eine Stufe weiter nach oben. (3) Kein Chat: Eine Rückfrage ist offen, beantwortet oder erledigt. Wer fragt, schliesst sie ab oder fasst einmal nach. (4) Frist ist der Sitzungstermin der Runde. Danach ist eine offene Rückfrage nicht mehr „zu tun“, sondern steht im Bericht als „unbeantwortet“. (5) Fragt eine höhere Stufe direkt bei einer Einheit nach, sehen die Leitungen auf dem Weg dazwischen die Rückfrage und dürfen selbst antworten. Noch nicht umgesetzt.
-- **Begründung:** Antworten des Inhabers auf F-012: „einstellung ja/nein“ und „ja aber nur den direkten vorgesetzten standard“; Zustände und einmaliges Nachfassen bestätigt („Ok passt“) Frist bis zur Sitzung („Ja“) und Leitungen dazwischen dürfen antworten („Ja“), Einstellung „gilt für ganze firma, nicht pro frage“, Weitergeben nach oben in der Verteilrunde („Ja“). Heikle Fragen sollen nicht automatisch im ganzen Team landen, und die Kette bleibt auch bei Rückfragen nach oben erhalten.
-- **Folgen:** Die Einstellung gehört zur Verwaltung der Firma. Offen sind „Antwort erhalten“ im Eingang und Antworten im Druck (F-012).
+- **Entscheidung:** (1) Wer eine Rückfrage samt Antwort sieht, ist eine Einstellung für die ganze Firma, nicht pro Rückfrage: nur die Beteiligten (fragende Person, wer antworten darf, Leitungen auf dem Weg dazwischen) oder alle, die den Punkt sehen. Standard: nur die Beteiligten. (2) Auch in der Verteilrunde gibt es Rückfragen. Wer einen Punkt erhalten hat, fragt standardmässig bei der direkten Leitung der Stufe darüber nach, nicht direkt bei der GL. Weiss die Leitung die Antwort nicht, gibt sie die Rückfrage eine Stufe weiter nach oben. (3) Kein Chat: Eine Rückfrage ist offen, beantwortet oder erledigt. Wer fragt, schliesst sie ab oder fasst einmal nach. (4) Frist ist der Sitzungstermin der Runde. Danach ist eine offene Rückfrage nicht mehr „zu tun“, sondern steht im Bericht als „unbeantwortet“. (5) Fragt eine höhere Stufe direkt bei einer Einheit nach, sehen die Leitungen auf dem Weg dazwischen die Rückfrage und dürfen selbst antworten. (6) Wer fragt, sieht „Antwort erhalten“ im Eingang, bis die Antwort geöffnet ist. (7) Beantwortete Rückfragen erscheinen im gedruckten Bericht unter dem Punkt. Noch nicht umgesetzt.
+- **Begründung:** Kritische Prüfung der Rückfragen (D-017); der Inhaber hat alle Vorschläge bestätigt, die Sichtbarkeit als Einstellung „für ganze firma, nicht pro frage“ und Rückfragen in der Verteilrunde „nur den direkten vorgesetzten“. Heikle Fragen sollen nicht automatisch im ganzen Team landen, und die Kette bleibt auch bei Rückfragen nach oben erhalten.
+- **Folgen:** Die Einstellung gehört zur Verwaltung der Firma. Umsetzung erst nach Freigabe durch den Inhaber; bis dahin bleiben die Schwächen in S-010.
 
 ## Technik und Betrieb
 
