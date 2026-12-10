@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
+import { addDays, addPoint, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -119,6 +119,10 @@ describe('Demo-Firma', () => {
     expect(todoIn(s, p(s, 'p-ben'), 'demo-sammelrunde')).toBe('answer')
     expect(todoIn(s, p(s, 'p-tim'), 'demo-sammelrunde')).toBe('contribute')
     expect(todoIn(s, p(s, 'p-luca'), 'demo-sammelrunde')).toBeUndefined()
+    // „Wartet auf“ im Bericht „Alles“ (D-030): wer ab der Einheit noch schreibt oder weitergibt, ohne offene Rückfragen
+    const waits = (unit: string) => waitingFor(s, s.rounds[0], unit).map((x) => x.id)
+    expect(waits('u-pr')).toEqual(['p-peter', 'p-elena', 'p-tim'])
+    expect(waits('u-pr-lo')).toEqual([])
     expect(actions(s, 'p-jonas').map((a) => a.split(':')[0])).toEqual(['decide'])
     expect(actions(s, 'p-luca').map((a) => a.split(':')[0])).toEqual(['waiting'])
     // Stand für Sekretariat und GL im Eingang (D-023)

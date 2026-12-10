@@ -805,34 +805,61 @@ button.icon.settings.on {
 }
 
 /* Runde als eigene Instanz (D-016): Bericht und Hierarchie */
-.subtabs {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid var(--line);
+.scope {
+  display: inline-flex;
+  width: fit-content;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
 }
-.subtabs button {
+.scope button {
   border: none;
   background: none;
-  border-radius: 0;
-  padding: 8px 10px;
+  border-radius: 999px;
+  padding: 4px 14px;
   color: var(--muted);
-  border-bottom: 2px solid transparent;
 }
-.subtabs button.on {
-  color: var(--text);
+.scope button.on {
+  background: var(--accent-soft);
+  color: var(--accent);
   font-weight: 600;
-  border-bottom-color: var(--accent);
 }
-.round-tree {
-  display: grid;
-  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
+/* „Alles“ (D-030): Einheiten als einklappbare Abschnitte mit Stand */
+.all-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-@media (max-width: 999px) {
-  .round-tree {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.all-view .status.ok {
+  font-weight: normal;
+}
+.all-sec summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style-position: outside;
+  padding: 6px 0 2px;
+  border-bottom: 1px solid var(--line);
+}
+.all-sec summary h3,
+.all-sec summary h4,
+.all-sec summary h5 {
+  margin: 0;
+}
+.all-sec .all-sec {
+  margin-left: 16px;
+}
+.all-people {
+  margin: 4px 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.all-people .tree-count,
+.all-people .tree-done {
+  margin-left: 4px;
 }
 .tree-unit .state {
   margin-left: 4px;

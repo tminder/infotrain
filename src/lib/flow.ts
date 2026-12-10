@@ -9,6 +9,7 @@ import {
   levelIndex,
   personById,
   subtree,
+  membersOf,
   topUnit,
   uid,
   unitById,
@@ -691,6 +692,19 @@ export const todoIn = (s: State, person: Person, roundId: string): Todo | undefi
   inbox(s, person).find((e) => e.round.id === roundId && isTodo(e.action))?.action as Todo | undefined
 
 export type Todo = Exclude<Action, 'read' | 'waiting'>
+
+/**
+ * „Wartet auf: …“ (D-030): Personen in der Einheit und darunter, die in dieser Runde noch schreiben oder weitergeben müssen.
+ * Offene Rückfragen zählen nicht, sie stehen bei der Rückfrage selbst.
+ */
+export function waitingFor(s: State, r: Round, unitId: string): Person[] {
+  return subtree(s.org, unitId)
+    .flatMap((u) => membersOf(s.org, u.id))
+    .filter((p) => {
+      const todo = todoIn(s, p, r.id)
+      return todo === 'contribute' || todo === 'decide'
+    })
+}
 
 /** Gehört ein Eintrag unter „Zu erledigen“? Nur ansehen und auf Mitglieder warten nicht */
 export const isTodo = (a: Action) => a !== 'read' && a !== 'waiting'

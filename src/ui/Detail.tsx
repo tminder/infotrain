@@ -10,17 +10,16 @@ import { Md } from './Md'
 import { LazyEditor as PointsEditor } from './LazyEditor'
 import { Questions } from './Questions'
 import { Report } from './Report'
-import { Insight, type Focus } from './Insight'
-import { OrgTree } from './OrgTree'
+import { AllView } from './AllView'
 import { fmtDate } from './format'
 
-export type View = 'bericht' | 'hierarchie'
+/** Umfang des Berichts (D-030): Mein Team (Standard) oder Alles ab der eigenen Einheit */
+export type View = 'team' | 'alles'
 
 type DetailProps = { state: State; me: Person; roundId: string; view: View; onView: (v: View) => void; onBack: () => void }
 
 export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps) {
   const r = state.rounds.find((x) => x.id === roundId)
-  const [focus, setFocus] = useState<Focus | null>(null)
   // Antworten auf eigene Rückfragen gelten als gesehen, sobald die Runde offen ist (D-018)
   const unseen = r ? newAnswers(r, me) : 0
   useEffect(() => {
@@ -45,25 +44,18 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
         </button>
       </div>
       <h2 className="title">{r.title}</h2>
-      {/* Jede Runde ist eine eigene Instanz (D-016): Bericht und Hierarchie dieser Runde */}
-      <nav className="subtabs no-print" aria-label={t('roundViews')}>
-        {(['bericht', 'hierarchie'] as View[]).map((v) => (
-          <button key={v} className={view === v ? 'on' : ''} aria-current={view === v ? 'page' : undefined} onClick={() => onView(v)}>
-            {t(v === 'bericht' ? 'view_report' : 'tab_tree')}
-          </button>
-        ))}
-      </nav>
-      {view === 'hierarchie' ? (
-        <div className="round-tree">
-          <OrgTree state={state} me={me} round={r} focus={focus} onFocus={setFocus} />
-          <div>
-            {focus ? (
-              <Insight state={state} me={me} focus={focus} roundId={r.id} onClose={() => setFocus(null)} />
-            ) : (
-              <p className="empty pick">{t('pickTree')}</p>
-            )}
-          </div>
+      {/* Umfang statt Tabs (D-030): Wer Einheiten unter sich hat, schaltet auf „Alles“ */}
+      {childrenOf(state.org, me.unitId).length > 0 && (
+        <div className="scope no-print" role="group" aria-label={t('scope')}>
+          {(['team', 'alles'] as View[]).map((v) => (
+            <button key={v} className={view === v ? 'on' : ''} aria-pressed={view === v} onClick={() => onView(v)}>
+              {t(v === 'team' ? 'scope_team' : 'scope_all')}
+            </button>
+          ))}
         </div>
+      )}
+      {view === 'alles' && childrenOf(state.org, me.unitId).length > 0 ? (
+        <AllView state={state} me={me} r={r} />
       ) : (
         <>
           {r.direction === 'up' && isOrganizer(state.org, me) && r.date >= today() && <Deadlines state={state} me={me} r={r} />}

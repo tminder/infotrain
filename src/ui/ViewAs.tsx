@@ -21,11 +21,14 @@ export function ViewAs({ org, value, onChange }: { org: Org; value: string; onCh
           const people = org.people.filter((p) => p.unitId === u.id).sort((a, b) => Number(b.lead) - Number(a.lead))
           if (!people.length) return null
           const level = org.levels.find((l) => l.id === u.levelId)?.name ?? ''
+          // Testhilfe: Stufe als kleines Zeichen vor dem Namen (① oberste Stufe)
+          const i = levelIndex(org, u.levelId)
+          const badge = '①②③④⑤⑥⑦⑧⑨'[i] ?? `${i + 1}.`
           return (
             <optgroup key={u.id} label={`${u.name} · ${level}`}>
               {people.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {personName(p)}
+                  {badge} {personName(p)}
                 </option>
               ))}
             </optgroup>

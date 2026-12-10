@@ -13,7 +13,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-012 · Sammelrunde und Verteilrunde rund um die GL-Sitzung
 - D-013 · Einblick: Vorgesetzte sehen alles darunter, auch Weggelassenes
 - D-014 · Sammelrunde als Bericht
-- D-016 · Jede Runde ist eine eigene Instanz mit Bericht und Hierarchie
+- D-016 · Jede Runde ist eine eigene Instanz
 - D-017 · Rückfragen zu einzelnen Punkten
 - D-018 · Ausbau der Rückfragen: Zustände, Frist, Sichtbarkeit, Verteilrunde
 - D-019 · Eigene Punkte, Rückfragen und Antworten bearbeiten
@@ -27,6 +27,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-027 · Rückfragen wie Kommentare in Word: Randspalte rechts, am Handy Fenster von unten
 - D-028 · Rückfrage öffnet den betroffenen Punkt
 - D-029 · Rückfragen mit Verlauf, klarem Bezug, Bearbeiten, Löschen und Wieder öffnen
+- D-030 · Ein Bericht mit Umfang „Mein Team“ oder „Alles“ statt Bericht und Hierarchie
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -63,7 +64,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-006 · Testen mit Demo-Firma und „Ansehen als“
 
-- **Entscheidung:** Die App startet mit der Beispielfirma „Muster AG“ (3 Stufen, 7 Einheiten, 15 Personen, darunter das Sekretariat Eva Roth) und einer zusammenhängenden Geschichte (Hersteller von Metallbauteilen: Grosskunde Alpina Bau, verspäteter Stahllieferant, volles Lager, zusätzliche Schicht): eine Verteilrunde mit den Entscheiden der GL-Sitzung vor zwei Tagen (wartet bei den Abteilungen, enthält einen vertraulichen Punkt) und eine Sammelrunde für die Sitzung in einer Woche, die an diese Entscheide anknüpft (Logistik und Innendienst haben weitergegeben, Montage, Aussendienst und die Abteilungen sammeln noch). Beide haben genug Punkte, um einen ganzen Bericht zu ergeben. Die Daten sind relativ zum heutigen Tag. Oben wählt man unter „Ansehen als“ jede Person und sieht die App aus ihrer Sicht, ohne Anmeldung. Ein Klick in der Hierarchie einer Runde wechselt die Sicht nicht, sondern öffnet den Einblick (D-013). Einen Hinweis auf die Demo und eine Zeile „Du bist …“ gibt es nicht mehr; wer man ist, zeigt „Ansehen als“. In der Verwaltung (Zahnrad) lässt sich die Demo zurücksetzen.
+- **Entscheidung:** Die App startet mit der Beispielfirma „Muster AG“ (3 Stufen, 7 Einheiten, 15 Personen, darunter das Sekretariat Eva Roth) und einer zusammenhängenden Geschichte (Hersteller von Metallbauteilen: Grosskunde Alpina Bau, verspäteter Stahllieferant, volles Lager, zusätzliche Schicht): eine Verteilrunde mit den Entscheiden der GL-Sitzung vor zwei Tagen (wartet bei den Abteilungen, enthält einen vertraulichen Punkt) und eine Sammelrunde für die Sitzung in einer Woche, die an diese Entscheide anknüpft (Logistik und Innendienst haben weitergegeben, Montage, Aussendienst und die Abteilungen sammeln noch). Beide haben genug Punkte, um einen ganzen Bericht zu ergeben. Die Daten sind relativ zum heutigen Tag. Oben wählt man unter „Ansehen als“ jede Person und sieht die App aus ihrer Sicht, ohne Anmeldung. Als Testhilfe steht vor jedem Namen die Stufe als Zeichen (① oberste Stufe, ② darunter, …). Ein Klick in der Hierarchie einer Runde wechselt die Sicht nicht, sondern öffnet den Einblick (D-013). Einen Hinweis auf die Demo und eine Zeile „Du bist …“ gibt es nicht mehr; wer man ist, zeigt „Ansehen als“. In der Verwaltung (Zahnrad) lässt sich die Demo zurücksetzen.
 - **Begründung:** Die App ist für viele Personen auf mehreren Stufen gedacht; ohne Rollenwechsel bräuchte jeder Test mehrere Konten und Geräte. Annahme von Claude, weil der Inhaber die Frage offen liess (Alternativen: mehrere Test-Logins oder beides). Lässt sich jederzeit ändern.
 - **Folgen:** Mit echter Anmeldung (F-001) bleibt „Ansehen als“ nur im Demo-Modus erhalten. Für einen Pilot mit Kollegen braucht es zusätzlich echte Logins.
 
@@ -81,7 +82,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-013 · Einblick: Vorgesetzte sehen alles darunter, auch Weggelassenes
 
-- **Entscheidung:** Ein Klick auf eine Einheit oder Person in der Hierarchie einer Runde (D-016) öffnet den Einblick, ohne „Ansehen als“ zu wechseln. Er zeigt, was dort in dieser Runde vorliegt: bei einer Einheit den ganzen Bericht ihrer Station (D-014), bei einer Person ihre eigenen Beiträge mit „weitergegeben“ oder „weggelassen“. So sieht etwa die GL die einzelnen Beiträge aller Einheiten darunter, auch Punkte, die eine Leitung unterwegs weggelassen hat. Einblick gibt es nur in die eigene Einheit und darunter (D-011).
+- **Entscheidung:** Im Bericht „Alles“ einer Runde (D-030) sieht man, ohne „Ansehen als“ zu wechseln, was in jeder Einheit darunter vorliegt: die eigenen Punkte jeder Einheit mit Person und „weitergegeben“ oder „weggelassen“. So sieht etwa die GL die einzelnen Beiträge aller Einheiten darunter, auch Punkte, die eine Leitung unterwegs weggelassen hat. Einblick gibt es nur in die eigene Einheit und darunter (D-011).
 - **Begründung:** Vorgabe des Inhabers: Die GL soll die individuellen Informationen aller nachgelagerten Stufen anschauen können.
 - **Folgen:** Weglassen kürzt, was standardmässig weitergeht, versteckt aber nichts vor Vorgesetzten. Ob Mitglieder das wissen müssen, gehört zu F-007. Mit echten Daten muss der Server dieselbe Regel durchsetzen (S-009).
 
@@ -91,9 +92,9 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Begründung:** Vorgaben des Inhabers: Die Informationen sollen wie ein Bericht daherkommen, nicht als Liste einzelner Meldungen, und fehlende Rückmeldungen direkt im Bericht zeigen. Die Gliederung zeigt die Herkunft, ohne sie in jedem Punkt zu wiederholen.
 - **Folgen:** Die Herkunft wird über die weitergegebenen Punkte (`src`) bis zur Einheit zurückverfolgt. Export als Word oder PDF-Datei ist noch nicht gebaut.
 
-### D-016 · Jede Runde ist eine eigene Instanz mit Bericht und Hierarchie
+### D-016 · Jede Runde ist eine eigene Instanz
 
-- **Entscheidung:** Eine Runde wird als abgeschlossene Einheit behandelt. Geöffnet hat sie zwei Ansichten: **Bericht** (was bei der eigenen Einheit liegt, mit Auswahl und Weitergeben, D-014) und **Hierarchie** (Baum ab der eigenen Einheit mit dem Stand jeder Einheit in dieser Runde, bei Personen, die in dieser Runde etwas erledigen müssen, was zu tun ist („schreibt noch“, „muss weitergeben“, „Rückfrage offen“, „Antwort erhalten“), und Einblick per Klick, D-013). Es gibt keinen rundenübergreifenden Baum und keine Zähler über alle Runden.
+- **Entscheidung:** Eine Runde wird als abgeschlossene Einheit behandelt. Geöffnet zeigt sie einen Bericht mit dem Umfang „Mein Team“ oder „Alles“ (D-030); bei Personen, die in dieser Runde etwas erledigen müssen, steht dort, was zu tun ist („schreibt noch“, „muss weitergeben“, „Rückfrage offen“, „Antwort erhalten“). Es gibt keinen rundenübergreifenden Baum und keine Zähler über alle Runden.
 - **Begründung:** Vorgabe des Inhabers: offene Punkte pro Runde anzeigen, nicht global; jede Runde ist eine eigene, abgeschlossene Instanz.
 - **Folgen:** Wer wissen will, was bei einer Person über alle Runden offen ist, sieht das nur im Eingang dieser Person (über „Ansehen als“).
 
@@ -169,7 +170,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
   2. Mitglieder sehen nach dem Weitergeben „Weitergegeben an …“; „Wieder öffnen“ und der Hinweis dazu erscheinen nur bei der Leitung.
   3. Eigene Punkte im Bericht haben links einen farbigen Balken; am Ende steht eine leere Zeile „Neuer Punkt …“.
   4. Am Handy erscheint „Rückfrage“ erst, wenn man den Punkt antippt (am Computer beim Überfahren, D-018).
-  5. Die Hierarchie zeigt bei Personen, was zu tun ist, statt „zu tun“ (D-016); die oberste Einheit der Sammelrunde heisst „erhält den Bericht“ statt „Input“.
+  5. Bei Personen steht, was zu tun ist, statt „zu tun“ (D-016, heute im Bericht „Alles“, D-030); die oberste Einheit der Sammelrunde heisst „erhält den Bericht“ statt „Input“.
   6. Kopf einer Runde: Art und Datum der Sitzung in einer Zeile, ohne „Gestartet von“. „Zurück“ nur am Handy, am Computer steht die Liste daneben.
   7. Keine Tab-Leiste mehr: Der Eingang ist die Startseite, „+ Neue Runde“ ist ein Knopf im Kopf (nur Sekretariat und GL-Leitung, D-011), daneben das Zahnrad für die Verwaltung. Von „Neue Runde“ und Verwaltung führt „Zum Eingang“ zurück, ebenso ein Klick auf „Infotrain“.
   8. Rundenkarten im Eingang: Titel mit kleinem Richtungssymbol zuerst, darunter eine kurze Zeile „Sitzung Do., 17.12. · Frist Mo., 14.12.“ und in einer Zeile, was zu tun ist („Punkte beitragen · 1 Rückfrage“).
@@ -197,6 +198,12 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
   4. **Wieder öffnen:** Die fragende Person kann „Erledigt“ bis zur Frist wieder öffnen.
 - **Begründung:** Der Inhaber fand unklar, worauf sich die Karten beziehen, und wollte flexiblere Rückfragen („wird z.b. eine antwort zu früh abgesendet kann nicht mehr reagiert werden“). Aus fünf Vorschlägen hat er 1, 3, 4 und 5 gewählt, das Zitat des Punkts in der Karte (2) nicht.
 - **Folgen:** Das Ziel „kein Chat“ gilt weiter für allgemeine Unterhaltungen; Rückfragen bleiben an einen Punkt gebunden und enden mit „Erledigt“ oder der Frist. Gespeicherte Daten älterer Fassungen werden nicht übernommen, die App startet mit der Demo neu (neuer Speicherschlüssel, S-004). Lange Karten schieben am Computer die folgenden Punkte nach unten.
+
+### D-030 · Ein Bericht mit Umfang „Mein Team“ oder „Alles“ statt Bericht und Hierarchie
+
+- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Bericht mit einem Umschalter für den Umfang. **„Mein Team“** (Standard) ist der Bericht der eigenen Einheit mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Alles“** zeigt ab der eigenen Einheit die ganze Hierarchie zum Lesen: jede Einheit als einklappbarer Abschnitt mit ihrem Stand an der Überschrift („sammelt noch“, „weitergegeben“ …), darunter ihre Personen mit dem, was sie noch tun müssen, und ihre eigenen Punkte (Sammelrunde mit „weitergegeben“ oder „weggelassen“ und Rückfragen). Oben steht „Wartet auf: …“ mit allen Personen darunter, die noch schreiben oder weitergeben müssen. Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur „Mein Team“.
+- **Begründung:** Der Inhaber schlug „Mein Bericht“ und „Alle zeigen“ vor. Nur die eigenen Punkte hätten Mitgliedern den Kontext genommen; den Vorschlag mit Umschalter und Stand direkt im Bericht hat er bestätigt („ja“). So springt man nicht mehr zwischen Bericht und Baum hin und her.
+- **Folgen:** Der Baum und der Einblick per Klick auf eine Person fallen weg (D-013, D-016). Beiträge einer einzelnen Person über alle Einheiten zeigt die App nicht mehr gesondert; sie stehen mit Namen im Bericht.
 
 ## Technik und Betrieb
 
@@ -243,6 +250,6 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Folgen:** Neue Ansichten zuerst für den Bildschirm entwerfen, aber auf dem Handy bedienbar halten. Die Prüfung von Hand (R-002) beginnt am Computer. „Ansehen als“ zeigt in der Demo weiterhin alle Personen. Die Sichtbarkeit gilt nur in der Oberfläche, die Daten liegen vollständig im Browser (S-009).
 ### D-015 · Geöffnete Runde in der Adresse
 
-- **Entscheidung:** Eine geöffnete Runde steht in der Adresse als `#/runde/<id>` (Bericht) oder `#/runde/<id>/hierarchie` (z. B. `tminder.github.io/infotrain/#/runde/demo-sammelrunde`). Ein Link öffnet sie direkt, Zurück im Browser schliesst sie. Die Demo-Runden haben feste IDs (`demo-sammelrunde`, `demo-verteilrunde`). Mit `#` statt eigener Pfade, weil GitHub Pages keine Weiterleitung auf `index.html` kennt.
+- **Entscheidung:** Eine geöffnete Runde steht in der Adresse als `#/runde/<id>` (Mein Team) oder `#/runde/<id>/alles` (D-030; alte Links auf `/hierarchie` öffnen „Alles“) (z. B. `tminder.github.io/infotrain/#/runde/demo-sammelrunde`). Ein Link öffnet sie direkt, Zurück im Browser schliesst sie. Die Demo-Runden haben feste IDs (`demo-sammelrunde`, `demo-verteilrunde`). Mit `#` statt eigener Pfade, weil GitHub Pages keine Weiterleitung auf `index.html` kennt.
 - **Begründung:** Vorgabe des Inhabers. Runden lassen sich so verlinken, etwa in einer Einladung zur GL-Sitzung.
 - **Folgen:** Neu gestartete Runden haben zufällige IDs und liegen nur im eigenen Browser (D-007); ihre Links funktionieren erst mit Supabase auch bei anderen. Ein Link zeigt die Runde aus Sicht der Person, die unter „Ansehen als“ gewählt ist.

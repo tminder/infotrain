@@ -1,6 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const viewAs = (page: Page, name: string) => page.getByLabel('Ansehen als').selectOption({ label: name })
+/** „Ansehen als“: Namen stehen hinter einem Zeichen für die Stufe (①, ②, …) */
+async function viewAs(page: Page, name: string) {
+  const select = page.getByLabel('Ansehen als')
+  const value = await select.locator('option').filter({ hasText: name }).first().getAttribute('value')
+  await select.selectOption(value!)
+}
 const tab = (page: Page, name: string) => page.getByRole('banner').getByRole('button', { name })
 const round = (page: Page, name: RegExp) => page.getByRole('main').getByRole('button', { name }).first()
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Meine Punkte' })
@@ -132,36 +137,36 @@ test('Organisationsstruktur ändern bleibt nach dem Neuladen', async ({ page }) 
   await expect(page.getByLabel('Ansehen als').locator('optgroup[label="Verkauf · Bereich"]')).toHaveCount(1)
 })
 
-test('Hierarchie pro Runde: Stand und Einblick nur für diese Runde, ohne die Sicht zu wechseln', async ({ page }) => {
-  const tree = page.getByRole('tree')
+test('Bericht „Alles“: Stand jeder Einheit und wer noch etwas tun muss, nur ab der eigenen Einheit (D-030)', async ({ page }) => {
+  const sec = (name: RegExp) => page.locator('summary').filter({ hasText: name }).locator('..')
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await page.getByRole('button', { name: 'Hierarchie', exact: true }).click()
-  await expect(page).toHaveURL(/#\/runde\/demo-sammelrunde\/hierarchie$/)
-  // Stand der Einheiten und offene Aufgaben in dieser Runde
-  await expect(tree.getByRole('button', { name: /Logistik.*weitergegeben/ })).toBeVisible()
-  await expect(tree.getByRole('button', { name: /Sandra Meier \(Leitung\)/ })).toContainText('muss weitergeben')
-  await expect(tree.getByRole('button', { name: /Ben Wyss/ })).toContainText('Rückfrage offen')
-  await expect(tree.getByRole('button', { name: /Lea Brunner/ })).not.toContainText(/muss|offen|schreibt/)
-
-  // Klick auf eine Person: ihre Beiträge in dieser Runde, „Ansehen als“ bleibt
-  await tree.getByRole('button', { name: /Nico Frei/ }).click()
-  await expect(page.getByRole('heading', { name: 'Einblick: Nico Frei, Innendienst (Team)' })).toBeVisible()
-  await expect(page.getByText(/Alpina Bau ist bereit für einen Rahmenvertrag/)).toBeVisible()
+  await page.getByRole('button', { name: 'Alles', exact: true }).click()
+  await expect(page).toHaveURL(/#\/runde\/demo-sammelrunde\/alles$/)
+  await expect(page.getByText(/^Wartet auf: .*Sandra Meier/)).toBeVisible()
+  // Stand an der Überschrift, offene Aufgaben bei den Personen
+  await expect(sec(/^Logistik/).locator('> summary')).toContainText('weitergegeben')
+  await expect(sec(/^Verkauf/).locator('> .all-people')).toContainText('Sandra Meier (Leitung)muss weitergeben')
+  await expect(sec(/^Logistik/).locator('> .all-people')).toContainText('Ben WyssRückfrage offen')
+  // Auch Punkte, die noch nicht weitergegeben oder weggelassen sind
+  await expect(sec(/^Montage/)).toContainText('Kaffeemaschine im Pausenraum defekt')
+  await expect(sec(/^Innendienst/).getByRole('listitem').filter({ hasText: 'Neuer Drucker' })).toContainText('weggelassen')
+  // Einklappen
+  await sec(/^Montage/).locator('> summary').click()
+  await expect(page.getByText('Kaffeemaschine im Pausenraum defekt')).toBeHidden()
   await expect(page.getByLabel('Ansehen als')).toHaveValue('p-claudia')
-
-  // Klick auf eine Einheit: Bericht, auch mit Punkten, die noch nicht weitergegeben sind
-  await tree.getByRole('button', { name: /^Montage/ }).click()
-  await expect(page.getByRole('heading', { name: 'Einblick: Montage (Team)' })).toBeVisible()
-  await expect(page.getByText(/Kaffeemaschine im Pausenraum defekt/)).toBeVisible()
 
   // Verkauf sieht nichts darüber und nichts daneben
   await viewAs(page, 'Sandra Meier (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await page.getByRole('button', { name: 'Hierarchie', exact: true }).click()
-  await expect(tree.getByText('Geschäftsleitung')).toHaveCount(0)
-  await expect(tree.getByText('Produktion')).toHaveCount(0)
-  await expect(tree.getByRole('button', { name: /Nico Frei/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Alles', exact: true }).click()
+  await expect(page.getByRole('heading', { name: /^Geschäftsleitung/ })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: /^Produktion/ })).toHaveCount(0)
+  await expect(sec(/^Innendienst/)).toContainText('Nico Frei')
+  // Teams ohne Einheiten darunter haben keinen Umschalter
+  await viewAs(page, 'Lea Brunner (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByRole('button', { name: 'Alles', exact: true })).toHaveCount(0)
 })
 
 test('Runde in der Adresse: Link öffnet die Runde, Zurück schliesst sie', async ({ page }) => {
@@ -206,8 +211,7 @@ test('Rückfrage: GL fragt zu einem Punkt, wer ihn beigetragen hat antwortet', a
   // GL sieht die Antwort im Bericht und stellt eine neue Rückfrage
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await page.getByRole('button', { name: 'Hierarchie', exact: true }).click()
-  await page.getByRole('tree').getByRole('button', { name: /^Logistik/ }).click()
+  await page.getByRole('button', { name: 'Alles', exact: true }).click()
   await thread(page, /Lager zu 95/)
   await expect(page.getByText('Etwa bis Mitte Januar')).toBeVisible()
   // Rückfrage der Produktion an die Logistik sehen nur die Beteiligten (D-018)
@@ -382,8 +386,6 @@ test('Ich bin fertig: Mitglied meldet fertig, Leitung sieht den Stand und wird z
   await expect(round(page, /Vor GL-Sitzung/)).toContainText('Auswählen und weitergeben')
   await round(page, /Vor GL-Sitzung/).click()
   await expect(page.getByText('Fertig gemeldet: 2 von 2')).toBeVisible()
-  await page.getByRole('button', { name: 'Hierarchie', exact: true }).click()
-  await expect(page.getByRole('tree').getByRole('button', { name: /Tim Moser/ })).toContainText('fertig')
 })
 
 test('Verteilrunde: Sekretariat ergänzt und korrigiert die Informationen direkt im Bericht, bis jemand weitergibt', async ({ page }) => {
@@ -422,7 +424,6 @@ test('Rückfrage öffnet den Punkt: Ben passt seinen Punkt an, die GL sieht die 
   await viewAs(page, 'Claudia Keller (Leitung)')
   await expect(round(page, /Vor GL-Sitzung/)).toContainText('Antwort erhalten')
   await round(page, /Vor GL-Sitzung/).click()
-  await page.getByRole('button', { name: 'Hierarchie', exact: true }).click()
-  await page.getByRole('tree').getByRole('button', { name: /^Logistik/ }).click()
+  await page.getByRole('button', { name: 'Alles', exact: true }).click()
   await expect(page.getByRole('listitem').filter({ hasText: 'Platz reicht bis Mitte Januar' }).last()).toContainText('(geändert nach Rückfrage)')
 })
