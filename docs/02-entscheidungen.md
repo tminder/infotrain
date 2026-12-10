@@ -49,7 +49,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-005 · Gekürzt wird durch Weglassen von Punkten
 
-- **Entscheidung:** Informationen bestehen aus einzelnen Punkten. Wer weitergibt, wählt Punkte ab, formuliert aber nichts um. Mindestens ein Punkt muss weitergehen, sonst „Nicht weitergeben“.
+- **Entscheidung:** Informationen bestehen aus einzelnen Punkten. Wer weitergibt, wählt Punkte ab, formuliert aber nichts um. Mindestens ein Punkt muss weitergehen, sonst „Nichts weitergeben“.
   - **Sammelrunde:** Die Leitung wählt ab, was für die nächste Stufe unwichtig ist. Die eigene Station behält alle Punkte; oben erscheinen die weitergegebenen mit Herkunft („Produktion · Montage · Elena Fischer“).
   - **Verteilrunde:** Die Leitung wählt Vertrauliches ab. Ihre Mitglieder und die Einheiten darunter sehen nur die weitergegebene Fassung.
 - **Begründung:** Weglassen ist schnell, nachvollziehbar und verfälscht nichts. Einzelne Punkte statt Fliesstext machen das Weglassen erst möglich.
@@ -64,7 +64,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 ### D-012 · Sammelrunde und Verteilrunde rund um die GL-Sitzung
 
 - **Entscheidung:** Informationen werden nicht einzeln weitergegeben, sondern in Runden. Eine Runde läuft in genau eine Richtung; Sammelrunde und Verteilrunde sind voneinander unabhängig. Im MVP gehört jede Runde zu einer Sitzung der Geschäftsleitung (Datum).
-  - **Sammelrunde (vor der GL-Sitzung, nach oben):** Das Sekretariat startet sie. Jede Einheit bekommt eine offene Station. Mitglieder und Leitung tragen Punkte bei; die Leitung wählt aus und gibt gebündelt eine Stufe höher. Bei der GL kommt der Input mit Herkunft an, dazu, welche Einheiten noch ausstehen. Hat eine übergeordnete Einheit schon weitergegeben, kommt nichts mehr mit. Eine Leitung kann ihre Station wieder öffnen (nach „Weitergeben“ oder „Nicht weitergeben“), solange die übergeordnete Einheit noch nicht weitergegeben hat: Das schon Weitergegebene verschwindet oben wieder, die Einheit kann ergänzen und neu weitergeben.
+  - **Sammelrunde (vor der GL-Sitzung, nach oben):** Das Sekretariat startet sie. Jede Einheit bekommt eine offene Station. Mitglieder und Leitung tragen Punkte bei; die Leitung wählt aus und gibt gebündelt eine Stufe höher. Bei der GL kommt der Input mit Herkunft an, dazu, welche Einheiten noch ausstehen. Hat eine übergeordnete Einheit schon weitergegeben, kommt nichts mehr mit. Eine Leitung kann ihre Station wieder öffnen (nach „Weitergeben“ oder „Nichts weitergeben“), solange die übergeordnete Einheit noch nicht weitergegeben hat: Das schon Weitergegebene verschwindet oben wieder, die Einheit kann ergänzen und neu weitergeben.
   - **Verteilrunde (nach der GL-Sitzung, nach unten):** Das Sekretariat erfasst die Informationen aus der Sitzung. Sie gehen Stufe für Stufe nach unten, jede Leitung lässt Vertrauliches weg, auf der untersten Stufe sehen sie die Mitglieder.
   - **Fristen:** Jede Stufe hat eine Standardfrist in Tagen vor der Sitzung (in der Organisationsstruktur, ohne Angabe: Abteilung 2, Team 3, je tiefer desto früher). Beim Start werden daraus Daten; das Sekretariat kann sie pro Runde anpassen, höchstens bis zum Sitzungstag. Überfällige Fristen sind markiert.
   - **Sekretariat:** eigene Rolle für eine Person der obersten Einheit. Es startet Sammel- und Verteilrunden und setzt Fristen. Ohne Sekretariat darf das die Leitung der obersten Einheit.
@@ -133,7 +133,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-022 · Weitergeben in zwei Schritten
 
-- **Entscheidung:** Die Häkchen zum Weglassen erscheinen erst nach „Weitergabe vorbereiten“. Danach bestätigt die Leitung mit „Weitergeben an …“ oder bricht ab. „Weitergabe vorbereiten“ und „Nicht weitergeben“ stehen über dem Bericht, „Weitergeben an …“ bleibt beim Auswählen unten sichtbar. Gilt für Sammel- und Verteilrunde.
+- **Entscheidung:** Die Häkchen zum Weglassen erscheinen erst nach „Weitergabe vorbereiten“. Danach bestätigt die Leitung mit „Weitergeben an …“ oder bricht ab. „Weitergabe vorbereiten“ und „Nichts weitergeben“ stehen über dem Bericht, „Weitergeben an …“ bleibt beim Auswählen unten sichtbar. Gilt für Sammel- und Verteilrunde. „Nichts weitergeben“ (früher „Nicht weitergeben“) schliesst die ganze Station ab, ohne etwas weiterzugeben; der Name macht klar, dass es nicht um einen einzelnen Punkt geht.
 - **Begründung:** Vorgabe des Inhabers: „Häcken erst zeigen wenn weitergabe gestartet wird (2 schritte zur weitergabe)“. Der Bericht liest sich ohne Häkchen wie ein Dokument.
 - **Folgen:** Während der Auswahl ist der Editor für eigene Punkte ausgeblendet. Die Knöpfe stehen oben, damit neu gespeicherte Punkte sie nicht unter dem Mauszeiger verschieben.
 
