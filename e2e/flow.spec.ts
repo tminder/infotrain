@@ -402,3 +402,21 @@ test('Verteilrunde: Sekretariat ergänzt und korrigiert die Informationen direkt
   await expect(page.getByRole('textbox', { name: 'Informationen aus der Sitzung' })).toHaveCount(0)
   await expect(page.getByText('Parkplätze werden ab März neu vergeben')).toBeVisible()
 })
+
+test('Rückfrage öffnet den Punkt: Ben passt seinen Punkt an, die GL sieht die neue Fassung (D-028)', async ({ page }) => {
+  await viewAs(page, 'Ben Wyss')
+  await round(page, /Vor GL-Sitzung/).click()
+  await thread(page, /Lager zu 95/)
+  await page.getByRole('button', { name: 'Punkt anpassen' }).click()
+  await page.getByLabel('Neue Fassung des Punkts').fill('Lager zu 95 % ausgelastet, Platz reicht bis Mitte Januar')
+  await page.getByRole('button', { name: 'Punkt speichern' }).click()
+  await expect(page.getByText('Punkt angepasst von Ben Wyss:')).toBeVisible()
+  await close(page)
+
+  await viewAs(page, 'Claudia Keller (Leitung)')
+  await expect(round(page, /Vor GL-Sitzung/)).toContainText('Antwort erhalten')
+  await round(page, /Vor GL-Sitzung/).click()
+  await page.getByRole('button', { name: 'Hierarchie', exact: true }).click()
+  await page.getByRole('tree').getByRole('button', { name: /^Logistik/ }).click()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Platz reicht bis Mitte Januar' }).last()).toContainText('(geändert nach Rückfrage)')
+})

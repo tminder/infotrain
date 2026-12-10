@@ -333,6 +333,34 @@ export function answerQuestion(s: State, roundId: string, pointId: string, quest
   return updateQuestion(s, roundId, pointId, questionId, (q) => (q.answer ? { ...q, followAnswer: reply, seen: false } : { ...q, answer: reply, seen: false }))
 }
 
+/**
+ * Punkt nach einer Rückfrage anpassen (D-028): Wer den Punkt beigetragen hat und die offene Rückfrage beantworten darf,
+ * kann statt einer Antwort den Punkt selbst ändern, auch wenn die Einheit schon weitergegeben hat. Nur dieser Punkt
+ * öffnet sich, die Weitergabe bleibt bestehen.
+ */
+export function canRevise(s: State, r: Round, person: Person, pointId: string, q: Question): boolean {
+  const o = originOf(r, pointId)
+  return !!o && !o.point.withdrawn && o.point.by === person.id && canAnswer(s, r, person, pointId, q)
+}
+
+/**
+ * Neue Fassung übernehmen: Der Punkt und alle Kopien weiter oben (Sammelrunde: über `src`, Verteilrunde: gleiche ID)
+ * bekommen den Text und den Vermerk „geändert nach Rückfrage“. Die Rückfrage gilt damit als beantwortet.
+ */
+export function revisePoint(s: State, roundId: string, pointId: string, questionId: string, personId: string, text: string): State {
+  const f = lookup(s, roundId, pointId, questionId, personId)
+  if (!f || !text.trim() || !canRevise(s, f.r, f.p, pointId, f.q)) return s
+  const at = now()
+  const byId = new Map(f.r.stations.flatMap((x) => x.points.map((p) => [p.id, p] as const)))
+  const derived = (p: Point): boolean => {
+    for (let cur: Point | undefined = p; cur; cur = cur.src ? byId.get(cur.src) : undefined) if (cur.id === pointId) return true
+    return false
+  }
+  const r = { ...f.r, stations: f.r.stations.map((st) => ({ ...st, points: st.points.map((p) => (derived(p) ? { ...p, text: text.trim(), revised: at } : p)) })) }
+  const reply = { by: personId, text: text.trim(), at, revised: true }
+  return updateQuestion(replaceRound(s, r), roundId, pointId, questionId, (q) => (q.answer ? { ...q, followAnswer: reply, seen: false } : { ...q, answer: reply, seen: false }))
+}
+
 /** Fragende Person fasst einmal nach (nur nach einer Antwort, vor „erledigt“ und vor der Frist) */
 export function canFollowUp(r: Round, person: Person, q: Question): boolean {
   return q.by === person.id && !!q.answer && !q.followUp && !q.done && !questionsClosed(r)
@@ -562,12 +590,13 @@ export function canEditQuestion(r: Round, person: Person, q: Question, part: Que
   switch (part) {
     case 'question':
       return q.by === person.id && !q.answer
+    // Eine neue Fassung des Punkts (D-028) ist keine Antwort zum Bearbeiten
     case 'answer':
-      return q.answer?.by === person.id && !q.followUp
+      return q.answer?.by === person.id && !q.answer.revised && !q.followUp
     case 'followUp':
       return q.followUp?.by === person.id && !q.followAnswer
     case 'followAnswer':
-      return q.followAnswer?.by === person.id
+      return q.followAnswer?.by === person.id && !q.followAnswer.revised
   }
 }
 

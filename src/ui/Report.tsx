@@ -67,7 +67,7 @@ function Section({ state, me, r, station, sec, depth, select, slot }: SectionPro
                       <>
                         {p.from && <span className="by"> · {p.from}</span>}
                         {p.withdrawn && <span className="by"> · {t('withdrawn')}</span>}
-                        {p.edited && <span className="edited"> {t('edited')}</span>}
+                        {p.revised ? <span className="edited"> {t('revised')}</span> : p.edited && <span className="edited"> {t('edited')}</span>}
                       </>
                     }
                   />

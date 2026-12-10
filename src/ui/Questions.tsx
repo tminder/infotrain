@@ -1,5 +1,5 @@
 // Rückfragen zu einem Punkt (D-017, D-018). Kein Chat: Frage, Antwort, einmal nachfassen, erledigt.
-import { ArrowUp, Check, MessageCircle, MessageCircleQuestion, X } from 'lucide-react'
+import { ArrowUp, Check, MessageCircle, MessageCircleQuestion, Pencil, X } from 'lucide-react'
 import { useState } from 'react'
 import { t } from '../i18n'
 import {
@@ -9,6 +9,8 @@ import {
   canAsk,
   canEditQuestion,
   canFollowUp,
+  canRevise,
+  revisePoint,
   canForward,
   canSeeQuestion,
   closeQuestion,
@@ -133,7 +135,7 @@ function Item({ state, me, r, pointId, q }: { state: State; me: Person; r: Round
       </p>
       {q.answer && (
         <p className="answer">
-          <b>{t('answerBy', { name: name(q.answer.by) })}</b> <Edit {...ctx} part="answer" text={q.answer.text} edited={q.answer.edited} />
+          <b>{t(q.answer.revised ? 'revisedBy' : 'answerBy', { name: name(q.answer.by) })}</b> <Edit {...ctx} part="answer" text={q.answer.text} edited={q.answer.edited} />
         </p>
       )}
       {q.followUp && (
@@ -143,12 +145,14 @@ function Item({ state, me, r, pointId, q }: { state: State; me: Person; r: Round
       )}
       {q.followAnswer && (
         <p className="answer">
-          <b>{t('answerBy', { name: name(q.followAnswer.by) })}</b> <Edit {...ctx} part="followAnswer" text={q.followAnswer.text} edited={q.followAnswer.edited} />
+          <b>{t(q.followAnswer.revised ? 'revisedBy' : 'answerBy', { name: name(q.followAnswer.by) })}</b> <Edit {...ctx} part="followAnswer" text={q.followAnswer.text} edited={q.followAnswer.edited} />
         </p>
       )}
       {answering ? (
         <Answer
           forward={parent && canForward(state, r, me, pointId, q) ? parent.name : undefined}
+          point={canRevise(state, r, me, pointId, q) ? originOf(r, pointId)?.point.text : undefined}
+          onRevise={(text) => store.set((s) => revisePoint(s, r.id, pointId, q.id, me.id, text))}
           onSend={(a) => store.set((s) => answerQuestion(s, r.id, pointId, q.id, me.id, a))}
           onForward={() => store.set((s) => forwardQuestion(s, r.id, pointId, q.id, me.id))}
         />
@@ -202,16 +206,32 @@ function Edit({ me, r, pointId, q, part, text, edited }: { me: Person; r: Round;
   )
 }
 
-/** Antworten erst nach Klick (D-027): vorher nur die Links „Antworten“ und „Weiterleiten an …“ */
-function Answer({ forward, onSend, onForward }: { forward?: string; onSend: (text: string) => void; onForward: () => void }) {
-  const [writing, setWriting] = useState(false)
-  return writing ? (
-    <TextForm focus label={t('yourAnswer')} button={t('sendAnswer')} onSend={onSend} onCancel={() => setWriting(false)} />
-  ) : (
+/**
+ * Antworten erst nach Klick (D-027): vorher nur die Links „Antworten“, „Punkt anpassen“ (D-028) und „Weiter an …“.
+ * „Punkt anpassen“ öffnet nur diesen Punkt; die neue Fassung gilt als Antwort.
+ */
+function Answer({ forward, point, onSend, onRevise, onForward }: {
+  forward?: string
+  point?: string
+  onSend: (text: string) => void
+  onRevise: (text: string) => void
+  onForward: () => void
+}) {
+  const [mode, setMode] = useState<'answer' | 'revise' | null>(null)
+  if (mode === 'answer') return <TextForm focus label={t('yourAnswer')} button={t('sendAnswer')} onSend={onSend} onCancel={() => setMode(null)} />
+  if (mode === 'revise' && point !== undefined)
+    return <TextForm focus initial={point} label={t('revisedPoint')} button={t('saveRevised')} onSend={onRevise} onCancel={() => setMode(null)} />
+  return (
     <div className="row no-print">
-      <button className="link ask" onClick={() => setWriting(true)}>
+      <button className="link ask" onClick={() => setMode('answer')}>
         {t('sendAnswer')}
       </button>
+      {point !== undefined && (
+        <button className="link ask" title={t('reviseHelp')} onClick={() => setMode('revise')}>
+          <Pencil size={13} aria-hidden="true" />
+          {t('revise')}
+        </button>
+      )}
       {forward && (
         <button className="link ask" onClick={onForward}>
           <ArrowUp size={14} aria-hidden="true" />
@@ -222,8 +242,8 @@ function Answer({ forward, onSend, onForward }: { forward?: string; onSend: (tex
   )
 }
 
-function TextForm({ label, button, onSend, onCancel, focus }: { label: string; button: string; onSend: (text: string) => void; onCancel?: () => void; focus?: boolean }) {
-  const [text, setText] = useState('')
+function TextForm({ label, button, onSend, onCancel, focus, initial = '' }: { label: string; button: string; onSend: (text: string) => void; onCancel?: () => void; focus?: boolean; initial?: string }) {
+  const [text, setText] = useState(initial)
   return (
     <form
       className="add-inline q-form no-print"

@@ -119,7 +119,7 @@ function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
               tail={
                 <>
                   {p.withdrawn && <span className="by"> · {t('withdrawn')}</span>}
-                  {p.edited && <span className="edited"> {t('edited')}</span>}
+                  {p.revised ? <span className="edited"> {t('revised')}</span> : p.edited && <span className="edited"> {t('edited')}</span>}
                 </>
               }
             />

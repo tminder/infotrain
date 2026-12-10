@@ -25,6 +25,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-025 · Verteilrunde wie Sammelrunde: im Bericht schreiben
 - D-026 · Aufgeräumte Oberfläche: keine Tabs, Rückfragen am Punkt, klare Zustände
 - D-027 · Rückfragen wie Kommentare in Word: Randspalte rechts, am Handy Fenster von unten
+- D-028 · Rückfrage öffnet den betroffenen Punkt
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -179,6 +180,12 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** Ist der Bericht breit genug (ab 720 px, also am Computer), stehen Rückfragen in einer Randspalte rechts, jeweils auf Höhe ihres Punkts; folgen mehrere dicht aufeinander, rutschen die unteren nach unten wie in Word. „Rückfrage“ erscheint dort beim Überfahren des Punkts. Ist er schmal (Handy), zeigt der Punkt rechts nur eine Sprechblase mit Zahl (rot, wenn man selbst antworten muss); Antippen öffnet die Rückfragen in einem Fenster von unten, mit dem Punkt als Überschrift und „Schliessen“. Keine farbigen Kästen mehr: Rückfragen sind schlichte Karten mit farbigem Rand links (rot offen, violett beantwortet, grau erledigt). Das Antwortfeld erscheint erst nach Klick auf „Antworten“; Antwort-, Rückfrage- und Nachfragefeld sind mehrzeilig, Enter sendet, Umschalt+Enter macht eine neue Zeile, „Abbrechen“ schliesst das Feld. Gilt für Sammel- und Verteilrunde, auch für die eigenen Punkte im Editor. Beim Drucken stehen die Rückfragen unter dem Punkt.
 - **Begründung:** Der Inhaber fand die Rückfragen im Bericht „wirr und unaufgeräumt“ und fragte nach Optionen („vielleicht kommentare doch rechts?“). Vorschlag Randspalte am Computer und Sprechblase am Handy bestätigt („ja“). Der Bericht liest sich so wie ein Dokument (D-014), die Rückfragen stehen trotzdem beim Punkt.
 - **Folgen:** Die Randspalte belegt rechts 300 px im Bericht, auch wenn es keine Rückfragen gibt; so springt der Text nicht, wenn die erste Rückfrage dazukommt. Umgesetzt mit CSS (`float` und Container-Abfrage) ohne Positionsberechnung. Der Name der beitragenden Person steht jetzt direkt nach dem ersten Absatz, nicht nach den Unterpunkten.
+
+### D-028 · Rückfrage öffnet den betroffenen Punkt
+
+- **Entscheidung:** Bei einer offenen Rückfrage kann die Person, die den Punkt beigetragen hat, neben „Antworten“ auch „Punkt anpassen“ wählen, selbst wenn ihre Einheit schon weitergegeben hat. Geöffnet wird nur dieser Punkt, nicht die ganze Station; die Weitergabe bleibt bestehen. Die neue Fassung ersetzt den Punkt überall, wo er schon steht (auch in den Kopien weiter oben), trägt den Vermerk „(geändert nach Rückfrage)“ und gilt als Antwort („Punkt angepasst von …“). Die fragende Person erhält sie wie eine Antwort und kann nachfassen oder abschliessen. Leitungen, die antworten dürfen, ändern fremde Punkte weiterhin nicht (D-005).
+- **Begründung:** Der Inhaber wollte, dass eine Rückfrage wieder öffnet („rückfrage sollte wieder öffnen“). Nach Pro und Contra hat er den Mittelweg bestätigt („ja“): Die Antwort fliesst in den Punkt und der Bericht bleibt sauber, ohne dass die Weitergabe-Kette ins Stocken gerät.
+- **Folgen:** Ein Punkt kann sich ändern, nachdem Vorgesetzte ihn gelesen haben; der Vermerk macht das sichtbar, die frühere Fassung wird nicht gespeichert (D-019). Nach der Frist für Rückfragen (D-018) und nach „erledigt“ ist der Punkt wieder zu. Die neue Fassung als Antwort lässt sich nicht separat bearbeiten.
 
 ## Technik und Betrieb
 

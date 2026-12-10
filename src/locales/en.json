@@ -167,5 +167,11 @@
   "todo_answer": "question open",
   "todo_answered": "answer received",
   "newPoint": "New point …",
-  "cardMeeting": "Meeting {date}"
+  "cardMeeting": "Meeting {date}",
+  "revised": "(changed after question)",
+  "revisedBy": "Point updated by {name}:",
+  "revise": "Update point",
+  "revisedPoint": "New version of the point",
+  "saveRevised": "Save point",
+  "reviseHelp": "Change the point itself instead of only answering. The new version counts as the answer and replaces the point everywhere, even if it was already passed on."
 }

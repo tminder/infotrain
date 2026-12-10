@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, answerQuestion, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, followUp, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
+import { addDays, addPoint, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, followUp, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -463,5 +463,34 @@ describe('Verteilrunde direkt im Bericht schreiben (D-025)', () => {
     s = passOn(s, id, 'u-pr', st(s, 'u-pr').points.map((x) => x.id))
     expect(st(s, 'u-pr').points.map((x) => x.text)).toEqual(['A2', 'Neu'])
     expect(saveDistributePoints(s, id, 'p-eva', [{ id: a, text: 'zu spät' }])).toBe(s)
+  })
+})
+
+describe('Rückfrage öffnet den Punkt (D-028)', () => {
+  it('Autorin passt nach einer Rückfrage den Punkt an, auch nach dem Weitergeben; Kopien oben ändern mit', () => {
+    let s = startCollect(fresh(), 'p-eva', 'Vor GL', '2099-01-15')
+    const r = () => s.rounds[0]
+    s = addPoint(s, r().id, 'p-ben', 'Lager voll')
+    const pid = st(s, 'u-pr-lo').points[0].id
+    s = passOn(s, r().id, 'u-pr-lo', [pid])
+    s = askQuestion(s, r().id, pid, 'p-peter', 'Wie voll?')
+    const q = () => st(s, 'u-pr-lo').points[0].questions![0]
+    expect(canRevise(s, r(), p(s, 'p-ben'), pid, q())).toBe(true)
+    // Leitung darf antworten, aber nicht den Punkt eines Mitglieds umschreiben
+    expect(canRevise(s, r(), p(s, 'p-anna'), pid, q())).toBe(false)
+    expect(revisePoint(s, r().id, pid, q().id, 'p-anna', 'X')).toBe(s)
+    s = revisePoint(s, r().id, pid, q().id, 'p-ben', 'Lager zu 95 % voll')
+    // Weitergabe bleibt bestehen, Punkt und Kopie bei Produktion haben die neue Fassung mit Vermerk
+    expect(st(s, 'u-pr-lo').state).toBe('passed')
+    for (const unit of ['u-pr-lo', 'u-pr']) {
+      expect(st(s, unit).points[0].text).toBe('Lager zu 95 % voll')
+      expect(st(s, unit).points[0].revised).toBeTruthy()
+    }
+    // Gilt als Antwort; diese Antwort lässt sich nicht separat bearbeiten
+    expect(questionState(r(), q())).toBe('answered')
+    expect(q().answer).toMatchObject({ by: 'p-ben', text: 'Lager zu 95 % voll', revised: true })
+    expect(canEditQ(r(), p(s, 'p-ben'), q(), 'answer')).toBe(false)
+    // Ohne offene Rückfrage ist der Punkt wieder zu
+    expect(canRevise(s, r(), p(s, 'p-ben'), pid, q())).toBe(false)
   })
 })

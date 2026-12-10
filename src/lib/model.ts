@@ -33,11 +33,13 @@ export type Point = {
   questions?: Question[]
   at?: string
   edited?: string
+  /** Nach einer Rückfrage angepasst (D-028): Zeitpunkt; ersetzt den Vermerk „(bearbeitet)“ */
+  revised?: string
   withdrawn?: boolean
 }
 
-/** Antwort oder Nachfrage. `edited` = Zeitpunkt der letzten Bearbeitung (D-019) */
-export type Reply = { by: string; text: string; at: string; edited?: string }
+/** Antwort oder Nachfrage. `edited` = Zeitpunkt der letzten Bearbeitung (D-019); `revised` = Antwort ist die neue Fassung des Punkts (D-028) */
+export type Reply = { by: string; text: string; at: string; edited?: string; revised?: boolean }
 
 /**
  * Rückfrage zu einem Punkt (D-017, D-018). Hängt am ursprünglichen Punkt: Sammelrunde in der Einheit, aus der er stammt,
