@@ -154,5 +154,13 @@
   "preparePass": "Prepare passing on",
   "hintChoose": "Untick what should not be passed on, then confirm.",
   "linkPrompt": "Link address (https://…), empty = remove link",
-  "runningRounds": "Running rounds"
+  "runningRounds": "Running rounds",
+  "action_waiting": "Waiting for members",
+  "imDone": "I'm done",
+  "undoDone": "Not done after all",
+  "youAreDone": "You reported done. You can undo this until {unit} passes on.",
+  "doneCount": "Reported done: {done} of {all}",
+  "doneWaiting": "Reported done: {done} of {all} · still open: {names}",
+  "personDone": "done",
+  "hintDone": "When your points are complete: “I'm done”."
 }

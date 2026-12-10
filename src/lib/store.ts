@@ -4,7 +4,7 @@ import { demoState } from './demo'
 import type { State } from './model'
 
 // Neuer Schlüssel bei neuem Modell oder neuer Demo; ältere Demo-Daten werden nicht übernommen (S-004)
-const KEY = 'it:state7'
+const KEY = 'it:state8'
 const VIEW_KEY = 'it:viewAs'
 
 function load(): State {

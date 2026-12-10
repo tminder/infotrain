@@ -1,5 +1,5 @@
 // Demo-Firma (D-006): Damit eine Person allein alle Rollen durchspielen kann, ist eine Beispielfirma vorgefüllt.
-import { addDays, addPoint, answerQuestion, askQuestion, closeQuestion, passOn, startCollect, startDistribute, today } from './flow'
+import { addDays, addPoint, answerQuestion, askQuestion, closeQuestion, passOn, setDone, startCollect, startDistribute, today } from './flow'
 import type { Org, State } from './model'
 
 export function demoOrg(): Org {
@@ -128,6 +128,8 @@ export function demoState(): State {
     ['p-mia', 'Swissbau: schon 40 Terminanfragen für unseren Stand'],
     ['p-jonas', 'Mitbewerber senkt die Preise um 5 %, zwei Stammkunden fragen nach'],
   ], [], false)
+  // „Ich bin fertig“ (D-024): Mia ist fertig, darum soll Jonas weitergeben; in der Montage fehlen Elena und Tim noch
+  s = setDone(s, id, 'p-mia', true)
   s = collect(s, id, 'u-pr', [['p-peter', 'Die Liefertermine im Dezember halten wir nur mit den Samstagsschichten']], [], false)
   s = collect(s, id, 'u-vk', [['p-sandra', 'Umsatz im 4. Quartal voraussichtlich 3 % über Budget']], [], false)
   return s

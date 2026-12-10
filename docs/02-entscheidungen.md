@@ -21,6 +21,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-021 · Schlanke Formatierung: fett, kursiv, Aufzählungen, Links
 - D-022 · Weitergeben in zwei Schritten
 - D-023 · Eingang mit „Laufende Runden“ statt Tab „Alle Runden“
+- D-024 · „Ich bin fertig“ für Mitglieder
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -142,6 +143,12 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** Den Tab „Alle Runden“ gibt es nicht mehr. Sekretariat und GL-Leitung sehen im Eingang bei jeder Runde den Stand („wartet bei …“); Runden ohne Aufgabe stehen unter „Laufende Runden“. Die Details zeigt die Hierarchie jeder Runde (D-016).
 - **Begründung:** Vorschlag, vom Inhaber bestätigt („Ja“): Zwei Listen mit fast denselben Runden verwirren; „Alle Runden“ war vor allem eine Demo-Hilfe.
 - **Folgen:** Ein Klick auf eine Runde wechselt die Sicht nicht mehr automatisch zur wartenden Person; das geht weiterhin über „Ansehen als“.
+
+### D-024 · „Ich bin fertig“ für Mitglieder
+
+- **Entscheidung:** In der Sammelrunde melden Mitglieder (nicht die Leitung) mit „Ich bin fertig“, dass ihre Punkte vollständig sind. Danach können sie keine Punkte mehr schreiben; mit „Doch nicht fertig“ nehmen sie es zurück, solange ihre Einheit nicht weitergegeben hat. Die Leitung sieht über dem Bericht „Fertig gemeldet: 1 von 2 · noch offen: …“ und in der Hierarchie „fertig“ bei der Person. Im Eingang steht bei der Leitung „Wartet auf Mitglieder“ (nicht unter „Zu erledigen“), bis alle fertig sind oder die Frist ihrer Stufe erreicht ist; dann „Auswählen und weitergeben“. Weitergeben kann sie jederzeit.
+- **Begründung:** Vorgabe des Inhabers: Auch die tiefste Stufe soll abschliessen können, „vielleicht besser ‚ich bin fertig‘“; Vorschlag mit Stand bei der Leitung bestätigt („Ja“). Mitglieder wählen nichts aus, sie melden nur Vollständigkeit.
+- **Folgen:** Abteilungsleitungen werden weiterhin sofort aufgefordert, auch wenn Teams darunter noch sammeln (fehlende Rückmeldungen zeigt der Bericht, D-014). Die Demo enthält eine Fertigmeldung im Aussendienst; die Montage wartet noch auf zwei Personen.
 
 ## Technik und Betrieb
 

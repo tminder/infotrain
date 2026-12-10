@@ -1044,3 +1044,15 @@ button.icon.edit:focus-visible {
   margin: 2px 0 2px 18px;
   padding: 0;
 }
+/* „Ich bin fertig“ (D-024) */
+.tree-done {
+  font-size: 0.72rem;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 0 6px;
+}
+.actions .status {
+  margin: 0;
+  flex-basis: 100%;
+}

@@ -1,14 +1,14 @@
 // Eingang: Runden, bei denen die Person etwas tun muss, und Runden, die sie sehen darf (D-012).
 import { t } from '../i18n'
-import { inbox, today, waitingAt, type InboxEntry } from '../lib/flow'
+import { inbox, isTodo, today, waitingAt, type InboxEntry } from '../lib/flow'
 import { isOrganizer, unitLabel, type Person, type Round, type State } from '../lib/model'
 import { DirBadge } from './bits'
 import { fmtDate } from './format'
 
 export function Inbox({ state, me, onOpen, openId }: { state: State; me: Person; onOpen: (id: string) => void; openId?: string | null }) {
   const entries = inbox(state, me)
-  const todo = entries.filter((e) => e.action !== 'read')
-  const done = entries.filter((e) => e.action === 'read')
+  const todo = entries.filter((e) => isTodo(e.action))
+  const done = entries.filter((e) => !isTodo(e.action))
   // Sekretariat und GL sehen bei jeder Runde den Stand (D-023, früher Tab „Alle Runden“)
   const status = isOrganizer(state.org, me) ? (r: Round) => statusOf(state, r) : undefined
   return (

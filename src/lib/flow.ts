@@ -435,7 +435,37 @@ export function canWrite(s: State, r: Round, person: Person): boolean {
   const unit = unitById(s.org, person.unitId)
   const st = stationOf(r, person.unitId)
   const parent = unit?.parentId ? stationOf(r, unit.parentId) : undefined
-  return r.direction === 'up' && st?.state === 'open' && parent?.state === 'open'
+  return r.direction === 'up' && st?.state === 'open' && parent?.state === 'open' && !st.done?.includes(person.id)
+}
+
+// ---------------------------------------------------------------------------------------------
+// „Ich bin fertig“ (D-024): Mitglieder melden, dass ihre Punkte vollständig sind. Die Leitung sieht, auf wen sie
+// noch wartet, und wird im Eingang erst zum Weitergeben aufgefordert, wenn alle fertig sind (oder die Frist da ist).
+// ---------------------------------------------------------------------------------------------
+
+/** Darf die Person „fertig“ melden bzw. zurücknehmen? Mitglieder (nicht die Leitung), solange die Station offen ist */
+export function canMarkDone(s: State, r: Round, person: Person): boolean {
+  const unit = unitById(s.org, person.unitId)
+  const st = stationOf(r, person.unitId)
+  const parent = unit?.parentId ? stationOf(r, unit.parentId) : undefined
+  return r.direction === 'up' && !person.lead && st?.state === 'open' && parent?.state === 'open'
+}
+
+export const isDone = (r: Round, person: Person) => !!stationOf(r, person.unitId)?.done?.includes(person.id)
+
+export function setDone(s: State, roundId: string, personId: string, done: boolean): State {
+  const r = find(s, roundId)
+  const p = personById(s.org, personId)
+  if (!r || !p || !canMarkDone(s, r, p) || isDone(r, p) === done) return s
+  const st = stationOf(r, p.unitId)!
+  const list = done ? [...(st.done ?? []), p.id] : (st.done ?? []).filter((x) => x !== p.id)
+  return replaceRound(s, setStation(r, { ...st, done: list }))
+}
+
+/** Mitglieder der Einheit, die noch nicht fertig gemeldet haben (ohne Leitung) */
+export function notDone(s: State, r: Round, unitId: string): Person[] {
+  const st = stationOf(r, unitId)
+  return s.org.people.filter((p) => p.unitId === unitId && !p.lead && !st?.done?.includes(p.id))
 }
 
 /** Eigene, nicht zurückgezogene Punkte der Person in ihrer Station, in der Reihenfolge des Felds */
@@ -517,9 +547,9 @@ export function editQuestion(s: State, roundId: string, pointId: string, questio
 
 /**
  * contribute = Punkte beitragen · decide = auswählen und weitergeben · answer = Rückfrage beantworten
- * answered = Antwort auf eigene Rückfrage erhalten · read = nur ansehen
+ * waiting = Leitung wartet noch auf Mitglieder (D-024) · answered = Antwort auf eigene Rückfrage erhalten · read = nur ansehen
  */
-export type Action = 'contribute' | 'decide' | 'answer' | 'answered' | 'read'
+export type Action = 'contribute' | 'decide' | 'waiting' | 'answer' | 'answered' | 'read'
 export type InboxEntry = { round: Round; action: Action; deadline?: string; questions?: number; answers?: number }
 
 /**
@@ -539,8 +569,13 @@ export function inbox(s: State, person: Person): InboxEntry[] {
     const answers = newAnswers(r, person)
     const rest: Action = questions ? 'answer' : answers ? 'answered' : 'read'
     if (r.direction === 'up') {
+      const deadline = deadlineOf(s, r, person.unitId)
       if (st.state === 'open' && person.unitId !== top?.id) {
-        out.push({ round: r, action: person.lead ? 'decide' : 'contribute', deadline: deadlineOf(s, r, person.unitId), questions, answers })
+        // Leitung: zum Weitergeben auffordern, wenn alle Mitglieder fertig sind oder die Frist da ist (D-024)
+        const ready = !notDone(s, r, person.unitId).length || (!!deadline && deadline <= today())
+        // Mitglied, das fertig gemeldet hat: nichts mehr zu tun, ausser Rückfragen
+        const action: Action = person.lead ? (ready ? 'decide' : questions ? 'answer' : 'waiting') : st.done?.includes(person.id) ? rest : 'contribute'
+        out.push({ round: r, action, deadline, questions, answers })
       } else out.push({ round: r, action: rest, questions, answers })
     } else if (st.state === 'open' && person.lead) out.push({ round: r, action: 'decide', questions, answers })
     else if (st.state === 'passed' || person.lead) out.push({ round: r, action: rest, questions, answers })
@@ -556,7 +591,10 @@ export function waitingAt(s: State, r: Round): string[] {
 
 /** Anzahl offener Aufgaben einer Person, über alle Runden oder in einer Runde (D-016: der Baum zeigt sie pro Runde) */
 export const openCount = (s: State, person: Person, roundId?: string) =>
-  inbox(s, person).filter((e) => e.action !== 'read' && (!roundId || e.round.id === roundId)).length
+  inbox(s, person).filter((e) => isTodo(e.action) && (!roundId || e.round.id === roundId)).length
+
+/** Gehört ein Eintrag unter „Zu erledigen“? Nur ansehen und auf Mitglieder warten nicht */
+export const isTodo = (a: Action) => a !== 'read' && a !== 'waiting'
 
 /** Darf `viewer` Einblick in die Einheit nehmen? Nur in die eigene Einheit und alles darunter (D-011, D-013) */
 export function canSee(s: State, viewer: Person, unitId: string): boolean {

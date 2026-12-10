@@ -154,5 +154,13 @@
   "preparePass": "Weitergabe vorbereiten",
   "hintChoose": "Häkchen entfernen, was nicht weitergehen soll, dann bestätigen.",
   "linkPrompt": "Link-Adresse (https://…), leer = Link entfernen",
-  "runningRounds": "Laufende Runden"
+  "runningRounds": "Laufende Runden",
+  "action_waiting": "Wartet auf Mitglieder",
+  "imDone": "Ich bin fertig",
+  "undoDone": "Doch nicht fertig",
+  "youAreDone": "Du hast dich fertig gemeldet. Bis {unit} weitergibt, kannst du das zurücknehmen.",
+  "doneCount": "Fertig gemeldet: {done} von {all}",
+  "doneWaiting": "Fertig gemeldet: {done} von {all} · noch offen: {names}",
+  "personDone": "fertig",
+  "hintDone": "Wenn deine Punkte vollständig sind: „Ich bin fertig“."
 }

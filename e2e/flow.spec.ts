@@ -312,3 +312,29 @@ test('Meine Punkte: direkt im Bericht schreiben, bearbeiten, teilen und formatie
   await page.getByRole('button', { name: 'Speichern' }).click()
   await expect(page.locator('.question .answer').filter({ hasText: 'Etwa bis Ende Januar' })).toContainText('(bearbeitet)')
 })
+
+test('Ich bin fertig: Mitglied meldet fertig, Leitung sieht den Stand und wird zum Weitergeben aufgefordert', async ({ page }) => {
+  await viewAs(page, 'Luca Baumann (Leitung)')
+  await expect(round(page, /Vor GL-Sitzung/)).toContainText('Wartet auf Mitglieder')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByText('Fertig gemeldet: 0 von 2 · noch offen: Elena Fischer, Tim Moser')).toBeVisible()
+
+  for (const name of ['Elena Fischer', 'Tim Moser']) {
+    await viewAs(page, name)
+    await round(page, /Vor GL-Sitzung/).click()
+    await page.getByRole('button', { name: 'Ich bin fertig' }).click()
+    await expect(page.getByText(/Du hast dich fertig gemeldet/)).toBeVisible()
+    await expect(editor(page)).toHaveCount(0)
+  }
+  // Tim nimmt es zurück und meldet wieder fertig
+  await page.getByRole('button', { name: 'Doch nicht fertig' }).click()
+  await expect(editor(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Ich bin fertig' }).click()
+
+  await viewAs(page, 'Luca Baumann (Leitung)')
+  await expect(round(page, /Vor GL-Sitzung/)).toContainText('Auswählen und weitergeben')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByText('Fertig gemeldet: 2 von 2')).toBeVisible()
+  await page.getByRole('button', { name: 'Hierarchie', exact: true }).click()
+  await expect(page.getByRole('tree').getByRole('button', { name: /Tim Moser/ })).toContainText('fertig')
+})

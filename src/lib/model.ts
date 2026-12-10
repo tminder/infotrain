@@ -71,6 +71,8 @@ export type Station = {
   points: Point[]
   state: 'open' | 'passed' | 'held'
   at: string
+  /** Sammelrunde: Mitglieder, die „Ich bin fertig“ gemeldet haben (D-024) */
+  done?: string[]
 }
 
 /** up = Sammelrunde (vor der GL-Sitzung nach oben) · down = Verteilrunde (nach der GL-Sitzung nach unten) */

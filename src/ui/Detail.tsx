@@ -2,8 +2,8 @@
 import { ArrowLeft, Printer } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { canEditPoint, canReopen, canWrite, editPoint, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, reopen, setDeadline, stationOf, today } from '../lib/flow'
-import { childrenOf, isBottom, isOrganizer, personById, unitById, type Person, type Round, type State, type Station } from '../lib/model'
+import { canEditPoint, canMarkDone, canReopen, canWrite, isDone, notDone, setDone, editPoint, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, reopen, setDeadline, stationOf, today } from '../lib/flow'
+import { childrenOf, membersOf, isBottom, isOrganizer, personById, unitById, type Person, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
 import { Editable } from './Editable'
@@ -235,6 +235,8 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
   const [choosing, setChoosing] = useState(false)
   const deadline = deadlineOf(state, r, st.unitId)
   const late = missing(state, r, st.unitId)
+  const members = membersOf(state.org, st.unitId).filter((p) => !p.lead)
+  const pending = notDone(state, r, st.unitId)
   const passUp = deciding && (
     <PassActions
       choosing={choosing}
@@ -255,6 +257,13 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
         </p>
       )}
       {childrenOf(state.org, st.unitId).length > 0 && open && !late.length && <p className="meta">{t('allIn')}</p>}
+      {me.lead && open && members.length > 0 && (
+        <p className="meta">
+          {pending.length
+            ? t('doneWaiting', { done: members.length - pending.length, all: members.length, names: pending.map((p) => p.name).join(', ') })
+            : t('doneCount', { done: members.length, all: members.length })}
+        </p>
+      )}
       {open && parent && <p className="hint">{t(choosing ? 'hintChoose' : me.lead ? 'hintUp' : 'hintContribute')}</p>}
       {/* Weitergabe vorbereiten steht oben: Neue Punkte verschieben den Bericht darunter, nicht die Knöpfe */}
       {deciding && !choosing && passUp}
@@ -270,6 +279,20 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
             : undefined
         }
       />
+      {/* „Ich bin fertig“ (D-024): Mitglieder melden, dass ihre Punkte vollständig sind */}
+      {canMarkDone(state, r, me) &&
+        (isDone(r, me) ? (
+          <div className="actions">
+            <p className="status">{t('youAreDone', { unit: unit?.name ?? '' })}</p>
+            <button onClick={() => store.set((s) => setDone(s, r.id, me.id, false))}>{t('undoDone')}</button>
+          </div>
+        ) : (
+          <div className="actions">
+            <button className="primary" onClick={() => store.set((s) => setDone(s, r.id, me.id, true))}>
+              {t('imDone')}
+            </button>
+          </div>
+        ))}
       {open && parent && parentSt?.state !== 'open' && <p className="status">{t('parentClosed', { unit: parent.name })}</p>}
       {deciding && choosing && passUp}
       {st.state !== 'open' && (

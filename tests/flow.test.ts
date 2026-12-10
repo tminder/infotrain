@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, answerQuestion, waitingAt, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, followUp, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
+import { addDays, addPoint, answerQuestion, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, followUp, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
+import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
 
 const fresh = (): State => ({ org: demoOrg(), rounds: [] })
@@ -15,7 +16,8 @@ describe('Sammelrunde (nach oben, vor der GL-Sitzung)', () => {
     const r = () => s.rounds[0]
     expect(r().stations).toHaveLength(7)
     expect(actions(s, 'p-elena')).toEqual(['contribute:Vor GL'])
-    expect(actions(s, 'p-luca')).toEqual(['decide:Vor GL'])
+    // Leitung wartet, bis die Mitglieder fertig sind (D-024)
+    expect(actions(s, 'p-luca')).toEqual(['waiting:Vor GL'])
     expect(actions(s, 'p-claudia')).toEqual(['read:Vor GL'])
     s = addPoint(s, r().id, 'p-elena', 'A')
     s = addPoint(s, r().id, 'p-tim', 'B')
@@ -113,6 +115,8 @@ describe('Demo-Firma', () => {
     // Weggelassenes bleibt im Team, geht nicht nach oben
     expect(stationOf(s.rounds[0], 'u-vk')!.points.some((x) => x.text.includes('Drucker'))).toBe(false)
     expect(openCount(s, p(s, 'p-sandra'))).toBe(2)
+    expect(actions(s, 'p-jonas').map((a) => a.split(':')[0])).toEqual(['decide'])
+    expect(actions(s, 'p-luca').map((a) => a.split(':')[0])).toEqual(['waiting'])
     // Stand für Sekretariat und GL im Eingang (D-023)
     expect(waitingAt(s, s.rounds[1])).toEqual(['u-vk', 'u-pr'])
     // Rückfragen (D-018): Peter hat eine neue Antwort, das Sekretariat eine offene Rückfrage aus der Verteilrunde
@@ -408,5 +412,36 @@ describe('Feld „Meine Punkte“ (D-020)', () => {
     expect(st(s, 'u-pr').points.map((x) => x.text)).toEqual(['Tim 1', 'Zwei!'])
     expect(canWrite(s, s.rounds[0], elena())).toBe(false)
     expect(savePoints(s, id, 'p-elena', [{ id: 'b9', text: 'Neu' }])).toBe(s)
+  })
+})
+
+describe('„Ich bin fertig“ (D-024)', () => {
+  it('Mitglieder melden fertig, die Leitung wird erst dann aufgefordert; zurücknehmen bis zum Weitergeben', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2099-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-elena', 'A')
+    expect(notDone(s, s.rounds[0], 'u-pr-mo').map((x) => x.id)).toEqual(['p-elena', 'p-tim'])
+    // Leitung meldet nicht fertig
+    expect(setDone(s, id, 'p-luca', true)).toBe(s)
+    s = setDone(s, id, 'p-elena', true)
+    expect(actions(s, 'p-elena')).toEqual(['read:X'])
+    expect(canWrite2(s, s.rounds[0], p(s, 'p-elena'))).toBe(false)
+    expect(actions(s, 'p-luca')).toEqual(['waiting:X'])
+    s = setDone(s, id, 'p-tim', true)
+    expect(actions(s, 'p-luca')).toEqual(['decide:X'])
+    // Doch nicht fertig
+    s = setDone(s, id, 'p-tim', false)
+    expect(actions(s, 'p-tim')).toEqual(['contribute:X'])
+    expect(actions(s, 'p-luca')).toEqual(['waiting:X'])
+    // Leitung kann trotzdem vorher weitergeben, danach ist nichts mehr zu ändern
+    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    expect(setDone(s, id, 'p-tim', true)).toBe(s)
+  })
+
+  it('ab der Frist wird die Leitung aufgefordert, auch wenn nicht alle fertig sind', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', addDays(today(), 3))
+    expect(actions(s, 'p-luca')).toEqual(['decide:X'])
+    s = setDeadline(s, s.rounds[0].id, 'p-eva', 'l-team', addDays(today(), 1))
+    expect(actions(s, 'p-luca')).toEqual(['waiting:X'])
   })
 })
