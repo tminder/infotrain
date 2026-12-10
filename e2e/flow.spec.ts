@@ -415,7 +415,7 @@ test('Ich bin fertig: Mitglied meldet fertig, Leitung sieht den Stand und wird z
   await expect(page.getByText('Fertig gemeldet: 2 von 2')).toBeVisible()
 })
 
-test('Verteilrunde: Sekretariat ergänzt und korrigiert die Informationen direkt im Bericht, bis jemand weitergibt', async ({ page }) => {
+test('Verteilrunde: Sekretariat und GL ergänzen und korrigieren die Informationen direkt im Bericht, bis jemand weitergibt', async ({ page }) => {
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await round(page, /Nach GL-Sitzung/).click()
   const ed = page.getByRole('textbox', { name: 'Informationen aus der Sitzung' })
@@ -424,6 +424,10 @@ test('Verteilrunde: Sekretariat ergänzt und korrigiert die Informationen direkt
   await ed.press('Enter')
   await page.keyboard.type('Parkplätze werden ab März neu vergeben')
   await expect(page.getByText('Gespeichert')).toBeVisible()
+  // Alle GL-Mitglieder schreiben mit (D-034)
+  await viewAs(page, 'Marco Rossi')
+  await round(page, /Nach GL-Sitzung/).click()
+  await expect(page.getByRole('textbox', { name: 'Informationen aus der Sitzung' })).toBeVisible()
 
   await viewAs(page, 'Sandra Meier (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()

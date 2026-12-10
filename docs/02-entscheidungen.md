@@ -31,6 +31,7 @@ Stand: 2026-12-10
 - D-031 · Exportieren als PDF, Word oder Text statt Drucken
 - D-032 · Punkt anklicken statt „Rückfrage“ beim Überfahren
 - D-033 · Ein Rückfrage-Verlauf pro Punkt, für alle sichtbar
+- D-034 · Verteilrunde: alle GL-Mitglieder wirken mit
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -162,7 +163,7 @@ Stand: 2026-12-10
 
 ### D-025 · Verteilrunde wie Sammelrunde: im Bericht schreiben
 
-- **Entscheidung:** Die Verteilrunde sieht aus und funktioniert wie die Sammelrunde: gleiche Liste und Formatierung, Weitergeben in zwei Schritten (D-022). Das Sekretariat (bzw. die GL) ergänzt und korrigiert die Informationen aus der Sitzung direkt im Bericht, solange noch keine Einheit weitergegeben hat; Löschen von Punkten mit Rückfragen zieht nur zurück (D-020).
+- **Entscheidung:** Die Verteilrunde sieht aus und funktioniert wie die Sammelrunde: gleiche Liste und Formatierung, Weitergeben in zwei Schritten (D-022). Alle GL-Mitglieder (D-034) ergänzen und korrigieren die Informationen aus der Sitzung direkt im Bericht, solange noch keine Einheit weitergegeben hat; Löschen von Punkten mit Rückfragen zieht nur zurück (D-020).
 - **Begründung:** Vorgabe des Inhabers: „Verteilrunde ebenfalls anpassen“, auf Nachfrage „Nur Design und Bearbeiten“. Eine Lesebestätigung (Entsprechung zu „Ich bin fertig“) gibt es bewusst nicht.
 - **Folgen:** Ob Leitungen beim Weitergeben nach unten eigene Punkte ergänzen dürfen (z. B. was eine GL-Info fürs Team bedeutet), ist nicht umgesetzt; heute gilt weiterhin nur Weglassen (D-005, F-003).
 
@@ -227,7 +228,13 @@ Stand: 2026-12-10
 
 - **Entscheidung:** Zu einem Punkt gibt es höchstens einen Rückfrage-Verlauf. Wer zu einem Punkt mit Verlauf eine Rückfrage stellt, schreibt dort mit; ist der Verlauf erledigt, öffnet die neue Rückfrage ihn wieder. Den Verlauf sehen alle, die den Punkt sehen. Wer selbst fragen dürfte, kann im Verlauf mitschreiben. „Erledigt“ setzt und wieder öffnet, wer antworten darf: wer den Punkt geschrieben hat oder die Leitung (Verteilrunde: die angefragte Leitung). Geht eine Rückfrage in der Verteilrunde an die GL, wirken alle GL-Mitglieder mit, nicht nur Leitung und Sekretariat. Eine Antwort zeigt jeder fragenden Person „Antwort erhalten“, bis sie sie geöffnet hat. Erledigte Verläufe stehen als eine Zeile „Rückfrage erledigt“. Gespeicherte Daten mit mehreren Rückfragen zum selben Punkt werden beim Laden zu einem Verlauf zusammengeführt.
 - **Begründung:** Der Inhaber fragte, ob getrennte Rückfragen zum selben Punkt Sinn machen, und hat einen Verlauf pro Punkt bestätigt („ja“): Die Antwort kommt einmal und alle sehen sie, doppelte Fragen fallen weg, die Randspalte wird ruhiger. Dass alle, die den Punkt sehen, auch die Rückfragen sehen, hat er dabei in Kauf genommen. Zur Verteilrunde: „sollten alle gl mitglieder mitwirken können“.
-- **Folgen:** Die Firmeneinstellung „Wer sieht Rückfragen“ fällt weg (D-018). Heikle Fragen gehören nicht in eine Rückfrage. In der Verteilrunde bleibt ein Verlauf bei der Einheit, an die die erste Rückfrage ging; wer später dazukommt, fragt dieselbe Stelle, nicht die eigene Leitung (F-022).
+- **Folgen:** Die Firmeneinstellung „Wer sieht Rückfragen“ fällt weg (D-018). Heikle Fragen gehören nicht in eine Rückfrage. In der Verteilrunde bleibt ein Verlauf bei der Einheit, an die die erste Rückfrage ging; wer später dazukommt, fragt dieselbe Stelle, nicht die eigene Leitung. Das hat der Inhaber bestätigt („ok“), weil die Antwort dort allen hilft.
+
+### D-034 · Verteilrunde: alle GL-Mitglieder wirken mit
+
+- **Entscheidung:** In der Verteilrunde schreiben und ergänzen alle GL-Mitglieder die Informationen aus der Sitzung, nicht nur Sekretariat und GL-Leitung (gleiche Regeln wie D-025: bis die erste Einheit weitergibt). Rückfragen an die GL beantworten ebenfalls alle GL-Mitglieder (D-033). Runden starten und Fristen setzen bleibt beim Sekretariat bzw. der GL-Leitung.
+- **Begründung:** Vorgabe des Inhabers: „bei der verteilrunde sollten alle gl mitglieder mitwirken können“, auf Nachfrage auch für das Schreiben der Punkte bestätigt („ja“).
+- **Folgen:** Mehrere Personen können gleichzeitig dieselben Punkte bearbeiten; es gilt die zuletzt gespeicherte Fassung (heute ohnehin nur auf einem Gerät, D-007).
 
 ### D-001 · Web-App (PWA) auf GitHub Pages, gleiches Setup wie Cart on the Road
 

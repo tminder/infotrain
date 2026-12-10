@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setDeadline, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions } from '../src/lib/flow'
+import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setDeadline, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -508,6 +508,8 @@ describe('Verteilrunde direkt im Bericht schreiben (D-025)', () => {
     const [a, b] = st(s, 'u-gl').points.map((x) => x.id)
     s = askQuestion(s, id, b, 'p-peter', 'Warum?')
     expect(saveDistributePoints(s, id, 'p-peter', [{ id: a, text: 'X' }])).toBe(s)
+    // Alle GL-Mitglieder schreiben mit, nicht nur das Sekretariat (D-034)
+    expect(canEditDistribute(s, s.rounds[0], p(s, 'p-marco'))).toBe(true)
     s = saveDistributePoints(s, id, 'p-eva', [{ id: a, text: 'A2' }, { id: 'n1', text: 'Neu' }])
     // B hatte eine Rückfrage: zurückgezogen statt gelöscht, geht nicht weiter
     for (const u of ['u-gl', 'u-pr', 'u-vk']) expect(st(s, u).points.map((x) => `${x.text}${x.withdrawn ? '-' : ''}`)).toEqual(['A2', 'Neu', 'B-'])

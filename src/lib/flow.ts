@@ -458,13 +458,13 @@ export function markAnswersSeen(s: State, roundId: string, personId: string): St
 
 /**
  * Punkt bearbeiten. Sammelrunde: wer ihn beigetragen hat, solange die eigene Einheit noch nicht weitergegeben hat
- * (nach „Wieder öffnen“ wieder möglich). Verteilrunde: das Sekretariat (bzw. die GL), solange noch keine Einheit weitergegeben hat.
+ * (nach „Wieder öffnen“ wieder möglich). Verteilrunde: alle GL-Mitglieder (D-034), solange noch keine Einheit weitergegeben hat.
  */
 export function canEditPoint(s: State, r: Round, person: Person, pointId: string): boolean {
   const o = originOf(r, pointId)
   if (!o) return false
   if (r.direction === 'up') return o.point.by === person.id && o.station.state === 'open'
-  return isOrganizer(s.org, person) && r.stations.every((st) => st.unitId === o.station.unitId || st.state === 'open')
+  return person.unitId === topUnit(s.org)?.id && r.stations.every((st) => st.unitId === o.station.unitId || st.state === 'open')
 }
 
 /**
@@ -495,7 +495,8 @@ export function editPoint(s: State, roundId: string, pointId: string, personId: 
  */
 export function canEditDistribute(s: State, r: Round, person: Person): boolean {
   const top = topUnit(s.org)?.id
-  return r.direction === 'down' && isOrganizer(s.org, person) && r.stations.every((st) => st.unitId === top || st.state === 'open')
+  // Alle GL-Mitglieder schreiben und ergänzen die Informationen aus der Sitzung (D-034)
+  return r.direction === 'down' && person.unitId === top && r.stations.every((st) => st.unitId === top || st.state === 'open')
 }
 
 /**
