@@ -38,7 +38,8 @@ import { store } from '../lib/store'
 export function Questions({ state, me, r, pointId }: { state: State; me: Person; r: Round; pointId: string }) {
   const point = originOf(r, pointId)?.point
   const qs = (point?.questions ?? []).filter((q) => canSeeQuestion(state, r, me, pointId, q))
-  const mayAsk = canAsk(state, r, me, pointId)
+  // Keine zweite Rückfrage, wo man schon mitschreibt: weiter geht es im Verlauf der Karte (D-029)
+  const mayAsk = canAsk(state, r, me, pointId) && !qs.some((q) => canReply(state, r, me, pointId, q))
   const todo = qs.some((q) => canAnswer(state, r, me, pointId, q))
   // Nur für schmale Berichte: Fenster von unten offen
   const [open, setOpen] = useState(false)

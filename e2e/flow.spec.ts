@@ -214,6 +214,8 @@ test('Rückfrage: GL fragt zu einem Punkt, wer ihn beigetragen hat antwortet', a
   await page.getByRole('button', { name: 'Alles', exact: true }).click()
   await thread(page, /Lager zu 95/)
   await expect(page.getByText('Etwa bis Mitte Januar')).toBeVisible()
+  // Wer schon mitschreibt, bekommt keinen zweiten „Rückfrage“-Link (D-029)
+  await expect(page.locator('.q-margin', { hasText: 'Wie lange reicht' }).locator('button.ask', { hasText: /^Rückfrage$/ })).toHaveCount(0)
   // Rückfrage der Produktion an die Logistik sehen nur die Beteiligten (D-018)
   await expect(page.getByText('Ja, zertifiziert nach EN 1090, Probelieferung war einwandfrei')).toHaveCount(0)
   await close(page)
