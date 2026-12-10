@@ -120,5 +120,22 @@
   "ask": "Ask",
   "askQuestion": "Ask a question",
   "yourAnswer": "Your answer",
-  "sendAnswer": "Answer"
+  "sendAnswer": "Answer",
+  "action_answered": "Answer received",
+  "newAnswers": "{n, plural, one {# new answer} other {# new answers}}",
+  "answerPendingFrom": "Waiting for an answer from {name}.",
+  "qstate_open": "open",
+  "qstate_answered": "answered",
+  "qstate_done": "done",
+  "qstate_unanswered": "unanswered",
+  "followUpBy": "Follow-up from {name}:",
+  "followUp": "Follow up",
+  "yourFollowUp": "Your follow-up",
+  "markDone": "Done",
+  "forward": "Pass on to {unit}",
+  "askTo": "Question to {name}",
+  "questionsTitle": "Questions",
+  "questionVisibility": "Who sees questions and answers?",
+  "visibility_involved": "Only those involved (who asks, who may answer, leads in between)",
+  "visibility_all": "Everyone who sees the point"
 }

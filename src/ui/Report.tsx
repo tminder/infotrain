@@ -61,7 +61,7 @@ function Section({ state, me, r, station, sec, depth, select }: SectionProps) {
                 ) : (
                   body
                 )}
-                <Questions state={state} me={me} r={r} point={p} />
+                <Questions state={state} me={me} r={r} pointId={p.id} />
               </li>
             )
           })}

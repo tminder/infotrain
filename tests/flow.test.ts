@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, answerQuestion, askQuestion, canAsk, canSee, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
+import { addDays, addPoint, answerQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, followUp, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { personById, type State } from '../src/lib/model'
 
@@ -113,7 +113,10 @@ describe('Demo-Firma', () => {
     // Weggelassenes bleibt im Team, geht nicht nach oben
     expect(stationOf(s.rounds[0], 'u-vk')!.points.some((x) => x.text.includes('Drucker'))).toBe(false)
     expect(openCount(s, p(s, 'p-sandra'))).toBe(2)
-    expect(openCount(s, p(s, 'p-eva'))).toBe(0)
+    // Rückfragen (D-018): Peter hat eine neue Antwort, das Sekretariat eine offene Rückfrage aus der Verteilrunde
+    expect(newAnswers(s.rounds[0], p(s, 'p-peter'))).toBe(1)
+    expect(actions(s, 'p-eva').map((a) => a.split(':')[0])).toEqual(['read', 'answer'])
+    expect(openCount(s, p(s, 'p-eva'))).toBe(1)
   })
 })
 
@@ -208,3 +211,114 @@ describe('Rückfragen (D-017)', () => {
   })
 })
 
+describe('Ausbau der Rückfragen (D-018)', () => {
+  /** Sammelrunde, in der Montage und Produktion Elenas Punkt bis zur GL weitergegeben haben */
+  const upToGl = () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2099-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-elena', 'A')
+    const a = st(s, 'u-pr-mo').points[0].id
+    s = passOn(s, id, 'u-pr-mo', [a])
+    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
+    s = askQuestion(s, id, a, 'p-claudia', 'Warum?')
+    const q = () => st(s, 'u-pr-mo').points[0].questions![0]
+    return { get s() { return s }, set s(v) { s = v }, id, a, q }
+  }
+
+  it('Leitungen auf dem Weg dazwischen dürfen antworten, andere nicht', () => {
+    const t = upToGl()
+    const r = t.s.rounds[0]
+    expect(canAnswer(t.s, r, p(t.s, 'p-elena'), t.a, t.q())).toBe(true)
+    expect(canAnswer(t.s, r, p(t.s, 'p-luca'), t.a, t.q())).toBe(true)
+    expect(canAnswer(t.s, r, p(t.s, 'p-peter'), t.a, t.q())).toBe(true)
+    expect(canAnswer(t.s, r, p(t.s, 'p-tim'), t.a, t.q())).toBe(false)
+    expect(canAnswer(t.s, r, p(t.s, 'p-sandra'), t.a, t.q())).toBe(false)
+    expect(canAnswer(t.s, r, p(t.s, 'p-claudia'), t.a, t.q())).toBe(false)
+    expect(openQuestions(t.s, r, p(t.s, 'p-peter'))).toBe(1)
+    t.s = answerQuestion(t.s, t.id, t.a, t.q().id, 'p-peter', 'Weil')
+    expect(t.q().answer!.by).toBe('p-peter')
+  })
+
+  it('Sichtbarkeit: Standard nur Beteiligte, als Firmeneinstellung alle, die den Punkt sehen', () => {
+    const t = upToGl()
+    const r = t.s.rounds[0]
+    const sees = (s: State, who: string) => canSeeQuestion(s, s.rounds[0], p(s, who), t.a, t.q())
+    expect(['p-claudia', 'p-elena', 'p-luca', 'p-peter'].map((x) => sees(t.s, x))).toEqual([true, true, true, true])
+    expect(sees(t.s, 'p-tim')).toBe(false)
+    expect(sees(t.s, 'p-marco')).toBe(false)
+    const all: State = { ...t.s, org: { ...t.s.org, questionVisibility: 'all' } }
+    expect(canSeeQuestion(all, r, p(all, 'p-tim'), t.a, t.q())).toBe(true)
+  })
+
+  it('kein Chat: Antwort, einmal nachfassen, erledigt; „Antwort erhalten“ bis zum Öffnen', () => {
+    const t = upToGl()
+    const claudia = () => p(t.s, 'p-claudia')
+    expect(questionState(t.s.rounds[0], t.q())).toBe('open')
+    // Vor der Antwort kein Nachfassen
+    expect(followUp(t.s, t.id, t.a, t.q().id, 'p-claudia', 'Und?')).toBe(t.s)
+    t.s = answerQuestion(t.s, t.id, t.a, t.q().id, 'p-elena', 'Darum')
+    expect(questionState(t.s.rounds[0], t.q())).toBe('answered')
+    expect(newAnswers(t.s.rounds[0], claudia())).toBe(1)
+    expect(actions(t.s, 'p-claudia')).toEqual(['answered:X'])
+    t.s = markAnswersSeen(t.s, t.id, 'p-claudia')
+    expect(actions(t.s, 'p-claudia')).toEqual(['read:X'])
+    // Nur die fragende Person fasst nach, und nur einmal
+    expect(followUp(t.s, t.id, t.a, t.q().id, 'p-peter', 'Und?')).toBe(t.s)
+    t.s = followUp(t.s, t.id, t.a, t.q().id, 'p-claudia', 'Bis wann?')
+    expect(questionState(t.s.rounds[0], t.q())).toBe('open')
+    expect(actions(t.s, 'p-elena')).toEqual(['answer:X'])
+    t.s = answerQuestion(t.s, t.id, t.a, t.q().id, 'p-elena', 'Bis Freitag')
+    expect(t.q().followAnswer!.text).toBe('Bis Freitag')
+    expect(newAnswers(t.s.rounds[0], claudia())).toBe(1)
+    expect(followUp(t.s, t.id, t.a, t.q().id, 'p-claudia', 'Noch was')).toBe(t.s)
+    expect(closeQuestion(t.s, t.id, t.a, t.q().id, 'p-elena')).toBe(t.s)
+    t.s = closeQuestion(t.s, t.id, t.a, t.q().id, 'p-claudia')
+    expect(questionState(t.s.rounds[0], t.q())).toBe('done')
+    expect(newAnswers(t.s.rounds[0], claudia())).toBe(0)
+  })
+
+  it('Frist ist der Sitzungstermin: danach unbeantwortet statt „zu tun“', () => {
+    const t = upToGl()
+    t.s = { ...t.s, rounds: [{ ...t.s.rounds[0], date: '2020-01-15' }] }
+    const r = t.s.rounds[0]
+    expect(questionState(r, t.q())).toBe('unanswered')
+    expect(openQuestions(t.s, r, p(t.s, 'p-elena'))).toBe(0)
+    expect(actions(t.s, 'p-elena')).toEqual(['read:X'])
+    expect(answerQuestion(t.s, t.id, t.a, t.q().id, 'p-elena', 'Spät')).toBe(t.s)
+    expect(askQuestion(t.s, t.id, t.a, 'p-claudia', 'Noch eine')).toBe(t.s)
+  })
+
+  it('Verteilrunde: Rückfrage an die direkte vorgesetzte Person, bei Bedarf eine Stufe weiter nach oben', () => {
+    let s = startDistribute(fresh(), 'p-eva', 'Nach GL', '2026-01-10', ['Kantine'])
+    const id = s.rounds[0].id
+    const k = st(s, 'u-gl').points[0].id
+    // Abteilungsleitung (Station offen) fragt die GL; die GL selbst fragt nicht
+    expect(canAsk(s, s.rounds[0], p(s, 'p-claudia'), k)).toBe(false)
+    s = askQuestion(s, id, k, 'p-peter', 'Spätschicht?')
+    const pq = st(s, 'u-gl').points[0].questions![0]
+    expect(pq.to).toBe('u-gl')
+    expect(canAnswer(s, s.rounds[0], p(s, 'p-eva'), k, pq)).toBe(true)
+    expect(canForward(s, s.rounds[0], p(s, 'p-eva'), k, pq)).toBe(false)
+    expect(actions(s, 'p-eva')).toEqual(['answer:Nach GL'])
+    // Bis ins Team weitergeben, dann fragt ein Mitglied seine Teamleitung
+    s = passOn(s, id, 'u-pr', [k])
+    expect(canAsk(s, s.rounds[0], p(s, 'p-tim'), k)).toBe(false)
+    s = passOn(s, id, 'u-pr-mo', [k])
+    s = askQuestion(s, id, k, 'p-tim', 'Ab wann?')
+    const q = () => st(s, 'u-gl').points[0].questions![1]
+    expect(q().to).toBe('u-pr-mo')
+    expect(actions(s, 'p-luca')).toEqual(['answer:Nach GL'])
+    expect(canAnswer(s, s.rounds[0], p(s, 'p-peter'), k, q())).toBe(false)
+    // Teamleitung weiss es nicht und gibt eine Stufe weiter
+    expect(forwardQuestion(s, id, k, q().id, 'p-elena')).toBe(s)
+    s = forwardQuestion(s, id, k, q().id, 'p-luca')
+    expect(q().to).toBe('u-pr')
+    expect(canAnswer(s, s.rounds[0], p(s, 'p-luca'), k, q())).toBe(false)
+    // Sichtbar für Tim, Luca und Peter, nicht für Elena und die GL
+    const sees = (who: string) => canSeeQuestion(s, s.rounds[0], p(s, who), k, q())
+    expect(['p-tim', 'p-luca', 'p-peter', 'p-elena', 'p-claudia'].map(sees)).toEqual([true, true, true, false, false])
+    s = answerQuestion(s, id, k, q().id, 'p-peter', 'Ab 1. Februar')
+    expect(q().answer!.text).toBe('Ab 1. Februar')
+    expect(actions(s, 'p-tim')).toEqual(['answered:Nach GL'])
+  })
+})

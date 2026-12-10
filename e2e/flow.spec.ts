@@ -157,7 +157,8 @@ test('Rückfrage: GL fragt zu einem Punkt, wer ihn beigetragen hat antwortet', a
   await page.getByRole('button', { name: 'Hierarchie', exact: true }).click()
   await page.getByRole('tree').getByRole('button', { name: /^Logistik/ }).click()
   await expect(page.getByText('Etwa bis Mitte Januar')).toBeVisible()
-  await expect(page.getByText('Ja, zertifiziert nach EN 1090, Probelieferung war einwandfrei')).toBeVisible()
+  // Rückfrage der Produktion an die Logistik sehen nur die Beteiligten (D-018)
+  await expect(page.getByText('Ja, zertifiziert nach EN 1090, Probelieferung war einwandfrei')).toHaveCount(0)
   await page.getByRole('listitem').filter({ hasText: /^Ferrum AG liefert/ }).getByRole('button', { name: 'Rückfrage' }).click()
   await page.getByLabel('Deine Rückfrage').fill('Gibt es einen Liefertermin für die Januar-Bestellung?')
   await page.getByRole('button', { name: 'Fragen' }).click()
@@ -165,4 +166,73 @@ test('Rückfrage: GL fragt zu einem Punkt, wer ihn beigetragen hat antwortet', a
   await viewAs(page, 'Ben Wyss')
   await round(page, /Vor GL-Sitzung/).click()
   await expect(page.getByText('Gibt es einen Liefertermin für die Januar-Bestellung?')).toBeVisible()
+})
+
+test('Rückfrage: Antwort erhalten, nachfassen und erledigt', async ({ page }) => {
+  // Peter hat in der Demo eine neue Antwort der Logistik
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await expect(round(page, /Vor GL-Sitzung/)).toContainText('1 neue Antwort')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByText('Ja, zertifiziert nach EN 1090, Probelieferung war einwandfrei')).toBeVisible()
+  await page.getByRole('button', { name: 'Nachfassen', exact: true }).click()
+  await page.getByLabel('Deine Nachfrage').fill('Ab wann könnten sie liefern?')
+  await page.getByRole('button', { name: 'Nachfassen', exact: true }).click()
+
+  await viewAs(page, 'Anna Steiner (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByText('Ab wann könnten sie liefern?')).toBeVisible()
+  const offer = page.getByRole('listitem').filter({ hasText: /^Zweiter Stahllieferant/ })
+  await offer.getByLabel('Deine Antwort').fill('Ab Mitte Januar')
+  await offer.getByRole('button', { name: 'Antworten', exact: true }).click()
+
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByText('Ab Mitte Januar')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Nachfassen', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Erledigt', exact: true }).click()
+  await expect(page.locator('.question.done')).toContainText('Ab Mitte Januar')
+})
+
+test('Rückfrage in der Verteilrunde: Teamleitung gibt nach oben weiter, Abteilungsleitung antwortet', async ({ page }) => {
+  // Offene Rückfrage der Produktion an die GL: das Sekretariat beantwortet sie
+  await viewAs(page, 'Eva Roth (Sekretariat)')
+  await expect(round(page, /Nach GL-Sitzung/)).toContainText('Rückfrage beantworten')
+  await round(page, /Nach GL-Sitzung/).click()
+  await page.getByLabel('Deine Antwort').fill('Ja, bis 20 Uhr')
+  await page.getByRole('button', { name: 'Antworten', exact: true }).click()
+
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await round(page, /Nach GL-Sitzung/).click()
+  await expect(page.getByText('Ja, bis 20 Uhr')).toBeVisible()
+  await page.getByRole('button', { name: /^Weitergeben an/ }).click()
+
+  await viewAs(page, 'Luca Baumann (Leitung)')
+  await round(page, /Nach GL-Sitzung/).click()
+  await page.getByRole('button', { name: 'An die Mitglieder weitergeben' }).click()
+
+  await viewAs(page, 'Tim Moser')
+  await round(page, /Nach GL-Sitzung/).click()
+  await page.getByRole('listitem').filter({ hasText: /^Samstagsschichten/ }).getByRole('button', { name: 'Rückfrage an Luca Baumann' }).click()
+  await page.getByLabel('Deine Rückfrage').fill('Gilt der Zuschlag auch für Temporäre?')
+  await page.getByRole('button', { name: 'Fragen' }).click()
+
+  await viewAs(page, 'Luca Baumann (Leitung)')
+  await expect(round(page, /Nach GL-Sitzung/)).toContainText('Rückfrage beantworten')
+  await round(page, /Nach GL-Sitzung/).click()
+  await page.getByRole('button', { name: 'Weiter an Produktion' }).click()
+  await expect(page.getByText('Wartet auf Antwort von Peter Huber.')).toBeVisible()
+
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await round(page, /Nach GL-Sitzung/).click()
+  await page.getByLabel('Deine Antwort').fill('Ja, für alle in der Schicht')
+  await page.getByRole('button', { name: 'Antworten', exact: true }).click()
+
+  await viewAs(page, 'Tim Moser')
+  await expect(round(page, /Nach GL-Sitzung/)).toContainText('Antwort erhalten')
+  await round(page, /Nach GL-Sitzung/).click()
+  await expect(page.getByText('Ja, für alle in der Schicht')).toBeVisible()
+  // Kolleginnen im Team sehen die Rückfrage nicht (Standard: nur Beteiligte)
+  await viewAs(page, 'Elena Fischer')
+  await round(page, /Nach GL-Sitzung/).click()
+  await expect(page.getByText('Gilt der Zuschlag auch für Temporäre?')).toHaveCount(0)
 })

@@ -24,11 +24,27 @@ export type Person = { id: string; name: string; unitId: string; lead: boolean; 
  */
 export type Point = { id: string; text: string; from?: string; src?: string; by?: string; questions?: Question[] }
 
+export type Reply = { by: string; text: string; at: string }
+
 /**
- * Rückfrage einer höheren Stufe zu einem Punkt (D-017). Hängt am ursprünglichen Punkt in der Einheit, aus der er stammt.
- * `by` = Person, die fragt; `answer` = Antwort der Person, die den Punkt beigetragen hat, oder ihrer Leitung.
+ * Rückfrage zu einem Punkt (D-017, D-018). Hängt am ursprünglichen Punkt: Sammelrunde in der Einheit, aus der er stammt,
+ * Verteilrunde bei der obersten Einheit. Kein Chat: Frage, Antwort, höchstens einmal nachfassen, dann erledigt.
+ * `by` = Person, die fragt · `answer` = Antwort · `followUp` = einmaliges Nachfassen · `followAnswer` = Antwort darauf
+ * `done` = von der fragenden Person als erledigt abgeschlossen · `seen` = fragende Person hat die letzte Antwort geöffnet
+ * `to` = nur Verteilrunde: Einheit, deren Leitung antworten soll (beim Weitergeben eine Stufe höher)
  */
-export type Question = { id: string; by: string; text: string; at: string; answer?: { by: string; text: string; at: string } }
+export type Question = {
+  id: string
+  by: string
+  text: string
+  at: string
+  answer?: Reply
+  followUp?: Reply
+  followAnswer?: Reply
+  done?: boolean
+  seen?: boolean
+  to?: string
+}
 
 /**
  * Station einer Runde bei einer Einheit.
@@ -62,7 +78,10 @@ export type Round = {
   stations: Station[]
 }
 
-export type Org = { name: string; levels: Level[]; units: Unit[]; people: Person[] }
+/** Wer Rückfragen samt Antworten sieht (D-018): nur die Beteiligten (Standard) oder alle, die den Punkt sehen */
+export type QuestionVisibility = 'involved' | 'all'
+
+export type Org = { name: string; levels: Level[]; units: Unit[]; people: Person[]; questionVisibility?: QuestionVisibility }
 
 export type State = { org: Org; rounds: Round[] }
 
@@ -90,6 +109,13 @@ export function unitLabel(org: Org, id: string | null): string {
 }
 
 export const topUnit = (org: Org) => org.units.find((u) => u.parentId === null)
+
+/** Übergeordnete Einheiten, von unten nach oben (ohne die Einheit selbst) */
+export function ancestors(org: Org, unitId: string): Unit[] {
+  const out: Unit[] = []
+  for (let u = unitById(org, unitById(org, unitId)?.parentId ?? null); u; u = unitById(org, u.parentId)) out.push(u)
+  return out
+}
 /** Darf Runden starten und Fristen setzen: Sekretariat, ersatzweise Leitung der obersten Einheit */
 export function isOrganizer(org: Org, person: Person): boolean {
   const top = topUnit(org)

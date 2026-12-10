@@ -828,7 +828,7 @@ button.icon.settings.on {
   margin-left: 4px;
 }
 
-/* Rückfragen (D-017) */
+/* Rückfragen (D-017, D-018) */
 .questions {
   margin: 2px 0 6px 26px;
   display: flex;
@@ -864,4 +864,77 @@ button.link.ask {
 .question.answered {
   border-left-color: var(--accent);
   background: var(--accent-soft);
+}
+.question.done {
+  border-left-color: var(--line, #ccc);
+  background: transparent;
+}
+.question.unanswered {
+  border-left-color: var(--muted);
+}
+.question .qstate {
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.question .followup {
+  margin-top: 4px;
+}
+.question .row {
+  gap: 12px;
+  margin-top: 4px;
+}
+/* Rückfragen dezent (D-018): Symbol mit Zahl, „Rückfrage“ nur beim Überfahren */
+.q-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: 6px;
+  vertical-align: middle;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.q-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  cursor: pointer;
+}
+.q-toggle[aria-expanded='true'] {
+  background: var(--accent-soft);
+}
+.q-toggle.todo {
+  border-color: var(--req);
+  color: var(--req);
+}
+.q-bar .ask {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+li:hover .q-bar .ask,
+.q-bar .ask:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .q-bar .ask {
+    opacity: 1;
+  }
+}
+.questions.collapsed {
+  display: none;
+}
+@media print {
+  .questions.collapsed {
+    display: flex;
+  }
+  .q-bar {
+    display: none;
+  }
 }

@@ -2,6 +2,7 @@
 // Beide sind unabhängig. Jede Stufe entscheidet, was weitergeht, und lässt Punkte nur weg (D-005).
 // Reine Funktionen: State rein, neuer State raus. Ungültige Schritte geben den State unverändert zurück.
 import {
+  ancestors,
   childrenOf,
   isBottom,
   isOrganizer,
@@ -188,8 +189,16 @@ export function reopen(s: State, roundId: string, unitId: string): State {
   return replaceRound(s, next)
 }
 
-/** contribute = Punkte beitragen · decide = auswählen und weitergeben · read = nur ansehen */
-/** Station, in der ein Punkt ursprünglich beigetragen wurde (Punkt ohne `src`) */
+// ---------------------------------------------------------------------------------------------
+// Rückfragen (D-017, D-018). Kein Chat: Frage, Antwort, höchstens einmal nachfassen, dann erledigt.
+// Sammelrunde: höhere Stufen fragen zu Punkten von unten; antworten darf, wer den Punkt beigetragen hat,
+//   die Leitung seiner Einheit und die Leitungen auf dem Weg bis zur fragenden Stufe.
+// Verteilrunde: wer einen Punkt erhalten hat, fragt die direkte vorgesetzte Person (Mitglied → eigene Leitung,
+//   Leitung → Leitung darüber). Weiss sie die Antwort nicht, gibt sie die Rückfrage eine Stufe weiter nach oben.
+// Frist (nur Sammelrunde): der Sitzungstermin. Danach ist eine offene Rückfrage nicht mehr „zu tun“, sondern „unbeantwortet“.
+// ---------------------------------------------------------------------------------------------
+
+/** Station, in der ein Punkt ursprünglich steht (Sammelrunde: Punkt ohne `src`; Verteilrunde: bei der obersten Einheit) */
 export function originOf(r: Round, pointId: string): { station: Station; point: Point } | undefined {
   for (const st of r.stations) {
     const point = st.points.find((p) => p.id === pointId && !p.src)
@@ -198,22 +207,105 @@ export function originOf(r: Round, pointId: string): { station: Station; point: 
   return undefined
 }
 
-/** Rückfragen stellen (D-017): Leitungen und Sekretariat einer höheren Stufe, zu Punkten aus Einheiten unter ihnen */
+/** Alle Rückfragen einer Runde mit ihrem ursprünglichen Punkt (jeder Punkt nur einmal, auch wenn er kopiert wurde) */
+function questionsOf(r: Round): { point: Point; station: Station; q: Question }[] {
+  const seen = new Set<string>()
+  const out: { point: Point; station: Station; q: Question }[] = []
+  for (const st of r.stations)
+    for (const point of st.points) {
+      if (point.src || seen.has(point.id)) continue
+      seen.add(point.id)
+      for (const q of point.questions ?? []) out.push({ point, station: st, q })
+    }
+  return out
+}
+
+/** Frist der Rückfragen abgelaufen: Sammelrunde nach dem Sitzungstermin (D-018) */
+export const questionsClosed = (r: Round) => r.direction === 'up' && r.date < today()
+
+/** Wartet die Rückfrage auf eine Antwort (erste Antwort oder Antwort aufs Nachfassen)? */
+export const isPending = (q: Question) => !q.done && (!q.answer || (!!q.followUp && !q.followAnswer))
+
+export type QuestionState = 'open' | 'answered' | 'done' | 'unanswered'
+export function questionState(r: Round, q: Question): QuestionState {
+  if (q.done) return 'done'
+  if (isPending(q)) return questionsClosed(r) ? 'unanswered' : 'open'
+  return 'answered'
+}
+
+/** Verteilrunde: Einheit, deren Leitung die direkte vorgesetzte Person ist */
+function superiorUnit(s: State, person: Person): string | undefined {
+  return person.lead ? (unitById(s.org, person.unitId)?.parentId ?? undefined) : person.unitId
+}
+
+/** Darf diese Person zu dem Punkt eine Rückfrage stellen? */
 export function canAsk(s: State, r: Round, person: Person, pointId: string): boolean {
-  const o = r.direction === 'up' ? originOf(r, pointId) : undefined
-  if (!o || o.station.unitId === person.unitId || !canSee(s, person, o.station.unitId)) return false
-  return person.lead || isOrganizer(s.org, person)
-}
-
-/** Rückfragen beantworten: wer den Punkt beigetragen hat oder die Leitung der Einheit, aus der er stammt */
-export function canAnswer(r: Round, person: Person, pointId: string): boolean {
   const o = originOf(r, pointId)
-  return !!o && (o.point.by === person.id || (person.lead && person.unitId === o.station.unitId))
+  if (!o || questionsClosed(r)) return false
+  if (r.direction === 'up') {
+    if (o.station.unitId === person.unitId || !canSee(s, person, o.station.unitId)) return false
+    return person.lead || isOrganizer(s.org, person)
+  }
+  // Verteilrunde: nur wer den Punkt erhalten hat und eine vorgesetzte Person hat
+  const st = stationOf(r, person.unitId)
+  if (!st || st.unitId === o.station.unitId || !st.points.some((p) => p.id === pointId)) return false
+  return (st.state === 'passed' || person.lead) && !!superiorUnit(s, person)
 }
 
-function updatePoint(s: State, r: Round, unitId: string, pointId: string, fn: (p: Point) => Point): State {
-  const st = stationOf(r, unitId)!
-  return replaceRound(s, setStation(r, { ...st, points: st.points.map((p) => (p.id === pointId ? fn(p) : p)) }))
+/** Darf diese Person die Rückfrage beantworten (unabhängig davon, ob gerade eine Antwort fehlt)? */
+export function isAnswerer(s: State, r: Round, person: Person, pointId: string, q: Question): boolean {
+  const o = originOf(r, pointId)
+  const asker = personById(s.org, q.by)
+  if (!o || !asker || person.id === q.by) return false
+  if (r.direction === 'down') {
+    if (!q.to) return false
+    return q.to === topUnit(s.org)?.id ? person.unitId === q.to && (person.lead || isOrganizer(s.org, person)) : person.lead && person.unitId === q.to
+  }
+  if (o.point.by === person.id) return true
+  if (!person.lead) return false
+  // Leitung der Herkunft und Leitungen auf dem Weg bis unter die fragende Einheit
+  const chain = [o.station.unitId, ...ancestors(s.org, o.station.unitId).map((u) => u.id)]
+  const stop = chain.indexOf(asker.unitId)
+  return (stop < 0 ? chain : chain.slice(0, stop)).includes(person.unitId)
+}
+
+/** Muss diese Person die Rückfrage jetzt beantworten? */
+export const canAnswer = (s: State, r: Round, person: Person, pointId: string, q: Question) =>
+  isPending(q) && !questionsClosed(r) && isAnswerer(s, r, person, pointId, q)
+
+/**
+ * Sieht diese Person die Rückfrage? Einstellung der Firma (D-018): `all` = alle, die den Punkt sehen;
+ * `involved` (Standard) = fragende Person, wer antworten darf, und in der Verteilrunde alle Leitungen auf dem Weg nach oben.
+ */
+export function canSeeQuestion(s: State, r: Round, viewer: Person, pointId: string, q: Question): boolean {
+  if (s.org.questionVisibility === 'all' || viewer.id === q.by || isAnswerer(s, r, viewer, pointId, q)) return true
+  if (r.direction !== 'down' || !q.to) return false
+  const asker = personById(s.org, q.by)
+  if (!asker) return false
+  const chain = [asker.unitId, ...ancestors(s.org, asker.unitId).map((u) => u.id)].slice(asker.lead ? 1 : 0)
+  const upto = chain.slice(0, chain.indexOf(q.to) + 1)
+  return upto.includes(viewer.unitId) && (viewer.lead || (isOrganizer(s.org, viewer) && viewer.unitId === topUnit(s.org)?.id))
+}
+
+function updateQuestion(s: State, roundId: string, pointId: string, questionId: string, fn: (q: Question) => Question): State {
+  const r = find(s, roundId)
+  const o = r && originOf(r, pointId)
+  if (!r || !o) return s
+  const st = o.station
+  return replaceRound(
+    s,
+    setStation(r, {
+      ...st,
+      points: st.points.map((p) => (p.id === pointId && !p.src ? { ...p, questions: (p.questions ?? []).map((q) => (q.id === questionId ? fn(q) : q)) } : p)),
+    }),
+  )
+}
+
+const lookup = (s: State, roundId: string, pointId: string, questionId: string, personId: string) => {
+  const r = find(s, roundId)
+  const p = personById(s.org, personId)
+  const q = r && originOf(r, pointId)?.point.questions?.find((x) => x.id === questionId)
+  return r && p && q ? { r, p, q } : undefined
 }
 
 export function askQuestion(s: State, roundId: string, pointId: string, personId: string, text: string): State {
@@ -221,38 +313,90 @@ export function askQuestion(s: State, roundId: string, pointId: string, personId
   const p = personById(s.org, personId)
   if (!r || !p || !text.trim() || !canAsk(s, r, p, pointId)) return s
   const q: Question = { id: uid('q'), by: p.id, text: text.trim(), at: now() }
-  return updatePoint(s, r, originOf(r, pointId)!.station.unitId, pointId, (x) => ({ ...x, questions: [...(x.questions ?? []), q] }))
+  if (r.direction === 'down') q.to = superiorUnit(s, p)
+  const st = originOf(r, pointId)!.station
+  return replaceRound(
+    s,
+    setStation(r, { ...st, points: st.points.map((x) => (x.id === pointId && !x.src ? { ...x, questions: [...(x.questions ?? []), q] } : x)) }),
+  )
 }
 
+/** Antworten: erste Antwort oder Antwort aufs Nachfassen. Die fragende Person sieht danach „Antwort erhalten“. */
 export function answerQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string, text: string): State {
+  const f = lookup(s, roundId, pointId, questionId, personId)
+  if (!f || !text.trim() || !canAnswer(s, f.r, f.p, pointId, f.q)) return s
+  const reply = { by: f.p.id, text: text.trim(), at: now() }
+  return updateQuestion(s, roundId, pointId, questionId, (q) => (q.answer ? { ...q, followAnswer: reply, seen: false } : { ...q, answer: reply, seen: false }))
+}
+
+/** Fragende Person fasst einmal nach (nur nach einer Antwort, vor „erledigt“ und vor der Frist) */
+export function canFollowUp(r: Round, person: Person, q: Question): boolean {
+  return q.by === person.id && !!q.answer && !q.followUp && !q.done && !questionsClosed(r)
+}
+
+export function followUp(s: State, roundId: string, pointId: string, questionId: string, personId: string, text: string): State {
+  const f = lookup(s, roundId, pointId, questionId, personId)
+  if (!f || !text.trim() || !canFollowUp(f.r, f.p, f.q)) return s
+  return updateQuestion(s, roundId, pointId, questionId, (q) => ({ ...q, followUp: { by: personId, text: text.trim(), at: now() }, seen: true }))
+}
+
+/** Fragende Person schliesst die Rückfrage ab (erledigt) */
+export function closeQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string): State {
+  const f = lookup(s, roundId, pointId, questionId, personId)
+  if (!f || f.q.by !== personId || f.q.done) return s
+  return updateQuestion(s, roundId, pointId, questionId, (q) => ({ ...q, done: true, seen: true }))
+}
+
+/** Verteilrunde: die angefragte Leitung gibt die Rückfrage eine Stufe weiter nach oben */
+export function canForward(s: State, r: Round, person: Person, pointId: string, q: Question): boolean {
+  const parent = q.to ? unitById(s.org, q.to)?.parentId : undefined
+  return r.direction === 'down' && !!parent && canAnswer(s, r, person, pointId, q)
+}
+
+export function forwardQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string): State {
+  const f = lookup(s, roundId, pointId, questionId, personId)
+  if (!f || !canForward(s, f.r, f.p, pointId, f.q)) return s
+  return updateQuestion(s, roundId, pointId, questionId, (q) => ({ ...q, to: unitById(s.org, q.to!)!.parentId! }))
+}
+
+/** Unbeantwortete Rückfragen, die diese Person jetzt beantworten muss */
+export function openQuestions(s: State, r: Round, person: Person): number {
+  return questionsOf(r).filter(({ point, q }) => canAnswer(s, r, person, point.id, q)).length
+}
+
+/** Antworten auf eigene Rückfragen, die die Person noch nicht geöffnet hat */
+export function newAnswers(r: Round, person: Person): number {
+  return questionsOf(r).filter(({ q }) => q.by === person.id && !q.done && q.answer && !q.seen && !isPending(q)).length
+}
+
+/** Fragende Person hat die Runde geöffnet: Antworten gelten als gesehen */
+export function markAnswersSeen(s: State, roundId: string, personId: string): State {
   const r = find(s, roundId)
-  const p = personById(s.org, personId)
-  const o = r && originOf(r, pointId)
-  const q = o?.point.questions?.find((x) => x.id === questionId)
-  if (!r || !p || !o || !q || q.answer || !text.trim() || !canAnswer(r, p, pointId)) return s
-  const answer = { by: p.id, text: text.trim(), at: now() }
-  return updatePoint(s, r, o.station.unitId, pointId, (x) => ({
-    ...x,
-    questions: (x.questions ?? []).map((y) => (y.id === questionId ? { ...y, answer } : y)),
-  }))
+  const person = personById(s.org, personId)
+  if (!r || !person || !newAnswers(r, person)) return s
+  return replaceRound(s, {
+    ...r,
+    stations: r.stations.map((st) => ({
+      ...st,
+      points: st.points.map((p) =>
+        p.src || !p.questions ? p : { ...p, questions: p.questions.map((q) => (q.by === personId && q.answer && !isPending(q) ? { ...q, seen: true } : q)) },
+      ),
+    })),
+  })
 }
 
-/** Unbeantwortete Rückfragen, die diese Person beantworten kann */
-export function openQuestions(r: Round, person: Person): number {
-  let n = 0
-  for (const st of r.stations)
-    for (const p of st.points) if (!p.src && canAnswer(r, person, p.id)) n += (p.questions ?? []).filter((q) => !q.answer).length
-  return n
-}
-
-/** contribute = Punkte beitragen · decide = auswählen und weitergeben · answer = Rückfrage beantworten · read = nur ansehen */
-export type Action = 'contribute' | 'decide' | 'answer' | 'read'
-export type InboxEntry = { round: Round; action: Action; deadline?: string; questions?: number }
+/**
+ * contribute = Punkte beitragen · decide = auswählen und weitergeben · answer = Rückfrage beantworten
+ * answered = Antwort auf eigene Rückfrage erhalten · read = nur ansehen
+ */
+export type Action = 'contribute' | 'decide' | 'answer' | 'answered' | 'read'
+export type InboxEntry = { round: Round; action: Action; deadline?: string; questions?: number; answers?: number }
 
 /**
  * Was bei dieser Person ansteht.
  * Sammelrunde offen: Leitung wählt aus und gibt weiter, Mitglieder tragen Punkte bei. Die oberste Einheit sieht den Input.
  * Verteilrunde offen: Leitung wählt aus und gibt weiter; weitergegeben sehen es alle in der Einheit.
+ * Dazu Rückfragen zum Beantworten und Antworten auf eigene Rückfragen (D-018).
  * Runden, die die Person nichts angehen (noch nicht angekommen), fehlen.
  */
 export function inbox(s: State, person: Person): InboxEntry[] {
@@ -261,13 +405,15 @@ export function inbox(s: State, person: Person): InboxEntry[] {
   for (const r of s.rounds) {
     const st = stationOf(r, person.unitId)
     if (!st) continue
+    const questions = openQuestions(s, r, person)
+    const answers = newAnswers(r, person)
+    const rest: Action = questions ? 'answer' : answers ? 'answered' : 'read'
     if (r.direction === 'up') {
-      const questions = openQuestions(r, person)
       if (st.state === 'open' && person.unitId !== top?.id) {
-        out.push({ round: r, action: person.lead ? 'decide' : 'contribute', deadline: deadlineOf(s, r, person.unitId), questions })
-      } else out.push({ round: r, action: questions ? 'answer' : 'read', questions })
-    } else if (st.state === 'open' && person.lead) out.push({ round: r, action: 'decide' })
-    else if (st.state === 'passed' || person.lead) out.push({ round: r, action: 'read' })
+        out.push({ round: r, action: person.lead ? 'decide' : 'contribute', deadline: deadlineOf(s, r, person.unitId), questions, answers })
+      } else out.push({ round: r, action: rest, questions, answers })
+    } else if (st.state === 'open' && person.lead) out.push({ round: r, action: 'decide', questions, answers })
+    else if (st.state === 'passed' || person.lead) out.push({ round: r, action: rest, questions, answers })
   }
   return out
 }

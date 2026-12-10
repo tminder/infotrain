@@ -120,5 +120,22 @@
   "ask": "Fragen",
   "askQuestion": "Rückfrage",
   "yourAnswer": "Deine Antwort",
-  "sendAnswer": "Antworten"
+  "sendAnswer": "Antworten",
+  "action_answered": "Antwort erhalten",
+  "newAnswers": "{n, plural, one {# neue Antwort} other {# neue Antworten}}",
+  "answerPendingFrom": "Wartet auf Antwort von {name}.",
+  "qstate_open": "offen",
+  "qstate_answered": "beantwortet",
+  "qstate_done": "erledigt",
+  "qstate_unanswered": "unbeantwortet",
+  "followUpBy": "Nachgefasst von {name}:",
+  "followUp": "Nachfassen",
+  "yourFollowUp": "Deine Nachfrage",
+  "markDone": "Erledigt",
+  "forward": "Weiter an {unit}",
+  "askTo": "Rückfrage an {name}",
+  "questionsTitle": "Rückfragen",
+  "questionVisibility": "Wer sieht Rückfragen und Antworten?",
+  "visibility_involved": "Nur die Beteiligten (wer fragt, wer antworten darf, Leitungen dazwischen)",
+  "visibility_all": "Alle, die den Punkt sehen"
 }

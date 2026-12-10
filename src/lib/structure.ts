@@ -1,6 +1,6 @@
 // Aufbau der Firma bearbeiten (D-003): Anzahl und Namen der Stufen, Einheiten und Personen frei festlegbar.
 // Reine Funktionen: Org rein, neue Org raus. Ungültige Änderungen geben die Org unverändert zurück.
-import { childrenOf, levelIndex, membersOf, uid, unitById, type Org } from './model'
+import { childrenOf, levelIndex, membersOf, uid, unitById, type Org, type QuestionVisibility } from './model'
 
 export function renameLevel(org: Org, levelId: string, name: string): Org {
   if (!name.trim()) return org
@@ -13,13 +13,13 @@ export function addLevel(org: Org, name: string): Org {
   return { ...org, levels: [...org.levels, { id: uid('l'), name: name.trim() }] }
 }
 
-/** Stufe entfernen: nur wenn keine Einheit darauf liegt und mindestens eine Stufe bleibt */
 /** Standardfrist der Sammelrunde: so viele Tage vor der GL-Sitzung gibt die Stufe weiter (D-012) */
 export function setPrepDays(org: Org, levelId: string, days: number): Org {
   if (!Number.isInteger(days) || days < 0 || days > 60) return org
   return { ...org, levels: org.levels.map((l) => (l.id === levelId ? { ...l, prepDays: days } : l)) }
 }
 
+/** Stufe entfernen: nur wenn keine Einheit darauf liegt und mindestens eine Stufe bleibt */
 export function removeLevel(org: Org, levelId: string): Org {
   if (org.levels.length <= 1 || org.units.some((u) => u.levelId === levelId)) return org
   return { ...org, levels: org.levels.filter((l) => l.id !== levelId) }
@@ -84,4 +84,9 @@ export function problems(org: Org): Problem[] {
   for (const l of org.levels) if (!org.units.some((u) => u.levelId === l.id)) out.push({ kind: 'emptyLevel', id: l.id })
   for (const u of org.units) if (!membersOf(org, u.id).some((p) => p.lead)) out.push({ kind: 'noLead', id: u.id })
   return out
+}
+
+/** Wer Rückfragen samt Antworten sieht, gilt für die ganze Firma (D-018) */
+export function setQuestionVisibility(org: Org, v: QuestionVisibility): Org {
+  return v === 'involved' || v === 'all' ? { ...org, questionVisibility: v } : org
 }

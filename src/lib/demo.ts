@@ -1,5 +1,5 @@
 // Demo-Firma (D-006): Damit eine Person allein alle Rollen durchspielen kann, ist eine Beispielfirma vorgefüllt.
-import { addDays, addPoint, answerQuestion, askQuestion, passOn, startCollect, startDistribute, today } from './flow'
+import { addDays, addPoint, answerQuestion, askQuestion, closeQuestion, passOn, startCollect, startDistribute, today } from './flow'
 import type { Org, State } from './model'
 
 export function demoOrg(): Org {
@@ -64,6 +64,7 @@ function collect(s: State, roundId: string, unitId: string, contribs: Contrib[],
  * Demo-Firma (D-006) mit einer zusammenhängenden Geschichte, Daten relativ zu heute.
  * Muster AG: Hersteller von Metallbauteilen für die Bauindustrie, rund 120 Mitarbeitende.
  * 1. Verteilrunde aus der letzten GL-Sitzung (vor 2 Tagen): Entscheide der GL, wartet bei den Abteilungen.
+ *    Rückfragen an die GL: eine erledigt (Verkauf), eine offen (Produktion).
  * 2. Sammelrunde für die nächste GL-Sitzung (in 7 Tagen), knüpft an die Entscheide an: Logistik und Innendienst
  *    haben weitergegeben, Montage, Aussendienst und beide Abteilungen sammeln noch.
  */
@@ -83,6 +84,14 @@ export function demoState(): State {
     'Weihnachtsessen am 19. Dezember im Restaurant Löwen',
   ])
   s = named(s, 'demo-verteilrunde')
+  // Rückfragen in der Verteilrunde (D-018): Die Abteilungsleitungen fragen die GL, das Sekretariat hat eine schon beantwortet
+  const gl = s.rounds[0].stations[0].points
+  const fair = gl.find((p) => p.text.startsWith('Swissbau'))!.id
+  s = askQuestion(s, 'demo-verteilrunde', fair, 'p-sandra', 'Übernimmt die Firma die Hotelkosten für die Standbetreuung?')
+  const fq = s.rounds[0].stations[0].points.find((p) => p.id === fair)!.questions![0].id
+  s = answerQuestion(s, 'demo-verteilrunde', fair, fq, 'p-eva', 'Ja, das Hotel ist für vier Personen gebucht')
+  s = closeQuestion(s, 'demo-verteilrunde', fair, fq, 'p-sandra')
+  s = askQuestion(s, 'demo-verteilrunde', gl.find((p) => p.text.startsWith('Neue Kantine'))!.id, 'p-peter', 'Gibt es auch warmes Essen für die Spätschicht?')
 
   s = named(startCollect(s, 'p-eva', `Vor GL-Sitzung ${shortDate(next)}`, next), 'demo-sammelrunde')
   const id = s.rounds[0].id
@@ -92,7 +101,7 @@ export function demoState(): State {
     ['p-anna', 'Zweiter Stahllieferant: Offerte der Acciaio SA liegt vor, 4 % teurer, Lieferzeit 10 Tage'],
     ['p-anna', 'Vorschlag: Zusatzfläche in Halle C mieten, rund CHF 4000 pro Monat'],
   ])
-  // Rückfragen (D-017): Produktion hat nachgefragt und Antwort bekommen, die GL wartet noch auf eine Antwort
+  // Rückfragen (D-017, D-018): Produktion hat nachgefragt und eine neue Antwort, die GL wartet noch auf eine Antwort
   const lo = s.rounds[0].stations.find((x) => x.unitId === 'u-pr-lo')!.points
   const offer = lo.find((p) => p.text.startsWith('Zweiter Stahllieferant'))!.id
   s = askQuestion(s, id, offer, 'p-peter', 'Ist die Qualität vergleichbar mit Ferrum?')

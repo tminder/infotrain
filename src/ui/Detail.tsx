@@ -1,11 +1,12 @@
 // Eine Runde aus Sicht der gewählten Person (D-012): beitragen, auswählen, weitergeben, Fristen.
 import { ArrowLeft, Printer } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { t } from '../i18n'
-import { addPoint, canReopen, deadlineOf, hold, missing, passOn, reopen, setDeadline, stationOf, today } from '../lib/flow'
+import { addPoint, canReopen, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, reopen, setDeadline, stationOf, today } from '../lib/flow'
 import { childrenOf, isBottom, isOrganizer, personById, unitById, type Person, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
+import { Questions } from './Questions'
 import { Report } from './Report'
 import { Insight, type Focus } from './Insight'
 import { OrgTree } from './OrgTree'
@@ -18,6 +19,11 @@ type DetailProps = { state: State; me: Person; roundId: string; view: View; onVi
 export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps) {
   const r = state.rounds.find((x) => x.id === roundId)
   const [focus, setFocus] = useState<Focus | null>(null)
+  // Antworten auf eigene Rückfragen gelten als gesehen, sobald die Runde offen ist (D-018)
+  const unseen = r ? newAnswers(r, me) : 0
+  useEffect(() => {
+    if (unseen) store.set((s) => markAnswersSeen(s, roundId, me.id))
+  }, [unseen, roundId, me.id])
   if (!r) return null
   const st = stationOf(r, me.unitId)
   const author = personById(state.org, r.createdBy)
@@ -81,7 +87,10 @@ function MyStation({ state, me, r, st }: { state: State; me: Person; r: Round; s
   )
 }
 
-function Points({ st, deciding, keep, toggle }: { st: Station; deciding: boolean; keep: string[]; toggle: (id: string) => void }) {
+type PointsProps = { state: State; me: Person; r: Round; st: Station; deciding: boolean; keep: string[]; toggle: (id: string) => void }
+
+/** Verteilrunde: Punkte der Station, mit Rückfragen an die vorgesetzte Person (D-018) */
+function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
   if (!st.points.length) return <p className="empty">{t('noPointsYet')}</p>
   return (
     <ul className="points">
@@ -102,6 +111,7 @@ function Points({ st, deciding, keep, toggle }: { st: Station; deciding: boolean
             ) : (
               body
             )}
+            <Questions state={state} me={me} r={r} pointId={p.id} />
           </li>
         )
       })}
@@ -188,7 +198,7 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
       {deciding && <p className="hint">{t('hintDown')}</p>}
       <article className="report">
         <h3 className="report-title">{t('reportMeeting', { date: fmtDate(r.date) })}</h3>
-        <Points st={st} deciding={deciding} keep={keep} toggle={toggle} />
+        <Points state={state} me={me} r={r} st={st} deciding={deciding} keep={keep} toggle={toggle} />
       </article>
       {deciding && (
         <div className="actions">
