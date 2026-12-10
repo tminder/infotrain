@@ -15,7 +15,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-014 · Sammelrunde als Bericht
 - D-016 · Jede Runde ist eine eigene Instanz mit Bericht und Hierarchie
 - D-017 · Rückfragen zu einzelnen Punkten
-- D-018 · Rückfragen: Sichtbarkeit einstellbar, in der Verteilrunde an die direkte Leitung
+- D-018 · Rückfragen: Zustände, Sichtbarkeit einstellbar, in der Verteilrunde an die direkte Leitung
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -92,10 +92,10 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Begründung:** Vorgabe des Inhabers: Höhere Stufen sollen zu einzelnen Punkten nachfragen können, ohne Mail oder Chat (Z-3). Die Antwort bleibt beim Punkt und damit im Bericht nachvollziehbar.
 - **Folgen:** Es gibt keinen Verlauf mit mehreren Antworten pro Rückfrage und keine Benachrichtigung (F-005). In der Verteilrunde gibt es noch keine Rückfragen (D-018). Weitere Verbesserungen sind in F-012 offen. „Bewusst nicht: kein Chat“ (Ziele) bleibt: Rückfragen sind kurz und an einen Punkt gebunden.
 
-### D-018 · Rückfragen: Sichtbarkeit einstellbar, in der Verteilrunde an die direkte Leitung
+### D-018 · Rückfragen: Zustände, Sichtbarkeit einstellbar, in der Verteilrunde an die direkte Leitung
 
-- **Entscheidung:** (1) Wer eine Rückfrage samt Antwort sieht, ist eine Einstellung: nur die Beteiligten (fragende Person, wer antworten darf, Leitungen auf dem Weg dazwischen) oder alle, die den Punkt sehen. (2) Auch in der Verteilrunde gibt es Rückfragen. Wer einen Punkt erhalten hat, fragt standardmässig bei der direkten Leitung der Stufe darüber nach, nicht direkt bei der GL. Noch nicht umgesetzt.
-- **Begründung:** Antworten des Inhabers auf F-012: „einstellung ja/nein“ und „ja aber nur den direkten vorgesetzten standard“. Heikle Fragen sollen nicht automatisch im ganzen Team landen, und die Kette bleibt auch bei Rückfragen nach oben erhalten.
+- **Entscheidung:** (1) Wer eine Rückfrage samt Antwort sieht, ist eine Einstellung: nur die Beteiligten (fragende Person, wer antworten darf, Leitungen auf dem Weg dazwischen) oder alle, die den Punkt sehen. (2) Auch in der Verteilrunde gibt es Rückfragen. Wer einen Punkt erhalten hat, fragt standardmässig bei der direkten Leitung der Stufe darüber nach, nicht direkt bei der GL. (3) Kein Chat: Eine Rückfrage ist offen, beantwortet oder erledigt. Wer fragt, schliesst sie ab oder fasst einmal nach. Noch nicht umgesetzt.
+- **Begründung:** Antworten des Inhabers auf F-012: „einstellung ja/nein“ und „ja aber nur den direkten vorgesetzten standard“; Zustände und einmaliges Nachfassen bestätigt („Ok passt“). Heikle Fragen sollen nicht automatisch im ganzen Team landen, und die Kette bleibt auch bei Rückfragen nach oben erhalten.
 - **Folgen:** Vorschlag für den Standard der Einstellung: nur Beteiligte. Offen ist, ob die Einstellung pro Firma oder pro Rückfrage gilt und ob die direkte Leitung eine Rückfrage weiter nach oben geben kann (F-012).
 
 ## Technik und Betrieb
