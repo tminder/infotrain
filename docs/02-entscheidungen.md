@@ -129,7 +129,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 ### D-021 · Schlanke Formatierung: fett, kursiv, Aufzählungen, Links (vorgemerkt)
 
 - **Entscheidung:** Punkte, Rückfragen und Antworten erlauben fett, kursiv, Aufzählungen und Links, wie in einer kurzen E-Mail. Bedienung über eine kleine Werkzeugleiste, wahlweise mit Markdown-Kürzeln (z. B. `**fett**`). Keine Überschriften, Tabellen, Bilder, Farben oder Schriftgrössen. Noch nicht umgesetzt.
-- **Begründung:** Antwort des Inhabers auf F-013 („Ja“ zum Vorschlag). Reicht für einen Bericht, bleibt im Druck einheitlich; die Gliederung macht der Bericht selbst (D-014).
+- **Begründung:** Antwort des Inhabers auf die Frage nach Formatierung („Ja“ zum Vorschlag). Reicht für einen Bericht, bleibt im Druck einheitlich; die Gliederung macht der Bericht selbst (D-014).
 - **Folgen:** Gespeichert wird ein eingeschränktes Markdown pro Punkt, angezeigt ohne eigenes HTML (Schutz vor eingeschleustem Code). Links nur mit `https:`, `http:` und `mailto:`, öffnen in neuem Tab ohne Vorschau, damit keine Inhalte an Dritte gehen (Z-2). Aufzählungen innerhalb eines Punkts sind Unterpunkte (D-020, Punkt 3).
 
 ## Technik und Betrieb
