@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, followUp, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
+import { addDays, addPoint, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -214,7 +214,7 @@ describe('Rückfragen (D-017)', () => {
     // Fremde antworten nicht
     expect(answerQuestion(s, id, a, q.id, 'p-tim', 'x')).toBe(s)
     s = answerQuestion(s, id, a, q.id, 'p-elena', 'Darum')
-    expect(st(s, 'u-pr-mo').points[0].questions![0].answer!.text).toBe('Darum')
+    expect(st(s, 'u-pr-mo').points[0].questions![0].replies![0].text).toBe('Darum')
     expect(actions(s, 'p-elena')).toEqual(['read:X'])
     // Rückfragen gehen auch zu weitergegebenen Kopien nicht: nur der ursprüngliche Punkt zählt
     const copy = st(s, 'u-pr').points[0].id
@@ -247,7 +247,7 @@ describe('Ausbau der Rückfragen (D-018)', () => {
     expect(canAnswer(t.s, r, p(t.s, 'p-claudia'), t.a, t.q())).toBe(false)
     expect(openQuestions(t.s, r, p(t.s, 'p-peter'))).toBe(1)
     t.s = answerQuestion(t.s, t.id, t.a, t.q().id, 'p-peter', 'Weil')
-    expect(t.q().answer!.by).toBe('p-peter')
+    expect(t.q().replies![0].by).toBe('p-peter')
   })
 
   it('Sichtbarkeit: Standard nur Beteiligte, als Firmeneinstellung alle, die den Punkt sehen', () => {
@@ -261,31 +261,36 @@ describe('Ausbau der Rückfragen (D-018)', () => {
     expect(canSeeQuestion(all, r, p(all, 'p-tim'), t.a, t.q())).toBe(true)
   })
 
-  it('kein Chat: Antwort, einmal nachfassen, erledigt; „Antwort erhalten“ bis zum Öffnen', () => {
+  it('Verlauf (D-029): beide Seiten schreiben beliebig oft, erledigt und wieder öffnen; „Antwort erhalten“ bis zum Öffnen', () => {
     const t = upToGl()
     const claudia = () => p(t.s, 'p-claudia')
     expect(questionState(t.s.rounds[0], t.q())).toBe('open')
-    // Vor der Antwort kein Nachfassen
-    expect(followUp(t.s, t.id, t.a, t.q().id, 'p-claudia', 'Und?')).toBe(t.s)
+    // Wer nicht beteiligt ist, schreibt nicht mit
+    expect(answerQuestion(t.s, t.id, t.a, t.q().id, 'p-tim', 'x')).toBe(t.s)
     t.s = answerQuestion(t.s, t.id, t.a, t.q().id, 'p-elena', 'Darum')
     expect(questionState(t.s.rounds[0], t.q())).toBe('answered')
     expect(newAnswers(t.s.rounds[0], claudia())).toBe(1)
     expect(actions(t.s, 'p-claudia')).toEqual(['answered:X'])
     t.s = markAnswersSeen(t.s, t.id, 'p-claudia')
     expect(actions(t.s, 'p-claudia')).toEqual(['read:X'])
-    // Nur die fragende Person fasst nach, und nur einmal
-    expect(followUp(t.s, t.id, t.a, t.q().id, 'p-peter', 'Und?')).toBe(t.s)
-    t.s = followUp(t.s, t.id, t.a, t.q().id, 'p-claudia', 'Bis wann?')
+    // Zu früh gesendet: die Antwortende ergänzt, ohne dass jemand nachfragt
+    t.s = answerQuestion(t.s, t.id, t.a, t.q().id, 'p-elena', 'Nachtrag: wegen der Schicht')
+    expect(newAnswers(t.s.rounds[0], claudia())).toBe(1)
+    t.s = answerQuestion(t.s, t.id, t.a, t.q().id, 'p-claudia', 'Bis wann?')
     expect(questionState(t.s.rounds[0], t.q())).toBe('open')
     expect(actions(t.s, 'p-elena')).toEqual(['answer:X'])
     t.s = answerQuestion(t.s, t.id, t.a, t.q().id, 'p-elena', 'Bis Freitag')
-    expect(t.q().followAnswer!.text).toBe('Bis Freitag')
-    expect(newAnswers(t.s.rounds[0], claudia())).toBe(1)
-    expect(followUp(t.s, t.id, t.a, t.q().id, 'p-claudia', 'Noch was')).toBe(t.s)
+    t.s = answerQuestion(t.s, t.id, t.a, t.q().id, 'p-claudia', 'Und danach?')
+    expect(t.q().replies!.map((m) => m.text)).toEqual(['Darum', 'Nachtrag: wegen der Schicht', 'Bis wann?', 'Bis Freitag', 'Und danach?'])
+    // Nur die fragende Person schliesst ab und öffnet wieder
     expect(closeQuestion(t.s, t.id, t.a, t.q().id, 'p-elena')).toBe(t.s)
     t.s = closeQuestion(t.s, t.id, t.a, t.q().id, 'p-claudia')
     expect(questionState(t.s.rounds[0], t.q())).toBe('done')
     expect(newAnswers(t.s.rounds[0], claudia())).toBe(0)
+    expect(answerQuestion(t.s, t.id, t.a, t.q().id, 'p-elena', 'x')).toBe(t.s)
+    expect(reopenQuestion(t.s, t.id, t.a, t.q().id, 'p-elena')).toBe(t.s)
+    t.s = reopenQuestion(t.s, t.id, t.a, t.q().id, 'p-claudia')
+    expect(questionState(t.s.rounds[0], t.q())).toBe('open')
   })
 
   it('Frist ist der Sitzungstermin: danach unbeantwortet statt „zu tun“', () => {
@@ -329,7 +334,7 @@ describe('Ausbau der Rückfragen (D-018)', () => {
     const sees = (who: string) => canSeeQuestion(s, s.rounds[0], p(s, who), k, q())
     expect(['p-tim', 'p-luca', 'p-peter', 'p-elena', 'p-claudia'].map(sees)).toEqual([true, true, true, false, false])
     s = answerQuestion(s, id, k, q().id, 'p-peter', 'Ab 1. Februar')
-    expect(q().answer!.text).toBe('Ab 1. Februar')
+    expect(q().replies![0].text).toBe('Ab 1. Februar')
     expect(actions(s, 'p-tim')).toEqual(['answered:Nach GL'])
   })
 })
@@ -367,29 +372,45 @@ describe('Bearbeiten (D-019)', () => {
     expect(editPoint(s, id, k, 'p-eva', 'Y')).toBe(s)
   })
 
-  it('Rückfrage, Antwort und Nachfrage, solange niemand darauf reagiert hat', () => {
+  it('Rückfrage und Beiträge (D-029): bearbeiten bis erledigt, mit Vermerk nach einer Reaktion; löschen nur ohne Reaktion', () => {
     let s = startCollect(fresh(), 'p-eva', 'X', '2099-01-15')
     const id = s.rounds[0].id
     s = addPoint(s, id, 'p-elena', 'A')
     const a = st(s, 'u-pr-mo').points[0].id
     s = askQuestion(s, id, a, 'p-peter', 'Warum?')
     const q = () => st(s, 'u-pr-mo').points[0].questions![0]
-    s = editQuestion(s, id, a, q().id, 'p-peter', 'question', 'Warum genau?')
+    s = editQuestion(s, id, a, q().id, 'p-peter', undefined, 'Warum genau?')
     expect(q().text).toBe('Warum genau?')
-    expect(editQuestion(s, id, a, q().id, 'p-elena', 'question', 'x')).toBe(s)
+    expect(q().edited).toBeUndefined()
+    expect(editQuestion(s, id, a, q().id, 'p-elena', undefined, 'x')).toBe(s)
     s = answerQuestion(s, id, a, q().id, 'p-elena', 'Darum')
-    expect(editQuestion(s, id, a, q().id, 'p-peter', 'question', 'zu spät')).toBe(s)
+    const m = () => q().replies![0]
+    // Nach der Antwort: Rückfrage nicht mehr löschen, aber bearbeiten mit Vermerk
+    expect(deleteQuestion(s, id, a, q().id, 'p-peter')).toBe(s)
+    s = editQuestion(s, id, a, q().id, 'p-peter', undefined, 'Warum genau jetzt?')
+    expect(q().edited).toBeTruthy()
+    // Eigene Antwort ohne Reaktion: ohne Vermerk ändern; geänderte Antwort erscheint wieder als „Antwort erhalten“
     s = markAnswersSeen(s, id, 'p-peter')
-    s = editQuestion(s, id, a, q().id, 'p-elena', 'answer', 'Darum, siehe Plan')
-    expect(q().answer!.text).toBe('Darum, siehe Plan')
-    // Geänderte Antwort erscheint wieder als „Antwort erhalten“
+    s = editQuestion(s, id, a, q().id, 'p-elena', m().id, 'Darum, siehe Plan')
+    expect(m().text).toBe('Darum, siehe Plan')
+    expect(m().edited).toBeUndefined()
     expect(newAnswers(s.rounds[0], p(s, 'p-peter'))).toBe(1)
-    s = followUp(s, id, a, q().id, 'p-peter', 'Welcher Plan?')
-    expect(editQuestion(s, id, a, q().id, 'p-elena', 'answer', 'zu spät')).toBe(s)
-    s = editQuestion(s, id, a, q().id, 'p-peter', 'followUp', 'Welcher Plan genau?')
-    expect(q().followUp!.text).toBe('Welcher Plan genau?')
+    expect(editQuestion(s, id, a, q().id, 'p-peter', m().id, 'fremd')).toBe(s)
+    s = answerQuestion(s, id, a, q().id, 'p-peter', 'Welcher Plan?')
+    expect(deleteQuestion(s, id, a, q().id, 'p-elena', m().id)).toBe(s)
+    s = editQuestion(s, id, a, q().id, 'p-elena', m().id, 'Darum, siehe Schichtplan')
+    expect(m().edited).toBeTruthy()
+    // Letzten eigenen Beitrag ohne Reaktion löschen
+    const last = q().replies![1].id
+    s = deleteQuestion(s, id, a, q().id, 'p-peter', last)
+    expect(q().replies).toHaveLength(1)
     s = closeQuestion(s, id, a, q().id, 'p-peter')
-    expect(editQuestion(s, id, a, q().id, 'p-peter', 'followUp', 'x')).toBe(s)
+    expect(editQuestion(s, id, a, q().id, 'p-peter', undefined, 'x')).toBe(s)
+    // Rückfrage ohne Verlauf ganz löschen
+    s = askQuestion(s, id, a, 'p-luca', 'Noch eine?')
+    const q2 = st(s, 'u-pr-mo').points[0].questions![1].id
+    s = deleteQuestion(s, id, a, q2, 'p-luca')
+    expect(st(s, 'u-pr-mo').points[0].questions).toHaveLength(1)
   })
 })
 
@@ -488,9 +509,10 @@ describe('Rückfrage öffnet den Punkt (D-028)', () => {
     }
     // Gilt als Antwort; diese Antwort lässt sich nicht separat bearbeiten
     expect(questionState(r(), q())).toBe('answered')
-    expect(q().answer).toMatchObject({ by: 'p-ben', text: 'Lager zu 95 % voll', revised: true })
-    expect(canEditQ(r(), p(s, 'p-ben'), q(), 'answer')).toBe(false)
-    // Ohne offene Rückfrage ist der Punkt wieder zu
+    expect(q().replies![0]).toMatchObject({ by: 'p-ben', text: 'Lager zu 95 % voll', revised: true })
+    expect(canEditQ(r(), p(s, 'p-ben'), q(), q().replies![0].id)).toBe(false)
+    // Nach „erledigt“ ist der Punkt wieder zu
+    s = closeQuestion(s, r().id, pid, q().id, 'p-peter')
     expect(canRevise(s, r(), p(s, 'p-ben'), pid, q())).toBe(false)
   })
 })

@@ -245,9 +245,12 @@ test('Rückfrage: Antwort erhalten, nachfassen und erledigt', async ({ page }) =
   await round(page, /Vor GL-Sitzung/).click()
   await thread(page, /Zweiter Stahllieferant/)
   await expect(page.getByText('Ab Mitte Januar')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Nachfassen', exact: true })).toHaveCount(0)
+  // Verlauf (D-029): weiter nachfassen ist möglich; erledigt lässt sich wieder öffnen
+  await expect(page.getByRole('button', { name: 'Nachfassen', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Erledigt', exact: true }).click()
   await expect(page.locator('.question.done')).toContainText('Ab Mitte Januar')
+  await page.getByRole('button', { name: 'Wieder öffnen', exact: true }).click()
+  await expect(page.locator('.question.done')).toHaveCount(0)
 })
 
 test('Rückfrage in der Verteilrunde: Teamleitung gibt nach oben weiter, Abteilungsleitung antwortet', async ({ page }) => {
@@ -351,7 +354,10 @@ test('Meine Punkte: direkt im Bericht schreiben, bearbeiten, teilen und formatie
   await given.getByRole('button', { name: 'Bearbeiten' }).click()
   await page.getByLabel('Text bearbeiten').fill('Etwa bis Ende Januar')
   await page.getByRole('button', { name: 'Speichern' }).click()
-  await expect(page.locator('.question .answer').filter({ hasText: 'Etwa bis Ende Januar' })).toContainText('(bearbeitet)')
+  // Noch niemand hat reagiert: ohne Vermerk, und löschen ginge noch (D-029)
+  const fixed = page.locator('.question .answer').filter({ hasText: 'Etwa bis Ende Januar' })
+  await expect(fixed).not.toContainText('(bearbeitet)')
+  await expect(fixed.getByRole('button', { name: 'Löschen' })).toHaveCount(1)
 })
 
 test('Ich bin fertig: Mitglied meldet fertig, Leitung sieht den Stand und wird zum Weitergeben aufgefordert', async ({ page }) => {

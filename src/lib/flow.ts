@@ -17,6 +17,7 @@ import {
   type Person,
   type Point,
   type Question,
+  type Reply,
   type Round,
   type State,
   type Station,
@@ -224,8 +225,11 @@ function questionsOf(r: Round): { point: Point; station: Station; q: Question }[
 /** Frist der Rückfragen abgelaufen: Sammelrunde nach dem Sitzungstermin (D-018) */
 export const questionsClosed = (r: Round) => r.direction === 'up' && r.date < today()
 
-/** Wartet die Rückfrage auf eine Antwort (erste Antwort oder Antwort aufs Nachfassen)? */
-export const isPending = (q: Question) => !q.done && (!q.answer || (!!q.followUp && !q.followAnswer))
+/** Letzter Beitrag im Verlauf (D-029) */
+export const lastReply = (q: Question) => q.replies?.at(-1)
+
+/** Wartet die Rückfrage auf eine Antwort? Ja, solange zuletzt die fragende Person geschrieben hat (D-029) */
+export const isPending = (q: Question) => !q.done && (lastReply(q)?.by ?? q.by) === q.by
 
 export type QuestionState = 'open' | 'answered' | 'done' | 'unanswered'
 export function questionState(r: Round, q: Question): QuestionState {
@@ -325,12 +329,24 @@ export function askQuestion(s: State, roundId: string, pointId: string, personId
   )
 }
 
-/** Antworten: erste Antwort oder Antwort aufs Nachfassen. Die fragende Person sieht danach „Antwort erhalten“. */
+/**
+ * Im Verlauf schreiben dürfen die fragende Person und wer antworten darf, beliebig oft, bis „erledigt“ und
+ * vor der Frist (D-029). Nicht nur, wenn gerade eine Antwort fehlt: Wer zu früh gesendet hat, kann ergänzen.
+ */
+export function canReply(s: State, r: Round, person: Person, pointId: string, q: Question): boolean {
+  return !q.done && !questionsClosed(r) && (q.by === person.id || isAnswerer(s, r, person, pointId, q))
+}
+
+function addReply(q: Question, reply: Reply): Question {
+  // Schreibt jemand anderes als die fragende Person, sieht diese „Antwort erhalten“
+  return { ...q, replies: [...(q.replies ?? []), reply], seen: reply.by === q.by }
+}
+
+/** Beitrag im Verlauf: Antwort, Nachfrage oder Ergänzung (D-029) */
 export function answerQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string, text: string): State {
   const f = lookup(s, roundId, pointId, questionId, personId)
-  if (!f || !text.trim() || !canAnswer(s, f.r, f.p, pointId, f.q)) return s
-  const reply = { by: f.p.id, text: text.trim(), at: now() }
-  return updateQuestion(s, roundId, pointId, questionId, (q) => (q.answer ? { ...q, followAnswer: reply, seen: false } : { ...q, answer: reply, seen: false }))
+  if (!f || !text.trim() || !canReply(s, f.r, f.p, pointId, f.q)) return s
+  return updateQuestion(s, roundId, pointId, questionId, (q) => addReply(q, { id: uid('m'), by: f.p.id, text: text.trim(), at: now() }))
 }
 
 /**
@@ -340,7 +356,7 @@ export function answerQuestion(s: State, roundId: string, pointId: string, quest
  */
 export function canRevise(s: State, r: Round, person: Person, pointId: string, q: Question): boolean {
   const o = originOf(r, pointId)
-  return !!o && !o.point.withdrawn && o.point.by === person.id && canAnswer(s, r, person, pointId, q)
+  return !!o && !o.point.withdrawn && o.point.by === person.id && q.by !== person.id && canReply(s, r, person, pointId, q)
 }
 
 /**
@@ -357,19 +373,7 @@ export function revisePoint(s: State, roundId: string, pointId: string, question
     return false
   }
   const r = { ...f.r, stations: f.r.stations.map((st) => ({ ...st, points: st.points.map((p) => (derived(p) ? { ...p, text: text.trim(), revised: at } : p)) })) }
-  const reply = { by: personId, text: text.trim(), at, revised: true }
-  return updateQuestion(replaceRound(s, r), roundId, pointId, questionId, (q) => (q.answer ? { ...q, followAnswer: reply, seen: false } : { ...q, answer: reply, seen: false }))
-}
-
-/** Fragende Person fasst einmal nach (nur nach einer Antwort, vor „erledigt“ und vor der Frist) */
-export function canFollowUp(r: Round, person: Person, q: Question): boolean {
-  return q.by === person.id && !!q.answer && !q.followUp && !q.done && !questionsClosed(r)
-}
-
-export function followUp(s: State, roundId: string, pointId: string, questionId: string, personId: string, text: string): State {
-  const f = lookup(s, roundId, pointId, questionId, personId)
-  if (!f || !text.trim() || !canFollowUp(f.r, f.p, f.q)) return s
-  return updateQuestion(s, roundId, pointId, questionId, (q) => ({ ...q, followUp: { by: personId, text: text.trim(), at: now() }, seen: true }))
+  return updateQuestion(replaceRound(s, r), roundId, pointId, questionId, (q) => addReply(q, { id: uid('m'), by: personId, text: text.trim(), at, revised: true }))
 }
 
 /** Fragende Person schliesst die Rückfrage ab (erledigt) */
@@ -377,6 +381,15 @@ export function closeQuestion(s: State, roundId: string, pointId: string, questi
   const f = lookup(s, roundId, pointId, questionId, personId)
   if (!f || f.q.by !== personId || f.q.done) return s
   return updateQuestion(s, roundId, pointId, questionId, (q) => ({ ...q, done: true, seen: true }))
+}
+
+/** „Erledigt“ wieder öffnen (D-029): die fragende Person, vor der Frist */
+export const canReopenQuestion = (r: Round, person: Person, q: Question) => !!q.done && q.by === person.id && !questionsClosed(r)
+
+export function reopenQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string): State {
+  const f = lookup(s, roundId, pointId, questionId, personId)
+  if (!f || !canReopenQuestion(f.r, f.p, f.q)) return s
+  return updateQuestion(s, roundId, pointId, questionId, (q) => ({ ...q, done: false }))
 }
 
 /** Verteilrunde: die angefragte Leitung gibt die Rückfrage eine Stufe weiter nach oben */
@@ -398,7 +411,7 @@ export function openQuestions(s: State, r: Round, person: Person): number {
 
 /** Antworten auf eigene Rückfragen, die die Person noch nicht geöffnet hat */
 export function newAnswers(r: Round, person: Person): number {
-  return questionsOf(r).filter(({ q }) => q.by === person.id && !q.done && q.answer && !q.seen && !isPending(q)).length
+  return questionsOf(r).filter(({ q }) => q.by === person.id && !q.done && !q.seen && !isPending(q)).length
 }
 
 /** Fragende Person hat die Runde geöffnet: Antworten gelten als gesehen */
@@ -411,7 +424,7 @@ export function markAnswersSeen(s: State, roundId: string, personId: string): St
     stations: r.stations.map((st) => ({
       ...st,
       points: st.points.map((p) =>
-        p.src || !p.questions ? p : { ...p, questions: p.questions.map((q) => (q.by === personId && q.answer && !isPending(q) ? { ...q, seen: true } : q)) },
+        p.src || !p.questions ? p : { ...p, questions: p.questions.map((q) => (q.by === personId && !isPending(q) ? { ...q, seen: true } : q)) },
       ),
     })),
   })
@@ -582,34 +595,47 @@ export function savePoints(s: State, roundId: string, personId: string, blocks: 
   return same ? s : replaceRound(s, setStation(r, { ...st, points }))
 }
 
-export type QuestionPart = 'question' | 'answer' | 'followUp' | 'followAnswer'
-
-/** Rückfrage, Antwort oder Nachfrage bearbeiten: nur wer sie geschrieben hat, solange noch niemand darauf reagiert hat */
-export function canEditQuestion(r: Round, person: Person, q: Question, part: QuestionPart): boolean {
+/**
+ * Eigene Rückfrage oder eigenen Beitrag bearbeiten (D-019, D-029): bis „erledigt“ und vor der Frist, auch nachdem andere
+ * reagiert haben (dann mit Vermerk „bearbeitet“). Eine neue Fassung des Punkts (D-028) ist kein Beitrag zum Bearbeiten.
+ * `msgId` = Beitrag im Verlauf, ohne = die Rückfrage selbst.
+ */
+export function canEditQuestion(r: Round, person: Person, q: Question, msgId?: string): boolean {
   if (q.done || questionsClosed(r)) return false
-  switch (part) {
-    case 'question':
-      return q.by === person.id && !q.answer
-    // Eine neue Fassung des Punkts (D-028) ist keine Antwort zum Bearbeiten
-    case 'answer':
-      return q.answer?.by === person.id && !q.answer.revised && !q.followUp
-    case 'followUp':
-      return q.followUp?.by === person.id && !q.followAnswer
-    case 'followAnswer':
-      return q.followAnswer?.by === person.id && !q.followAnswer.revised
-  }
+  if (!msgId) return q.by === person.id
+  const m = q.replies?.find((x) => x.id === msgId)
+  return !!m && m.by === person.id && !m.revised
 }
 
-export function editQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string, part: QuestionPart, text: string): State {
+/** Löschen nur, solange noch niemand darauf reagiert hat (D-029): Rückfrage ohne Verlauf, Beitrag als letzter im Verlauf */
+export function canDeleteQuestion(r: Round, person: Person, q: Question, msgId?: string): boolean {
+  if (!canEditQuestion(r, person, q, msgId)) return false
+  return msgId ? lastReply(q)?.id === msgId : !q.replies?.length
+}
+
+export function editQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string, msgId: string | undefined, text: string): State {
   const f = lookup(s, roundId, pointId, questionId, personId)
-  if (!f || !text.trim() || !canEditQuestion(f.r, f.p, f.q, part)) return s
-  const edited = now()
+  if (!f || !text.trim() || !canEditQuestion(f.r, f.p, f.q, msgId)) return s
+  const at = now()
   return updateQuestion(s, roundId, pointId, questionId, (q) => {
-    if (part === 'question') return { ...q, text: text.trim(), edited }
+    // Vermerk „bearbeitet“ erst, wenn jemand darauf reagiert hat
+    if (!msgId) return { ...q, text: text.trim(), ...(q.replies?.length ? { edited: at } : {}) }
+    const reacted = lastReply(q)?.id !== msgId
+    const replies = q.replies!.map((m) => (m.id === msgId ? { ...m, text: text.trim(), ...(reacted ? { edited: at } : {}) } : m))
     // Geänderte Antwort: die fragende Person sieht wieder „Antwort erhalten“
-    if (part === 'answer' || part === 'followAnswer') return { ...q, [part]: { ...q[part]!, text: text.trim(), edited }, seen: false }
-    return { ...q, followUp: { ...q.followUp!, text: text.trim(), edited } }
+    return { ...q, replies, seen: personId === q.by ? q.seen : false }
   })
+}
+
+export function deleteQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string, msgId?: string): State {
+  const f = lookup(s, roundId, pointId, questionId, personId)
+  if (!f || !canDeleteQuestion(f.r, f.p, f.q, msgId)) return s
+  if (msgId) return updateQuestion(s, roundId, pointId, questionId, (q) => ({ ...q, replies: q.replies!.filter((m) => m.id !== msgId) }))
+  const st = originOf(f.r, pointId)!.station
+  return replaceRound(
+    s,
+    setStation(f.r, { ...st, points: st.points.map((x) => (x.id === pointId && !x.src ? { ...x, questions: (x.questions ?? []).filter((q) => q.id !== questionId) } : x)) }),
+  )
 }
 
 /**

@@ -38,24 +38,24 @@ export type Point = {
   withdrawn?: boolean
 }
 
-/** Antwort oder Nachfrage. `edited` = Zeitpunkt der letzten Bearbeitung (D-019); `revised` = Antwort ist die neue Fassung des Punkts (D-028) */
-export type Reply = { by: string; text: string; at: string; edited?: string; revised?: boolean }
+/**
+ * Beitrag im Verlauf einer Rückfrage (D-029). `edited` = Zeitpunkt der letzten Bearbeitung (D-019);
+ * `revised` = Beitrag ist die neue Fassung des Punkts (D-028)
+ */
+export type Reply = { id: string; by: string; text: string; at: string; edited?: string; revised?: boolean }
 
 /**
- * Rückfrage zu einem Punkt (D-017, D-018). Hängt am ursprünglichen Punkt: Sammelrunde in der Einheit, aus der er stammt,
- * Verteilrunde bei der obersten Einheit. Kein Chat: Frage, Antwort, höchstens einmal nachfassen, dann erledigt.
- * `by` = Person, die fragt · `answer` = Antwort · `followUp` = einmaliges Nachfassen · `followAnswer` = Antwort darauf
- * `done` = von der fragenden Person als erledigt abgeschlossen · `seen` = fragende Person hat die letzte Antwort geöffnet
- * `to` = nur Verteilrunde: Einheit, deren Leitung antworten soll (beim Weitergeben eine Stufe höher)
+ * Rückfrage zu einem Punkt (D-017, D-018, D-029). Hängt am ursprünglichen Punkt: Sammelrunde in der Einheit, aus der er stammt,
+ * Verteilrunde bei der obersten Einheit. `by` = Person, die fragt · `replies` = Verlauf (fragende Person und wer
+ * antworten darf, beliebig oft) · `done` = von der fragenden Person abgeschlossen, wieder zu öffnen ·
+ * `seen` = fragende Person hat die letzte Antwort gesehen · `to` = Verteilrunde: Einheit, deren Leitung antworten soll
  */
 export type Question = {
   id: string
   by: string
   text: string
   at: string
-  answer?: Reply
-  followUp?: Reply
-  followAnswer?: Reply
+  replies?: Reply[]
   done?: boolean
   seen?: boolean
   to?: string

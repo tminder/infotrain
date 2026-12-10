@@ -1,5 +1,5 @@
 // Rückfragen zu einem Punkt (D-017, D-018). Kein Chat: Frage, Antwort, einmal nachfassen, erledigt.
-import { ArrowUp, Check, MessageCircle, MessageCircleQuestion, Pencil, X } from 'lucide-react'
+import { ArrowUp, Check, MessageCircle, MessageCircleQuestion, Pencil, RotateCcw, X } from 'lucide-react'
 import { useState } from 'react'
 import { t } from '../i18n'
 import {
@@ -7,19 +7,21 @@ import {
   askQuestion,
   canAnswer,
   canAsk,
+  canDeleteQuestion,
   canEditQuestion,
-  canFollowUp,
-  canRevise,
-  revisePoint,
   canForward,
+  canReopenQuestion,
+  canReply,
+  canRevise,
   canSeeQuestion,
   closeQuestion,
+  deleteQuestion,
   editQuestion,
-  followUp,
   forwardQuestion,
   originOf,
   questionState,
-  type QuestionPart,
+  reopenQuestion,
+  revisePoint,
 } from '../lib/flow'
 import { Editable } from './Editable'
 import { Md } from './Md'
@@ -118,10 +120,8 @@ function unitAddressee(state: State, unitId: string): string {
 }
 
 function Item({ state, me, r, pointId, q }: { state: State; me: Person; r: Round; pointId: string; q: Question }) {
-  const [following, setFollowing] = useState(false)
   const name = (id: string) => personById(state.org, id)?.name ?? '–'
   const qs = questionState(r, q)
-  const answering = canAnswer(state, r, me, pointId, q)
   const asker = q.by === me.id
   const target = q.to ? unitById(state.org, q.to) : undefined
   const targetName = target ? unitAddressee(state, target.id) : undefined
@@ -130,76 +130,51 @@ function Item({ state, me, r, pointId, q }: { state: State; me: Person; r: Round
   return (
     <div className={`question ${qs}`}>
       <p>
-        <b>{t('questionBy', { name: name(q.by) })}</b> <Edit {...ctx} part="question" text={q.text} edited={q.edited} />{' '}
+        <b>{t('questionBy', { name: name(q.by) })}</b> <Edit {...ctx} text={q.text} edited={q.edited} />{' '}
         <span className="qstate">{t(`qstate_${qs}`)}</span>
       </p>
-      {q.answer && (
-        <p className="answer">
-          <b>{t(q.answer.revised ? 'revisedBy' : 'answerBy', { name: name(q.answer.by) })}</b> <Edit {...ctx} part="answer" text={q.answer.text} edited={q.answer.edited} />
+      {/* Verlauf (D-029): beide Seiten schreiben beliebig oft, bis „erledigt“ */}
+      {(q.replies ?? []).map((m) => (
+        <p key={m.id} className={m.by === q.by ? 'followup' : 'answer'}>
+          <b>{t(m.revised ? 'revisedBy' : m.by === q.by ? 'followUpBy' : 'answerBy', { name: name(m.by) })}</b>{' '}
+          <Edit {...ctx} msgId={m.id} text={m.text} edited={m.edited} />
         </p>
+      ))}
+      {qs === 'open' && !canAnswer(state, r, me, pointId, q) && (
+        <p className="answer pending">{targetName ? t('answerPendingFrom', { name: targetName }) : t('answerPending')}</p>
       )}
-      {q.followUp && (
-        <p className="followup">
-          <b>{t('followUpBy', { name: name(q.followUp.by) })}</b> <Edit {...ctx} part="followUp" text={q.followUp.text} edited={q.followUp.edited} />
-        </p>
-      )}
-      {q.followAnswer && (
-        <p className="answer">
-          <b>{t(q.followAnswer.revised ? 'revisedBy' : 'answerBy', { name: name(q.followAnswer.by) })}</b> <Edit {...ctx} part="followAnswer" text={q.followAnswer.text} edited={q.followAnswer.edited} />
-        </p>
-      )}
-      {answering ? (
+      {canReply(state, r, me, pointId, q) && (
         <Answer
+          asker={asker}
           forward={parent && canForward(state, r, me, pointId, q) ? parent.name : undefined}
           point={canRevise(state, r, me, pointId, q) ? originOf(r, pointId)?.point.text : undefined}
           onRevise={(text) => store.set((s) => revisePoint(s, r.id, pointId, q.id, me.id, text))}
           onSend={(a) => store.set((s) => answerQuestion(s, r.id, pointId, q.id, me.id, a))}
           onForward={() => store.set((s) => forwardQuestion(s, r.id, pointId, q.id, me.id))}
+          onDone={() => store.set((s) => closeQuestion(s, r.id, pointId, q.id, me.id))}
         />
-      ) : (
-        qs === 'open' && <p className="answer pending">{targetName ? t('answerPendingFrom', { name: targetName }) : t('answerPending')}</p>
       )}
-      {asker && qs === 'answered' && (
+      {canReopenQuestion(r, me, q) && (
         <div className="row no-print">
-          {following ? (
-            <TextForm
-              focus
-              label={t('yourFollowUp')}
-              button={t('followUp')}
-              onCancel={() => setFollowing(false)}
-              onSend={(text) => {
-                store.set((s) => followUp(s, r.id, pointId, q.id, me.id, text))
-                setFollowing(false)
-              }}
-            />
-          ) : (
-            <>
-              {canFollowUp(r, me, q) && (
-                <button className="link ask" onClick={() => setFollowing(true)}>
-                  <MessageCircleQuestion size={14} aria-hidden="true" />
-                  {t('followUp')}
-                </button>
-              )}
-              <button className="link ask" onClick={() => store.set((s) => closeQuestion(s, r.id, pointId, q.id, me.id))}>
-                <Check size={14} aria-hidden="true" />
-                {t('markDone')}
-              </button>
-            </>
-          )}
+          <button className="link ask" onClick={() => store.set((s) => reopenQuestion(s, r.id, pointId, q.id, me.id))}>
+            <RotateCcw size={13} aria-hidden="true" />
+            {t('reopen')}
+          </button>
         </div>
       )}
     </div>
   )
 }
 
-/** Eigener Text einer Rückfrage, Antwort oder Nachfrage, bearbeitbar bis jemand darauf reagiert (D-019) */
-function Edit({ me, r, pointId, q, part, text, edited }: { me: Person; r: Round; pointId: string; q: Question; part: QuestionPart; text: string; edited?: string }) {
+/** Eigene Rückfrage oder eigener Beitrag: bearbeiten bis „erledigt“, löschen solange niemand reagiert hat (D-019, D-029) */
+function Edit({ me, r, pointId, q, msgId, text, edited }: { me: Person; r: Round; pointId: string; q: Question; msgId?: string; text: string; edited?: string }) {
   return (
     <Editable
       text={text}
       edited={edited}
-      canEdit={canEditQuestion(r, me, q, part)}
-      onSave={(v) => store.set((s) => editQuestion(s, r.id, pointId, q.id, me.id, part, v))}
+      canEdit={canEditQuestion(r, me, q, msgId)}
+      onSave={(v) => store.set((s) => editQuestion(s, r.id, pointId, q.id, me.id, msgId, v))}
+      onDelete={canDeleteQuestion(r, me, q, msgId) ? () => store.set((s) => deleteQuestion(s, r.id, pointId, q.id, me.id, msgId)) : undefined}
     >
       <Md text={text} />
     </Editable>
@@ -210,21 +185,49 @@ function Edit({ me, r, pointId, q, part, text, edited }: { me: Person; r: Round;
  * Antworten erst nach Klick (D-027): vorher nur die Links „Antworten“, „Punkt anpassen“ (D-028) und „Weiter an …“.
  * „Punkt anpassen“ öffnet nur diesen Punkt; die neue Fassung gilt als Antwort.
  */
-function Answer({ forward, point, onSend, onRevise, onForward }: {
+function Answer({ asker, forward, point, onSend, onRevise, onForward, onDone }: {
+  asker: boolean
   forward?: string
   point?: string
   onSend: (text: string) => void
   onRevise: (text: string) => void
   onForward: () => void
+  onDone: () => void
 }) {
   const [mode, setMode] = useState<'answer' | 'revise' | null>(null)
-  if (mode === 'answer') return <TextForm focus label={t('yourAnswer')} button={t('sendAnswer')} onSend={onSend} onCancel={() => setMode(null)} />
+  const done = () => setMode(null)
+  if (mode === 'answer')
+    return (
+      <TextForm
+        focus
+        label={t(asker ? 'yourFollowUp' : 'yourAnswer')}
+        button={t(asker ? 'followUp' : 'sendAnswer')}
+        onSend={(text) => {
+          onSend(text)
+          done()
+        }}
+        onCancel={done}
+      />
+    )
   if (mode === 'revise' && point !== undefined)
-    return <TextForm focus initial={point} label={t('revisedPoint')} button={t('saveRevised')} onSend={onRevise} onCancel={() => setMode(null)} />
+    return (
+      <TextForm
+        focus
+        initial={point}
+        label={t('revisedPoint')}
+        button={t('saveRevised')}
+        onSend={(text) => {
+          onRevise(text)
+          done()
+        }}
+        onCancel={done}
+      />
+    )
   return (
     <div className="row no-print">
       <button className="link ask" onClick={() => setMode('answer')}>
-        {t('sendAnswer')}
+        {asker && <MessageCircleQuestion size={14} aria-hidden="true" />}
+        {t(asker ? 'followUp' : 'sendAnswer')}
       </button>
       {point !== undefined && (
         <button className="link ask" title={t('reviseHelp')} onClick={() => setMode('revise')}>
@@ -236,6 +239,12 @@ function Answer({ forward, point, onSend, onRevise, onForward }: {
         <button className="link ask" onClick={onForward}>
           <ArrowUp size={14} aria-hidden="true" />
           {t('forward', { unit: forward })}
+        </button>
+      )}
+      {asker && (
+        <button className="link ask" onClick={onDone}>
+          <Check size={14} aria-hidden="true" />
+          {t('markDone')}
         </button>
       )}
     </div>

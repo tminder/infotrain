@@ -989,9 +989,50 @@ li:focus-within > .q-margin > .ask {
   padding: 4px 12px;
   min-height: 0;
 }
+/*
+ * Bezug sichtbar (D-029): Punkt mit Rückfragen dezent hinterlegt, eine feine Linie führt am Computer zur Karte.
+ * Überfahren des Punkts oder der Karte hebt beide stärker hervor (Karte und Punkt liegen im selben Listeneintrag).
+ */
+.report-points li:has(> .q-margin.has) > span,
+.report-points li:has(> .q-margin.has) > label > span,
+.points-editor > p.has-q::first-line {
+  background: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+  border-radius: 3px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.report-points li:has(> .q-margin.has):hover > span,
+.report-points li:has(> .q-margin.has):hover > label > span,
+.points-editor > .point-questions:hover + p.has-q::first-line,
+.points-editor > p.has-q:hover::first-line {
+  background: var(--accent-soft);
+}
+.report-points li:hover > .q-margin .question,
+.points-editor > .point-questions:has(+ p:hover) .question {
+  border-color: var(--accent);
+}
 @container (min-width: 720px) {
   .report-points {
     margin-right: 300px;
+  }
+  .q-margin.has {
+    position: relative;
+  }
+  /* Der nächste Punkt beginnt erst unter der Karte: jede Karte steht genau neben ihrem Punkt */
+  .report-points li:has(> .q-margin.has)::after,
+  .points-editor > p.has-q::after {
+    content: '';
+    display: block;
+    clear: right;
+  }
+  .q-margin.has::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    right: 100%;
+    width: 20px;
+    border-top: 1px dashed var(--accent);
+    opacity: 0.6;
   }
   .q-margin {
     width: 280px;
@@ -1192,11 +1233,14 @@ button.icon.edit:focus-visible {
   margin: 0;
   padding: 6px 10px 6px 28px;
 }
+.points-editor > p.is-empty {
+  position: relative;
+}
 .points-editor > p.is-empty::before {
   content: attr(data-placeholder);
   color: var(--muted);
-  float: left;
-  height: 0;
+  position: absolute;
+  left: 0;
   pointer-events: none;
 }
 /* Rückfragen zu eigenen Punkten im Editor: Widget vor dem Punkt, fliesst rechts (D-027) */

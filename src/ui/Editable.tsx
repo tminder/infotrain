@@ -1,11 +1,11 @@
-// Bearbeiten (D-019): eigener Text mit kleinem Stift, der wie „Rückfrage“ erst beim Überfahren erscheint.
-import { Pencil } from 'lucide-react'
+// Bearbeiten (D-019) und Löschen (D-029): eigener Text mit kleinem Stift und Papierkorb, der wie „Rückfrage“ erst beim Überfahren erscheint.
+import { Pencil, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { t } from '../i18n'
 
-type Props = { text: string; canEdit: boolean; edited?: string; onSave: (text: string) => void; children: ReactNode }
+type Props = { text: string; canEdit: boolean; edited?: string; onSave: (text: string) => void; children: ReactNode; onDelete?: () => void }
 
-export function Editable({ text, canEdit, edited, onSave, children }: Props) {
+export function Editable({ text, canEdit, edited, onSave, children, onDelete }: Props) {
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState(text)
   if (editing && canEdit)
@@ -42,6 +42,12 @@ export function Editable({ text, canEdit, edited, onSave, children }: Props) {
           }}
         >
           <Pencil size={13} aria-hidden="true" />
+        </button>
+      )}
+      {/* Löschen, solange noch niemand reagiert hat (D-029) */}
+      {onDelete && (
+        <button className="icon edit no-print" aria-label={t('delete')} title={t('delete')} onClick={onDelete}>
+          <Trash2 size={13} aria-hidden="true" />
         </button>
       )}
     </>

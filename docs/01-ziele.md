@@ -1,6 +1,6 @@
 # Ziele
 
-Stand: 2026-12-09
+Stand: 2026-12-10
 
 **Kurz:** Eine Web-App für Firmen (SaaS, am Computer zuerst, D-011), mit der Informationen rund um die Sitzungen der Geschäftsleitung Stufe für Stufe weitergegeben werden, in zwei unabhängigen Runden (D-012). **Sammelrunde vor der Sitzung:** Das Sekretariat der GL startet sie, die Teams liefern Punkte, jede Stufe lässt weg, was für die nächste unwichtig ist, und gibt gebündelt nach oben. **Verteilrunde nach der Sitzung:** Die Informationen der GL gehen Stufe für Stufe nach unten, jede Stufe lässt Vertrauliches weg. Alle Runden richten sich nach einer Organisationsstruktur (D-003).
 
@@ -18,7 +18,7 @@ Stand: 2026-12-09
 
 ## Bewusst nicht (vorerst)
 
-- Kein Chat und keine Diskussionen zu einzelnen Punkten
+- Kein allgemeiner Chat; zu einem Punkt nur Rückfragen mit kurzem Verlauf, die mit „Erledigt“ oder der Frist enden (D-029)
 - Keine einzelnen Meldungen ohne Runde (etwa für Dringendes): später, nicht im MVP (D-012)
 - Keine mehreren Organisationsstrukturen: vielleicht später (D-003)
 - Keine eigenen Sitzungen von Abteilungen und Teams, die sich zu einer Kette bis zur GL verbinden: vielleicht später (D-012)

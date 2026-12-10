@@ -173,5 +173,6 @@
   "revise": "Punkt anpassen",
   "revisedPoint": "Neue Fassung des Punkts",
   "saveRevised": "Punkt speichern",
-  "reviseHelp": "Den Punkt selbst ändern statt nur zu antworten. Die neue Fassung gilt als Antwort und geht überall mit, auch wenn schon weitergegeben ist."
+  "reviseHelp": "Den Punkt selbst ändern statt nur zu antworten. Die neue Fassung gilt als Antwort und geht überall mit, auch wenn schon weitergegeben ist.",
+  "delete": "Löschen"
 }

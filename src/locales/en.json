@@ -173,5 +173,6 @@
   "revise": "Update point",
   "revisedPoint": "New version of the point",
   "saveRevised": "Save point",
-  "reviseHelp": "Change the point itself instead of only answering. The new version counts as the answer and replaces the point everywhere, even if it was already passed on."
+  "reviseHelp": "Change the point itself instead of only answering. The new version counts as the answer and replaces the point everywhere, even if it was already passed on.",
+  "delete": "Delete"
 }
