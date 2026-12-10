@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setDeadline, startCollect, startDistribute, stationOf, unitChanges } from '../src/lib/flow'
+import { addDays, addPoint, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setDeadline, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -254,15 +254,32 @@ describe('Ausbau der Rückfragen (D-018)', () => {
     expect(t.q().replies![0].by).toBe('p-peter')
   })
 
-  it('Sichtbarkeit: Standard nur Beteiligte, als Firmeneinstellung alle, die den Punkt sehen', () => {
+  it('Ein Verlauf pro Punkt (D-033): weitere Fragende schreiben im selben Verlauf, alle sehen die Antwort', () => {
     const t = upToGl()
+    t.s = askQuestion(t.s, t.id, t.a, 'p-eva', 'Was kostet das?')
+    expect(st(t.s, 'u-pr-mo').points[0].questions).toHaveLength(1)
+    expect(t.q().replies!.at(-1)).toMatchObject({ by: 'p-eva', ask: true })
+    expect(openQuestions(t.s, t.s.rounds[0], p(t.s, 'p-elena'))).toBe(1)
+    t.s = answerQuestion(t.s, t.id, t.a, t.q().id, 'p-elena', 'Nichts')
+    // Beide Fragenden sehen „Antwort erhalten“, jede Person für sich
+    expect(newAnswers(t.s.rounds[0], p(t.s, 'p-claudia'))).toBe(1)
+    expect(newAnswers(t.s.rounds[0], p(t.s, 'p-eva'))).toBe(1)
+    t.s = markAnswersSeen(t.s, t.id, 'p-eva')
+    expect(newAnswers(t.s.rounds[0], p(t.s, 'p-eva'))).toBe(0)
+    expect(newAnswers(t.s.rounds[0], p(t.s, 'p-claudia'))).toBe(1)
+  })
+
+  it('Ältere Daten: mehrere Rückfragen zum selben Punkt werden ein Verlauf (D-033)', () => {
+    const t = upToGl()
+    const q1 = t.q()
+    const q2 = { id: 'q2', by: 'p-marco', text: 'Zweite', at: '2099-01-02T00:00:00Z', replies: [{ id: 'm2', by: 'p-elena', text: 'Antwort', at: '2099-01-03T00:00:00Z' }] }
     const r = t.s.rounds[0]
-    const sees = (s: State, who: string) => canSeeQuestion(s, s.rounds[0], p(s, who), t.a, t.q())
-    expect(['p-claudia', 'p-elena', 'p-luca', 'p-peter'].map((x) => sees(t.s, x))).toEqual([true, true, true, true])
-    expect(sees(t.s, 'p-tim')).toBe(false)
-    expect(sees(t.s, 'p-marco')).toBe(false)
-    const all: State = { ...t.s, org: { ...t.s.org, questionVisibility: 'all' } }
-    expect(canSeeQuestion(all, r, p(all, 'p-tim'), t.a, t.q())).toBe(true)
+    const two: State = { ...t.s, rounds: [{ ...r, stations: r.stations.map((x) => (x.unitId === 'u-pr-mo' ? { ...x, points: [{ ...x.points[0], questions: [q1, q2] }] } : x)) }] }
+    const merged = mergeQuestions(two)
+    const q = st(merged, 'u-pr-mo').points[0].questions!
+    expect(q).toHaveLength(1)
+    expect(q[0].replies!.map((m) => `${m.by}:${m.text}:${m.ask}`)).toEqual(['p-marco:Zweite:true', 'p-elena:Antwort:false'])
+    expect(mergeQuestions(merged)).toBe(merged)
   })
 
   it('Verlauf (D-029): beide Seiten schreiben beliebig oft, erledigt und wieder öffnen; „Antwort erhalten“ bis zum Öffnen', () => {
@@ -286,15 +303,19 @@ describe('Ausbau der Rückfragen (D-018)', () => {
     t.s = answerQuestion(t.s, t.id, t.a, t.q().id, 'p-elena', 'Bis Freitag')
     t.s = answerQuestion(t.s, t.id, t.a, t.q().id, 'p-claudia', 'Und danach?')
     expect(t.q().replies!.map((m) => m.text)).toEqual(['Darum', 'Nachtrag: wegen der Schicht', 'Bis wann?', 'Bis Freitag', 'Und danach?'])
-    // Nur die fragende Person schliesst ab und öffnet wieder
-    expect(closeQuestion(t.s, t.id, t.a, t.q().id, 'p-elena')).toBe(t.s)
-    t.s = closeQuestion(t.s, t.id, t.a, t.q().id, 'p-claudia')
+    // Erledigt setzt, wer antworten darf (D-033); Fragende öffnen mit einer neuen Rückfrage wieder
+    expect(closeQuestion(t.s, t.id, t.a, t.q().id, 'p-claudia')).toBe(t.s)
+    t.s = closeQuestion(t.s, t.id, t.a, t.q().id, 'p-elena')
     expect(questionState(t.s.rounds[0], t.q())).toBe('done')
     expect(newAnswers(t.s.rounds[0], claudia())).toBe(0)
     expect(answerQuestion(t.s, t.id, t.a, t.q().id, 'p-elena', 'x')).toBe(t.s)
-    expect(reopenQuestion(t.s, t.id, t.a, t.q().id, 'p-elena')).toBe(t.s)
-    t.s = reopenQuestion(t.s, t.id, t.a, t.q().id, 'p-claudia')
+    expect(reopenQuestion(t.s, t.id, t.a, t.q().id, 'p-claudia')).toBe(t.s)
+    t.s = reopenQuestion(t.s, t.id, t.a, t.q().id, 'p-elena')
     expect(questionState(t.s.rounds[0], t.q())).toBe('open')
+    t.s = closeQuestion(t.s, t.id, t.a, t.q().id, 'p-luca')
+    t.s = askQuestion(t.s, t.id, t.a, 'p-claudia', 'Doch noch: ab wann?')
+    expect(questionState(t.s.rounds[0], t.q())).toBe('open')
+    expect(t.q().replies!.at(-1)!.text).toBe('Doch noch: ab wann?')
   })
 
   it('Frist ist der Sitzungstermin: danach unbeantwortet statt „zu tun“', () => {
@@ -309,35 +330,39 @@ describe('Ausbau der Rückfragen (D-018)', () => {
   })
 
   it('Verteilrunde: Rückfrage an die direkte vorgesetzte Person, bei Bedarf eine Stufe weiter nach oben', () => {
-    let s = startDistribute(fresh(), 'p-eva', 'Nach GL', '2026-01-10', ['Kantine'])
+    let s = startDistribute(fresh(), 'p-eva', 'Nach GL', '2026-01-10', ['Kantine', 'Schicht'])
     const id = s.rounds[0].id
-    const k = st(s, 'u-gl').points[0].id
+    const [k, k2] = st(s, 'u-gl').points.map((x) => x.id)
     // Abteilungsleitung (Station offen) fragt die GL; die GL selbst fragt nicht
     expect(canAsk(s, s.rounds[0], p(s, 'p-claudia'), k)).toBe(false)
     s = askQuestion(s, id, k, 'p-peter', 'Spätschicht?')
     const pq = st(s, 'u-gl').points[0].questions![0]
     expect(pq.to).toBe('u-gl')
     expect(canAnswer(s, s.rounds[0], p(s, 'p-eva'), k, pq)).toBe(true)
+    // Alle GL-Mitglieder wirken mit, nicht nur Leitung und Sekretariat (D-033)
+    expect(canAnswer(s, s.rounds[0], p(s, 'p-marco'), k, pq)).toBe(true)
     expect(canForward(s, s.rounds[0], p(s, 'p-eva'), k, pq)).toBe(false)
     expect(actions(s, 'p-eva')).toEqual(['answer:Nach GL'])
     // Bis ins Team weitergeben, dann fragt ein Mitglied seine Teamleitung
-    s = passOn(s, id, 'u-pr', [k])
-    expect(canAsk(s, s.rounds[0], p(s, 'p-tim'), k)).toBe(false)
-    s = passOn(s, id, 'u-pr-mo', [k])
-    s = askQuestion(s, id, k, 'p-tim', 'Ab wann?')
-    const q = () => st(s, 'u-gl').points[0].questions![1]
+    s = passOn(s, id, 'u-pr', [k, k2])
+    expect(canAsk(s, s.rounds[0], p(s, 'p-tim'), k2)).toBe(false)
+    s = passOn(s, id, 'u-pr-mo', [k, k2])
+    s = askQuestion(s, id, k2, 'p-tim', 'Ab wann?')
+    const q = () => st(s, 'u-gl').points[1].questions![0]
+    // Wer zu einem Punkt mit Verlauf fragt, schreibt dort mit; der Verlauf bleibt bei der angefragten Einheit (D-033)
+    s = askQuestion(s, id, k, 'p-tim', 'Auch für uns?')
+    expect(st(s, 'u-gl').points[0].questions).toHaveLength(1)
+    expect(st(s, 'u-gl').points[0].questions![0].to).toBe('u-gl')
     expect(q().to).toBe('u-pr-mo')
     expect(actions(s, 'p-luca')).toEqual(['answer:Nach GL'])
     expect(canAnswer(s, s.rounds[0], p(s, 'p-peter'), k, q())).toBe(false)
     // Teamleitung weiss es nicht und gibt eine Stufe weiter
-    expect(forwardQuestion(s, id, k, q().id, 'p-elena')).toBe(s)
-    s = forwardQuestion(s, id, k, q().id, 'p-luca')
+    expect(forwardQuestion(s, id, k2, q().id, 'p-elena')).toBe(s)
+    s = forwardQuestion(s, id, k2, q().id, 'p-luca')
     expect(q().to).toBe('u-pr')
-    expect(canAnswer(s, s.rounds[0], p(s, 'p-luca'), k, q())).toBe(false)
+    expect(canAnswer(s, s.rounds[0], p(s, 'p-luca'), k2, q())).toBe(false)
     // Sichtbar für Tim, Luca und Peter, nicht für Elena und die GL
-    const sees = (who: string) => canSeeQuestion(s, s.rounds[0], p(s, who), k, q())
-    expect(['p-tim', 'p-luca', 'p-peter', 'p-elena', 'p-claudia'].map(sees)).toEqual([true, true, true, false, false])
-    s = answerQuestion(s, id, k, q().id, 'p-peter', 'Ab 1. Februar')
+    s = answerQuestion(s, id, k2, q().id, 'p-peter', 'Ab 1. Februar')
     expect(q().replies![0].text).toBe('Ab 1. Februar')
     expect(actions(s, 'p-tim')).toEqual(['answered:Nach GL'])
   })
@@ -366,9 +391,9 @@ describe('Bearbeiten (D-019)', () => {
   })
 
   it('Verteilrunde: Sekretariat ändert GL-Punkte, solange noch keine Einheit weitergegeben hat', () => {
-    let s = startDistribute(fresh(), 'p-eva', 'Nach GL', '2026-01-10', ['Kantine'])
+    let s = startDistribute(fresh(), 'p-eva', 'Nach GL', '2026-01-10', ['Kantine', 'Schicht'])
     const id = s.rounds[0].id
-    const k = st(s, 'u-gl').points[0].id
+    const [k] = st(s, 'u-gl').points.map((x) => x.id)
     expect(editPoint(s, id, k, 'p-peter', 'X')).toBe(s)
     s = editPoint(s, id, k, 'p-eva', 'Kantine ab März')
     expect(st(s, 'u-pr').points[0].text).toBe('Kantine ab März')
@@ -408,13 +433,14 @@ describe('Bearbeiten (D-019)', () => {
     const last = q().replies![1].id
     s = deleteQuestion(s, id, a, q().id, 'p-peter', last)
     expect(q().replies).toHaveLength(1)
-    s = closeQuestion(s, id, a, q().id, 'p-peter')
+    s = closeQuestion(s, id, a, q().id, 'p-elena')
     expect(editQuestion(s, id, a, q().id, 'p-peter', undefined, 'x')).toBe(s)
     // Rückfrage ohne Verlauf ganz löschen
-    s = askQuestion(s, id, a, 'p-luca', 'Noch eine?')
-    const q2 = st(s, 'u-pr-mo').points[0].questions![1].id
-    s = deleteQuestion(s, id, a, q2, 'p-luca')
-    expect(st(s, 'u-pr-mo').points[0].questions).toHaveLength(1)
+    s = addPoint(s, id, 'p-tim', 'B')
+    const b = st(s, 'u-pr-mo').points[1].id
+    s = askQuestion(s, id, b, 'p-luca', 'Noch eine?')
+    s = deleteQuestion(s, id, b, st(s, 'u-pr-mo').points[1].questions![0].id, 'p-luca')
+    expect(st(s, 'u-pr-mo').points[1].questions).toHaveLength(0)
   })
 })
 
@@ -516,7 +542,7 @@ describe('Rückfrage öffnet den Punkt (D-028)', () => {
     expect(q().replies![0]).toMatchObject({ by: 'p-ben', text: 'Lager zu 95 % voll', revised: true })
     expect(canEditQ(r(), p(s, 'p-ben'), q(), q().replies![0].id)).toBe(false)
     // Nach „erledigt“ ist der Punkt wieder zu
-    s = closeQuestion(s, r().id, pid, q().id, 'p-peter')
+    s = closeQuestion(s, r().id, pid, q().id, 'p-anna')
     expect(canRevise(s, r(), p(s, 'p-ben'), pid, q())).toBe(false)
   })
 })

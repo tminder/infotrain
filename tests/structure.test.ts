@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { demoOrg } from '../src/lib/demo'
 import { subtree } from '../src/lib/model'
-import { addLevel, addPerson, addUnit, problems, removeLevel, removeUnit, renameLevel, setPrepDays, setQuestionVisibility, updatePerson } from '../src/lib/structure'
+import { addLevel, addPerson, addUnit, problems, removeLevel, removeUnit, renameLevel, setPrepDays, updatePerson } from '../src/lib/structure'
 
 describe('Aufbau', () => {
   it('Stufen umbenennen, unten anfügen und leere entfernen', () => {
@@ -53,9 +53,6 @@ describe('Sekretariat und Fristen', () => {
     const o = demoOrg()
     expect(setPrepDays(o, 'l-team', 5).levels[2].prepDays).toBe(5)
     expect(setPrepDays(o, 'l-team', -1)).toBe(o)
-    // Sichtbarkeit der Rückfragen gilt für die ganze Firma (D-018)
-    expect(setQuestionVisibility(o, 'all').questionVisibility).toBe('all')
-    expect(setQuestionVisibility(o, 'x' as never)).toBe(o)
     expect(setPrepDays(o, 'l-team', 1.5)).toBe(o)
   })
 })

@@ -113,10 +113,6 @@
   "markDone": "Done",
   "forward": "Pass on to {unit}",
   "askTo": "Question to {name}",
-  "questionsTitle": "Questions",
-  "questionVisibility": "Who sees questions and answers?",
-  "visibility_involved": "Only those involved (who asks, who may answer, leads in between)",
-  "visibility_all": "Everyone who sees the point",
   "editText": "Edit text",
   "save": "Save",
   "cancel": "Cancel",
@@ -181,6 +177,6 @@
   "droppedHead": "Left out",
   "state_notReached": "not arrived yet",
   "askedHead": "With questions",
-  "questionDone": "Question from {name} done",
+  "questionDone": "Question done",
   "pointMenu": "Point options"
 }

@@ -18,7 +18,7 @@ Stand: 2026-12-10
 
 ## Bewusst nicht (vorerst)
 
-- Kein allgemeiner Chat; zu einem Punkt nur Rückfragen mit kurzem Verlauf, die mit „Erledigt“ oder der Frist enden (D-029)
+- Kein allgemeiner Chat; zu einem Punkt nur ein Rückfrage-Verlauf, der mit „Erledigt“ oder der Frist endet (D-029, D-033)
 - Keine einzelnen Meldungen ohne Runde (etwa für Dringendes): später, nicht im MVP (D-012)
 - Keine mehreren Organisationsstrukturen: vielleicht später (D-003)
 - Keine eigenen Sitzungen von Abteilungen und Teams, die sich zu einer Kette bis zur GL verbinden: vielleicht später (D-012)

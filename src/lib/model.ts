@@ -42,13 +42,14 @@ export type Point = {
  * Beitrag im Verlauf einer Rückfrage (D-029). `edited` = Zeitpunkt der letzten Bearbeitung (D-019);
  * `revised` = Beitrag ist die neue Fassung des Punkts (D-028)
  */
-export type Reply = { id: string; by: string; text: string; at: string; edited?: string; revised?: boolean }
+/** Beitrag im Verlauf. `ask` = Rückfrage oder Nachfrage (nicht von jemandem, der antworten darf, D-033) */
+export type Reply = { id: string; by: string; text: string; at: string; edited?: string; revised?: boolean; ask?: boolean }
 
 /**
- * Rückfrage zu einem Punkt (D-017, D-018, D-029). Hängt am ursprünglichen Punkt: Sammelrunde in der Einheit, aus der er stammt,
- * Verteilrunde bei der obersten Einheit. `by` = Person, die fragt · `replies` = Verlauf (fragende Person und wer
- * antworten darf, beliebig oft) · `done` = von der fragenden Person abgeschlossen, wieder zu öffnen ·
- * `seen` = fragende Person hat die letzte Antwort gesehen · `to` = Verteilrunde: Einheit, deren Leitung antworten soll
+ * Rückfrage-Verlauf zu einem Punkt (D-017, D-018, D-029, D-033): höchstens einer pro Punkt. Hängt am ursprünglichen Punkt:
+ * Sammelrunde in der Einheit, aus der er stammt, Verteilrunde bei der obersten Einheit. `by` = Person, die zuerst gefragt hat ·
+ * `replies` = Verlauf; weitere Fragende schreiben im selben Verlauf · `done` = erledigt (wer antworten darf), wieder zu öffnen ·
+ * `seenBy` = Fragende, die die letzte Antwort gesehen haben · `to` = Verteilrunde: Einheit, deren Leitung antworten soll
  */
 export type Question = {
   id: string
@@ -57,7 +58,7 @@ export type Question = {
   at: string
   replies?: Reply[]
   done?: boolean
-  seen?: boolean
+  seenBy?: string[]
   to?: string
   edited?: string
 }
@@ -96,10 +97,7 @@ export type Round = {
   stations: Station[]
 }
 
-/** Wer Rückfragen samt Antworten sieht (D-018): nur die Beteiligten (Standard) oder alle, die den Punkt sehen */
-export type QuestionVisibility = 'involved' | 'all'
-
-export type Org = { name: string; levels: Level[]; units: Unit[]; people: Person[]; questionVisibility?: QuestionVisibility }
+export type Org = { name: string; levels: Level[]; units: Unit[]; people: Person[] }
 
 export type State = { org: Org; rounds: Round[] }
 

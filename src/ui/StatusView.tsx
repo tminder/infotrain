@@ -3,7 +3,7 @@
 // Sammelrunde = eigene Punkte (mit „weitergegeben“ / „weggelassen“ und Rückfragen), Verteilrunde = ergänzt / weggelassen.
 // Den ganzen Inhalt zeigt der Bericht. Ersetzt die frühere Ansicht „Hierarchie“ (D-016).
 import { t } from '../i18n'
-import { canSeeQuestion, isDone, stationOf, todoIn, unitChanges, type InsightPoint } from '../lib/flow'
+import { isDone, stationOf, todoIn, unitChanges, type InsightPoint } from '../lib/flow'
 import { childrenOf, membersOf, unitById, type Person, type Round, type State, type Unit } from '../lib/model'
 import { StateChip } from './bits'
 import { personName } from './format'
@@ -40,7 +40,7 @@ function Row({ state, me, r, unit, depth }: RowProps) {
   const changes = unitChanges(state, r, unit.id)
   const { dropped } = changes
   // Verteilrunde, oberste Einheit: nur die Punkte mit Rückfragen (der Rest steht im Bericht)
-  const asked = r.direction === 'down' && !unit.parentId ? (st?.points ?? []).filter((p) => p.questions?.some((q) => canSeeQuestion(state, r, me, p.id, q))) : []
+  const asked = r.direction === 'down' && !unit.parentId ? (st?.points ?? []).filter((p) => p.questions?.length) : []
   const added = asked.length ? asked.map((p) => ({ ...p, forwarded: null })) : changes.added
   const left = added.filter((p) => p.forwarded === false).length
   const summary =
@@ -49,7 +49,7 @@ function Row({ state, me, r, unit, depth }: RowProps) {
         ? [t('statusOwn', { n: added.length }), left ? t('statusDropped', { n: left }) : ''].filter(Boolean).join(' · ')
         : ''
       : asked.length
-        ? t('openQuestions', { n: asked.reduce((n, p) => n + (p.questions?.filter((q) => canSeeQuestion(state, r, me, p.id, q)).length ?? 0), 0) })
+        ? t('openQuestions', { n: asked.length })
         : added.length || dropped.length
         ? [added.length ? t('statusAdded', { n: added.length }) : '', dropped.length ? t('statusDropped', { n: dropped.length }) : ''].filter(Boolean).join(' · ')
         : st?.state === 'passed' && unit.parentId

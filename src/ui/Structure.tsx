@@ -2,10 +2,10 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { t } from '../i18n'
-import { childrenOf, isBottom, membersOf, unitById, type Org, type QuestionVisibility, type Unit } from '../lib/model'
+import { childrenOf, isBottom, membersOf, unitById, type Org, type Unit } from '../lib/model'
 import { store } from '../lib/store'
 import { prepDaysOf } from '../lib/flow'
-import { addLevel, addPerson, addUnit, problems, removeLevel, removePerson, removeUnit, renameLevel, setPrepDays, setQuestionVisibility, updatePerson } from '../lib/structure'
+import { addLevel, addPerson, addUnit, problems, removeLevel, removePerson, removeUnit, renameLevel, setPrepDays, updatePerson } from '../lib/structure'
 
 const setOrg = (fn: (o: Org) => Org) => store.set((s) => ({ ...s, org: fn(s.org) }))
 
@@ -67,18 +67,6 @@ export function Structure({ state }: { state: { org: Org } }) {
       ) : (
         <AddInline label={t('addTopUnit')} onAdd={(name) => setOrg((o) => addUnit(o, name, null))} />
       )}
-
-      <h2>{t('questionsTitle')}</h2>
-      <label className="field">
-        <span>{t('questionVisibility')}</span>
-        <select
-          value={org.questionVisibility ?? 'involved'}
-          onChange={(e) => setOrg((o) => setQuestionVisibility(o, e.target.value as QuestionVisibility))}
-        >
-          <option value="involved">{t('visibility_involved')}</option>
-          <option value="all">{t('visibility_all')}</option>
-        </select>
-      </label>
 
       <h2>{t('demoTitle')}</h2>
       <p className="hint">{t('demoResetHint')}</p>

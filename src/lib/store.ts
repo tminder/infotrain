@@ -1,6 +1,7 @@
 // Speicher (D-007): vorerst nur auf diesem Gerät (localStorage). Später Supabase für echte Firmen (F-001).
 import { useSyncExternalStore } from 'react'
 import { demoState } from './demo'
+import { mergeQuestions } from './flow'
 import type { State } from './model'
 
 // Neuer Schlüssel bei neuem Modell oder neuer Demo; ältere Demo-Daten werden nicht übernommen (S-004)
@@ -10,7 +11,8 @@ const VIEW_KEY = 'it:viewAs'
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return JSON.parse(raw) as State
+    // Mehrere Rückfragen zum selben Punkt aus älteren Daten: zu einem Verlauf zusammenführen (D-033)
+    if (raw) return mergeQuestions(JSON.parse(raw) as State)
   } catch {
     /* kaputt oder kein Zugriff: Demo */
   }

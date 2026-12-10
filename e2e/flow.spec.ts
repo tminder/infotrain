@@ -73,7 +73,7 @@ test('Verteilrunde: GL → Abteilung → Team → Mitglied, Vertrauliches fällt
 
   await viewAs(page, 'Nico Frei')
   await round(page, /Nach GL-Sitzung/).click()
-  await expect(page.getByText('Neue Kantine öffnet am 1. Februar')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Neue Kantine öffnet am 1. Februar' }).first()).toBeVisible()
   await expect(page.getByText(/Übernahme/)).toHaveCount(0)
 
   // Mitglied in der anderen Abteilung: dort hat noch niemand weitergegeben
@@ -233,8 +233,8 @@ test('Rückfrage: GL fragt zu einem Punkt, wer ihn beigetragen hat antwortet', a
   await expect(page.getByText('Etwa bis Mitte Januar')).toBeVisible()
   // Wer schon mitschreibt, bekommt keinen zweiten „Rückfrage“-Link (D-029)
   await expect(page.locator('.q-margin', { hasText: 'Wie lange reicht' }).locator('button.ask', { hasText: /^Rückfrage$/ })).toHaveCount(0)
-  // Rückfrage der Produktion an die Logistik sehen nur die Beteiligten (D-018)
-  await expect(page.getByText('Ja, zertifiziert nach EN 1090, Probelieferung war einwandfrei')).toHaveCount(0)
+  // Rückfrage der Produktion an die Logistik sehen alle, die den Punkt sehen (D-033)
+  await expect(page.getByText('Ja, zertifiziert nach EN 1090, Probelieferung war einwandfrei')).toHaveCount(1)
   await close(page)
   await ask(page, /Ferrum AG liefert/)
   await page.getByLabel('Deine Rückfrage').fill('Gibt es einen Liefertermin für die Januar-Bestellung?')
@@ -268,13 +268,18 @@ test('Rückfrage: Antwort erhalten, nachfassen und erledigt', async ({ page }) =
   await round(page, /Vor GL-Sitzung/).click()
   await thread(page, /Zweiter Stahllieferant/)
   await expect(page.getByText('Ab Mitte Januar')).toBeVisible()
-  // Verlauf (D-029): weiter nachfassen ist möglich; erledigt lässt sich wieder öffnen
+  // Verlauf (D-029): weiter nachfassen ist möglich; „Erledigt“ setzt, wer antworten darf (D-033)
   await expect(page.getByRole('button', { name: 'Nachfassen', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Erledigt', exact: true }).click()
+  const card = page.getByRole('listitem').filter({ hasText: /Zweiter Stahllieferant/ }).last().locator('.q-margin')
+  await expect(card.getByRole('button', { name: 'Erledigt', exact: true })).toHaveCount(0)
+  await viewAs(page, 'Anna Steiner (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await thread(page, /Zweiter Stahllieferant/)
+  await card.getByRole('button', { name: 'Erledigt', exact: true }).click()
   // Erledigt: nur noch eine Zeile, ein Klick zeigt den Verlauf
-  await page.getByRole('button', { name: 'Rückfrage von Peter Huber erledigt' }).click()
+  await card.getByRole('button', { name: 'Rückfrage erledigt' }).click()
   await expect(page.locator('.question.done')).toContainText('Ab Mitte Januar')
-  await page.getByRole('button', { name: 'Wieder öffnen', exact: true }).click()
+  await card.getByRole('button', { name: 'Wieder öffnen', exact: true }).click()
   await expect(page.locator('.question.done')).toHaveCount(0)
 })
 
@@ -320,10 +325,11 @@ test('Rückfrage in der Verteilrunde: Teamleitung gibt nach oben weiter, Abteilu
   await round(page, /Nach GL-Sitzung/).click()
   await thread(page, /Samstagsschichten/)
   await expect(page.getByText('Ja, für alle in der Schicht')).toBeVisible()
-  // Kolleginnen im Team sehen die Rückfrage nicht (Standard: nur Beteiligte)
+  // Ein Verlauf pro Punkt: auch Kolleginnen im Team sehen Frage und Antwort (D-033)
   await viewAs(page, 'Elena Fischer')
   await round(page, /Nach GL-Sitzung/).click()
-  await expect(page.getByText('Gilt der Zuschlag auch für Temporäre?')).toHaveCount(0)
+  await thread(page, /Samstagsschichten/)
+  await expect(page.getByText('Ja, für alle in der Schicht')).toBeVisible()
 })
 
 test('Meine Punkte: direkt im Bericht schreiben, bearbeiten, teilen und formatieren; eigene Antwort korrigieren', async ({ page }) => {

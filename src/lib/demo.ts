@@ -90,7 +90,7 @@ export function demoState(): State {
   s = askQuestion(s, 'demo-verteilrunde', fair, 'p-sandra', 'Übernimmt die Firma die Hotelkosten für die Standbetreuung?')
   const fq = s.rounds[0].stations[0].points.find((p) => p.id === fair)!.questions![0].id
   s = answerQuestion(s, 'demo-verteilrunde', fair, fq, 'p-eva', 'Ja, das Hotel ist für vier Personen gebucht')
-  s = closeQuestion(s, 'demo-verteilrunde', fair, fq, 'p-sandra')
+  s = closeQuestion(s, 'demo-verteilrunde', fair, fq, 'p-eva')
   s = askQuestion(s, 'demo-verteilrunde', gl.find((p) => p.text.startsWith('Neue Kantine'))!.id, 'p-peter', 'Gibt es auch warmes Essen für die Spätschicht?')
 
   s = named(startCollect(s, 'p-eva', `Vor GL-Sitzung ${shortDate(next)}`, next), 'demo-sammelrunde')

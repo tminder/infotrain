@@ -229,8 +229,18 @@ export const questionsClosed = (r: Round) => r.direction === 'up' && r.date < to
 /** Letzter Beitrag im Verlauf (D-029) */
 export const lastReply = (q: Question) => q.replies?.at(-1)
 
-/** Wartet die Rückfrage auf eine Antwort? Ja, solange zuletzt die fragende Person geschrieben hat (D-029) */
-export const isPending = (q: Question) => !q.done && (lastReply(q)?.by ?? q.by) === q.by
+/** Rückfrage oder Nachfrage? Ältere Beiträge ohne Kennzeichen: von der Person, die zuerst gefragt hat */
+const isAsk = (q: Question, m: Reply) => m.ask ?? m.by === q.by
+
+/** Wartet der Verlauf auf eine Antwort? Ja, solange zuletzt eine fragende Person geschrieben hat (D-029, D-033) */
+export const isPending = (q: Question) => {
+  if (q.done) return false
+  const m = lastReply(q)
+  return !m || isAsk(q, m)
+}
+
+/** Alle, die im Verlauf gefragt oder nachgefragt haben (D-033) */
+export const askersOf = (q: Question) => new Set([q.by, ...(q.replies ?? []).filter((m) => isAsk(q, m)).map((m) => m.by)])
 
 export type QuestionState = 'open' | 'answered' | 'done' | 'unanswered'
 export function questionState(r: Round, q: Question): QuestionState {
@@ -268,7 +278,8 @@ export function isAnswerer(s: State, r: Round, person: Person, pointId: string, 
   if (!o || !asker || person.id === q.by) return false
   if (r.direction === 'down') {
     if (!q.to) return false
-    return q.to === topUnit(s.org)?.id ? person.unitId === q.to && (person.lead || isOrganizer(s.org, person)) : person.lead && person.unitId === q.to
+    // An die GL: alle GL-Mitglieder wirken mit (D-033); sonst die angefragte Leitung
+    return q.to === topUnit(s.org)?.id ? person.unitId === q.to : person.lead && person.unitId === q.to
   }
   if (o.point.by === person.id) return true
   if (!person.lead) return false
@@ -281,20 +292,6 @@ export function isAnswerer(s: State, r: Round, person: Person, pointId: string, 
 /** Muss diese Person die Rückfrage jetzt beantworten? */
 export const canAnswer = (s: State, r: Round, person: Person, pointId: string, q: Question) =>
   isPending(q) && !questionsClosed(r) && isAnswerer(s, r, person, pointId, q)
-
-/**
- * Sieht diese Person die Rückfrage? Einstellung der Firma (D-018): `all` = alle, die den Punkt sehen;
- * `involved` (Standard) = fragende Person, wer antworten darf, und in der Verteilrunde alle Leitungen auf dem Weg nach oben.
- */
-export function canSeeQuestion(s: State, r: Round, viewer: Person, pointId: string, q: Question): boolean {
-  if (s.org.questionVisibility === 'all' || viewer.id === q.by || isAnswerer(s, r, viewer, pointId, q)) return true
-  if (r.direction !== 'down' || !q.to) return false
-  const asker = personById(s.org, q.by)
-  if (!asker) return false
-  const chain = [asker.unitId, ...ancestors(s.org, asker.unitId).map((u) => u.id)].slice(asker.lead ? 1 : 0)
-  const upto = chain.slice(0, chain.indexOf(q.to) + 1)
-  return upto.includes(viewer.unitId) && (viewer.lead || (isOrganizer(s.org, viewer) && viewer.unitId === topUnit(s.org)?.id))
-}
 
 function updateQuestion(s: State, roundId: string, pointId: string, questionId: string, fn: (q: Question) => Question): State {
   const r = find(s, roundId)
@@ -317,10 +314,20 @@ const lookup = (s: State, roundId: string, pointId: string, questionId: string, 
   return r && p && q ? { r, p, q } : undefined
 }
 
+/**
+ * Rückfrage stellen. Ein Verlauf pro Punkt (D-033): Gibt es schon einen, kommt die Frage dort hinein
+ * (ist er erledigt, öffnet sie ihn wieder); die Antwort sehen so alle, die den Punkt sehen.
+ */
 export function askQuestion(s: State, roundId: string, pointId: string, personId: string, text: string): State {
   const r = find(s, roundId)
   const p = personById(s.org, personId)
   if (!r || !p || !text.trim() || !canAsk(s, r, p, pointId)) return s
+  const existing = originOf(r, pointId)!.point.questions?.[0]
+  if (existing)
+    return updateQuestion(s, roundId, pointId, existing.id, (q) => ({
+      ...addReply(q, { id: uid('m'), by: p.id, text: text.trim(), at: now(), ask: true }),
+      done: false,
+    }))
   const q: Question = { id: uid('q'), by: p.id, text: text.trim(), at: now() }
   if (r.direction === 'down') q.to = superiorUnit(s, p)
   const st = originOf(r, pointId)!.station
@@ -331,23 +338,26 @@ export function askQuestion(s: State, roundId: string, pointId: string, personId
 }
 
 /**
- * Im Verlauf schreiben dürfen die fragende Person und wer antworten darf, beliebig oft, bis „erledigt“ und
- * vor der Frist (D-029). Nicht nur, wenn gerade eine Antwort fehlt: Wer zu früh gesendet hat, kann ergänzen.
+ * Im Verlauf schreiben dürfen alle Fragenden, wer selbst fragen dürfte, und wer antworten darf, beliebig oft, bis
+ * „erledigt“ und vor der Frist (D-029, D-033). Nicht nur, wenn gerade eine Antwort fehlt: Wer zu früh gesendet hat, kann ergänzen.
  */
 export function canReply(s: State, r: Round, person: Person, pointId: string, q: Question): boolean {
-  return !q.done && !questionsClosed(r) && (q.by === person.id || isAnswerer(s, r, person, pointId, q))
+  if (q.done || questionsClosed(r)) return false
+  return askersOf(q).has(person.id) || isAnswerer(s, r, person, pointId, q) || canAsk(s, r, person, pointId)
 }
 
 function addReply(q: Question, reply: Reply): Question {
-  // Schreibt jemand anderes als die fragende Person, sieht diese „Antwort erhalten“
-  return { ...q, replies: [...(q.replies ?? []), reply], seen: reply.by === q.by }
+  // Eine Antwort zeigt allen Fragenden „Antwort erhalten“; wer selbst schreibt, hat den Verlauf gesehen
+  const seenBy = reply.ask ? [...new Set([...(q.seenBy ?? []), reply.by])] : []
+  return { ...q, replies: [...(q.replies ?? []), reply], seenBy }
 }
 
 /** Beitrag im Verlauf: Antwort, Nachfrage oder Ergänzung (D-029) */
 export function answerQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string, text: string): State {
   const f = lookup(s, roundId, pointId, questionId, personId)
   if (!f || !text.trim() || !canReply(s, f.r, f.p, pointId, f.q)) return s
-  return updateQuestion(s, roundId, pointId, questionId, (q) => addReply(q, { id: uid('m'), by: f.p.id, text: text.trim(), at: now() }))
+  const ask = !isAnswerer(s, f.r, f.p, pointId, f.q)
+  return updateQuestion(s, roundId, pointId, questionId, (q) => addReply(q, { id: uid('m'), by: f.p.id, text: text.trim(), at: now(), ask }))
 }
 
 /**
@@ -357,7 +367,7 @@ export function answerQuestion(s: State, roundId: string, pointId: string, quest
  */
 export function canRevise(s: State, r: Round, person: Person, pointId: string, q: Question): boolean {
   const o = originOf(r, pointId)
-  return !!o && !o.point.withdrawn && o.point.by === person.id && q.by !== person.id && canReply(s, r, person, pointId, q)
+  return !!o && !o.point.withdrawn && o.point.by === person.id && isAnswerer(s, r, person, pointId, q) && canReply(s, r, person, pointId, q)
 }
 
 /**
@@ -374,22 +384,30 @@ export function revisePoint(s: State, roundId: string, pointId: string, question
     return false
   }
   const r = { ...f.r, stations: f.r.stations.map((st) => ({ ...st, points: st.points.map((p) => (derived(p) ? { ...p, text: text.trim(), revised: at } : p)) })) }
-  return updateQuestion(replaceRound(s, r), roundId, pointId, questionId, (q) => addReply(q, { id: uid('m'), by: personId, text: text.trim(), at, revised: true }))
+  return updateQuestion(replaceRound(s, r), roundId, pointId, questionId, (q) => addReply(q, { id: uid('m'), by: personId, text: text.trim(), at, revised: true, ask: false }))
 }
 
-/** Fragende Person schliesst die Rückfrage ab (erledigt) */
+/**
+ * „Erledigt“ setzt, wer antworten darf (D-033): wer den Punkt geschrieben hat oder die Leitung (Verteilrunde: angefragte
+ * Leitung bzw. GL und Sekretariat). Der Verlauf gehört allen Fragenden, darum entscheidet nicht eine von ihnen.
+ */
+export function canCloseQuestion(s: State, r: Round, person: Person, pointId: string, q: Question): boolean {
+  return !q.done && !questionsClosed(r) && isAnswerer(s, r, person, pointId, q)
+}
+
 export function closeQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string): State {
   const f = lookup(s, roundId, pointId, questionId, personId)
-  if (!f || f.q.by !== personId || f.q.done) return s
-  return updateQuestion(s, roundId, pointId, questionId, (q) => ({ ...q, done: true, seen: true }))
+  if (!f || !canCloseQuestion(s, f.r, f.p, pointId, f.q)) return s
+  return updateQuestion(s, roundId, pointId, questionId, (q) => ({ ...q, done: true }))
 }
 
-/** „Erledigt“ wieder öffnen (D-029): die fragende Person, vor der Frist */
-export const canReopenQuestion = (r: Round, person: Person, q: Question) => !!q.done && q.by === person.id && !questionsClosed(r)
+/** „Erledigt“ wieder öffnen (D-029, D-033): wer erledigt setzen darf, vor der Frist. Fragende öffnen mit einer neuen Rückfrage. */
+export const canReopenQuestion = (s: State, r: Round, person: Person, pointId: string, q: Question) =>
+  !!q.done && !questionsClosed(r) && isAnswerer(s, r, person, pointId, q)
 
 export function reopenQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string): State {
   const f = lookup(s, roundId, pointId, questionId, personId)
-  if (!f || !canReopenQuestion(f.r, f.p, f.q)) return s
+  if (!f || !canReopenQuestion(s, f.r, f.p, pointId, f.q)) return s
   return updateQuestion(s, roundId, pointId, questionId, (q) => ({ ...q, done: false }))
 }
 
@@ -410,9 +428,11 @@ export function openQuestions(s: State, r: Round, person: Person): number {
   return questionsOf(r).filter(({ point, q }) => canAnswer(s, r, person, point.id, q)).length
 }
 
-/** Antworten auf eigene Rückfragen, die die Person noch nicht geöffnet hat */
+/** Ungelesene Antworten in Verläufen, in denen die Person gefragt hat */
+const unseenBy = (q: Question, personId: string) => askersOf(q).has(personId) && !q.done && !isPending(q) && !q.seenBy?.includes(personId)
+
 export function newAnswers(r: Round, person: Person): number {
-  return questionsOf(r).filter(({ q }) => q.by === person.id && !q.done && !q.seen && !isPending(q)).length
+  return questionsOf(r).filter(({ q }) => unseenBy(q, person.id)).length
 }
 
 /** Fragende Person hat die Runde geöffnet: Antworten gelten als gesehen */
@@ -425,7 +445,7 @@ export function markAnswersSeen(s: State, roundId: string, personId: string): St
     stations: r.stations.map((st) => ({
       ...st,
       points: st.points.map((p) =>
-        p.src || !p.questions ? p : { ...p, questions: p.questions.map((q) => (q.by === personId && !isPending(q) ? { ...q, seen: true } : q)) },
+        p.src || !p.questions ? p : { ...p, questions: p.questions.map((q) => (unseenBy(q, personId) ? { ...q, seenBy: [...(q.seenBy ?? []), personId] } : q)) },
       ),
     })),
   })
@@ -623,8 +643,9 @@ export function editQuestion(s: State, roundId: string, pointId: string, questio
     if (!msgId) return { ...q, text: text.trim(), ...(q.replies?.length ? { edited: at } : {}) }
     const reacted = lastReply(q)?.id !== msgId
     const replies = q.replies!.map((m) => (m.id === msgId ? { ...m, text: text.trim(), ...(reacted ? { edited: at } : {}) } : m))
-    // Geänderte Antwort: die fragende Person sieht wieder „Antwort erhalten“
-    return { ...q, replies, seen: personId === q.by ? q.seen : false }
+    // Geänderte Antwort: die Fragenden sehen wieder „Antwort erhalten“
+    const m = q.replies!.find((x) => x.id === msgId)!
+    return { ...q, replies, seenBy: isAsk(q, m) ? q.seenBy : [] }
   })
 }
 
@@ -809,4 +830,31 @@ export function unitChanges(s: State, r: Round, unitId: string): { added: Insigh
     added: st.points.filter((p) => !above.has(p.id) && !p.withdrawn).map((p) => ({ ...p, forwarded: null })),
     dropped: parent.points.filter((p) => !mine.has(p.id) && !p.withdrawn),
   }
+}
+
+/**
+ * Ein Verlauf pro Punkt (D-033): Gespeicherte Daten mit mehreren Rückfragen zum selben Punkt werden zu einem Verlauf
+ * zusammengeführt, nach Zeit geordnet. Die erste Rückfrage bleibt der Anfang, die weiteren werden Beiträge mit „ask“.
+ */
+export function mergeQuestions(s: State): State {
+  let changed = false
+  const rounds = s.rounds.map((r) => ({
+    ...r,
+    stations: r.stations.map((st) => ({
+      ...st,
+      points: st.points.map((p) => {
+        const qs = p.questions
+        if (!qs || qs.length < 2) return p
+        changed = true
+        const [first, ...rest] = [...qs].sort((a, b) => a.at.localeCompare(b.at))
+        const mark = (q: Question) => (q.replies ?? []).map((m) => ({ ...m, ask: isAsk(q, m) }))
+        const replies = [
+          ...mark(first),
+          ...rest.flatMap((q) => [{ id: q.id, by: q.by, text: q.text, at: q.at, ask: true, ...(q.edited ? { edited: q.edited } : {}) }, ...mark(q)]),
+        ].sort((a, b) => a.at.localeCompare(b.at))
+        return { ...p, questions: [{ ...first, replies, done: qs.every((q) => q.done), seenBy: [] }] }
+      }),
+    })),
+  }))
+  return changed ? { ...s, rounds } : s
 }

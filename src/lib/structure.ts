@@ -1,6 +1,6 @@
 // Aufbau der Firma bearbeiten (D-003): Anzahl und Namen der Stufen, Einheiten und Personen frei festlegbar.
 // Reine Funktionen: Org rein, neue Org raus. Ungültige Änderungen geben die Org unverändert zurück.
-import { childrenOf, levelIndex, membersOf, uid, unitById, type Org, type QuestionVisibility } from './model'
+import { childrenOf, levelIndex, membersOf, uid, unitById, type Org } from './model'
 
 export function renameLevel(org: Org, levelId: string, name: string): Org {
   if (!name.trim()) return org
@@ -84,9 +84,4 @@ export function problems(org: Org): Problem[] {
   for (const l of org.levels) if (!org.units.some((u) => u.levelId === l.id)) out.push({ kind: 'emptyLevel', id: l.id })
   for (const u of org.units) if (!membersOf(org, u.id).some((p) => p.lead)) out.push({ kind: 'noLead', id: u.id })
   return out
-}
-
-/** Wer Rückfragen samt Antworten sieht, gilt für die ganze Firma (D-018) */
-export function setQuestionVisibility(org: Org, v: QuestionVisibility): Org {
-  return v === 'involved' || v === 'all' ? { ...org, questionVisibility: v } : org
 }

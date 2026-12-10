@@ -113,10 +113,6 @@
   "markDone": "Erledigt",
   "forward": "Weiter an {unit}",
   "askTo": "Rückfrage an {name}",
-  "questionsTitle": "Rückfragen",
-  "questionVisibility": "Wer sieht Rückfragen und Antworten?",
-  "visibility_involved": "Nur die Beteiligten (wer fragt, wer antworten darf, Leitungen dazwischen)",
-  "visibility_all": "Alle, die den Punkt sehen",
   "editText": "Text bearbeiten",
   "save": "Speichern",
   "cancel": "Abbrechen",
@@ -181,6 +177,6 @@
   "droppedHead": "Weggelassen",
   "state_notReached": "noch nicht angekommen",
   "askedHead": "Mit Rückfragen",
-  "questionDone": "Rückfrage von {name} erledigt",
+  "questionDone": "Rückfrage erledigt",
   "pointMenu": "Optionen zum Punkt"
 }
