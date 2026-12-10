@@ -20,7 +20,7 @@ Stand: 2026-12-10
 - D-020 · Eigene Punkte direkt im Bericht schreiben
 - D-021 · Schlanke Formatierung: fett, kursiv, Aufzählungen, Links
 - D-022 · Weitergeben in zwei Schritten
-- D-023 · Eingang mit „Laufende Runden“ statt Tab „Alle Runden“
+- D-023 · Eingang mit „Weitere Runden“ statt Tab „Alle Runden“
 - D-024 · „Ich bin fertig“ für Mitglieder
 - D-025 · Verteilrunde wie Sammelrunde: im Bericht schreiben
 - D-026 · Aufgeräumte Oberfläche: keine Tabs, Rückfragen am Punkt, klare Zustände
@@ -89,7 +89,7 @@ Stand: 2026-12-10
 
 ### D-014 · Sammelrunde als Bericht
 
-- **Entscheidung:** Was in einer Sammelrunde bei einer Einheit liegt, erscheint als zusammenhängendes Dokument: Titel „Information an die Geschäftsleitung“ (bzw. „Information von Produktion an Geschäftsleitung“), darunter Abschnitte „Information aus Abteilung …“ und darin „Information aus Team …“, jeweils mit den Punkten und dem Namen der Person. Einheiten, die noch nicht geliefert haben, stehen mit „Rückmeldung fehlt noch, Frist …“ (überfällig markiert) oder „Keine Information weitergegeben“ direkt im Bericht. Die Leitung wählt die Punkte direkt im Bericht ab. Die Verteilrunde erscheint ebenso als Dokument („Information aus der GL-Sitzung vom …“). Der Bericht lässt sich drucken (oder als PDF speichern); dabei fallen Navigation und Bedienelemente weg.
+- **Entscheidung:** Was in einer Sammelrunde bei einer Einheit liegt, erscheint als zusammenhängendes Dokument: Titel „Information für Geschäftsleitung“ (bzw. „Information von Produktion für Geschäftsleitung“), darunter Abschnitte „Information von Abteilung …“ und darin „Information von Team …“ (überall „von … für …“, damit der Titel bei jedem Namen der obersten Einheit stimmt), jeweils mit den Punkten und dem Namen der Person. Einheiten, die noch nicht geliefert haben, stehen mit „Rückmeldung fehlt noch, Frist …“ (überfällig markiert) oder „Keine Information weitergegeben“ direkt im Bericht. Die Leitung wählt die Punkte direkt im Bericht ab. Die Verteilrunde erscheint ebenso als Dokument („Information aus der GL-Sitzung vom …“). Der Bericht lässt sich drucken (oder als PDF speichern); dabei fallen Navigation und Bedienelemente weg.
 - **Begründung:** Vorgaben des Inhabers: Die Informationen sollen wie ein Bericht daherkommen, nicht als Liste einzelner Meldungen, und fehlende Rückmeldungen direkt im Bericht zeigen. Die Gliederung zeigt die Herkunft, ohne sie in jedem Punkt zu wiederholen.
 - **Folgen:** Die Herkunft wird über die weitergegebenen Punkte (`src`) bis zur Einheit zurückverfolgt. Export als Word oder PDF-Datei ist noch nicht gebaut.
 
@@ -146,15 +146,15 @@ Stand: 2026-12-10
 - **Begründung:** Vorgabe des Inhabers: „Häcken erst zeigen wenn weitergabe gestartet wird (2 schritte zur weitergabe)“. Der Bericht liest sich ohne Häkchen wie ein Dokument.
 - **Folgen:** Während der Auswahl ist der Editor für eigene Punkte ausgeblendet. Die Knöpfe stehen oben, damit neu gespeicherte Punkte sie nicht unter dem Mauszeiger verschieben.
 
-### D-023 · Eingang mit „Laufende Runden“ statt Tab „Alle Runden“
+### D-023 · Eingang mit „Weitere Runden“ statt Tab „Alle Runden“
 
-- **Entscheidung:** Den Tab „Alle Runden“ gibt es nicht mehr. Sekretariat und GL-Leitung sehen im Eingang bei jeder Runde den Stand („wartet bei …“); Runden ohne Aufgabe stehen unter „Laufende Runden“. Die Details zeigt die Hierarchie jeder Runde (D-016).
+- **Entscheidung:** Den Tab „Alle Runden“ gibt es nicht mehr. Sekretariat und GL-Leitung sehen im Eingang bei jeder Runde den Stand („wartet bei …“); Runden ohne Aufgabe stehen für alle unter „Weitere Runden“. Die Details zeigt die Hierarchie jeder Runde (D-016).
 - **Begründung:** Vorschlag, vom Inhaber bestätigt („Ja“): Zwei Listen mit fast denselben Runden verwirren; „Alle Runden“ war vor allem eine Demo-Hilfe.
 - **Folgen:** Ein Klick auf eine Runde wechselt die Sicht nicht mehr automatisch zur wartenden Person; das geht weiterhin über „Ansehen als“.
 
 ### D-024 · „Ich bin fertig“ für Mitglieder
 
-- **Entscheidung:** In der Sammelrunde melden Mitglieder (nicht die Leitung) mit „Ich bin fertig“, dass ihre Punkte vollständig sind. Danach können sie keine Punkte mehr schreiben; mit „Doch nicht fertig“ nehmen sie es zurück, solange ihre Einheit nicht weitergegeben hat. Die Leitung sieht über dem Bericht „Fertig gemeldet: 1 von 2 · noch offen: …“ und in der Hierarchie „fertig“ bei der Person. Im Eingang steht bei der Leitung „Wartet auf Mitglieder“ (nicht unter „Zu erledigen“), bis alle fertig sind oder die Frist ihrer Stufe erreicht ist; dann „Auswählen und weitergeben“. Weitergeben kann sie jederzeit.
+- **Entscheidung:** In der Sammelrunde melden Mitglieder (nicht die Leitung) mit „Ich bin fertig“, dass ihre Punkte vollständig sind. Danach können sie keine Punkte mehr schreiben; mit „Doch nicht fertig“ nehmen sie es zurück, solange ihre Einheit nicht weitergegeben hat. Die Leitung sieht über dem Bericht „Fertig gemeldet: 1 von 2 · noch offen: …“ und in der Hierarchie „fertig“ bei der Person. Im Eingang steht bei der Leitung „Wartet auf Mitglieder“ (nicht unter „Zu erledigen“), bis alle fertig sind oder die Frist ihrer Stufe erreicht ist; dann „Auswählen und weitergeben“. Weitergeben kann sie jederzeit. Auf der obersten Stufe gibt es weder „Ich bin fertig“ noch „Fertig gemeldet“, weil von dort niemand weitergibt; die Mitglieder sehen dort den Hinweis „Trage bei, was in der GL-Sitzung besprochen werden soll.“
 - **Begründung:** Vorgabe des Inhabers: Auch die tiefste Stufe soll abschliessen können, „vielleicht besser ‚ich bin fertig‘“; Vorschlag mit Stand bei der Leitung bestätigt („Ja“). Mitglieder wählen nichts aus, sie melden nur Vollständigkeit.
 - **Folgen:** Abteilungsleitungen werden weiterhin sofort aufgefordert, auch wenn Teams darunter noch sammeln (fehlende Rückmeldungen zeigt der Bericht, D-014). Die Demo enthält eine Fertigmeldung im Aussendienst; die Montage wartet noch auf zwei Personen.
 

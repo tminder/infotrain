@@ -102,13 +102,19 @@ test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input m
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await round(page, /Vor GL-Sitzung/).click()
   // Bericht: gegliedert nach Abteilung und Team
-  await expect(page.getByRole('heading', { name: 'Information an die Geschäftsleitung' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Information aus Abteilung Produktion' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Information aus Team Montage' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Information für Geschäftsleitung' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Information von Abteilung Produktion' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Information von Team Montage' })).toBeVisible()
   await expect(page.getByText('Ferien Ende Januar, wenig Personal')).toBeVisible()
   // Fehlende Rückmeldung steht im Bericht
-  await expect(page.getByRole('heading', { name: 'Information aus Abteilung Verkauf' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Information von Abteilung Verkauf' })).toBeVisible()
   await expect(page.getByText(/Rückmeldung fehlt noch, Frist/).first()).toBeVisible()
+
+  // Oberste Stufe: eigener Hinweis, kein „Fertig gemeldet“, weil niemand weitergibt
+  await viewAs(page, 'Claudia Keller (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByText('Trage bei, was in der GL-Sitzung besprochen werden soll.')).toBeVisible()
+  await expect(page.getByText(/Fertig gemeldet/)).toHaveCount(0)
 })
 
 test('Sekretariat startet eine Sammelrunde, Teams sehen sie mit Frist', async ({ page }) => {
@@ -180,7 +186,7 @@ test('Runde in der Adresse: Link öffnet die Runde, Zurück schliesst sie', asyn
   await page.goBack()
   await expect(page.getByRole('button', { name: 'Weitergabe vorbereiten' })).toHaveCount(0)
   await page.goto('/#/runde/demo-sammelrunde')
-  await expect(page.getByRole('heading', { name: 'Information von Verkauf an Geschäftsleitung' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Information von Verkauf für Geschäftsleitung' })).toBeVisible()
 })
 
 test('Sammelrunde: Leitung öffnet wieder und ergänzt, solange die Abteilung noch sammelt', async ({ page }) => {

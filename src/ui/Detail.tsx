@@ -247,14 +247,15 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
         </p>
       )}
       {childrenOf(state.org, st.unitId).length > 0 && open && !late.length && <p className="meta">{t('allIn')}</p>}
-      {me.lead && open && members.length > 0 && (
+      {/* Auf der obersten Stufe gibt niemand weiter: kein „Fertig gemeldet“ */}
+      {me.lead && open && parent && members.length > 0 && (
         <p className="meta">
           {pending.length
             ? t('doneWaiting', { done: members.length - pending.length, all: members.length, names: pending.map((p) => p.name).join(', ') })
             : t('doneCount', { done: members.length, all: members.length })}
         </p>
       )}
-      {open && parent && <p className="hint">{t(choosing ? 'hintChoose' : me.lead ? 'hintUp' : 'hintContribute')}</p>}
+      {open && <p className="hint">{t(!parent ? 'hintTop' : choosing ? 'hintChoose' : me.lead ? 'hintUp' : 'hintContribute')}</p>}
       {/* Weitergabe vorbereiten steht oben: Neue Punkte verschieben den Bericht darunter, nicht die Knöpfe */}
       {deciding && !choosing && passUp}
       <Report

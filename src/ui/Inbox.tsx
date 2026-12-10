@@ -17,7 +17,7 @@ export function Inbox({ state, me, onOpen, openId }: { state: State; me: Person;
       {todo.length === 0 ? <p className="empty">{t('nothingTodo')}</p> : <List entries={todo} onOpen={onOpen} openId={openId} status={status} />}
       {done.length > 0 && (
         <>
-          <h2>{t(status ? 'runningRounds' : 'seen')}</h2>
+          <h2>{t('seen')}</h2>
           <List entries={done} onOpen={onOpen} openId={openId} status={status} />
         </>
       )}
