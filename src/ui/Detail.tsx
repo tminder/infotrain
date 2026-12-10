@@ -3,11 +3,10 @@ import { ArrowLeft, Printer } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
 import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, reopen, setDeadline, stationOf, today } from '../lib/flow'
-import { childrenOf, membersOf, isBottom, isOrganizer, personById, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
+import { childrenOf, membersOf, isBottom, isOrganizer, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
 import { Md } from './Md'
-import { plain } from '../lib/markdown'
 import { LazyEditor as PointsEditor } from './LazyEditor'
 import { Questions } from './Questions'
 import { Report } from './Report'
@@ -29,7 +28,6 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
   }, [unseen, roundId, me.id])
   if (!r) return null
   const st = stationOf(r, me.unitId)
-  const author = personById(state.org, r.createdBy)
   return (
     <section className="detail">
       <button className="back no-print" onClick={onBack}>
@@ -37,16 +35,16 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
         {t('back')}
       </button>
       <div className="row spread">
-        <DirBadge dir={r.direction} />
+        <span className="row">
+          <DirBadge dir={r.direction} />
+          <span className="meta">{t('meetingOn', { date: fmtDate(r.date) })}</span>
+        </span>
         <button className="link no-print" onClick={() => window.print()}>
           <Printer size={16} aria-hidden="true" />
           {t('print')}
         </button>
       </div>
       <h2 className="title">{r.title}</h2>
-      <p className="meta">
-        {t('meetingOn', { date: fmtDate(r.date) })} · {t('startedBy', { name: author?.name ?? '–' })}
-      </p>
       {/* Jede Runde ist eine eigene Instanz (D-016): Bericht und Hierarchie dieser Runde */}
       <nav className="subtabs no-print" aria-label={t('roundViews')}>
         {(['bericht', 'hierarchie'] as View[]).map((v) => (
@@ -124,7 +122,7 @@ function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
           </span>
         )
         return (
-          <li key={p.id} className={deciding && !keep.includes(p.id) ? 'dropped' : ''}>
+          <li key={p.id} tabIndex={-1} className={deciding && !keep.includes(p.id) ? 'dropped' : ''}>
             {deciding && !p.withdrawn ? (
               <label>
                 <input type="checkbox" checked={keep.includes(p.id)} onChange={() => toggle(p.id)} />
@@ -179,7 +177,7 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
 
 /**
  * Punkte direkt im Bericht schreiben (D-020, D-025): Editor an der Stelle der Punkte, speichert kurz nach dem Schreiben
- * und beim Verlassen. Rückfragen zu diesen Punkten stehen darunter.
+ * und beim Verlassen. Rückfragen stehen direkt unter dem jeweiligen Punkt.
  */
 function AutoEditor({ state, me, r, points, save, label }: { state: State; me: Person; r: Round; points: Point[]; save: (s: State, b: Block[]) => State; label: string }) {
   const pending = useRef<Block[] | null>(null)
@@ -208,6 +206,7 @@ function AutoEditor({ state, me, r, points, save, label }: { state: State; me: P
         label={label}
         initial={initial}
         questioned={questioned}
+        renderQuestions={(pid) => <Questions state={state} me={me} r={r} pointId={pid} />}
         onBlur={flush}
         status={t(saved ? 'saved' : 'saving')}
         onChange={(b) => {
@@ -217,18 +216,6 @@ function AutoEditor({ state, me, r, points, save, label }: { state: State; me: P
           timer.current = window.setTimeout(flush, 600)
         }}
       />
-      {withQ.length > 0 && (
-        <ul className="mine-questions">
-          {withQ.map((p) => (
-            <li key={p.id}>
-              <span className="by">
-                <Md text={plain(p.text).slice(0, 80)} />
-              </span>
-              <Questions state={state} me={me} r={r} pointId={p.id} />
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   )
 }
@@ -306,8 +293,9 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
       {deciding && choosing && passUp}
       {st.state !== 'open' && (
         <p className="status">
-          {t(st.state === 'passed' ? 'statePassedUp' : 'stateHeld')}{' '}
-          {parent && (canReopen(state, r, st.unitId) ? t('canReopen', { unit: parent.name }) : t('parentPassed', { unit: parent.name }))}
+          {st.state === 'passed' && parent ? t('statePassedTo', { unit: parent.name }) : t(st.state === 'passed' ? 'statePassedUp' : 'stateHeld')}{' '}
+          {/* Wieder öffnen kann nur die Leitung */}
+          {me.lead && parent && (canReopen(state, r, st.unitId) ? t('canReopen', { unit: parent.name }) : t('parentPassed', { unit: parent.name }))}
         </p>
       )}
       {me.lead && canReopen(state, r, st.unitId) && (

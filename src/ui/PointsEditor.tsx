@@ -9,7 +9,8 @@ import { Placeholder } from '@tiptap/extensions'
 import { EditorContent, useEditor, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { Bold, Italic, Link, List } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { t } from '../i18n'
 import { docToPoints, htmlToParagraphs, paragraphsToContent, pointsToDoc, safeUrl, textToParagraphs, type DocPoint, type HtmlNode, type JNode } from '../lib/markdown'
 import { uid } from '../lib/model'
@@ -19,14 +20,32 @@ const MANY = 5
 /** Ab so vielen Zeichen weist der Editor auf einen langen Punkt hin (D-020) */
 const LONG = 500
 
-type Opts = { onBlocked: () => void }
+/**
+ * Platz für die Rückfragen direkt unter einem Punkt im Editor (D-020): ein festes Element pro Punkt,
+ * das ProseMirror als Widget zeigt und React per Portal füllt
+ */
+class Hosts {
+  private m = new Map<string, HTMLElement>()
+  get(pid: string): HTMLElement {
+    let el = this.m.get(pid)
+    if (!el) {
+      el = document.createElement('div')
+      el.className = 'point-questions'
+      el.contentEditable = 'false'
+      this.m.set(pid, el)
+    }
+    return el
+  }
+}
+
+type Opts = { onBlocked: () => void; hosts: Hosts | null }
 /** Rückfragen pro Punkt, als Zustand des Plugins (aktualisiert per Transaktion) */
 const qKey = new PluginKey<Map<string, number>>('pointIds')
 
 /** Feste ID pro Punkt, Regeln für Teilen und Zusammenführen, Hinweis auf Rückfragen */
 const PointIds = Extension.create<Opts>({
   name: 'pointIds',
-  addOptions: () => ({ onBlocked: () => {} }),
+  addOptions: () => ({ onBlocked: () => {}, hosts: null }),
   addGlobalAttributes: () => [
     {
       types: ['paragraph'],
@@ -92,10 +111,20 @@ const PointIds = Extension.create<Opts>({
           // Punkte mit Rückfragen und lange Punkte sichtbar markieren
           decorations: (state) => {
             const decos: Decoration[] = []
-            state.doc.forEach((node, pos) => {
-              const n = qKey.getState(state)?.get(node.attrs.pid as string) ?? 0
+            const hosts = this.options.hosts
+            const kids: { node: typeof state.doc; pos: number }[] = []
+            state.doc.forEach((node, pos) => kids.push({ node, pos }))
+            kids.forEach(({ node, pos }, i) => {
+              const pid = node.attrs.pid as string
+              const n = qKey.getState(state)?.get(pid) ?? 0
               const cls = [n ? 'has-q' : '', node.textContent.length > LONG ? 'too-long' : ''].filter(Boolean).join(' ')
-              if (cls) decos.push(Decoration.node(pos, pos + node.nodeSize, { class: cls, ...(n ? { 'data-q': String(n) } : {}) }))
+              if (cls) decos.push(Decoration.node(pos, pos + node.nodeSize, { class: cls }))
+              if (!n || !hosts) return
+              // Rückfragen nach dem Punkt und seinen Unterpunkten
+              let j = i
+              while (kids[j + 1]?.node.type.name === 'bulletList') j++
+              const end = kids[j].pos + kids[j].node.nodeSize
+              decos.push(Decoration.widget(end, () => hosts.get(pid), { key: `q-${pid}`, side: -1, stopEvent: () => true, ignoreSelection: true }))
             })
             return DecorationSet.create(state.doc, decos)
           },
@@ -112,12 +141,15 @@ type Props = {
   questioned?: Map<string, number>
   onChange: (points: DocPoint[]) => void
   onBlur?: () => void
+  /** Rückfragen zu einem Punkt, direkt unter dem Punkt im Editor */
+  renderQuestions?: (pid: string) => ReactNode
   /** z. B. „Gespeichert“, klein in der Werkzeugleiste */
   status?: string
 }
 
-export function PointsEditor({ label, initial, questioned, onChange, onBlur, status }: Props) {
+export function PointsEditor({ label, initial, questioned, onChange, onBlur, renderQuestions, status }: Props) {
   const [hint, setHint] = useState('')
+  const [hosts] = useState(() => new Hosts())
   const change = useRef(onChange)
   const blur = useRef(onBlur)
   const editorRef = useRef<Editor | null>(null)
@@ -148,10 +180,11 @@ export function PointsEditor({ label, initial, questioned, onChange, onBlur, sta
           HTMLAttributes: { target: '_blank', rel: 'noopener noreferrer nofollow', referrerpolicy: 'no-referrer' },
         },
       }),
-      Placeholder.configure({ placeholder: t('editorPlaceholder') }),
-      PointIds.configure({ onBlocked: () => setHint(t('mergeBlocked')) }),
+      // Leere Zeile am Ende zeigt, wo ein neuer Punkt hinkommt
+      Placeholder.configure({ placeholder: ({ editor: ed }) => t(ed.isEmpty ? 'editorPlaceholder' : 'newPoint'), showOnlyCurrent: false }),
+      PointIds.configure({ onBlocked: () => setHint(t('mergeBlocked')), hosts: renderQuestions ? hosts : null }),
     ],
-    content: pointsToDoc(initial),
+    content: withEmptyLine(pointsToDoc(initial)),
     editorProps: {
       attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': label, title: t('editorHelp'), class: 'points-editor' },
       // Einfügen aus Word, Outlook, Webseiten: nur erlaubte Formatierung, je Absatz ein Punkt (D-020, D-021)
@@ -226,6 +259,7 @@ export function PointsEditor({ label, initial, questioned, onChange, onBlur, sta
         )}
       </div>
       <EditorContent editor={editor} />
+      {renderQuestions && qList.map(([pid]) => createPortal(renderQuestions(pid), hosts.get(pid), pid))}
       {hint && (
         <p className="hint" role="status">
           {hint}
@@ -233,6 +267,11 @@ export function PointsEditor({ label, initial, questioned, onChange, onBlur, sta
       )}
     </div>
   )
+}
+
+/** Eigene Punkte vorhanden: leere Zeile am Ende für den nächsten Punkt (D-020) */
+function withEmptyLine(doc: JNode): JNode {
+  return doc.content?.length ? { ...doc, content: [...doc.content, { type: 'paragraph' }] } : doc
 }
 
 /** DOM-Knoten in den einfachen Baum für htmlToParagraphs umwandeln */

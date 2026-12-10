@@ -1,4 +1,4 @@
-import { Settings } from 'lucide-react'
+import { ArrowLeft, Plus, Settings } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { t } from './i18n'
 import { isOrganizer, personById, unitById } from './lib/model'
@@ -85,23 +85,30 @@ export default function App() {
   return (
     <div className={wide ? 'app wide' : 'app'}>
       <header className="top">
-        <div className="brand">
+        {/* Klick auf den Namen führt zurück zum Eingang */}
+        <button className="brand" onClick={() => go('inbox')}>
           <span className="logo" aria-hidden="true">
             ⇅
           </span>
           <span>Infotrain</span>
-        </div>
+        </button>
         {me && isOrganizer(s.org, me) && (
-          // Verwaltung (D-011): Organisationsstruktur hinter dem Zahnrad statt als Bereich, nur für Sekretariat und GL-Leitung
-          <button
-            className={'icon settings' + (tab === 'structure' ? ' on' : '')}
-            aria-label={t('settings')}
-            title={t('settings')}
-            aria-current={tab === 'structure' ? 'page' : undefined}
-            onClick={() => go('structure')}
-          >
-            <Settings size={22} />
-          </button>
+          // Neue Runde und Verwaltung nur für Sekretariat und GL-Leitung (D-011); keine Tabs, der Eingang ist die Startseite
+          <>
+            <button className={'new-round' + (tab === 'compose' ? ' on' : '')} aria-current={tab === 'compose' ? 'page' : undefined} onClick={() => go('compose')}>
+              <Plus size={16} aria-hidden="true" />
+              {t('tab_compose')}
+            </button>
+            <button
+              className={'icon settings' + (tab === 'structure' ? ' on' : '')}
+              aria-label={t('settings')}
+              title={t('settings')}
+              aria-current={tab === 'structure' ? 'page' : undefined}
+              onClick={() => go('structure')}
+            >
+              <Settings size={22} />
+            </button>
+          </>
         )}
         <ViewAs
           org={s.org}
@@ -109,16 +116,12 @@ export default function App() {
           onChange={() => setOpen(null)}
         />
       </header>
-      <nav className="tabs" aria-label={t('navLabel')}>
-        {(['inbox', 'compose'] as const)
-          // Neue Runde nur für Sekretariat und GL-Leitung (D-011); den Stand aller Runden zeigt ihnen der Eingang (D-023)
-          .filter((k) => k === 'inbox' || (me && isOrganizer(s.org, me)))
-          .map((k) => (
-          <button key={k} className={tab === k ? 'on' : ''} aria-current={tab === k ? 'page' : undefined} onClick={() => go(k)}>
-            {t(`tab_${k}`)}
-          </button>
-        ))}
-      </nav>
+      {tab !== 'inbox' && (
+        <button className="back" onClick={() => go('inbox')}>
+          <ArrowLeft size={18} aria-hidden="true" />
+          {t('toInbox')}
+        </button>
+      )}
       <main className={wide && list ? 'split' : undefined}>
         {!me || !unit ? (
           <p className="empty">{t('noPeople')}</p>

@@ -129,6 +129,10 @@ input[type='radio'] {
 }
 .brand {
   margin-right: auto;
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -158,26 +162,6 @@ input[type='radio'] {
   color: var(--text);
   font-size: 0.95rem;
   padding: 8px 10px;
-}
-.tabs {
-  display: flex;
-  gap: 4px;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--line);
-}
-.tabs button {
-  border: none;
-  background: none;
-  border-radius: 0;
-  padding: 10px 10px;
-  color: var(--muted);
-  white-space: nowrap;
-  border-bottom: 2px solid transparent;
-}
-.tabs button.on {
-  color: var(--text);
-  font-weight: 600;
-  border-bottom-color: var(--accent);
 }
 main section {
   display: flex;
@@ -245,6 +229,20 @@ main section {
   font-weight: 600;
   color: var(--accent);
 }
+.new-round {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  font-weight: 600;
+  color: var(--accent);
+  align-self: flex-end;
+}
+.new-round:hover,
+.new-round.on {
+  background: var(--accent-soft);
+}
+.app > .back,
 .detail .back {
   border: none;
   background: none;
@@ -476,6 +474,7 @@ button.tree-person.on {
   font-weight: 600;
 }
 .tree-count {
+  white-space: nowrap;
   font-size: 0.72rem;
   font-weight: 700;
   min-width: 20px;
@@ -493,7 +492,7 @@ button.tree-person.on {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     'top'
-    'tabs'
+    'back'
     'main';
   grid-template-rows: auto auto 1fr;
   row-gap: 12px;
@@ -507,8 +506,8 @@ button.tree-person.on {
   border-bottom: 1px solid var(--line);
   padding-bottom: 12px;
 }
-.app.wide .top .app.wide .tabs {
-  grid-area: tabs;
+.app.wide > .back {
+  grid-area: back;
 }
 .app.wide main {
   grid-area: main;
@@ -535,7 +534,8 @@ main.split {
   padding-top: 80px;
   text-align: center;
 }
-.app:not(.wide) .top .app.wide .detail-pane .back {
+/* Am Computer steht die Liste neben der Runde: „Zurück“ braucht es dort nicht */
+.app.wide .detail-pane .detail > .back {
   display: none;
 }
 
@@ -739,7 +739,7 @@ button.tree-person.me {
 }
 @media print {
   .top,
-  .tabs,
+  .app > .back,
   .list-pane,
   .no-print,
   .actions,
@@ -907,9 +907,26 @@ li:hover .q-bar .ask,
 .q-bar .ask:focus-visible {
   opacity: 1;
 }
+/* Handy (D-018): Antippen eines Punkts zeigt „Rückfrage“; vorher lässt sich der unsichtbare Link nicht treffen */
 @media (hover: none) {
   .q-bar .ask {
+    pointer-events: none;
+  }
+  li:focus-within > .q-bar .ask {
     opacity: 1;
+    pointer-events: auto;
+  }
+}
+.report-points li[tabindex]:focus {
+  outline: none;
+}
+.report-points li[tabindex]:focus-within {
+  background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
+  border-radius: 4px;
+}
+@media (hover: hover) {
+  .report-points li[tabindex]:focus-within {
+    background: none;
   }
 }
 .questions.collapsed {
@@ -960,6 +977,23 @@ button.icon.edit:focus-visible {
 .report-points li.mine {
   list-style: none;
   position: relative;
+}
+/* Eigene Punkte erkennbar: Balken links, wie eine Randnotiz */
+.report-points li.mine::before {
+  content: '';
+  position: absolute;
+  left: -34px;
+  top: 2px;
+  bottom: 2px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.45;
+}
+@media print {
+  .report-points li.mine::before {
+    display: none;
+  }
 }
 .editor {
   position: relative;
@@ -1029,27 +1063,26 @@ button.icon.edit:focus-visible {
   margin: 0;
   padding: 6px 10px 6px 28px;
 }
-.points-editor p.is-editor-empty:first-child::before {
+.points-editor > p.is-empty::before {
   content: attr(data-placeholder);
   color: var(--muted);
   float: left;
   height: 0;
   pointer-events: none;
 }
-.points-editor p.has-q::after {
-  content: ' \1F4AC ' attr(data-q);
-  font-size: 0.75rem;
-  color: var(--req);
+/* Rückfragen direkt unter dem eigenen Punkt (D-020) */
+.point-questions {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  cursor: default;
+  user-select: text;
+}
+.point-questions .q-bar {
+  margin-left: 0;
 }
 .points-editor p.too-long {
   text-decoration: underline wavy var(--req);
   text-decoration-thickness: 1px;
-}
-.mine-questions {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-  font-size: 0.9rem;
 }
 .struck {
   text-decoration: line-through;

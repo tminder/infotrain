@@ -1,7 +1,7 @@
 // Hierarchie einer Runde als Baum (D-016): Jede Runde ist eine eigene, abgeschlossene Instanz.
 // Der Baum zeigt pro Einheit den Stand in dieser Runde und bei jeder Person, ob sie in dieser Runde etwas tun muss.
 // Jede Person sieht nur ihre eigene Einheit und alles darunter (D-011). Ein Klick öffnet den Einblick (D-013).
-import { isDone, openCount, stationOf } from '../lib/flow'
+import { isDone, stationOf, todoIn } from '../lib/flow'
 import { childrenOf, membersOf, unitById, type Person, type Round, type State, type Unit } from '../lib/model'
 import { t } from '../i18n'
 import { personName } from './format'
@@ -46,7 +46,7 @@ function Node({ state, me, round, focus, onFocus, unit }: Props & { unit: Unit }
       </button>
       <ul role="group">
         {people.map((p) => {
-          const open = openCount(state, p, round.id)
+          const todo = todoIn(state, p, round.id)
           const sel = on({ kind: 'person', id: p.id })
           return (
             <li key={p.id} role="none">
@@ -60,7 +60,7 @@ function Node({ state, me, round, focus, onFocus, unit }: Props & { unit: Unit }
                   {personName(p)}
                   {p.id === me.id && <span className="tree-level"> · {t('you')}</span>}
                 </span>
-                {open > 0 && <span className="tree-count">{t('todoShort')}</span>}
+                {todo && <span className="tree-count">{t(`todo_${todo}`)}</span>}
                 {isDone(round, p) && <span className="tree-done">{t('personDone')}</span>}
               </button>
             </li>

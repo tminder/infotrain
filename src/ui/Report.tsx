@@ -69,7 +69,8 @@ function Section({ state, me, r, station, sec, depth, select, slot }: SectionPro
               </span>
             )
             return (
-              <li key={p.id} className={select && !on ? 'dropped' : ''}>
+              // tabIndex: Antippen am Handy zeigt „Rückfrage“ (D-018)
+              <li key={p.id} tabIndex={-1} className={select && !on ? 'dropped' : ''}>
                 {select && sp && !p.withdrawn ? (
                   <label>
                     <input type="checkbox" checked={on} onChange={() => select.toggle(sp)} />

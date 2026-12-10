@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 const viewAs = (page: Page, name: string) => page.getByLabel('Ansehen als').selectOption({ label: name })
-const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name })
+const tab = (page: Page, name: string) => page.getByRole('banner').getByRole('button', { name })
 const round = (page: Page, name: RegExp) => page.getByRole('main').getByRole('button', { name }).first()
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Meine Punkte' })
 /** Neuen Punkt direkt im Bericht schreiben (D-020) und warten, bis er gespeichert ist */
@@ -12,6 +12,12 @@ async function write(page: Page, text: string) {
   if ((await box.innerText()).trim()) await box.press('Enter')
   await page.keyboard.type(text)
   await expect(page.getByText('Gespeichert')).toBeVisible()
+}
+/** Rückfrage stellen: am Handy erst den Punkt antippen, dann erscheint „Rückfrage“ (D-018) */
+async function ask(page: Page, point: RegExp, name: string | RegExp = 'Rückfrage') {
+  const li = page.getByRole('listitem').filter({ hasText: point })
+  await li.click({ position: { x: 2, y: 2 } })
+  await li.getByRole('button', { name }).click()
 }
 /** Weitergeben in zwei Schritten: vorbereiten (Häkchen erscheinen), dann bestätigen */
 const prepare = (page: Page) => page.getByRole('button', { name: 'Weitergabe vorbereiten' }).click()
@@ -110,8 +116,9 @@ test('Hierarchie pro Runde: Stand und Einblick nur für diese Runde, ohne die Si
   await expect(page).toHaveURL(/#\/runde\/demo-sammelrunde\/hierarchie$/)
   // Stand der Einheiten und offene Aufgaben in dieser Runde
   await expect(tree.getByRole('button', { name: /Logistik.*weitergegeben/ })).toBeVisible()
-  await expect(tree.getByRole('button', { name: /Sandra Meier \(Leitung\)/ })).toContainText('zu tun')
-  await expect(tree.getByRole('button', { name: /Lea Brunner/ })).not.toContainText('zu tun')
+  await expect(tree.getByRole('button', { name: /Sandra Meier \(Leitung\)/ })).toContainText('muss weitergeben')
+  await expect(tree.getByRole('button', { name: /Ben Wyss/ })).toContainText('Rückfrage offen')
+  await expect(tree.getByRole('button', { name: /Lea Brunner/ })).not.toContainText(/muss|offen|schreibt/)
 
   // Klick auf eine Person: ihre Beiträge in dieser Runde, „Ansehen als“ bleibt
   await tree.getByRole('button', { name: /Nico Frei/ }).click()
@@ -146,6 +153,11 @@ test('Runde in der Adresse: Link öffnet die Runde, Zurück schliesst sie', asyn
 })
 
 test('Sammelrunde: Leitung öffnet wieder und ergänzt, solange die Abteilung noch sammelt', async ({ page }) => {
+  // Mitglieder sehen nur, wohin es ging; wieder öffnen kann nur die Leitung
+  await viewAs(page, 'Nico Frei')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByText('Weitergegeben an Verkauf.')).toBeVisible()
+  await expect(page.getByText(/wieder öffnen/)).toHaveCount(0)
   await viewAs(page, 'Lea Brunner (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
   await expect(page.getByText(/Du kannst wieder öffnen/)).toBeVisible()
@@ -175,7 +187,7 @@ test('Rückfrage: GL fragt zu einem Punkt, wer ihn beigetragen hat antwortet', a
   await expect(page.getByText('Etwa bis Mitte Januar')).toBeVisible()
   // Rückfrage der Produktion an die Logistik sehen nur die Beteiligten (D-018)
   await expect(page.getByText('Ja, zertifiziert nach EN 1090, Probelieferung war einwandfrei')).toHaveCount(0)
-  await page.getByRole('listitem').filter({ hasText: /^Ferrum AG liefert/ }).getByRole('button', { name: 'Rückfrage' }).click()
+  await ask(page, /^Ferrum AG liefert/)
   await page.getByLabel('Deine Rückfrage').fill('Gibt es einen Liefertermin für die Januar-Bestellung?')
   await page.getByRole('button', { name: 'Fragen' }).click()
 
@@ -230,7 +242,7 @@ test('Rückfrage in der Verteilrunde: Teamleitung gibt nach oben weiter, Abteilu
 
   await viewAs(page, 'Tim Moser')
   await round(page, /Nach GL-Sitzung/).click()
-  await page.getByRole('listitem').filter({ hasText: /^Samstagsschichten/ }).getByRole('button', { name: 'Rückfrage an Luca Baumann' }).click()
+  await ask(page, /^Samstagsschichten/, 'Rückfrage an Luca Baumann')
   await page.getByLabel('Deine Rückfrage').fill('Gilt der Zuschlag auch für Temporäre?')
   await page.getByRole('button', { name: 'Fragen' }).click()
 
@@ -258,9 +270,10 @@ test('Rückfrage in der Verteilrunde: Teamleitung gibt nach oben weiter, Abteilu
 test('Meine Punkte: direkt im Bericht schreiben, bearbeiten, teilen und formatieren; eigene Antwort korrigieren', async ({ page }) => {
   await viewAs(page, 'Elena Fischer')
   await round(page, /Vor GL-Sitzung/).click()
-  // Nur die eigenen zwei Punkte stehen im Editor, die von Tim und Luca stehen daneben im Bericht
+  // Nur die eigenen zwei Punkte stehen im Editor (plus leere Zeile „Neuer Punkt …“), die von Tim und Luca daneben im Bericht
   const paras = editor(page).locator(':scope > p')
-  await expect(paras).toHaveCount(2)
+  await expect(paras).toHaveCount(3)
+  await expect(paras.nth(2)).toHaveAttribute('data-placeholder', 'Neuer Punkt …')
   await expect(page.getByRole('listitem').filter({ hasText: /^Zwei Monteure/ })).toBeVisible()
   await paras.nth(1).click()
   await page.keyboard.press('End')
@@ -271,7 +284,7 @@ test('Meine Punkte: direkt im Bericht schreiben, bearbeiten, teilen und formatie
   // Enter am Ende = neuer Punkt, Werkzeugleiste setzt fett
   await page.keyboard.press('End')
   await page.keyboard.press('Enter')
-  await expect(paras).toHaveCount(3)
+  await expect(paras).toHaveCount(4)
   await page.getByRole('button', { name: 'Fett' }).click()
   await page.keyboard.type('Wichtig')
   await page.getByRole('button', { name: 'Fett' }).click()
@@ -281,9 +294,9 @@ test('Meine Punkte: direkt im Bericht schreiben, bearbeiten, teilen und formatie
   // Rücktaste am Anfang führt mit dem Punkt darüber zusammen
   await page.keyboard.press('Home')
   await page.keyboard.press('Backspace')
-  await expect(paras).toHaveCount(2)
-  await page.keyboard.press('Enter')
   await expect(paras).toHaveCount(3)
+  await page.keyboard.press('Enter')
+  await expect(paras).toHaveCount(4)
   await expect(page.getByText('Gespeichert')).toBeVisible()
 
   // Gespeichert: andere sehen den Punkt formatiert im Bericht
@@ -293,9 +306,7 @@ test('Meine Punkte: direkt im Bericht schreiben, bearbeiten, teilen und formatie
   await expect(page.getByText('Kaffeemaschine im Pausenraum seit Montag defekt')).toBeVisible()
 
   // Teamleitung fragt bei eigenen Mitgliedern nach (D-018, Punkt 9)
-  const li = page.getByRole('listitem').filter({ hasText: /^Neue Schraubstation/ })
-  await li.hover()
-  await li.getByRole('button', { name: 'Rückfrage' }).click()
+  await ask(page, /^Neue Schraubstation/)
   await page.getByLabel('Deine Rückfrage').fill('Gilt das auch für die Nachtschicht?')
   await page.getByRole('button', { name: 'Fragen' }).click()
   await viewAs(page, 'Elena Fischer')

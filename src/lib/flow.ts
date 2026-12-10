@@ -631,6 +631,12 @@ export function waitingAt(s: State, r: Round): string[] {
 export const openCount = (s: State, person: Person, roundId?: string) =>
   inbox(s, person).filter((e) => isTodo(e.action) && (!roundId || e.round.id === roundId)).length
 
+/** Was eine Person in einer Runde zu tun hat (der Baum zeigt es pro Person, D-016), sonst undefined */
+export const todoIn = (s: State, person: Person, roundId: string): Todo | undefined =>
+  inbox(s, person).find((e) => e.round.id === roundId && isTodo(e.action))?.action as Todo | undefined
+
+export type Todo = Exclude<Action, 'read' | 'waiting'>
+
 /** Gehört ein Eintrag unter „Zu erledigen“? Nur ansehen und auf Mitglieder warten nicht */
 export const isTodo = (a: Action) => a !== 'read' && a !== 'waiting'
 

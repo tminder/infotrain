@@ -23,6 +23,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-023 · Eingang mit „Laufende Runden“ statt Tab „Alle Runden“
 - D-024 · „Ich bin fertig“ für Mitglieder
 - D-025 · Verteilrunde wie Sammelrunde: im Bericht schreiben
+- D-026 · Aufgeräumte Oberfläche: keine Tabs, Rückfragen am Punkt, klare Zustände
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -89,13 +90,13 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-016 · Jede Runde ist eine eigene Instanz mit Bericht und Hierarchie
 
-- **Entscheidung:** Eine Runde wird als abgeschlossene Einheit behandelt. Geöffnet hat sie zwei Ansichten: **Bericht** (was bei der eigenen Einheit liegt, mit Auswahl und Weitergeben, D-014) und **Hierarchie** (Baum ab der eigenen Einheit mit dem Stand jeder Einheit in dieser Runde, „zu tun“ bei Personen, die in dieser Runde etwas erledigen müssen, und Einblick per Klick, D-013). Es gibt keinen rundenübergreifenden Baum und keine Zähler über alle Runden.
+- **Entscheidung:** Eine Runde wird als abgeschlossene Einheit behandelt. Geöffnet hat sie zwei Ansichten: **Bericht** (was bei der eigenen Einheit liegt, mit Auswahl und Weitergeben, D-014) und **Hierarchie** (Baum ab der eigenen Einheit mit dem Stand jeder Einheit in dieser Runde, bei Personen, die in dieser Runde etwas erledigen müssen, was zu tun ist („schreibt noch“, „muss weitergeben“, „Rückfrage offen“, „Antwort erhalten“), und Einblick per Klick, D-013). Es gibt keinen rundenübergreifenden Baum und keine Zähler über alle Runden.
 - **Begründung:** Vorgabe des Inhabers: offene Punkte pro Runde anzeigen, nicht global; jede Runde ist eine eigene, abgeschlossene Instanz.
 - **Folgen:** Wer wissen will, was bei einer Person über alle Runden offen ist, sieht das nur im Eingang dieser Person (über „Ansehen als“).
 
 ### D-017 · Rückfragen zu einzelnen Punkten
 
-- **Entscheidung:** In einer Sammelrunde können Leitungen und das Sekretariat einer höheren Stufe zu jedem Punkt aus einer Einheit unter ihnen eine Rückfrage stellen („Rückfrage“ beim Punkt im Bericht). Die Rückfrage hängt am ursprünglichen Punkt und ist überall sichtbar, wo der Punkt im Bericht steht. Antworten können die Person, die den Punkt beigetragen hat, und die Leitung ihrer Einheit. Offene Rückfragen erscheinen im Eingang („Rückfrage beantworten“) und in der Hierarchie als „zu tun“, auch wenn die Einheit schon weitergegeben hat. Mitglieder, Kolleginnen in derselben Einheit und andere Äste fragen nicht; die Leitung der eigenen Einheit fragt auch (D-018, Punkt 9). Die Demo enthält eine beantwortete Rückfrage der Produktion und eine offene der GL an die Logistik.
+- **Entscheidung:** In einer Sammelrunde können Leitungen und das Sekretariat einer höheren Stufe zu jedem Punkt aus einer Einheit unter ihnen eine Rückfrage stellen („Rückfrage“ beim Punkt im Bericht). Die Rückfrage hängt am ursprünglichen Punkt und ist überall sichtbar, wo der Punkt im Bericht steht. Antworten können die Person, die den Punkt beigetragen hat, und die Leitung ihrer Einheit. Offene Rückfragen erscheinen im Eingang („Rückfrage beantworten“) und in der Hierarchie als „Rückfrage offen“, auch wenn die Einheit schon weitergegeben hat. Mitglieder, Kolleginnen in derselben Einheit und andere Äste fragen nicht; die Leitung der eigenen Einheit fragt auch (D-018, Punkt 9). Die Demo enthält eine beantwortete Rückfrage der Produktion und eine offene der GL an die Logistik.
 - **Begründung:** Vorgabe des Inhabers: Höhere Stufen sollen zu einzelnen Punkten nachfragen können, ohne Mail oder Chat (Z-3). Die Antwort bleibt beim Punkt und damit im Bericht nachvollziehbar.
 - **Folgen:** Es gibt keine Benachrichtigung (F-005). Ausbau mit Zuständen, Frist, Sichtbarkeit und Verteilrunde: D-018. „Bewusst nicht: kein Chat“ (Ziele) bleibt: Rückfragen sind kurz und an einen Punkt gebunden.
 
@@ -119,7 +120,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
   3. **Unterpunkte:** Aufzählungen direkt unter einem Absatz gehören zu diesem Punkt und gehen mit ihm weiter. Umschalt+Enter = neue Zeile im Punkt.
   4. **Nur eigene Punkte** sind bearbeitbar (D-005, D-019), und nur, solange die eigene Einheit und die darüber offen sind. Nach „Wieder öffnen“ ist der Editor zurück.
   5. **Löschen:** Absatz entfernen. Punkte mit Rückfragen werden nur zurückgezogen: durchgestrichen mit „zurückgezogen“ im Bericht, Rückfragen und Antworten bleiben sichtbar, weitergegeben werden sie nie.
-  6. **Rückfragen** zu eigenen Punkten: Der Punkt zeigt im Editor eine Sprechblase mit Zahl; die Rückfragen selbst stehen direkt unter dem Editor.
+  6. **Rückfragen** zu eigenen Punkten: Die Rückfragen stehen im Editor direkt unter dem Punkt (und seinen Unterpunkten), nicht noch einmal separat.
   7. **Einfügen aus Word, Outlook, Webseiten:** Nur fett, kursiv, Aufzählungen und Links bleiben; Überschriften werden Absätze, Tabellenzeilen je ein Absatz („Zelle · Zelle“), Word-Aufzählungszeichen fallen weg. Ab 6 erkannten Punkten fragt die App, ob sie einzeln oder als ein Punkt übernommen werden.
   8. **„(bearbeitet)“** erscheint erst bei Änderungen mehr als 10 Minuten nach dem Erstellen oder sobald es Rückfragen gibt.
   9. **Speichern:** automatisch 0,6 Sekunden nach dem Schreiben und beim Verlassen, mit „Gespeichert“. Gespeichert wird pro Punkt (Abgleich der IDs), damit sich mit Supabase (D-007) zwei Personen nicht überschreiben.
@@ -157,6 +158,19 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** Die Verteilrunde sieht aus und funktioniert wie die Sammelrunde: gleiche Liste und Formatierung, Weitergeben in zwei Schritten (D-022). Das Sekretariat (bzw. die GL) ergänzt und korrigiert die Informationen aus der Sitzung direkt im Bericht, solange noch keine Einheit weitergegeben hat; Löschen von Punkten mit Rückfragen zieht nur zurück (D-020).
 - **Begründung:** Vorgabe des Inhabers: „Verteilrunde ebenfalls anpassen“, auf Nachfrage „Nur Design und Bearbeiten“. Eine Lesebestätigung (Entsprechung zu „Ich bin fertig“) gibt es bewusst nicht.
 - **Folgen:** Ob Leitungen beim Weitergeben nach unten eigene Punkte ergänzen dürfen (z. B. was eine GL-Info fürs Team bedeutet), ist nicht umgesetzt; heute gilt weiterhin nur Weglassen (D-005, F-003).
+
+### D-026 · Aufgeräumte Oberfläche: keine Tabs, Rückfragen am Punkt, klare Zustände
+
+- **Entscheidung:** Ergebnis der UX-Prüfung der ganzen App, Punkte 1 bis 7:
+  1. Rückfragen zu eigenen Punkten stehen im Editor direkt unter dem Punkt; der Punkttext wird nicht mehr wiederholt (D-020).
+  2. Mitglieder sehen nach dem Weitergeben „Weitergegeben an …“; „Wieder öffnen“ und der Hinweis dazu erscheinen nur bei der Leitung.
+  3. Eigene Punkte im Bericht haben links einen farbigen Balken; am Ende steht eine leere Zeile „Neuer Punkt …“.
+  4. Am Handy erscheint „Rückfrage“ erst, wenn man den Punkt antippt (am Computer weiterhin beim Überfahren, D-018).
+  5. Die Hierarchie zeigt bei Personen, was zu tun ist, statt „zu tun“ (D-016); die oberste Einheit der Sammelrunde heisst „erhält den Bericht“ statt „Input“.
+  6. Kopf einer Runde: Art und Datum der Sitzung in einer Zeile, ohne „Gestartet von“. „Zurück“ nur am Handy, am Computer steht die Liste daneben.
+  7. Keine Tab-Leiste mehr: Der Eingang ist die Startseite, „+ Neue Runde“ ist ein Knopf im Kopf (nur Sekretariat und GL-Leitung, D-011), daneben das Zahnrad für die Verwaltung. Von „Neue Runde“ und Verwaltung führt „Zum Eingang“ zurück, ebenso ein Klick auf „Infotrain“.
+- **Begründung:** Auftrag des Inhabers „Prüfe die ganze app auf ux“; er hat die empfohlenen Punkte 1 bis 7 bestätigt („ja“). Die übrigen Vorschläge stehen als F-016 bis F-021 offen.
+- **Folgen:** Rückfragen im Editor sind ProseMirror-Widgets, die React per Portal füllt; Tastatur und Screenreader dort sind wie der übrige Editor nicht geprüft (S-006).
 
 ## Technik und Betrieb
 
