@@ -15,3 +15,4 @@ Stand: 2026-12-10 · Nur Fragen, die aktuell offen sind.
 | F-009 | Endgültiger Name und Domain? „Infotrain“ ist der Arbeitstitel. | Vor dem ersten Pilot, damit Adressen und Lesezeichen bleiben. |
 | F-010 | Geschäftsmodell: Preis pro Person und Monat, pro Firma, oder Pilot zuerst gratis? | Bestimmt Hosting, Funktionsumfang und Zielgruppe. |
 | F-011 | Wer testet zuerst (Pilotfirma, Abteilung des Inhabers)? Mit welchen Abläufen? | Ohne echten Test lässt sich das Ziel des MVP nicht prüfen. |
+| F-013 | Braucht es Formatierung in Punkten (fett, Aufzählungen, Links), und wenn ja, wie viel? Gilt für das grosse Textfeld (D-020) und für Rückfragen und Antworten. | Mehr Formatierung macht Berichte lesbarer, erschwert aber das Erkennen der Punkte, den Druck und spätere Exporte. |

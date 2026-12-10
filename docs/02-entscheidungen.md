@@ -17,6 +17,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-017 · Rückfragen zu einzelnen Punkten
 - D-018 · Ausbau der Rückfragen: Zustände, Frist, Sichtbarkeit, Verteilrunde
 - D-019 · Eigene Punkte, Rückfragen und Antworten bearbeiten
+- D-020 · Punkte in einem grossen Textfeld schreiben (vorgemerkt)
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -104,6 +105,12 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** Wer etwas geschrieben hat, kann es korrigieren, solange noch niemand darauf aufbaut. Punkte in der Sammelrunde: die Person, die ihn beigetragen hat, solange ihre Einheit noch nicht weitergegeben hat (nach „Wieder öffnen“ wieder). Punkte der Verteilrunde: das Sekretariat bzw. die GL, solange noch keine Einheit weitergegeben hat. Rückfrage: bis zur Antwort. Antwort: bis zum Nachfassen. Nachfrage: bis zur Antwort darauf. Nach „erledigt“ und nach der Frist nichts mehr. Bearbeitetes trägt den Vermerk „(bearbeitet)“; eine geänderte Antwort erscheint wieder als „Antwort erhalten“. Der Stift erscheint wie „Rückfrage“ erst beim Überfahren mit der Maus.
 - **Begründung:** Vorgabe des Inhabers: „Punkte sowie fragen und antworten sollen bearbeitbar werden“. Die Grenzen verhindern, dass sich etwas ändert, das andere schon gelesen, weitergegeben oder beantwortet haben.
 - **Folgen:** Leitungen ändern fremde Punkte weiterhin nicht (D-005, F-003). Frühere Fassungen werden nicht gespeichert, nur der Zeitpunkt der letzten Änderung.
+
+### D-020 · Punkte in einem grossen Textfeld schreiben (vorgemerkt)
+
+- **Entscheidung:** Neue Punkte schreiben und bearbeiten geschieht künftig in einem grossen Textfeld wie in einem Dokument. Jeder Absatz oder Aufzählungspunkt wird ein Punkt mit fester Identität. Beim Bearbeiten bleiben die Punkte erhalten; Punkte mit Rückfragen sind markiert und warnen vor dem Löschen. Noch nicht umgesetzt; heute gibt es ein Eingabefeld pro neuem Punkt und Bearbeiten pro Punkt (D-019).
+- **Begründung:** Wahl des Inhabers („3 vormerken aber noch nicht umsetzen“) unter drei Möglichkeiten: freies Textfeld pro Einheit (Rückfragen und Weglassen pro Punkt gingen verloren), Felder pro Punkt (wirkt wie ein Formular), Textfeld mit erkannten Punkten. Schreiben fühlt sich an wie in einem Dokument, Rückfragen, Weglassen und Bearbeiten funktionieren trotzdem pro Punkt.
+- **Folgen:** Die Regeln aus D-019 (wer wann bearbeiten darf) gelten im Textfeld weiter. Formatierung ist offen (F-013).
 
 ## Technik und Betrieb
 
