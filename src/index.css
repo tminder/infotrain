@@ -827,3 +827,41 @@ button.icon.settings.on {
 .tree-unit .state {
   margin-left: 4px;
 }
+
+/* Rückfragen (D-017) */
+.questions {
+  margin: 2px 0 6px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 0.88rem;
+}
+.question {
+  border-left: 3px solid var(--req);
+  background: var(--req-soft);
+  border-radius: 0 8px 8px 0;
+  padding: 6px 10px;
+}
+.question p {
+  margin: 0;
+}
+.question .answer {
+  margin-top: 4px;
+}
+.question .answer.pending {
+  color: var(--muted);
+  font-style: italic;
+}
+button.link.ask {
+  font-size: 0.82rem;
+  padding: 0;
+  width: fit-content;
+}
+.report-points li {
+  display: list-item;
+}
+.question.answered {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}

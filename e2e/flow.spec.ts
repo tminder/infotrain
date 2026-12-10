@@ -95,7 +95,7 @@ test('Hierarchie pro Runde: Stand und Einblick nur für diese Runde, ohne die Si
   // Stand der Einheiten und offene Aufgaben in dieser Runde
   await expect(tree.getByRole('button', { name: /Logistik.*weitergegeben/ })).toBeVisible()
   await expect(tree.getByRole('button', { name: /Sandra Meier \(Leitung\)/ })).toContainText('zu tun')
-  await expect(tree.getByRole('button', { name: /Anna Steiner/ })).not.toContainText('zu tun')
+  await expect(tree.getByRole('button', { name: /Lea Brunner/ })).not.toContainText('zu tun')
 
   // Klick auf eine Person: ihre Beiträge in dieser Runde, „Ansehen als“ bleibt
   await tree.getByRole('button', { name: /Nico Frei/ }).click()
@@ -140,4 +140,29 @@ test('Sammelrunde: Leitung öffnet wieder und ergänzt, solange die Abteilung no
   await viewAs(page, 'Sandra Meier (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
   await expect(page.getByText('Zwei Offerten für Alpina Bau verschickt')).toBeVisible()
+})
+
+test('Rückfrage: GL fragt zu einem Punkt, wer ihn beigetragen hat antwortet', async ({ page }) => {
+  // Offene Rückfrage der GL aus der Demo: Ben sieht sie im Eingang und antwortet
+  await viewAs(page, 'Ben Wyss')
+  await expect(round(page, /Vor GL-Sitzung/)).toContainText('Rückfrage beantworten')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByText('Wie lange reicht der Platz ohne Halle C noch?')).toBeVisible()
+  await page.getByLabel('Deine Antwort').fill('Etwa bis Mitte Januar')
+  await page.getByRole('button', { name: 'Antworten', exact: true }).click()
+
+  // GL sieht die Antwort im Bericht und stellt eine neue Rückfrage
+  await viewAs(page, 'Claudia Keller (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await page.getByRole('button', { name: 'Hierarchie', exact: true }).click()
+  await page.getByRole('tree').getByRole('button', { name: /^Logistik/ }).click()
+  await expect(page.getByText('Etwa bis Mitte Januar')).toBeVisible()
+  await expect(page.getByText('Ja, zertifiziert nach EN 1090, Probelieferung war einwandfrei')).toBeVisible()
+  await page.getByRole('listitem').filter({ hasText: /^Ferrum AG liefert/ }).getByRole('button', { name: 'Rückfrage' }).click()
+  await page.getByLabel('Deine Rückfrage').fill('Gibt es einen Liefertermin für die Januar-Bestellung?')
+  await page.getByRole('button', { name: 'Fragen' }).click()
+
+  await viewAs(page, 'Ben Wyss')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByText('Gibt es einen Liefertermin für die Januar-Bestellung?')).toBeVisible()
 })

@@ -1,12 +1,13 @@
 // Sammelrunde als Bericht (D-014): Input gegliedert nach Abteilungen und Teams, wie ein Dokument.
 import { t } from '../i18n'
 import { report, stationPointFor, today, type ReportSection } from '../lib/flow'
-import { unitById, type Round, type State } from '../lib/model'
+import { unitById, type Person, type Round, type State } from '../lib/model'
+import { Questions } from './Questions'
 import { fmtDate } from './format'
 
 type Select = { keep: string[]; toggle: (stationPointId: string) => void }
 
-export function Report({ state, r, unitId, select }: { state: State; r: Round; unitId: string; select?: Select }) {
+export function Report({ state, me, r, unitId, select }: { state: State; me: Person; r: Round; unitId: string; select?: Select }) {
   const unit = unitById(state.org, unitId)
   const parent = unit?.parentId ? unitById(state.org, unit.parentId) : undefined
   const rep = report(state, r, unitId)
@@ -16,12 +17,14 @@ export function Report({ state, r, unitId, select }: { state: State; r: Round; u
       <h3 className="report-title">
         {parent ? t('reportFromTo', { from: unit?.name ?? '', to: parent.name }) : t('reportTo', { unit: unit?.name ?? '' })}
       </h3>
-      {empty ? <p className="empty">{t('noPointsYet')}</p> : <Section state={state} r={r} station={unitId} sec={rep} depth={0} select={select} />}
+      {empty ? <p className="empty">{t('noPointsYet')}</p> : <Section state={state} me={me} r={r} station={unitId} sec={rep} depth={0} select={select} />}
     </article>
   )
 }
 
-function Section({ state, r, station, sec, depth, select }: { state: State; r: Round; station: string; sec: ReportSection; depth: number; select?: Select }) {
+type SectionProps = { state: State; me: Person; r: Round; station: string; sec: ReportSection; depth: number; select?: Select }
+
+function Section({ state, me, r, station, sec, depth, select }: SectionProps) {
   const unit = unitById(state.org, sec.unitId)
   const level = state.org.levels.find((l) => l.id === unit?.levelId)?.name ?? ''
   const H = depth === 0 ? null : depth === 1 ? 'h4' : 'h5'
@@ -58,13 +61,14 @@ function Section({ state, r, station, sec, depth, select }: { state: State; r: R
                 ) : (
                   body
                 )}
+                <Questions state={state} me={me} r={r} point={p} />
               </li>
             )
           })}
         </ul>
       )}
       {sec.children.map((c) => (
-        <Section key={c.unitId} state={state} r={r} station={station} sec={c} depth={depth + 1} select={select} />
+        <Section key={c.unitId} state={state} me={me} r={r} station={station} sec={c} depth={depth + 1} select={select} />
       ))}
     </section>
   )

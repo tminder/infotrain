@@ -19,9 +19,16 @@ export type Person = { id: string; name: string; unitId: string; lead: boolean; 
 /**
  * Ein Punkt. Punkte werden beim Weitergeben weggelassen, aber nicht verändert (D-005).
  * `from` = Herkunft, z. B. „Produktion · Montage · Elena Fischer“ (nur Sammelrunde).
+ * `by` = Person, die den Punkt beigetragen hat. `questions` = Rückfragen dazu (D-017).
  * `src` = ID des Punkts eine Stufe tiefer, aus dem dieser weitergegebene Punkt stammt (zeigt im Einblick, was weiterging).
  */
-export type Point = { id: string; text: string; from?: string; src?: string }
+export type Point = { id: string; text: string; from?: string; src?: string; by?: string; questions?: Question[] }
+
+/**
+ * Rückfrage einer höheren Stufe zu einem Punkt (D-017). Hängt am ursprünglichen Punkt in der Einheit, aus der er stammt.
+ * `by` = Person, die fragt; `answer` = Antwort der Person, die den Punkt beigetragen hat, oder ihrer Leitung.
+ */
+export type Question = { id: string; by: string; text: string; at: string; answer?: { by: string; text: string; at: string } }
 
 /**
  * Station einer Runde bei einer Einheit.

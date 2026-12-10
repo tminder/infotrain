@@ -29,12 +29,13 @@ function List({ entries, onOpen, openId }: { entries: InboxEntry[]; onOpen: (id:
   const now = today()
   return (
     <ul className="cards">
-      {entries.map(({ round, action, deadline }) => (
+      {entries.map(({ round, action, deadline, questions }) => (
         <li key={round.id}>
           <button className={'card' + (openId === round.id ? ' on' : '')} onClick={() => onOpen(round.id)}>
             <span className="row">
               <DirBadge dir={round.direction} />
               {action !== 'read' && <span className="action">{t(`action_${action}`)}</span>}
+              {!!questions && action !== 'answer' && <span className="action">{t('openQuestions', { n: questions })}</span>}
             </span>
             <strong>{round.title}</strong>
             <span className="meta">

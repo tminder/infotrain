@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, canSee, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
+import { addDays, addPoint, answerQuestion, askQuestion, canAsk, canSee, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { personById, type State } from '../src/lib/model'
 
@@ -105,7 +105,9 @@ describe('Demo-Firma', () => {
     const s = demoState()
     expect(s.rounds.map((r) => `${r.direction}:${r.id}`)).toEqual(['up:demo-sammelrunde', 'down:demo-verteilrunde'])
     expect(actions(s, 'p-peter').map((a) => a.split(':')[0])).toEqual(['decide', 'decide'])
-    expect(actions(s, 'p-anna').map((a) => a.split(':')[0])).toEqual(['read'])
+    // Anna (Leitung Logistik) und Ben können die offene Rückfrage der GL beantworten
+    expect(actions(s, 'p-anna').map((a) => a.split(':')[0])).toEqual(['answer'])
+    expect(actions(s, 'p-ben').map((a) => a.split(':')[0])).toEqual(['answer'])
     expect(s.rounds[0].stations.reduce((n, x) => n + x.points.length, 0)).toBeGreaterThan(15)
     expect(stationOf(s.rounds[1], 'u-gl')!.points.length).toBeGreaterThanOrEqual(6)
     // Weggelassenes bleibt im Team, geht nicht nach oben
@@ -178,3 +180,31 @@ describe('Wieder öffnen (Sammelrunde)', () => {
     expect(reopen(s, id, 'u-pr-mo')).toBe(s)
   })
 })
+
+describe('Rückfragen (D-017)', () => {
+  it('höhere Stufe fragt zu einem Punkt, wer ihn beigetragen hat antwortet', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-elena', 'A')
+    const a = st(s, 'u-pr-mo').points[0].id
+    s = passOn(s, id, 'u-pr-mo', [a])
+    // Gleiche Einheit, Mitglieder und andere Äste fragen nicht
+    expect(canAsk(s, s.rounds[0], p(s, 'p-luca'), a)).toBe(false)
+    expect(canAsk(s, s.rounds[0], p(s, 'p-sandra'), a)).toBe(false)
+    expect(canAsk(s, s.rounds[0], p(s, 'p-marco'), a)).toBe(false)
+    expect(canAsk(s, s.rounds[0], p(s, 'p-eva'), a)).toBe(true)
+    s = askQuestion(s, id, a, 'p-claudia', 'Warum?')
+    expect(actions(s, 'p-elena')).toEqual(['answer:X'])
+    expect(inbox(s, p(s, 'p-luca'))[0].questions).toBe(1)
+    const q = st(s, 'u-pr-mo').points[0].questions![0]
+    // Fremde antworten nicht
+    expect(answerQuestion(s, id, a, q.id, 'p-tim', 'x')).toBe(s)
+    s = answerQuestion(s, id, a, q.id, 'p-elena', 'Darum')
+    expect(st(s, 'u-pr-mo').points[0].questions![0].answer!.text).toBe('Darum')
+    expect(actions(s, 'p-elena')).toEqual(['read:X'])
+    // Rückfragen gehen auch zu weitergegebenen Kopien nicht: nur der ursprüngliche Punkt zählt
+    const copy = st(s, 'u-pr').points[0].id
+    expect(askQuestion(s, id, copy, 'p-claudia', 'Kopie?')).toBe(s)
+  })
+})
+

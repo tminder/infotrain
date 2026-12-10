@@ -110,5 +110,15 @@
   "todoShort": "to do",
   "canReopen": "You can reopen and add more as long as {unit} has not passed on yet.",
   "parentPassed": "{unit} has already passed on, no more changes possible.",
-  "reopen": "Reopen"
+  "reopen": "Reopen",
+  "action_answer": "Answer question",
+  "openQuestions": "{n, plural, one {# question} other {# questions}}",
+  "questionBy": "Question from {name}:",
+  "answerBy": "Answer from {name}:",
+  "answerPending": "Answer pending.",
+  "yourQuestion": "Your question",
+  "ask": "Ask",
+  "askQuestion": "Ask a question",
+  "yourAnswer": "Your answer",
+  "sendAnswer": "Answer"
 }

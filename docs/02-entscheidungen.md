@@ -14,6 +14,7 @@ Stand: 2026-12-09 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-013 · Einblick: Vorgesetzte sehen alles darunter, auch Weggelassenes
 - D-014 · Sammelrunde als Bericht
 - D-016 · Jede Runde ist eine eigene Instanz mit Bericht und Hierarchie
+- D-017 · Rückfragen zu einzelnen Punkten
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -83,6 +84,12 @@ Stand: 2026-12-09 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** Eine Runde wird als abgeschlossene Einheit behandelt. Geöffnet hat sie zwei Ansichten: **Bericht** (was bei der eigenen Einheit liegt, mit Auswahl und Weitergeben, D-014) und **Hierarchie** (Baum ab der eigenen Einheit mit dem Stand jeder Einheit in dieser Runde, „zu tun“ bei Personen, die in dieser Runde etwas erledigen müssen, und Einblick per Klick, D-013). Es gibt keinen rundenübergreifenden Baum und keine Zähler über alle Runden.
 - **Begründung:** Vorgabe des Inhabers: offene Punkte pro Runde anzeigen, nicht global; jede Runde ist eine eigene, abgeschlossene Instanz.
 - **Folgen:** Wer wissen will, was bei einer Person über alle Runden offen ist, sieht das nur im Eingang dieser Person (über „Ansehen als“).
+
+### D-017 · Rückfragen zu einzelnen Punkten
+
+- **Entscheidung:** In einer Sammelrunde können Leitungen und das Sekretariat einer höheren Stufe zu jedem Punkt aus einer Einheit unter ihnen eine Rückfrage stellen („Rückfrage“ beim Punkt im Bericht). Die Rückfrage hängt am ursprünglichen Punkt und ist überall sichtbar, wo der Punkt im Bericht steht. Antworten können die Person, die den Punkt beigetragen hat, und die Leitung ihrer Einheit. Offene Rückfragen erscheinen im Eingang („Rückfrage beantworten“) und in der Hierarchie als „zu tun“, auch wenn die Einheit schon weitergegeben hat. Mitglieder, Kolleginnen in derselben Einheit und andere Äste fragen nicht. Die Demo enthält eine beantwortete Rückfrage der Produktion und eine offene der GL an die Logistik.
+- **Begründung:** Vorgabe des Inhabers: Höhere Stufen sollen zu einzelnen Punkten nachfragen können, ohne Mail oder Chat (Z-3). Die Antwort bleibt beim Punkt und damit im Bericht nachvollziehbar.
+- **Folgen:** Es gibt keinen Verlauf mit mehreren Antworten pro Rückfrage und keine Benachrichtigung (F-005). In der Verteilrunde gibt es keine Rückfragen. „Bewusst nicht: kein Chat“ (Ziele) bleibt: Rückfragen sind kurz und an einen Punkt gebunden.
 
 ## Technik und Betrieb
 

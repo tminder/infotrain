@@ -15,6 +15,7 @@ import {
   type Org,
   type Person,
   type Point,
+  type Question,
   type Round,
   type State,
   type Station,
@@ -101,7 +102,7 @@ export function addPoint(s: State, roundId: string, personId: string, text: stri
   const p = personById(s.org, personId)
   const st = r && p && stationOf(r, p.unitId)
   if (!r || r.direction !== 'up' || !p || !st || st.state !== 'open' || !text.trim()) return s
-  return replaceRound(s, setStation(r, { ...st, points: [...st.points, { id: uid('p'), text: text.trim(), from: p.name }] }))
+  return replaceRound(s, setStation(r, { ...st, points: [...st.points, { id: uid('p'), text: text.trim(), from: p.name, by: p.id }] }))
 }
 
 /** Sammelrunde: untergeordnete Einheiten, die noch nicht weitergegeben haben */
@@ -188,8 +189,65 @@ export function reopen(s: State, roundId: string, unitId: string): State {
 }
 
 /** contribute = Punkte beitragen · decide = auswählen und weitergeben · read = nur ansehen */
-export type Action = 'contribute' | 'decide' | 'read'
-export type InboxEntry = { round: Round; action: Action; deadline?: string }
+/** Station, in der ein Punkt ursprünglich beigetragen wurde (Punkt ohne `src`) */
+export function originOf(r: Round, pointId: string): { station: Station; point: Point } | undefined {
+  for (const st of r.stations) {
+    const point = st.points.find((p) => p.id === pointId && !p.src)
+    if (point) return { station: st, point }
+  }
+  return undefined
+}
+
+/** Rückfragen stellen (D-017): Leitungen und Sekretariat einer höheren Stufe, zu Punkten aus Einheiten unter ihnen */
+export function canAsk(s: State, r: Round, person: Person, pointId: string): boolean {
+  const o = r.direction === 'up' ? originOf(r, pointId) : undefined
+  if (!o || o.station.unitId === person.unitId || !canSee(s, person, o.station.unitId)) return false
+  return person.lead || isOrganizer(s.org, person)
+}
+
+/** Rückfragen beantworten: wer den Punkt beigetragen hat oder die Leitung der Einheit, aus der er stammt */
+export function canAnswer(r: Round, person: Person, pointId: string): boolean {
+  const o = originOf(r, pointId)
+  return !!o && (o.point.by === person.id || (person.lead && person.unitId === o.station.unitId))
+}
+
+function updatePoint(s: State, r: Round, unitId: string, pointId: string, fn: (p: Point) => Point): State {
+  const st = stationOf(r, unitId)!
+  return replaceRound(s, setStation(r, { ...st, points: st.points.map((p) => (p.id === pointId ? fn(p) : p)) }))
+}
+
+export function askQuestion(s: State, roundId: string, pointId: string, personId: string, text: string): State {
+  const r = find(s, roundId)
+  const p = personById(s.org, personId)
+  if (!r || !p || !text.trim() || !canAsk(s, r, p, pointId)) return s
+  const q: Question = { id: uid('q'), by: p.id, text: text.trim(), at: now() }
+  return updatePoint(s, r, originOf(r, pointId)!.station.unitId, pointId, (x) => ({ ...x, questions: [...(x.questions ?? []), q] }))
+}
+
+export function answerQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string, text: string): State {
+  const r = find(s, roundId)
+  const p = personById(s.org, personId)
+  const o = r && originOf(r, pointId)
+  const q = o?.point.questions?.find((x) => x.id === questionId)
+  if (!r || !p || !o || !q || q.answer || !text.trim() || !canAnswer(r, p, pointId)) return s
+  const answer = { by: p.id, text: text.trim(), at: now() }
+  return updatePoint(s, r, o.station.unitId, pointId, (x) => ({
+    ...x,
+    questions: (x.questions ?? []).map((y) => (y.id === questionId ? { ...y, answer } : y)),
+  }))
+}
+
+/** Unbeantwortete Rückfragen, die diese Person beantworten kann */
+export function openQuestions(r: Round, person: Person): number {
+  let n = 0
+  for (const st of r.stations)
+    for (const p of st.points) if (!p.src && canAnswer(r, person, p.id)) n += (p.questions ?? []).filter((q) => !q.answer).length
+  return n
+}
+
+/** contribute = Punkte beitragen · decide = auswählen und weitergeben · answer = Rückfrage beantworten · read = nur ansehen */
+export type Action = 'contribute' | 'decide' | 'answer' | 'read'
+export type InboxEntry = { round: Round; action: Action; deadline?: string; questions?: number }
 
 /**
  * Was bei dieser Person ansteht.
@@ -204,9 +262,10 @@ export function inbox(s: State, person: Person): InboxEntry[] {
     const st = stationOf(r, person.unitId)
     if (!st) continue
     if (r.direction === 'up') {
+      const questions = openQuestions(r, person)
       if (st.state === 'open' && person.unitId !== top?.id) {
-        out.push({ round: r, action: person.lead ? 'decide' : 'contribute', deadline: deadlineOf(s, r, person.unitId) })
-      } else out.push({ round: r, action: 'read' })
+        out.push({ round: r, action: person.lead ? 'decide' : 'contribute', deadline: deadlineOf(s, r, person.unitId), questions })
+      } else out.push({ round: r, action: questions ? 'answer' : 'read', questions })
     } else if (st.state === 'open' && person.lead) out.push({ round: r, action: 'decide' })
     else if (st.state === 'passed' || person.lead) out.push({ round: r, action: 'read' })
   }

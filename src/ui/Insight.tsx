@@ -44,7 +44,7 @@ export function Insight({ state, me, focus, roundId, onClose }: { state: State; 
               )}
             </span>
             {round.direction === 'up' && !person ? (
-              <Report state={state} r={round} unitId={unitId} />
+              <Report state={state} me={me} r={round} unitId={unitId} />
             ) : points.length === 0 ? (
               <p className="empty">{t('noPointsYet')}</p>
             ) : (

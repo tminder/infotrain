@@ -1,5 +1,5 @@
 // Demo-Firma (D-006): Damit eine Person allein alle Rollen durchspielen kann, ist eine Beispielfirma vorgefüllt.
-import { addDays, addPoint, passOn, startCollect, startDistribute, today } from './flow'
+import { addDays, addPoint, answerQuestion, askQuestion, passOn, startCollect, startDistribute, today } from './flow'
 import type { Org, State } from './model'
 
 export function demoOrg(): Org {
@@ -92,6 +92,13 @@ export function demoState(): State {
     ['p-anna', 'Zweiter Stahllieferant: Offerte der Acciaio SA liegt vor, 4 % teurer, Lieferzeit 10 Tage'],
     ['p-anna', 'Vorschlag: Zusatzfläche in Halle C mieten, rund CHF 4000 pro Monat'],
   ])
+  // Rückfragen (D-017): Produktion hat nachgefragt und Antwort bekommen, die GL wartet noch auf eine Antwort
+  const lo = s.rounds[0].stations.find((x) => x.unitId === 'u-pr-lo')!.points
+  const offer = lo.find((p) => p.text.startsWith('Zweiter Stahllieferant'))!.id
+  s = askQuestion(s, id, offer, 'p-peter', 'Ist die Qualität vergleichbar mit Ferrum?')
+  const q = s.rounds[0].stations.find((x) => x.unitId === 'u-pr-lo')!.points.find((p) => p.id === offer)!.questions![0].id
+  s = answerQuestion(s, id, offer, q, 'p-anna', 'Ja, zertifiziert nach EN 1090, Probelieferung war einwandfrei')
+  s = askQuestion(s, id, lo.find((p) => p.text.startsWith('Lager zu 95'))!.id, 'p-claudia', 'Wie lange reicht der Platz ohne Halle C noch?')
   s = collect(s, id, 'u-vk-in', [
     ['p-nico', 'Alpina Bau ist bereit für einen Rahmenvertrag 2027 über 1200 Einheiten, Entscheid bis 20. Dezember'],
     ['p-sara', 'Reklamationen im November halbiert (12 statt 24)'],

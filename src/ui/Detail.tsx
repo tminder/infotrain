@@ -136,7 +136,7 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
       )}
       {childrenOf(state.org, st.unitId).length > 0 && open && !late.length && <p className="meta">{t('allIn')}</p>}
       {open && parent && <p className="hint">{t(me.lead ? 'hintUp' : 'hintContribute')}</p>}
-      <Report state={state} r={r} unitId={st.unitId} select={deciding ? { keep, toggle } : undefined} />
+      <Report state={state} me={me} r={r} unitId={st.unitId} select={deciding ? { keep, toggle } : undefined} />
       {open && parent && parentSt?.state === 'open' && (
         <form
           className="add-inline"

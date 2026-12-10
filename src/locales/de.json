@@ -110,5 +110,15 @@
   "todoShort": "zu tun",
   "canReopen": "Du kannst wieder öffnen und ergänzen, solange {unit} noch nicht weitergegeben hat.",
   "parentPassed": "{unit} hat schon weitergegeben, Änderungen sind nicht mehr möglich.",
-  "reopen": "Wieder öffnen"
+  "reopen": "Wieder öffnen",
+  "action_answer": "Rückfrage beantworten",
+  "openQuestions": "{n, plural, one {# Rückfrage} other {# Rückfragen}}",
+  "questionBy": "Rückfrage von {name}:",
+  "answerBy": "Antwort von {name}:",
+  "answerPending": "Antwort ausstehend.",
+  "yourQuestion": "Deine Rückfrage",
+  "ask": "Fragen",
+  "askQuestion": "Rückfrage",
+  "yourAnswer": "Deine Antwort",
+  "sendAnswer": "Antworten"
 }
