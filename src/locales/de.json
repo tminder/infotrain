@@ -78,7 +78,6 @@
   "reportFromTo": "Information von {from} an {to}",
   "reportFrom": "Information aus {level} {unit}",
   "reportMeeting": "Information aus der GL-Sitzung vom {date}",
-  "print": "Drucken",
   "settings": "Verwaltung",
   "structureTitle": "Organisationsstruktur",
   "state_input": "erhält den Bericht",
@@ -169,5 +168,9 @@
   "scope_all": "Alles",
   "waitingFor": "Wartet auf: {names}",
   "nobodyWaiting": "Niemand muss mehr schreiben oder weitergeben.",
-  "notReached": "Noch nicht angekommen."
+  "notReached": "Noch nicht angekommen.",
+  "export": "Exportieren",
+  "export_pdf": "PDF (Drucken oder als PDF sichern)",
+  "export_word": "Word (.doc)",
+  "export_text": "Text (.txt)"
 }

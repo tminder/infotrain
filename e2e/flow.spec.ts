@@ -429,3 +429,18 @@ test('Rückfrage öffnet den Punkt: Ben passt seinen Punkt an, die GL sieht die 
   await page.getByRole('button', { name: 'Alles', exact: true }).click()
   await expect(page.getByRole('listitem').filter({ hasText: 'Platz reicht bis Mitte Januar' }).last()).toContainText('(geändert nach Rückfrage)')
 })
+
+test('Exportieren als Word und Text: der Bericht mit Punkten und Rückfragen, ohne Bedienelemente (D-031)', async ({ page }) => {
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  for (const [item, ext] of [['Word (.doc)', 'doc'], ['Text (.txt)', 'txt']]) {
+    await page.getByRole('button', { name: 'Exportieren' }).click()
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: item }).click()])
+    expect(file.suggestedFilename()).toBe(`Vor-GL-Sitzung-17.12.2026.${ext}`.replace('17.12.2026', file.suggestedFilename().match(/\d+\.\d+\.\d+/)![0]))
+    const content = await (await file.createReadStream()).toArray().then((c) => Buffer.concat(c).toString('utf8'))
+    expect(content).toContain('Lager zu 95 % ausgelastet')
+    expect(content).toContain('Ist die Qualität vergleichbar mit Ferrum?')
+    expect(content).not.toContain('Weitergabe vorbereiten')
+  }
+  await expect(page.getByRole('menuitem', { name: /PDF/ })).toHaveCount(0)
+})

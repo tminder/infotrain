@@ -28,6 +28,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-028 · Rückfrage öffnet den betroffenen Punkt
 - D-029 · Rückfragen mit Verlauf, klarem Bezug, Bearbeiten, Löschen und Wieder öffnen
 - D-030 · Ein Bericht mit Umfang „Mein Team“ oder „Alles“ statt Bericht und Hierarchie
+- D-031 · Exportieren als PDF, Word oder Text statt Drucken
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -205,6 +206,12 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Bericht mit einem Umschalter für den Umfang. **„Mein Team“** (Standard) ist der Bericht der eigenen Einheit mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Alles“** zeigt ab der eigenen Einheit die ganze Hierarchie zum Lesen: jede Einheit als einklappbarer Abschnitt mit ihrem Stand an der Überschrift („sammelt noch“, „weitergegeben“ …), darunter ihre Personen mit dem, was sie noch tun müssen, und ihre eigenen Punkte (Sammelrunde mit „weitergegeben“ oder „weggelassen“ und Rückfragen). Oben steht „Wartet auf: …“ mit allen Personen darunter, die noch schreiben oder weitergeben müssen. Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur „Mein Team“.
 - **Begründung:** Der Inhaber schlug „Mein Bericht“ und „Alle zeigen“ vor. Nur die eigenen Punkte hätten Mitgliedern den Kontext genommen; den Vorschlag mit Umschalter und Stand direkt im Bericht hat er bestätigt („ja“). So springt man nicht mehr zwischen Bericht und Baum hin und her.
 - **Folgen:** Der Baum und der Einblick per Klick auf eine Person fallen weg (D-013, D-016). Beiträge einer einzelnen Person über alle Einheiten zeigt die App nicht mehr gesondert; sie stehen mit Namen im Bericht.
+
+### D-031 · Exportieren als PDF, Word oder Text statt Drucken
+
+- **Entscheidung:** Statt „Drucken“ hat eine geöffnete Runde ein Menü „Exportieren“ mit **PDF** (Druckdialog des Browsers, dort „Als PDF sichern“ oder drucken), **Word (.doc)** und **Text (.txt)**. Exportiert wird der Bericht so, wie er gerade angezeigt wird („Mein Team“ oder „Alles“, D-030), mit Rückfragen unter dem Punkt und ohne Knöpfe und Eingabefelder. Dateiname ist der Titel der Runde.
+- **Begründung:** Vorgabe des Inhabers: „statt drucken exportieren als... pdf, word,...“.
+- **Folgen:** Alles entsteht auf dem Gerät, ohne Bibliothek und ohne fremden Dienst (Z-2, D-002). Die Word-Datei ist HTML mit der Endung `.doc`; Word öffnet sie direkt, speichert sie aber erst nach „Speichern unter“ als `.docx`. Eine PDF-Datei ohne Druckdialog bräuchte eine zusätzliche Bibliothek (rund 100 kB oder mehr) und ist bewusst nicht umgesetzt.
 
 ## Technik und Betrieb
 

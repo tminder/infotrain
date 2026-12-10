@@ -1,5 +1,6 @@
 // Eine Runde aus Sicht der gewählten Person (D-012): beitragen, auswählen, weitergeben, Fristen.
-import { ArrowLeft, Printer } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
+import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
 import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, reopen, setDeadline, stationOf, today } from '../lib/flow'
@@ -38,10 +39,7 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
           <DirBadge dir={r.direction} />
           <span className="meta">{t('meetingOn', { date: fmtDate(r.date) })}</span>
         </span>
-        <button className="link no-print" onClick={() => window.print()}>
-          <Printer size={16} aria-hidden="true" />
-          {t('print')}
-        </button>
+        <Export title={r.title} source={() => document.querySelector<HTMLElement>('.detail')} />
       </div>
       <h2 className="title">{r.title}</h2>
       {/* Umfang statt Tabs (D-030): Wer Einheiten unter sich hat, schaltet auf „Alles“ */}

@@ -78,7 +78,6 @@
   "reportFromTo": "Information from {from} to {to}",
   "reportFrom": "Information from {level} {unit}",
   "reportMeeting": "Information from the board meeting on {date}",
-  "print": "Print",
   "settings": "Administration",
   "structureTitle": "Org structure",
   "state_input": "receives the report",
@@ -169,5 +168,9 @@
   "scope_all": "Everything",
   "waitingFor": "Waiting for: {names}",
   "nobodyWaiting": "Nobody still needs to write or pass on.",
-  "notReached": "Not arrived yet."
+  "notReached": "Not arrived yet.",
+  "export": "Export",
+  "export_pdf": "PDF (print or save as PDF)",
+  "export_word": "Word (.doc)",
+  "export_text": "Text (.txt)"
 }
