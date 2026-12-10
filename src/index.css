@@ -956,59 +956,78 @@ button.icon.edit:focus-visible {
   background: var(--bg, #fff);
   padding: 8px 0;
 }
-/* Eigene Punkte direkt im Bericht (D-020), Editor mit sichtbarer Formatierung (D-021) */
+/* Eigene Punkte direkt im Bericht (D-020): gleiche Liste und Einrückung wie die übrigen Punkte, nur dezent markiert */
 .report-points li.mine {
   list-style: none;
+  position: relative;
 }
 .editor {
-  border: 1px dashed var(--line);
-  border-radius: 8px;
-  padding: 2px 8px 4px;
-  margin: 2px 0 2px -8px;
+  position: relative;
 }
-.editor:focus-within {
-  border-style: solid;
-  border-color: var(--accent);
-}
+/* Werkzeugleiste schwebt über dem Punkt und erscheint nur beim Schreiben */
 .editor-tools {
-  display: flex;
-  align-items: center;
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  z-index: 2;
   gap: 2px;
-  opacity: 0.55;
+  padding: 2px;
+  margin-bottom: 4px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
 }
-.editor:focus-within .editor-tools,
-.editor:hover .editor-tools {
-  opacity: 1;
+.editor:focus-within .editor-tools {
+  display: flex;
 }
 .editor-tools button.icon {
-  padding: 3px;
+  padding: 4px;
   min-height: 0;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 .editor-tools button.icon.on {
   background: var(--accent-soft);
 }
-.editor-help {
-  margin-left: auto;
-  font-size: 0.75rem;
-  color: var(--muted);
-}
 .points-editor {
   outline: none;
-  min-height: 1.6em;
+  min-height: 1.5em;
+  margin-left: -20px;
+  padding-left: 20px;
 }
 .points-editor > p {
   display: list-item;
   list-style: disc;
-  margin: 0 0 4px 1.1em;
+  margin: 0 0 2px;
+  border-radius: 4px;
+}
+.points-editor > p::marker {
+  color: var(--accent);
+}
+.points-editor:focus > p {
+  background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
 }
 .points-editor ul {
-  margin: 0 0 4px 2.2em;
+  margin: 0 0 2px 1.2em;
   padding: 0;
   list-style: circle;
 }
 .points-editor ul p {
   margin: 0;
+}
+.editor-status {
+  align-self: center;
+  padding: 0 6px 0 4px;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+/* Neue Verteilrunde: dort ist der Editor ein Formularfeld */
+.compose .editor .points-editor {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 0;
+  padding: 6px 10px 6px 28px;
 }
 .points-editor p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
@@ -1031,10 +1050,6 @@ button.icon.edit:focus-visible {
   margin: 4px 0 0;
   padding: 0;
   font-size: 0.9rem;
-}
-.saved {
-  font-size: 0.75rem;
-  margin: 2px 0 0;
 }
 .struck {
   text-decoration: line-through;

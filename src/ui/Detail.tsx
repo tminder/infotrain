@@ -198,6 +198,7 @@ function MyPoints({ state, me, r }: { state: State; me: Person; r: Round }) {
         initial={initial}
         questioned={stableQ}
         onBlur={flush}
+        status={t(saved ? 'saved' : 'saving')}
         onChange={(b) => {
           pending.current = b.map((x) => ({ id: x.id!, text: x.text }))
           setSaved(false)
@@ -205,9 +206,6 @@ function MyPoints({ state, me, r }: { state: State; me: Person; r: Round }) {
           timer.current = window.setTimeout(flush, 600)
         }}
       />
-      <p className="meta saved no-print" aria-live="polite">
-        {t(saved ? 'saved' : 'saving')}
-      </p>
       {withQ.length > 0 && (
         <ul className="mine-questions">
           {withQ.map((p) => (

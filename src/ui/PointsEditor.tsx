@@ -112,9 +112,11 @@ type Props = {
   questioned?: Map<string, number>
   onChange: (points: DocPoint[]) => void
   onBlur?: () => void
+  /** z. B. „Gespeichert“, klein in der Werkzeugleiste */
+  status?: string
 }
 
-export function PointsEditor({ label, initial, questioned, onChange, onBlur }: Props) {
+export function PointsEditor({ label, initial, questioned, onChange, onBlur, status }: Props) {
   const [hint, setHint] = useState('')
   const change = useRef(onChange)
   const blur = useRef(onBlur)
@@ -151,7 +153,7 @@ export function PointsEditor({ label, initial, questioned, onChange, onBlur }: P
     ],
     content: pointsToDoc(initial),
     editorProps: {
-      attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': label, class: 'points-editor' },
+      attributes: { role: 'textbox', 'aria-multiline': 'true', 'aria-label': label, title: t('editorHelp'), class: 'points-editor' },
       // Einfügen aus Word, Outlook, Webseiten: nur erlaubte Formatierung, je Absatz ein Punkt (D-020, D-021)
       handlePaste: (_view, event) => {
         const ed = editorRef.current
@@ -199,7 +201,7 @@ export function PointsEditor({ label, initial, questioned, onChange, onBlur }: P
 
   return (
     <div className="editor">
-      <div className="editor-tools no-print" role="toolbar" aria-label={t('fmtTools')}>
+      <div className="editor-tools no-print" role="toolbar" aria-label={t('fmtTools')} title={t('editorHelp')}>
         {tools.map(({ label: l, icon: Icon, on, active }) => (
           <button
             key={l}
@@ -214,7 +216,11 @@ export function PointsEditor({ label, initial, questioned, onChange, onBlur }: P
             <Icon size={15} aria-hidden="true" />
           </button>
         ))}
-        <span className="editor-help">{t('editorHelp')}</span>
+        {status && (
+          <span className="editor-status" aria-live="polite">
+            {status}
+          </span>
+        )}
       </div>
       <EditorContent editor={editor} />
       {hint && (

@@ -124,6 +124,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
   9. **Speichern:** automatisch 0,6 Sekunden nach dem Schreiben und beim Verlassen, mit „Gespeichert“. Gespeichert wird pro Punkt (Abgleich der IDs), damit sich mit Supabase (D-007) zwei Personen nicht überschreiben.
   10. **Länge:** Punkte über 500 Zeichen sind im Editor wellig unterstrichen, keine harte Grenze.
 - **Begründung:** Wahl des Inhabers: Punkte schreiben wie in einem Dokument, jede Person sammelt ihre Punkte selbst, Zurückziehen statt Löschen. Die erste Fassung mit eigenem Feld und Vorschau zeigte Markdown-Zeichen und doppelte den Inhalt; der Inhaber hat dann „direkt im Bericht schreiben“ mit Tiptap gewählt („Ok so umsetzen“).
+- **Darstellung:** Eigene Punkte stehen in derselben Liste und Einrückung wie die übrigen, nur dezent markiert (farbiger Aufzählungspunkt, beim Schreiben leicht hinterlegt), ohne Rahmen. Die Werkzeugleiste mit „Gespeichert“ schwebt nur beim Schreiben über dem Punkt; die Tastaturhinweise stehen als Tooltip (Rückmeldung des Inhabers: „Design ist etwas wirr und verschachtelt“).
 - **Folgen:** Der Editor ist rund 130 kB gross (komprimiert) und wird nur geladen, wenn jemand schreibt oder eine Verteilrunde startet. Tiptap gehört zu den Abhängigkeiten, die bei R-001 aktualisiert werden. Punkte der Verteilrunde bearbeitet das Sekretariat nach dem Start mit dem Stift (D-019). Tastatur und Screenreader im Editor sind nicht geprüft (S-006).
 
 ### D-021 · Schlanke Formatierung: fett, kursiv, Aufzählungen, Links
