@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, answerQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, followUp, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
+import { addDays, addPoint, answerQuestion, editPoint, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, followUp, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { personById, type State } from '../src/lib/model'
 
@@ -320,5 +320,60 @@ describe('Ausbau der Rückfragen (D-018)', () => {
     s = answerQuestion(s, id, k, q().id, 'p-peter', 'Ab 1. Februar')
     expect(q().answer!.text).toBe('Ab 1. Februar')
     expect(actions(s, 'p-tim')).toEqual(['answered:Nach GL'])
+  })
+})
+
+describe('Bearbeiten (D-019)', () => {
+  it('eigene Punkte, solange die eigene Einheit nicht weitergegeben hat', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2099-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-elena', 'A')
+    const a = st(s, 'u-pr-mo').points[0].id
+    // Fremde, auch die Leitung, ändern nicht (D-005)
+    expect(editPoint(s, id, a, 'p-luca', 'B')).toBe(s)
+    s = editPoint(s, id, a, 'p-elena', 'A2')
+    expect(st(s, 'u-pr-mo').points[0].text).toBe('A2')
+    expect(st(s, 'u-pr-mo').points[0].edited).toBeTruthy()
+    s = passOn(s, id, 'u-pr-mo', [a])
+    expect(editPoint(s, id, a, 'p-elena', 'A3')).toBe(s)
+    s = reopen(s, id, 'u-pr-mo')
+    s = editPoint(s, id, a, 'p-elena', 'A3')
+    expect(st(s, 'u-pr-mo').points[0].text).toBe('A3')
+  })
+
+  it('Verteilrunde: Sekretariat ändert GL-Punkte, solange noch keine Einheit weitergegeben hat', () => {
+    let s = startDistribute(fresh(), 'p-eva', 'Nach GL', '2026-01-10', ['Kantine'])
+    const id = s.rounds[0].id
+    const k = st(s, 'u-gl').points[0].id
+    expect(editPoint(s, id, k, 'p-peter', 'X')).toBe(s)
+    s = editPoint(s, id, k, 'p-eva', 'Kantine ab März')
+    expect(st(s, 'u-pr').points[0].text).toBe('Kantine ab März')
+    s = passOn(s, id, 'u-pr', [k])
+    expect(editPoint(s, id, k, 'p-eva', 'Y')).toBe(s)
+  })
+
+  it('Rückfrage, Antwort und Nachfrage, solange niemand darauf reagiert hat', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2099-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-elena', 'A')
+    const a = st(s, 'u-pr-mo').points[0].id
+    s = askQuestion(s, id, a, 'p-peter', 'Warum?')
+    const q = () => st(s, 'u-pr-mo').points[0].questions![0]
+    s = editQuestion(s, id, a, q().id, 'p-peter', 'question', 'Warum genau?')
+    expect(q().text).toBe('Warum genau?')
+    expect(editQuestion(s, id, a, q().id, 'p-elena', 'question', 'x')).toBe(s)
+    s = answerQuestion(s, id, a, q().id, 'p-elena', 'Darum')
+    expect(editQuestion(s, id, a, q().id, 'p-peter', 'question', 'zu spät')).toBe(s)
+    s = markAnswersSeen(s, id, 'p-peter')
+    s = editQuestion(s, id, a, q().id, 'p-elena', 'answer', 'Darum, siehe Plan')
+    expect(q().answer!.text).toBe('Darum, siehe Plan')
+    // Geänderte Antwort erscheint wieder als „Antwort erhalten“
+    expect(newAnswers(s.rounds[0], p(s, 'p-peter'))).toBe(1)
+    s = followUp(s, id, a, q().id, 'p-peter', 'Welcher Plan?')
+    expect(editQuestion(s, id, a, q().id, 'p-elena', 'answer', 'zu spät')).toBe(s)
+    s = editQuestion(s, id, a, q().id, 'p-peter', 'followUp', 'Welcher Plan genau?')
+    expect(q().followUp!.text).toBe('Welcher Plan genau?')
+    s = closeQuestion(s, id, a, q().id, 'p-peter')
+    expect(editQuestion(s, id, a, q().id, 'p-peter', 'followUp', 'x')).toBe(s)
   })
 })

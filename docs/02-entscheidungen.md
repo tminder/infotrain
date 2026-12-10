@@ -16,6 +16,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-016 · Jede Runde ist eine eigene Instanz mit Bericht und Hierarchie
 - D-017 · Rückfragen zu einzelnen Punkten
 - D-018 · Ausbau der Rückfragen: Zustände, Frist, Sichtbarkeit, Verteilrunde
+- D-019 · Eigene Punkte, Rückfragen und Antworten bearbeiten
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -97,6 +98,12 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** (1) Wer eine Rückfrage samt Antwort sieht, ist eine Einstellung für die ganze Firma, nicht pro Rückfrage: nur die Beteiligten (fragende Person, wer antworten darf, Leitungen auf dem Weg dazwischen) oder alle, die den Punkt sehen. Standard: nur die Beteiligten. (2) Auch in der Verteilrunde gibt es Rückfragen. Wer einen Punkt erhalten hat, fragt standardmässig bei der direkten Leitung der Stufe darüber nach, nicht direkt bei der GL. Weiss die Leitung die Antwort nicht, gibt sie die Rückfrage eine Stufe weiter nach oben. (3) Kein Chat: Eine Rückfrage ist offen, beantwortet oder erledigt. Wer fragt, schliesst sie ab oder fasst einmal nach. (4) Frist ist der Sitzungstermin der Runde. Danach ist eine offene Rückfrage nicht mehr „zu tun“, sondern steht im Bericht als „unbeantwortet“. (5) Fragt eine höhere Stufe direkt bei einer Einheit nach, sehen die Leitungen auf dem Weg dazwischen die Rückfrage und dürfen selbst antworten. (6) Wer fragt, sieht „Antwort erhalten“ im Eingang, bis die Antwort geöffnet ist. (7) Beantwortete Rückfragen erscheinen im gedruckten Bericht unter dem Punkt. (8) Im Bericht sind Rückfragen dezent: am Punkt nur ein kleines Sprechblasen-Symbol mit Zahl, ein Klick klappt sie auf. Aufgeklappt sind nur Rückfragen, die man selbst gestellt hat oder beantworten muss. „Rückfrage“ erscheint erst beim Überfahren mit der Maus (auf Geräten ohne Maus immer).
 - **Begründung:** Kritische Prüfung der Rückfragen (D-017); der Inhaber hat alle Vorschläge bestätigt, die Sichtbarkeit als Einstellung „für ganze firma, nicht pro frage“ und Rückfragen in der Verteilrunde „nur den direkten vorgesetzten“. Heikle Fragen sollen nicht automatisch im ganzen Team landen, und die Kette bleibt auch bei Rückfragen nach oben erhalten. Rückfragen waren im Bericht „viel zu gut sichtbar“; der Inhaber hat Symbol mit Zahl und Anzeige beim Überfahren gewählt.
 - **Folgen:** Die Einstellung steht in der Verwaltung unter „Rückfragen“. Die Frist gilt nur in der Sammelrunde; die Verteilrunde findet nach der Sitzung statt und hat keine Frist für Rückfragen. Die Antwort auf eine Rückfrage in der Verteilrunde sehen standardmässig nur die Beteiligten, nicht alle, die den Punkt erhalten haben. Die Demo enthält in beiden Runden Rückfragen, darunter eine neue Antwort für Peter Huber.
+
+### D-019 · Eigene Punkte, Rückfragen und Antworten bearbeiten
+
+- **Entscheidung:** Wer etwas geschrieben hat, kann es korrigieren, solange noch niemand darauf aufbaut. Punkte in der Sammelrunde: die Person, die ihn beigetragen hat, solange ihre Einheit noch nicht weitergegeben hat (nach „Wieder öffnen“ wieder). Punkte der Verteilrunde: das Sekretariat bzw. die GL, solange noch keine Einheit weitergegeben hat. Rückfrage: bis zur Antwort. Antwort: bis zum Nachfassen. Nachfrage: bis zur Antwort darauf. Nach „erledigt“ und nach der Frist nichts mehr. Bearbeitetes trägt den Vermerk „(bearbeitet)“; eine geänderte Antwort erscheint wieder als „Antwort erhalten“. Der Stift erscheint wie „Rückfrage“ erst beim Überfahren mit der Maus.
+- **Begründung:** Vorgabe des Inhabers: „Punkte sowie fragen und antworten sollen bearbeitbar werden“. Die Grenzen verhindern, dass sich etwas ändert, das andere schon gelesen, weitergegeben oder beantwortet haben.
+- **Folgen:** Leitungen ändern fremde Punkte weiterhin nicht (D-005, F-003). Frühere Fassungen werden nicht gespeichert, nur der Zeitpunkt der letzten Änderung.
 
 ## Technik und Betrieb
 

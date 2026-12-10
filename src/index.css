@@ -938,3 +938,29 @@ li:hover .q-bar .ask,
     display: none;
   }
 }
+/* Bearbeiten (D-019): Stift erst beim Überfahren */
+button.icon.edit {
+  padding: 0 4px;
+  min-height: 0;
+  vertical-align: middle;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+li:hover > button.icon.edit,
+.question p:hover button.icon.edit,
+button.icon.edit:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  button.icon.edit {
+    opacity: 1;
+  }
+}
+.edited {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.edit-inline {
+  display: inline-flex;
+  width: 100%;
+}

@@ -385,6 +385,63 @@ export function markAnswersSeen(s: State, roundId: string, personId: string): St
   })
 }
 
+// ---------------------------------------------------------------------------------------------
+// Bearbeiten (D-019): Wer etwas geschrieben hat, kann es korrigieren, solange noch niemand darauf aufbaut.
+// Bearbeitetes ist als „bearbeitet“ markiert. Leitungen ändern fremde Punkte weiterhin nicht (D-005).
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Punkt bearbeiten. Sammelrunde: wer ihn beigetragen hat, solange die eigene Einheit noch nicht weitergegeben hat
+ * (nach „Wieder öffnen“ wieder möglich). Verteilrunde: das Sekretariat (bzw. die GL), solange noch keine Einheit weitergegeben hat.
+ */
+export function canEditPoint(s: State, r: Round, person: Person, pointId: string): boolean {
+  const o = originOf(r, pointId)
+  if (!o) return false
+  if (r.direction === 'up') return o.point.by === person.id && o.station.state === 'open'
+  return isOrganizer(s.org, person) && r.stations.every((st) => st.unitId === o.station.unitId || st.state === 'open')
+}
+
+export function editPoint(s: State, roundId: string, pointId: string, personId: string, text: string): State {
+  const r = find(s, roundId)
+  const p = personById(s.org, personId)
+  if (!r || !p || !text.trim() || !canEditPoint(s, r, p, pointId)) return s
+  const at = now()
+  // Verteilrunde: Kopien bei den Einheiten tragen dieselbe ID und werden mitgeändert
+  return replaceRound(s, {
+    ...r,
+    stations: r.stations.map((st) => ({ ...st, points: st.points.map((x) => (x.id === pointId ? { ...x, text: text.trim(), edited: at } : x)) })),
+  })
+}
+
+export type QuestionPart = 'question' | 'answer' | 'followUp' | 'followAnswer'
+
+/** Rückfrage, Antwort oder Nachfrage bearbeiten: nur wer sie geschrieben hat, solange noch niemand darauf reagiert hat */
+export function canEditQuestion(r: Round, person: Person, q: Question, part: QuestionPart): boolean {
+  if (q.done || questionsClosed(r)) return false
+  switch (part) {
+    case 'question':
+      return q.by === person.id && !q.answer
+    case 'answer':
+      return q.answer?.by === person.id && !q.followUp
+    case 'followUp':
+      return q.followUp?.by === person.id && !q.followAnswer
+    case 'followAnswer':
+      return q.followAnswer?.by === person.id
+  }
+}
+
+export function editQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string, part: QuestionPart, text: string): State {
+  const f = lookup(s, roundId, pointId, questionId, personId)
+  if (!f || !text.trim() || !canEditQuestion(f.r, f.p, f.q, part)) return s
+  const edited = now()
+  return updateQuestion(s, roundId, pointId, questionId, (q) => {
+    if (part === 'question') return { ...q, text: text.trim(), edited }
+    // Geänderte Antwort: die fragende Person sieht wieder „Antwort erhalten“
+    if (part === 'answer' || part === 'followAnswer') return { ...q, [part]: { ...q[part]!, text: text.trim(), edited }, seen: false }
+    return { ...q, followUp: { ...q.followUp!, text: text.trim(), edited } }
+  })
+}
+
 /**
  * contribute = Punkte beitragen · decide = auswählen und weitergeben · answer = Rückfrage beantworten
  * answered = Antwort auf eigene Rückfrage erhalten · read = nur ansehen

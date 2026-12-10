@@ -7,15 +7,19 @@ import {
   askQuestion,
   canAnswer,
   canAsk,
+  canEditQuestion,
   canFollowUp,
   canForward,
   canSeeQuestion,
   closeQuestion,
+  editQuestion,
   followUp,
   forwardQuestion,
   originOf,
   questionState,
+  type QuestionPart,
 } from '../lib/flow'
+import { Editable } from './Editable'
 import { leadsOf, personById, unitById, type Person, type Question, type Round, type State } from '../lib/model'
 import { store } from '../lib/store'
 
@@ -107,24 +111,26 @@ function Item({ state, me, r, pointId, q }: { state: State; me: Person; r: Round
   const target = q.to ? unitById(state.org, q.to) : undefined
   const targetName = target ? unitAddressee(state, target.id) : undefined
   const parent = target?.parentId ? unitById(state.org, target.parentId) : undefined
+  const ctx = { me, r, pointId, q }
   return (
     <div className={`question ${qs}`}>
       <p>
-        <b>{t('questionBy', { name: name(q.by) })}</b> {q.text} <span className="qstate">{t(`qstate_${qs}`)}</span>
+        <b>{t('questionBy', { name: name(q.by) })}</b> <Edit {...ctx} part="question" text={q.text} edited={q.edited} />{' '}
+        <span className="qstate">{t(`qstate_${qs}`)}</span>
       </p>
       {q.answer && (
         <p className="answer">
-          <b>{t('answerBy', { name: name(q.answer.by) })}</b> {q.answer.text}
+          <b>{t('answerBy', { name: name(q.answer.by) })}</b> <Edit {...ctx} part="answer" text={q.answer.text} edited={q.answer.edited} />
         </p>
       )}
       {q.followUp && (
         <p className="followup">
-          <b>{t('followUpBy', { name: name(q.followUp.by) })}</b> {q.followUp.text}
+          <b>{t('followUpBy', { name: name(q.followUp.by) })}</b> <Edit {...ctx} part="followUp" text={q.followUp.text} edited={q.followUp.edited} />
         </p>
       )}
       {q.followAnswer && (
         <p className="answer">
-          <b>{t('answerBy', { name: name(q.followAnswer.by) })}</b> {q.followAnswer.text}
+          <b>{t('answerBy', { name: name(q.followAnswer.by) })}</b> <Edit {...ctx} part="followAnswer" text={q.followAnswer.text} edited={q.followAnswer.edited} />
         </p>
       )}
       {answering ? (
@@ -169,6 +175,20 @@ function Item({ state, me, r, pointId, q }: { state: State; me: Person; r: Round
         </div>
       )}
     </div>
+  )
+}
+
+/** Eigener Text einer Rückfrage, Antwort oder Nachfrage, bearbeitbar bis jemand darauf reagiert (D-019) */
+function Edit({ me, r, pointId, q, part, text, edited }: { me: Person; r: Round; pointId: string; q: Question; part: QuestionPart; text: string; edited?: string }) {
+  return (
+    <Editable
+      text={text}
+      edited={edited}
+      canEdit={canEditQuestion(r, me, q, part)}
+      onSave={(v) => store.set((s) => editQuestion(s, r.id, pointId, q.id, me.id, part, v))}
+    >
+      {text}
+    </Editable>
   )
 }
 

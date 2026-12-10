@@ -1,6 +1,8 @@
 // Sammelrunde als Bericht (D-014): Input gegliedert nach Abteilungen und Teams, wie ein Dokument.
 import { t } from '../i18n'
-import { report, stationPointFor, today, type ReportSection } from '../lib/flow'
+import { canEditPoint, editPoint, report, stationPointFor, today, type ReportSection } from '../lib/flow'
+import { store } from '../lib/store'
+import { Editable } from './Editable'
 import { unitById, type Person, type Round, type State } from '../lib/model'
 import { Questions } from './Questions'
 import { fmtDate } from './format'
@@ -53,14 +55,21 @@ function Section({ state, me, r, station, sec, depth, select }: SectionProps) {
             )
             return (
               <li key={p.id} className={select && !on ? 'dropped' : ''}>
-                {select && sp ? (
-                  <label>
-                    <input type="checkbox" checked={on} onChange={() => select.toggle(sp)} />
-                    {body}
-                  </label>
-                ) : (
-                  body
-                )}
+                <Editable
+                  text={p.text}
+                  edited={p.edited}
+                  canEdit={canEditPoint(state, r, me, p.id)}
+                  onSave={(text) => store.set((s) => editPoint(s, r.id, p.id, me.id, text))}
+                >
+                  {select && sp ? (
+                    <label>
+                      <input type="checkbox" checked={on} onChange={() => select.toggle(sp)} />
+                      {body}
+                    </label>
+                  ) : (
+                    body
+                  )}
+                </Editable>
                 <Questions state={state} me={me} r={r} pointId={p.id} />
               </li>
             )

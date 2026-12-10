@@ -137,5 +137,10 @@
   "questionsTitle": "Rückfragen",
   "questionVisibility": "Wer sieht Rückfragen und Antworten?",
   "visibility_involved": "Nur die Beteiligten (wer fragt, wer antworten darf, Leitungen dazwischen)",
-  "visibility_all": "Alle, die den Punkt sehen"
+  "visibility_all": "Alle, die den Punkt sehen",
+  "editText": "Text bearbeiten",
+  "save": "Speichern",
+  "cancel": "Abbrechen",
+  "edit": "Bearbeiten",
+  "edited": "(bearbeitet)"
 }

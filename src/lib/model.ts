@@ -20,11 +20,13 @@ export type Person = { id: string; name: string; unitId: string; lead: boolean; 
  * Ein Punkt. Punkte werden beim Weitergeben weggelassen, aber nicht verändert (D-005).
  * `from` = Herkunft, z. B. „Produktion · Montage · Elena Fischer“ (nur Sammelrunde).
  * `by` = Person, die den Punkt beigetragen hat. `questions` = Rückfragen dazu (D-017).
+ * `edited` = Zeitpunkt der letzten Bearbeitung (D-019).
  * `src` = ID des Punkts eine Stufe tiefer, aus dem dieser weitergegebene Punkt stammt (zeigt im Einblick, was weiterging).
  */
-export type Point = { id: string; text: string; from?: string; src?: string; by?: string; questions?: Question[] }
+export type Point = { id: string; text: string; from?: string; src?: string; by?: string; questions?: Question[]; edited?: string }
 
-export type Reply = { by: string; text: string; at: string }
+/** Antwort oder Nachfrage. `edited` = Zeitpunkt der letzten Bearbeitung (D-019) */
+export type Reply = { by: string; text: string; at: string; edited?: string }
 
 /**
  * Rückfrage zu einem Punkt (D-017, D-018). Hängt am ursprünglichen Punkt: Sammelrunde in der Einheit, aus der er stammt,
@@ -44,6 +46,7 @@ export type Question = {
   done?: boolean
   seen?: boolean
   to?: string
+  edited?: string
 }
 
 /**

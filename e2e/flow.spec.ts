@@ -236,3 +236,28 @@ test('Rückfrage in der Verteilrunde: Teamleitung gibt nach oben weiter, Abteilu
   await round(page, /Nach GL-Sitzung/).click()
   await expect(page.getByText('Gilt der Zuschlag auch für Temporäre?')).toHaveCount(0)
 })
+
+test('Bearbeiten: eigenen Punkt und eigene Antwort korrigieren', async ({ page }) => {
+  await viewAs(page, 'Elena Fischer')
+  await round(page, /Vor GL-Sitzung/).click()
+  const point = page.getByRole('listitem').filter({ hasText: /^Kaffeemaschine/ })
+  await point.hover()
+  await point.getByRole('button', { name: 'Bearbeiten' }).click()
+  await page.getByLabel('Text bearbeiten').fill('Kaffeemaschine im Pausenraum seit Montag defekt')
+  await page.getByRole('button', { name: 'Speichern' }).click()
+  await expect(page.getByText('Kaffeemaschine im Pausenraum seit Montag defekt')).toBeVisible()
+  await expect(point.getByText('(bearbeitet)')).toBeVisible()
+  // Punkte anderer bearbeitet man nicht
+  await expect(page.getByRole('listitem').filter({ hasText: /^Zwei Monteure/ }).getByRole('button', { name: 'Bearbeiten' })).toHaveCount(0)
+
+  await viewAs(page, 'Ben Wyss')
+  await round(page, /Vor GL-Sitzung/).click()
+  await page.getByLabel('Deine Antwort').fill('Etwa bis Mitte Januar')
+  await page.getByRole('button', { name: 'Antworten', exact: true }).click()
+  const answer = page.locator('.question .answer').filter({ hasText: 'Etwa bis Mitte Januar' })
+  await answer.hover()
+  await answer.getByRole('button', { name: 'Bearbeiten' }).click()
+  await page.getByLabel('Text bearbeiten').fill('Etwa bis Ende Januar')
+  await page.getByRole('button', { name: 'Speichern' }).click()
+  await expect(page.locator('.question .answer').filter({ hasText: 'Etwa bis Ende Januar' })).toContainText('(bearbeitet)')
+})

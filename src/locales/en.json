@@ -137,5 +137,10 @@
   "questionsTitle": "Questions",
   "questionVisibility": "Who sees questions and answers?",
   "visibility_involved": "Only those involved (who asks, who may answer, leads in between)",
-  "visibility_all": "Everyone who sees the point"
+  "visibility_all": "Everyone who sees the point",
+  "editText": "Edit text",
+  "save": "Save",
+  "cancel": "Cancel",
+  "edit": "Edit",
+  "edited": "(edited)"
 }

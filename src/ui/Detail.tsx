@@ -2,10 +2,11 @@
 import { ArrowLeft, Printer } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { t } from '../i18n'
-import { addPoint, canReopen, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, reopen, setDeadline, stationOf, today } from '../lib/flow'
+import { addPoint, canEditPoint, canReopen, editPoint, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, reopen, setDeadline, stationOf, today } from '../lib/flow'
 import { childrenOf, isBottom, isOrganizer, personById, unitById, type Person, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
+import { Editable } from './Editable'
 import { Questions } from './Questions'
 import { Report } from './Report'
 import { Insight, type Focus } from './Insight'
@@ -103,14 +104,21 @@ function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
         )
         return (
           <li key={p.id} className={deciding && !keep.includes(p.id) ? 'dropped' : ''}>
-            {deciding ? (
-              <label>
-                <input type="checkbox" checked={keep.includes(p.id)} onChange={() => toggle(p.id)} />
-                {body}
-              </label>
-            ) : (
-              body
-            )}
+            <Editable
+              text={p.text}
+              edited={p.edited}
+              canEdit={canEditPoint(state, r, me, p.id)}
+              onSave={(text) => store.set((s) => editPoint(s, r.id, p.id, me.id, text))}
+            >
+              {deciding ? (
+                <label>
+                  <input type="checkbox" checked={keep.includes(p.id)} onChange={() => toggle(p.id)} />
+                  {body}
+                </label>
+              ) : (
+                body
+              )}
+            </Editable>
             <Questions state={state} me={me} r={r} pointId={p.id} />
           </li>
         )
