@@ -113,16 +113,21 @@ function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
       )}
       {shown.map((p) => {
         const body = (
-          <span>
-            <span className={p.withdrawn ? 'struck' : undefined}>
-              <Md text={p.text} />
-            </span>
-            {p.withdrawn && <span className="by"> · {t('withdrawn')}</span>}
-            {p.edited && <span className="edited"> {t('edited')}</span>}
+          <span className={p.withdrawn ? 'struck' : undefined}>
+            <Md
+              text={p.text}
+              tail={
+                <>
+                  {p.withdrawn && <span className="by"> · {t('withdrawn')}</span>}
+                  {p.edited && <span className="edited"> {t('edited')}</span>}
+                </>
+              }
+            />
           </span>
         )
         return (
           <li key={p.id} tabIndex={-1} className={deciding && !keep.includes(p.id) ? 'dropped' : ''}>
+            <Questions state={state} me={me} r={r} pointId={p.id} />
             {deciding && !p.withdrawn ? (
               <label>
                 <input type="checkbox" checked={keep.includes(p.id)} onChange={() => toggle(p.id)} />
@@ -131,7 +136,6 @@ function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
             ) : (
               body
             )}
-            <Questions state={state} me={me} r={r} pointId={p.id} />
           </li>
         )
       })}

@@ -20,4 +20,3 @@ Stand: 2026-12-10 · Nur Fragen, die aktuell offen sind.
 | F-018 | In der Liste „wartet bei 4 Einheiten“ statt aller Namen („wartet bei Verkauf (Abteilung), Produktion (Abteilung), …“)? Die Einzelheiten stehen in der Hierarchie. | Die Karten werden bei vielen offenen Einheiten lang. |
 | F-019 | Verwaltung kürzer: Einheiten einklappbar und „+ Person“ als kleiner Link statt eines Eingabefelds unter jeder Einheit? | Die Seite ist schon mit der Demo-Firma sehr lang. |
 | F-020 | Datumsfeld bei „Neue Runde“ unabhängig vom Browser im Schweizer Format (TT.MM.JJJJ) zeigen, z. B. mit eigenem Datumsfeld? | Je nach Browser erscheint das amerikanische Format (12/17/2026). |
-| F-021 | Antwortfeld bei Rückfragen mehrzeilig, das beim Tippen mitwächst? | Antworten erlauben Formatierung und Aufzählungen, das einzeilige Feld passt nicht dazu. |

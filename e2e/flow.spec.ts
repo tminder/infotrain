@@ -13,10 +13,34 @@ async function write(page: Page, text: string) {
   await page.keyboard.type(text)
   await expect(page.getByText('Gespeichert')).toBeVisible()
 }
+/** Rückfragen zeigen (D-027): am Computer stehen sie in der Randspalte, am Handy die Sprechblase antippen */
+async function thread(page: Page, point?: RegExp) {
+  if (await page.locator('.q-margin.open').count()) return
+  // Editor lädt nachträglich (D-020); seine Rückfragen erscheinen erst danach
+  await expect(page.locator('.editor.loading')).toHaveCount(0)
+  await expect(page.locator('.report').first()).toBeVisible()
+  const scope = point ? page.getByRole('listitem').filter({ hasText: point }).last() : page
+  const todo = scope.locator('.q-toggle.todo').first()
+  const t = (await todo.count()) ? todo : scope.locator('.q-toggle').first()
+  if ((await t.count()) && (await t.isVisible())) await t.click()
+}
+/** Fenster mit Rückfragen (Handy) wieder schliessen */
+async function close(page: Page) {
+  const b = page.locator('.q-margin.open .q-sheet-head button')
+  if ((await b.count()) && (await b.first().isVisible())) await b.first().click()
+}
+/** Rückfrage beantworten: Antwortfeld erscheint erst nach „Antworten“ (D-027), Enter sendet */
+async function answer(page: Page, text: string, point?: RegExp) {
+  await thread(page, point)
+  const scope = point ? page.getByRole('listitem').filter({ hasText: point }).last() : page
+  await scope.getByRole('button', { name: 'Antworten', exact: true }).filter({ visible: true }).first().click()
+  await page.getByLabel('Deine Antwort').fill(text)
+  await page.getByLabel('Deine Antwort').press('Enter')
+}
 /** Rückfrage stellen: am Handy erst den Punkt antippen, dann erscheint „Rückfrage“ (D-018) */
 async function ask(page: Page, point: RegExp, name: string | RegExp = 'Rückfrage') {
-  const li = page.getByRole('listitem').filter({ hasText: point })
-  await li.click({ position: { x: 2, y: 2 } })
+  const li = page.getByRole('listitem').filter({ hasText: point }).last()
+  await li.locator('span').first().click()
   await li.getByRole('button', { name }).click()
 }
 /** Weitergeben in zwei Schritten: vorbereiten (Häkchen erscheinen), dann bestätigen */
@@ -175,24 +199,27 @@ test('Rückfrage: GL fragt zu einem Punkt, wer ihn beigetragen hat antwortet', a
   await viewAs(page, 'Ben Wyss')
   await expect(round(page, /Vor GL-Sitzung/)).toContainText('Rückfrage beantworten')
   await round(page, /Vor GL-Sitzung/).click()
+  await thread(page)
   await expect(page.getByText('Wie lange reicht der Platz ohne Halle C noch?')).toBeVisible()
-  await page.getByLabel('Deine Antwort').fill('Etwa bis Mitte Januar')
-  await page.getByRole('button', { name: 'Antworten', exact: true }).click()
+  await answer(page, 'Etwa bis Mitte Januar')
 
   // GL sieht die Antwort im Bericht und stellt eine neue Rückfrage
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
   await page.getByRole('button', { name: 'Hierarchie', exact: true }).click()
   await page.getByRole('tree').getByRole('button', { name: /^Logistik/ }).click()
+  await thread(page, /Lager zu 95/)
   await expect(page.getByText('Etwa bis Mitte Januar')).toBeVisible()
   // Rückfrage der Produktion an die Logistik sehen nur die Beteiligten (D-018)
   await expect(page.getByText('Ja, zertifiziert nach EN 1090, Probelieferung war einwandfrei')).toHaveCount(0)
-  await ask(page, /^Ferrum AG liefert/)
+  await close(page)
+  await ask(page, /Ferrum AG liefert/)
   await page.getByLabel('Deine Rückfrage').fill('Gibt es einen Liefertermin für die Januar-Bestellung?')
   await page.getByRole('button', { name: 'Fragen' }).click()
 
   await viewAs(page, 'Ben Wyss')
   await round(page, /Vor GL-Sitzung/).click()
+  await thread(page, /Ferrum AG liefert/)
   await expect(page.getByText('Gibt es einen Liefertermin für die Januar-Bestellung?')).toBeVisible()
 })
 
@@ -201,6 +228,7 @@ test('Rückfrage: Antwort erhalten, nachfassen und erledigt', async ({ page }) =
   await viewAs(page, 'Peter Huber (Leitung)')
   await expect(round(page, /Vor GL-Sitzung/)).toContainText('1 neue Antwort')
   await round(page, /Vor GL-Sitzung/).click()
+  await thread(page, /Zweiter Stahllieferant/)
   await expect(page.getByText('Ja, zertifiziert nach EN 1090, Probelieferung war einwandfrei')).toBeVisible()
   await page.getByRole('button', { name: 'Nachfassen', exact: true }).click()
   await page.getByLabel('Deine Nachfrage').fill('Ab wann könnten sie liefern?')
@@ -208,13 +236,14 @@ test('Rückfrage: Antwort erhalten, nachfassen und erledigt', async ({ page }) =
 
   await viewAs(page, 'Anna Steiner (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
+  await thread(page, /Zweiter Stahllieferant/)
   await expect(page.getByText('Ab wann könnten sie liefern?')).toBeVisible()
-  const offer = page.getByRole('listitem').filter({ hasText: /^Zweiter Stahllieferant/ })
-  await offer.getByLabel('Deine Antwort').fill('Ab Mitte Januar')
-  await offer.getByRole('button', { name: 'Antworten', exact: true }).click()
+  await close(page)
+  await answer(page, 'Ab Mitte Januar', /Zweiter Stahllieferant/)
 
   await viewAs(page, 'Peter Huber (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
+  await thread(page, /Zweiter Stahllieferant/)
   await expect(page.getByText('Ab Mitte Januar')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Nachfassen', exact: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'Erledigt', exact: true }).click()
@@ -226,12 +255,13 @@ test('Rückfrage in der Verteilrunde: Teamleitung gibt nach oben weiter, Abteilu
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await expect(round(page, /Nach GL-Sitzung/)).toContainText('Rückfrage beantworten')
   await round(page, /Nach GL-Sitzung/).click()
-  await page.getByLabel('Deine Antwort').fill('Ja, bis 20 Uhr')
-  await page.getByRole('button', { name: 'Antworten', exact: true }).click()
+  await answer(page, 'Ja, bis 20 Uhr')
 
   await viewAs(page, 'Peter Huber (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
+  await thread(page, /Neue Kantine/)
   await expect(page.getByText('Ja, bis 20 Uhr')).toBeVisible()
+  await close(page)
   await prepare(page)
   await page.getByRole('button', { name: /^Weitergeben an/ }).click()
 
@@ -242,24 +272,25 @@ test('Rückfrage in der Verteilrunde: Teamleitung gibt nach oben weiter, Abteilu
 
   await viewAs(page, 'Tim Moser')
   await round(page, /Nach GL-Sitzung/).click()
-  await ask(page, /^Samstagsschichten/, 'Rückfrage an Luca Baumann')
+  await ask(page, /Samstagsschichten/, 'Rückfrage an Luca Baumann')
   await page.getByLabel('Deine Rückfrage').fill('Gilt der Zuschlag auch für Temporäre?')
   await page.getByRole('button', { name: 'Fragen' }).click()
 
   await viewAs(page, 'Luca Baumann (Leitung)')
   await expect(round(page, /Nach GL-Sitzung/)).toContainText('Rückfrage beantworten')
   await round(page, /Nach GL-Sitzung/).click()
+  await thread(page)
   await page.getByRole('button', { name: 'Weiter an Produktion' }).click()
   await expect(page.getByText('Wartet auf Antwort von Peter Huber.')).toBeVisible()
 
   await viewAs(page, 'Peter Huber (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
-  await page.getByLabel('Deine Antwort').fill('Ja, für alle in der Schicht')
-  await page.getByRole('button', { name: 'Antworten', exact: true }).click()
+  await answer(page, 'Ja, für alle in der Schicht')
 
   await viewAs(page, 'Tim Moser')
   await expect(round(page, /Nach GL-Sitzung/)).toContainText('Antwort erhalten')
   await round(page, /Nach GL-Sitzung/).click()
+  await thread(page, /Samstagsschichten/)
   await expect(page.getByText('Ja, für alle in der Schicht')).toBeVisible()
   // Kolleginnen im Team sehen die Rückfrage nicht (Standard: nur Beteiligte)
   await viewAs(page, 'Elena Fischer')
@@ -274,7 +305,7 @@ test('Meine Punkte: direkt im Bericht schreiben, bearbeiten, teilen und formatie
   const paras = editor(page).locator(':scope > p')
   await expect(paras).toHaveCount(3)
   await expect(paras.nth(2)).toHaveAttribute('data-placeholder', 'Neuer Punkt …')
-  await expect(page.getByRole('listitem').filter({ hasText: /^Zwei Monteure/ })).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: /Zwei Monteure/ })).toBeVisible()
   await paras.nth(1).click()
   await page.keyboard.press('End')
   await page.keyboard.press('Shift+Home')
@@ -306,7 +337,7 @@ test('Meine Punkte: direkt im Bericht schreiben, bearbeiten, teilen und formatie
   await expect(page.getByText('Kaffeemaschine im Pausenraum seit Montag defekt')).toBeVisible()
 
   // Teamleitung fragt bei eigenen Mitgliedern nach (D-018, Punkt 9)
-  await ask(page, /^Neue Schraubstation/)
+  await ask(page, /Neue Schraubstation/)
   await page.getByLabel('Deine Rückfrage').fill('Gilt das auch für die Nachtschicht?')
   await page.getByRole('button', { name: 'Fragen' }).click()
   await viewAs(page, 'Elena Fischer')
@@ -314,11 +345,10 @@ test('Meine Punkte: direkt im Bericht schreiben, bearbeiten, teilen und formatie
 
   await viewAs(page, 'Ben Wyss')
   await round(page, /Vor GL-Sitzung/).click()
-  await page.getByLabel('Deine Antwort').fill('Etwa bis Mitte Januar')
-  await page.getByRole('button', { name: 'Antworten', exact: true }).click()
-  const answer = page.locator('.question .answer').filter({ hasText: 'Etwa bis Mitte Januar' })
-  await answer.hover()
-  await answer.getByRole('button', { name: 'Bearbeiten' }).click()
+  await answer(page, 'Etwa bis Mitte Januar')
+  const given = page.locator('.question .answer').filter({ hasText: 'Etwa bis Mitte Januar' })
+  await given.hover()
+  await given.getByRole('button', { name: 'Bearbeiten' }).click()
   await page.getByLabel('Text bearbeiten').fill('Etwa bis Ende Januar')
   await page.getByRole('button', { name: 'Speichern' }).click()
   await expect(page.locator('.question .answer').filter({ hasText: 'Etwa bis Ende Januar' })).toContainText('(bearbeitet)')

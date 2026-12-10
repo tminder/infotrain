@@ -1,9 +1,11 @@
 // Formatierten Text anzeigen (D-021): fett, kursiv, Aufzählungen, Links. Ohne eigenes HTML, nur React-Elemente.
-import { Fragment } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { parseBlocks, type Inline } from '../lib/markdown'
 
-export function Md({ text }: { text: string }) {
+/** tail: steht direkt nach dem ersten Absatz (z. B. „· Name“), nicht erst nach den Unterpunkten */
+export function Md({ text, tail }: { text: string; tail?: ReactNode }) {
   const blocks = parseBlocks(text)
+  const tailAt = Math.max(0, blocks.findIndex((b) => b.t === 'p'))
   return (
     <>
       {blocks.map((b, i) =>
@@ -16,6 +18,7 @@ export function Md({ text }: { text: string }) {
                 <Inlines xs={l} />
               </Fragment>
             ))}
+            {i === tailAt && tail}
           </Fragment>
         ) : (
           <ul key={i} className="md-list">
@@ -27,6 +30,7 @@ export function Md({ text }: { text: string }) {
           </ul>
         ),
       )}
+      {blocks[tailAt]?.t !== 'p' && tail}
     </>
   )
 }

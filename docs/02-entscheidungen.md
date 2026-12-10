@@ -24,6 +24,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-024 · „Ich bin fertig“ für Mitglieder
 - D-025 · Verteilrunde wie Sammelrunde: im Bericht schreiben
 - D-026 · Aufgeräumte Oberfläche: keine Tabs, Rückfragen am Punkt, klare Zustände
+- D-027 · Rückfragen wie Kommentare in Word: Randspalte rechts, am Handy Fenster von unten
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -102,7 +103,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-018 · Ausbau der Rückfragen: Zustände, Frist, Sichtbarkeit, Verteilrunde
 
-- **Entscheidung:** (1) Wer eine Rückfrage samt Antwort sieht, ist eine Einstellung für die ganze Firma, nicht pro Rückfrage: nur die Beteiligten (fragende Person, wer antworten darf, Leitungen auf dem Weg dazwischen) oder alle, die den Punkt sehen. Standard: nur die Beteiligten. (2) Auch in der Verteilrunde gibt es Rückfragen. Wer einen Punkt erhalten hat, fragt standardmässig bei der direkten Leitung der Stufe darüber nach, nicht direkt bei der GL. Weiss die Leitung die Antwort nicht, gibt sie die Rückfrage eine Stufe weiter nach oben. (3) Kein Chat: Eine Rückfrage ist offen, beantwortet oder erledigt. Wer fragt, schliesst sie ab oder fasst einmal nach. (4) Frist ist der Sitzungstermin der Runde. Danach ist eine offene Rückfrage nicht mehr „zu tun“, sondern steht im Bericht als „unbeantwortet“. (5) Fragt eine höhere Stufe direkt bei einer Einheit nach, sehen die Leitungen auf dem Weg dazwischen die Rückfrage und dürfen selbst antworten. (6) Wer fragt, sieht „Antwort erhalten“ im Eingang, bis die Antwort geöffnet ist. (7) Beantwortete Rückfragen erscheinen im gedruckten Bericht unter dem Punkt. (8) Im Bericht sind Rückfragen dezent: am Punkt nur ein kleines Sprechblasen-Symbol mit Zahl, ein Klick klappt sie auf. Aufgeklappt sind nur Rückfragen, die man selbst gestellt hat oder beantworten muss. „Rückfrage“ erscheint erst beim Überfahren mit der Maus (auf Geräten ohne Maus immer). (9) Auch die Leitung einer Einheit kann zu Punkten ihrer eigenen Mitglieder Rückfragen stellen, nicht nur höhere Stufen.
+- **Entscheidung:** (1) Wer eine Rückfrage samt Antwort sieht, ist eine Einstellung für die ganze Firma, nicht pro Rückfrage: nur die Beteiligten (fragende Person, wer antworten darf, Leitungen auf dem Weg dazwischen) oder alle, die den Punkt sehen. Standard: nur die Beteiligten. (2) Auch in der Verteilrunde gibt es Rückfragen. Wer einen Punkt erhalten hat, fragt standardmässig bei der direkten Leitung der Stufe darüber nach, nicht direkt bei der GL. Weiss die Leitung die Antwort nicht, gibt sie die Rückfrage eine Stufe weiter nach oben. (3) Kein Chat: Eine Rückfrage ist offen, beantwortet oder erledigt. Wer fragt, schliesst sie ab oder fasst einmal nach. (4) Frist ist der Sitzungstermin der Runde. Danach ist eine offene Rückfrage nicht mehr „zu tun“, sondern steht im Bericht als „unbeantwortet“. (5) Fragt eine höhere Stufe direkt bei einer Einheit nach, sehen die Leitungen auf dem Weg dazwischen die Rückfrage und dürfen selbst antworten. (6) Wer fragt, sieht „Antwort erhalten“ im Eingang, bis die Antwort geöffnet ist. (7) Beantwortete Rückfragen erscheinen im gedruckten Bericht unter dem Punkt. (8) Wo Rückfragen im Bericht stehen, regelt D-027 (Randspalte am Computer, Sprechblase und Fenster von unten am Handy). „Rückfrage“ erscheint erst beim Überfahren mit der Maus bzw. nach Antippen des Punkts. (9) Auch die Leitung einer Einheit kann zu Punkten ihrer eigenen Mitglieder Rückfragen stellen, nicht nur höhere Stufen.
 - **Begründung:** Kritische Prüfung der Rückfragen (D-017); der Inhaber hat alle Vorschläge bestätigt, die Sichtbarkeit als Einstellung „für ganze firma, nicht pro frage“ und Rückfragen in der Verteilrunde „nur den direkten vorgesetzten“. Heikle Fragen sollen nicht automatisch im ganzen Team landen, und die Kette bleibt auch bei Rückfragen nach oben erhalten. Rückfragen waren im Bericht „viel zu gut sichtbar“; der Inhaber hat Symbol mit Zahl und Anzeige beim Überfahren gewählt. Punkt 9: „team lead soll auch rückfragen stellen können“.
 - **Folgen:** Die Einstellung steht in der Verwaltung unter „Rückfragen“. Die Frist gilt nur in der Sammelrunde; die Verteilrunde findet nach der Sitzung statt und hat keine Frist für Rückfragen. Die Antwort auf eine Rückfrage in der Verteilrunde sehen standardmässig nur die Beteiligten, nicht alle, die den Punkt erhalten haben. Die Demo enthält in beiden Runden Rückfragen, darunter eine neue Antwort für Peter Huber.
 
@@ -120,7 +121,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
   3. **Unterpunkte:** Aufzählungen direkt unter einem Absatz gehören zu diesem Punkt und gehen mit ihm weiter. Umschalt+Enter = neue Zeile im Punkt.
   4. **Nur eigene Punkte** sind bearbeitbar (D-005, D-019), und nur, solange die eigene Einheit und die darüber offen sind. Nach „Wieder öffnen“ ist der Editor zurück.
   5. **Löschen:** Absatz entfernen. Punkte mit Rückfragen werden nur zurückgezogen: durchgestrichen mit „zurückgezogen“ im Bericht, Rückfragen und Antworten bleiben sichtbar, weitergegeben werden sie nie.
-  6. **Rückfragen** zu eigenen Punkten: Die Rückfragen stehen im Editor direkt unter dem Punkt (und seinen Unterpunkten), nicht noch einmal separat.
+  6. **Rückfragen** zu eigenen Punkten: Die Rückfragen stehen am Punkt wie überall im Bericht (D-027), nicht noch einmal separat.
   7. **Einfügen aus Word, Outlook, Webseiten:** Nur fett, kursiv, Aufzählungen und Links bleiben; Überschriften werden Absätze, Tabellenzeilen je ein Absatz („Zelle · Zelle“), Word-Aufzählungszeichen fallen weg. Ab 6 erkannten Punkten fragt die App, ob sie einzeln oder als ein Punkt übernommen werden.
   8. **„(bearbeitet)“** erscheint erst bei Änderungen mehr als 10 Minuten nach dem Erstellen oder sobald es Rückfragen gibt.
   9. **Speichern:** automatisch 0,6 Sekunden nach dem Schreiben und beim Verlassen, mit „Gespeichert“. Gespeichert wird pro Punkt (Abgleich der IDs), damit sich mit Supabase (D-007) zwei Personen nicht überschreiben.
@@ -162,16 +163,22 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 ### D-026 · Aufgeräumte Oberfläche: keine Tabs, Rückfragen am Punkt, klare Zustände
 
 - **Entscheidung:** Ergebnis der UX-Prüfung der ganzen App, Punkte 1 bis 7:
-  1. Rückfragen zu eigenen Punkten stehen im Editor direkt unter dem Punkt; der Punkttext wird nicht mehr wiederholt (D-020).
+  1. Rückfragen zu eigenen Punkten stehen am Punkt selbst, der Punkttext wird nicht mehr wiederholt (D-020, Darstellung D-027).
   2. Mitglieder sehen nach dem Weitergeben „Weitergegeben an …“; „Wieder öffnen“ und der Hinweis dazu erscheinen nur bei der Leitung.
   3. Eigene Punkte im Bericht haben links einen farbigen Balken; am Ende steht eine leere Zeile „Neuer Punkt …“.
-  4. Am Handy erscheint „Rückfrage“ erst, wenn man den Punkt antippt (am Computer weiterhin beim Überfahren, D-018).
+  4. Am Handy erscheint „Rückfrage“ erst, wenn man den Punkt antippt (am Computer beim Überfahren, D-018).
   5. Die Hierarchie zeigt bei Personen, was zu tun ist, statt „zu tun“ (D-016); die oberste Einheit der Sammelrunde heisst „erhält den Bericht“ statt „Input“.
   6. Kopf einer Runde: Art und Datum der Sitzung in einer Zeile, ohne „Gestartet von“. „Zurück“ nur am Handy, am Computer steht die Liste daneben.
   7. Keine Tab-Leiste mehr: Der Eingang ist die Startseite, „+ Neue Runde“ ist ein Knopf im Kopf (nur Sekretariat und GL-Leitung, D-011), daneben das Zahnrad für die Verwaltung. Von „Neue Runde“ und Verwaltung führt „Zum Eingang“ zurück, ebenso ein Klick auf „Infotrain“.
   8. Rundenkarten im Eingang: Titel mit kleinem Richtungssymbol zuerst, darunter eine kurze Zeile „Sitzung Do., 17.12. · Frist Mo., 14.12.“ und in einer Zeile, was zu tun ist („Punkte beitragen · 1 Rückfrage“).
-- **Begründung:** Auftrag des Inhabers „Prüfe die ganze app auf ux“; er hat die empfohlenen Punkte 1 bis 7 bestätigt („ja“); die Karten hat er danach als „etwas wirr und unaufgeräumt“ bemängelt. Die übrigen Vorschläge stehen als F-016 bis F-021 offen.
+- **Begründung:** Auftrag des Inhabers „Prüfe die ganze app auf ux“; er hat die empfohlenen Punkte 1 bis 7 bestätigt („ja“); die Karten hat er danach als „etwas wirr und unaufgeräumt“ bemängelt. Die übrigen Vorschläge stehen als F-016 bis F-020 offen.
 - **Folgen:** Rückfragen im Editor sind ProseMirror-Widgets, die React per Portal füllt; Tastatur und Screenreader dort sind wie der übrige Editor nicht geprüft (S-006).
+
+### D-027 · Rückfragen wie Kommentare in Word: Randspalte rechts, am Handy Fenster von unten
+
+- **Entscheidung:** Ist der Bericht breit genug (ab 720 px, also am Computer), stehen Rückfragen in einer Randspalte rechts, jeweils auf Höhe ihres Punkts; folgen mehrere dicht aufeinander, rutschen die unteren nach unten wie in Word. „Rückfrage“ erscheint dort beim Überfahren des Punkts. Ist er schmal (Handy), zeigt der Punkt rechts nur eine Sprechblase mit Zahl (rot, wenn man selbst antworten muss); Antippen öffnet die Rückfragen in einem Fenster von unten, mit dem Punkt als Überschrift und „Schliessen“. Keine farbigen Kästen mehr: Rückfragen sind schlichte Karten mit farbigem Rand links (rot offen, violett beantwortet, grau erledigt). Das Antwortfeld erscheint erst nach Klick auf „Antworten“; Antwort-, Rückfrage- und Nachfragefeld sind mehrzeilig, Enter sendet, Umschalt+Enter macht eine neue Zeile, „Abbrechen“ schliesst das Feld. Gilt für Sammel- und Verteilrunde, auch für die eigenen Punkte im Editor. Beim Drucken stehen die Rückfragen unter dem Punkt.
+- **Begründung:** Der Inhaber fand die Rückfragen im Bericht „wirr und unaufgeräumt“ und fragte nach Optionen („vielleicht kommentare doch rechts?“). Vorschlag Randspalte am Computer und Sprechblase am Handy bestätigt („ja“). Der Bericht liest sich so wie ein Dokument (D-014), die Rückfragen stehen trotzdem beim Punkt.
+- **Folgen:** Die Randspalte belegt rechts 300 px im Bericht, auch wenn es keine Rückfragen gibt; so springt der Text nicht, wenn die erste Rückfrage dazukommt. Umgesetzt mit CSS (`float` und Container-Abfrage) ohne Positionsberechnung. Der Name der beitragenden Person steht jetzt direkt nach dem ersten Absatz, nicht nach den Unterpunkten.
 
 ## Technik und Betrieb
 

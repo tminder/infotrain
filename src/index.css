@@ -730,6 +730,13 @@ button.tree-person.me {
   flex-direction: column;
   gap: 2px;
 }
+/* Block statt Flex: Rückfragen fliessen sonst nicht aus dem Punkt in die Randspalte (D-027) */
+.report-points {
+  display: block;
+}
+.report-points > li {
+  margin-bottom: 2px;
+}
 .report .points {
   list-style: disc;
 }
@@ -832,19 +839,9 @@ button.icon.settings.on {
 }
 
 /* Rückfragen (D-017, D-018) */
-.questions {
-  margin: 2px 0 6px 26px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 0.88rem;
-}
 .question {
-  border-left: 3px solid var(--req);
-  background: var(--req-soft);
-  border-radius: 0 8px 8px 0;
-  padding: 6px 10px;
+  border-left: 2px solid var(--line);
+  padding: 2px 0 2px 10px;
 }
 .question p {
   margin: 0;
@@ -864,16 +861,15 @@ button.link.ask {
 .report-points li {
   display: list-item;
 }
+.question.open {
+  border-left-color: var(--req);
+}
 .question.answered {
   border-left-color: var(--accent);
-  background: var(--accent-soft);
 }
-.question.done {
-  border-left-color: var(--line, #ccc);
-  background: transparent;
-}
+.question.done,
 .question.unanswered {
-  border-left-color: var(--muted);
+  color: var(--muted);
 }
 .question .qstate {
   font-size: 0.75rem;
@@ -887,14 +883,25 @@ button.link.ask {
   gap: 12px;
   margin-top: 4px;
 }
-/* Rückfragen dezent (D-018): Symbol mit Zahl, „Rückfrage“ nur beim Überfahren */
-.q-bar {
-  display: inline-flex;
+/*
+ * Rückfragen am Punkt (D-018, D-027), wie Kommentare in Word. Schmaler Bericht (Handy): Sprechblase rechts am Punkt,
+ * Antippen öffnet ein Fenster von unten. Breiter Bericht (Computer): Randspalte rechts auf Höhe des Punkts.
+ */
+.report {
+  container-type: inline-size;
+  display: flow-root;
+}
+.q-margin {
+  float: right;
+  clear: right;
+  display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: 6px;
-  vertical-align: middle;
+  margin-left: 8px;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 0.88rem;
+  font-style: normal;
+  font-weight: normal;
 }
 .q-toggle {
   display: inline-flex;
@@ -910,29 +917,144 @@ button.link.ask {
   line-height: 1.6;
   cursor: pointer;
 }
-.q-toggle[aria-expanded='true'] {
-  background: var(--accent-soft);
-}
 .q-toggle.todo {
   border-color: var(--req);
   color: var(--req);
 }
-.q-bar .ask {
-  opacity: 0;
-  transition: opacity 0.15s;
+/* „Rückfrage“ erst beim Überfahren (Computer) oder nach Antippen des Punkts (Handy) */
+.q-margin > .ask {
+  display: none;
 }
-li:hover .q-bar .ask,
-.q-bar .ask:focus-visible {
-  opacity: 1;
+li:hover > .q-margin > .ask,
+li:focus-within > .q-margin > .ask {
+  display: inline-flex;
 }
-/* Handy (D-018): Antippen eines Punkts zeigt „Rückfrage“; vorher lässt sich der unsichtbare Link nicht treffen */
-@media (hover: none) {
-  .q-bar .ask {
-    pointer-events: none;
+.q-thread,
+.q-backdrop {
+  display: none;
+}
+.q-margin.open .q-backdrop {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgb(0 0 0 / 0.3);
+}
+.q-margin.open .q-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  max-height: 75vh;
+  overflow: auto;
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--card);
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -4px 20px rgb(0 0 0 / 0.2);
+  cursor: default;
+}
+.q-sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--muted);
+  font-style: italic;
+}
+.q-sheet-head button.icon {
+  padding: 2px;
+  min-height: 0;
+}
+.q-form {
+  flex-direction: column;
+  align-items: stretch;
+  margin-top: 4px;
+}
+.q-form textarea {
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.q-form .row {
+  gap: 6px;
+}
+.q-form button {
+  padding: 4px 12px;
+  min-height: 0;
+}
+@container (min-width: 720px) {
+  .report-points {
+    margin-right: 300px;
   }
-  li:focus-within > .q-bar .ask {
-    opacity: 1;
-    pointer-events: auto;
+  .q-margin {
+    width: 280px;
+    margin: 0 -300px 8px 20px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .q-margin .q-toggle,
+  .q-margin .q-backdrop,
+  .q-margin .q-sheet-head {
+    display: none;
+  }
+  .q-margin .q-thread,
+  .q-margin.open .q-thread {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: static;
+    max-height: none;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .q-margin .question {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left-width: 3px;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+  }
+  .q-margin .question.open {
+    border-left-color: var(--req);
+  }
+  .q-margin .question.answered {
+    border-left-color: var(--accent);
+  }
+}
+@media print {
+  .report-points {
+    margin-right: 0 !important;
+  }
+  .q-margin {
+    float: none !important;
+    width: auto !important;
+    margin: 2px 0 6px !important;
+    display: block !important;
+  }
+  .q-margin .q-thread {
+    display: flex !important;
+    flex-direction: column;
+    gap: 4px;
+    position: static !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  .q-toggle,
+  .q-backdrop,
+  .q-sheet-head {
+    display: none !important;
   }
 }
 .report-points li[tabindex]:focus {
@@ -945,17 +1067,6 @@ li:hover .q-bar .ask,
 @media (hover: hover) {
   .report-points li[tabindex]:focus-within {
     background: none;
-  }
-}
-.questions.collapsed {
-  display: none;
-}
-@media print {
-  .questions.collapsed {
-    display: flex;
-  }
-  .q-bar {
-    display: none;
   }
 }
 /* Bearbeiten (D-019): Stift erst beim Überfahren */
@@ -1088,15 +1199,11 @@ button.icon.edit:focus-visible {
   height: 0;
   pointer-events: none;
 }
-/* Rückfragen direkt unter dem eigenen Punkt (D-020) */
+/* Rückfragen zu eigenen Punkten im Editor: Widget vor dem Punkt, fliesst rechts (D-027) */
 .point-questions {
-  margin: 0 0 4px;
-  font-size: 0.9rem;
+  display: contents;
   cursor: default;
   user-select: text;
-}
-.point-questions .q-bar {
-  margin-left: 0;
 }
 .points-editor p.too-long {
   text-decoration: underline wavy var(--req);

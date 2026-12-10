@@ -61,16 +61,23 @@ function Section({ state, me, r, station, sec, depth, select, slot }: SectionPro
             const body = (
               <span>
                 <span className={p.withdrawn ? 'struck' : undefined}>
-                  <Md text={p.text} />
+                  <Md
+                    text={p.text}
+                    tail={
+                      <>
+                        {p.from && <span className="by"> · {p.from}</span>}
+                        {p.withdrawn && <span className="by"> · {t('withdrawn')}</span>}
+                        {p.edited && <span className="edited"> {t('edited')}</span>}
+                      </>
+                    }
+                  />
                 </span>
-                {p.from && <span className="by"> · {p.from}</span>}
-                {p.withdrawn && <span className="by"> · {t('withdrawn')}</span>}
-                {p.edited && <span className="edited"> {t('edited')}</span>}
               </span>
             )
             return (
-              // tabIndex: Antippen am Handy zeigt „Rückfrage“ (D-018)
+              // tabIndex: Antippen am Handy zeigt „Rückfrage“ (D-018); Rückfragen vor dem Text, damit sie oben am Punkt stehen (D-027)
               <li key={p.id} tabIndex={-1} className={select && !on ? 'dropped' : ''}>
+                <Questions state={state} me={me} r={r} pointId={p.id} />
                 {select && sp && !p.withdrawn ? (
                   <label>
                     <input type="checkbox" checked={on} onChange={() => select.toggle(sp)} />
@@ -79,7 +86,6 @@ function Section({ state, me, r, station, sec, depth, select, slot }: SectionPro
                 ) : (
                   body
                 )}
-                <Questions state={state} me={me} r={r} pointId={p.id} />
               </li>
             )
           }),

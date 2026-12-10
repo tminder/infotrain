@@ -114,17 +114,14 @@ const PointIds = Extension.create<Opts>({
             const hosts = this.options.hosts
             const kids: { node: typeof state.doc; pos: number }[] = []
             state.doc.forEach((node, pos) => kids.push({ node, pos }))
-            kids.forEach(({ node, pos }, i) => {
+            kids.forEach(({ node, pos }) => {
               const pid = node.attrs.pid as string
               const n = qKey.getState(state)?.get(pid) ?? 0
               const cls = [n ? 'has-q' : '', node.textContent.length > LONG ? 'too-long' : ''].filter(Boolean).join(' ')
               if (cls) decos.push(Decoration.node(pos, pos + node.nodeSize, { class: cls }))
               if (!n || !hosts) return
-              // Rückfragen nach dem Punkt und seinen Unterpunkten
-              let j = i
-              while (kids[j + 1]?.node.type.name === 'bulletList') j++
-              const end = kids[j].pos + kids[j].node.nodeSize
-              decos.push(Decoration.widget(end, () => hosts.get(pid), { key: `q-${pid}`, side: -1, stopEvent: () => true, ignoreSelection: true }))
+              // Rückfragen vor dem Punkt; sie fliessen rechts in die Randspalte (D-027)
+              decos.push(Decoration.widget(pos, () => hosts.get(pid), { key: `q-${pid}`, side: -1, stopEvent: () => true, ignoreSelection: true }))
             })
             return DecorationSet.create(state.doc, decos)
           },
