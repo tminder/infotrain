@@ -166,5 +166,6 @@
   "todo_decide": "muss weitergeben",
   "todo_answer": "Rückfrage offen",
   "todo_answered": "Antwort erhalten",
-  "newPoint": "Neuer Punkt …"
+  "newPoint": "Neuer Punkt …",
+  "cardMeeting": "Sitzung {date}"
 }

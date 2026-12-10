@@ -225,9 +225,27 @@ main section {
   background: var(--req-soft);
 }
 .action {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--accent);
+}
+/* Rundenkarte (D-026): Richtung als kleines Symbol vor dem Titel */
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card .meta,
+.card .action {
+  padding-left: 30px;
+}
+.dir {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
 }
 .new-round {
   display: inline-flex;

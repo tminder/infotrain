@@ -166,5 +166,6 @@
   "todo_decide": "has to pass on",
   "todo_answer": "question open",
   "todo_answered": "answer received",
-  "newPoint": "New point …"
+  "newPoint": "New point …",
+  "cardMeeting": "Meeting {date}"
 }

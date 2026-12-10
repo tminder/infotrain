@@ -8,6 +8,12 @@ export function fmtDate(date: string): string {
   return d.toLocaleDateString(document.documentElement.lang || 'de', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+/** Kurzes Datum für Listen, z. B. „Fr., 15.1.“ */
+export function fmtShort(date: string): string {
+  const d = new Date(`${date}T12:00:00`)
+  return d.toLocaleDateString(document.documentElement.lang || 'de', { weekday: 'short', day: 'numeric', month: 'numeric' })
+}
+
 export function personName(p: Person): string {
   return p.lead ? t('personLead', { name: p.name }) : p.secretary ? t('personSecretary', { name: p.name }) : p.name
 }

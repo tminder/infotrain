@@ -95,7 +95,7 @@ test('Sekretariat startet eine Sammelrunde, Teams sehen sie mit Frist', async ({
   await viewAs(page, 'Mia Schmid')
   const card = round(page, /Vor GL-Sitzung 15.3.2030/)
   await expect(card).toContainText('Punkte beitragen')
-  await expect(card).toContainText(/Frist .*12\. März 2030/)
+  await expect(card).toContainText(/Frist .*12\.3\./)
 })
 
 test('Organisationsstruktur ändern bleibt nach dem Neuladen', async ({ page }) => {

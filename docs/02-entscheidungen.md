@@ -169,7 +169,8 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
   5. Die Hierarchie zeigt bei Personen, was zu tun ist, statt „zu tun“ (D-016); die oberste Einheit der Sammelrunde heisst „erhält den Bericht“ statt „Input“.
   6. Kopf einer Runde: Art und Datum der Sitzung in einer Zeile, ohne „Gestartet von“. „Zurück“ nur am Handy, am Computer steht die Liste daneben.
   7. Keine Tab-Leiste mehr: Der Eingang ist die Startseite, „+ Neue Runde“ ist ein Knopf im Kopf (nur Sekretariat und GL-Leitung, D-011), daneben das Zahnrad für die Verwaltung. Von „Neue Runde“ und Verwaltung führt „Zum Eingang“ zurück, ebenso ein Klick auf „Infotrain“.
-- **Begründung:** Auftrag des Inhabers „Prüfe die ganze app auf ux“; er hat die empfohlenen Punkte 1 bis 7 bestätigt („ja“). Die übrigen Vorschläge stehen als F-016 bis F-021 offen.
+  8. Rundenkarten im Eingang: Titel mit kleinem Richtungssymbol zuerst, darunter eine kurze Zeile „Sitzung Do., 17.12. · Frist Mo., 14.12.“ und in einer Zeile, was zu tun ist („Punkte beitragen · 1 Rückfrage“).
+- **Begründung:** Auftrag des Inhabers „Prüfe die ganze app auf ux“; er hat die empfohlenen Punkte 1 bis 7 bestätigt („ja“); die Karten hat er danach als „etwas wirr und unaufgeräumt“ bemängelt. Die übrigen Vorschläge stehen als F-016 bis F-021 offen.
 - **Folgen:** Rückfragen im Editor sind ProseMirror-Widgets, die React per Portal füllt; Tastatur und Screenreader dort sind wie der übrige Editor nicht geprüft (S-006).
 
 ## Technik und Betrieb
