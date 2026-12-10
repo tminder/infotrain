@@ -141,6 +141,8 @@ test('Bericht „Alles“: Stand jeder Einheit und wer noch etwas tun muss, nur 
   const sec = (name: RegExp) => page.locator('summary').filter({ hasText: name }).locator('..')
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
+  // Umschalter mit dem Namen der eigenen Einheit (D-030)
+  await expect(page.getByRole('button', { name: 'Geschäftsleitung', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Alles', exact: true }).click()
   await expect(page).toHaveURL(/#\/runde\/demo-sammelrunde\/alles$/)
   await expect(page.getByText(/^Wartet auf: .*Sandra Meier/)).toBeVisible()

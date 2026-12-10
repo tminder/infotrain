@@ -14,7 +14,7 @@ import { Report } from './Report'
 import { AllView } from './AllView'
 import { fmtDate } from './format'
 
-/** Umfang des Berichts (D-030): Mein Team (Standard) oder Alles ab der eigenen Einheit */
+/** Umfang des Berichts (D-030): eigene Einheit (Standard) oder Alles ab der eigenen Einheit */
 export type View = 'team' | 'alles'
 
 type DetailProps = { state: State; me: Person; roundId: string; view: View; onView: (v: View) => void; onBack: () => void }
@@ -42,12 +42,12 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
         <Export title={r.title} source={() => document.querySelector<HTMLElement>('.detail')} />
       </div>
       <h2 className="title">{r.title}</h2>
-      {/* Umfang statt Tabs (D-030): Wer Einheiten unter sich hat, schaltet auf „Alles“ */}
+      {/* Umfang statt Tabs (D-030): Name der eigenen Einheit oder „Alles“, nur wer Einheiten unter sich hat */}
       {childrenOf(state.org, me.unitId).length > 0 && (
         <div className="scope no-print" role="group" aria-label={t('scope')}>
           {(['team', 'alles'] as View[]).map((v) => (
             <button key={v} className={view === v ? 'on' : ''} aria-pressed={view === v} onClick={() => onView(v)}>
-              {t(v === 'team' ? 'scope_team' : 'scope_all')}
+              {v === 'team' ? (unitById(state.org, me.unitId)?.name ?? t('scope_team')) : t('scope_all')}
             </button>
           ))}
         </div>
