@@ -825,7 +825,7 @@ button.icon.settings.on {
   color: var(--accent);
   font-weight: 600;
 }
-/* „Alles“ (D-030): Einheiten als einklappbare Abschnitte mit Stand */
+/* „Mit Details“ (D-030): Einheiten als einklappbare Abschnitte mit Stand */
 .all-view {
   display: flex;
   flex-direction: column;

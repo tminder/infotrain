@@ -137,13 +137,13 @@ test('Organisationsstruktur ändern bleibt nach dem Neuladen', async ({ page }) 
   await expect(page.getByLabel('Ansehen als').locator('optgroup[label="Verkauf · Bereich"]')).toHaveCount(1)
 })
 
-test('Bericht „Alles“: Stand jeder Einheit und wer noch etwas tun muss, nur ab der eigenen Einheit (D-030)', async ({ page }) => {
+test('Bericht „Mit Details“: Stand jeder Einheit und wer noch etwas tun muss, nur ab der eigenen Einheit (D-030)', async ({ page }) => {
   const sec = (name: RegExp) => page.locator('summary').filter({ hasText: name }).locator('..')
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  // Umschalter mit dem Namen der eigenen Einheit (D-030)
-  await expect(page.getByRole('button', { name: 'Geschäftsleitung', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', { name: 'Alles', exact: true }).click()
+  // Umschalter „Bericht | Mit Details“ (D-030)
+  await expect(page.getByRole('button', { name: 'Bericht', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Mit Details', exact: true }).click()
   await expect(page).toHaveURL(/#\/runde\/demo-sammelrunde\/alles$/)
   await expect(page.getByText(/^Wartet auf: .*Sandra Meier/)).toBeVisible()
   // Stand an der Überschrift, offene Aufgaben bei den Personen
@@ -161,14 +161,14 @@ test('Bericht „Alles“: Stand jeder Einheit und wer noch etwas tun muss, nur 
   // Verkauf sieht nichts darüber und nichts daneben
   await viewAs(page, 'Sandra Meier (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await page.getByRole('button', { name: 'Alles', exact: true }).click()
+  await page.getByRole('button', { name: 'Mit Details', exact: true }).click()
   await expect(page.getByRole('heading', { name: /^Geschäftsleitung/ })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: /^Produktion/ })).toHaveCount(0)
   await expect(sec(/^Innendienst/)).toContainText('Nico Frei')
   // Teams ohne Einheiten darunter haben keinen Umschalter
   await viewAs(page, 'Lea Brunner (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.getByRole('button', { name: 'Alles', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Mit Details', exact: true })).toHaveCount(0)
 })
 
 test('Runde in der Adresse: Link öffnet die Runde, Zurück schliesst sie', async ({ page }) => {
@@ -213,7 +213,7 @@ test('Rückfrage: GL fragt zu einem Punkt, wer ihn beigetragen hat antwortet', a
   // GL sieht die Antwort im Bericht und stellt eine neue Rückfrage
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await page.getByRole('button', { name: 'Alles', exact: true }).click()
+  await page.getByRole('button', { name: 'Mit Details', exact: true }).click()
   await thread(page, /Lager zu 95/)
   await expect(page.getByText('Etwa bis Mitte Januar')).toBeVisible()
   // Wer schon mitschreibt, bekommt keinen zweiten „Rückfrage“-Link (D-029)
@@ -428,7 +428,7 @@ test('Rückfrage öffnet den Punkt: Ben passt seinen Punkt an, die GL sieht die 
   await viewAs(page, 'Claudia Keller (Leitung)')
   await expect(round(page, /Vor GL-Sitzung/)).toContainText('Antwort erhalten')
   await round(page, /Vor GL-Sitzung/).click()
-  await page.getByRole('button', { name: 'Alles', exact: true }).click()
+  await page.getByRole('button', { name: 'Mit Details', exact: true }).click()
   await expect(page.getByRole('listitem').filter({ hasText: 'Platz reicht bis Mitte Januar' }).last()).toContainText('(geändert nach Rückfrage)')
 })
 

@@ -1,4 +1,4 @@
-// „Alles“ (D-030): der ganze Bericht ab der eigenen Einheit, nach Hierarchie gegliedert. Jede Einheit hat ihren Stand
+// „Mit Details“ (D-030): der ganze Bericht ab der eigenen Einheit, nach Hierarchie gegliedert. Jede Einheit hat ihren Stand
 // an der einklappbaren Überschrift, darunter ihre eigenen Punkte (Sammelrunde: mit „weitergegeben“ / „weggelassen“)
 // und wer darin noch etwas tun muss. Oben eine Zeile „Wartet auf: …“. Ersetzt die frühere Ansicht „Hierarchie“ (D-016).
 import { t } from '../i18n'

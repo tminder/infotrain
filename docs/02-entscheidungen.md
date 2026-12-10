@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordnet, innerhalb eines Bereichs nach Nummer. Format: Entscheidung · Begründung · Folgen. Die Nummern bleiben, auch wenn ein Eintrag den Bereich wechselt; Code und Commits verweisen darauf.
+Stand: 2026-12-10
 
 ## Übersicht
 
@@ -27,7 +27,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-027 · Rückfragen wie Kommentare in Word: Randspalte rechts, am Handy Fenster von unten
 - D-028 · Rückfrage öffnet den betroffenen Punkt
 - D-029 · Rückfragen mit Verlauf, klarem Bezug, Bearbeiten, Löschen und Wieder öffnen
-- D-030 · Ein Bericht mit Umfang „eigene Einheit“ oder „Alles“ statt Bericht und Hierarchie
+- D-030 · Bericht mit Umschalter „Bericht | Mit Details“ statt Tabs Bericht und Hierarchie
 - D-031 · Exportieren als PDF, Word oder Text statt Drucken
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
@@ -83,7 +83,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-013 · Einblick: Vorgesetzte sehen alles darunter, auch Weggelassenes
 
-- **Entscheidung:** Im Bericht „Alles“ einer Runde (D-030) sieht man, ohne „Ansehen als“ zu wechseln, was in jeder Einheit darunter vorliegt: die eigenen Punkte jeder Einheit mit Person und „weitergegeben“ oder „weggelassen“. So sieht etwa die GL die einzelnen Beiträge aller Einheiten darunter, auch Punkte, die eine Leitung unterwegs weggelassen hat. Einblick gibt es nur in die eigene Einheit und darunter (D-011).
+- **Entscheidung:** Im Bericht „Mit Details“ einer Runde (D-030) sieht man, ohne „Ansehen als“ zu wechseln, was in jeder Einheit darunter vorliegt: die eigenen Punkte jeder Einheit mit Person und „weitergegeben“ oder „weggelassen“. So sieht etwa die GL die einzelnen Beiträge aller Einheiten darunter, auch Punkte, die eine Leitung unterwegs weggelassen hat. Einblick gibt es nur in die eigene Einheit und darunter (D-011).
 - **Begründung:** Vorgabe des Inhabers: Die GL soll die individuellen Informationen aller nachgelagerten Stufen anschauen können.
 - **Folgen:** Weglassen kürzt, was standardmässig weitergeht, versteckt aber nichts vor Vorgesetzten. Ob Mitglieder das wissen müssen, gehört zu F-007. Mit echten Daten muss der Server dieselbe Regel durchsetzen (S-009).
 
@@ -95,7 +95,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-016 · Jede Runde ist eine eigene Instanz
 
-- **Entscheidung:** Eine Runde wird als abgeschlossene Einheit behandelt. Geöffnet zeigt sie einen Bericht mit dem Umfang „eigene Einheit“ oder „Alles“ (D-030); bei Personen, die in dieser Runde etwas erledigen müssen, steht dort, was zu tun ist („schreibt noch“, „muss weitergeben“, „Rückfrage offen“, „Antwort erhalten“). Es gibt keinen rundenübergreifenden Baum und keine Zähler über alle Runden.
+- **Entscheidung:** Eine Runde wird als abgeschlossene Einheit behandelt. Geöffnet zeigt sie einen Bericht mit dem Umschalter „Bericht | Mit Details“ (D-030); bei Personen, die in dieser Runde etwas erledigen müssen, steht dort, was zu tun ist („schreibt noch“, „muss weitergeben“, „Rückfrage offen“, „Antwort erhalten“). Es gibt keinen rundenübergreifenden Baum und keine Zähler über alle Runden.
 - **Begründung:** Vorgabe des Inhabers: offene Punkte pro Runde anzeigen, nicht global; jede Runde ist eine eigene, abgeschlossene Instanz.
 - **Folgen:** Wer wissen will, was bei einer Person über alle Runden offen ist, sieht das nur im Eingang dieser Person (über „Ansehen als“).
 
@@ -171,7 +171,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
   2. Mitglieder sehen nach dem Weitergeben „Weitergegeben an …“; „Wieder öffnen“ und der Hinweis dazu erscheinen nur bei der Leitung.
   3. Eigene Punkte im Bericht haben links einen farbigen Balken; am Ende steht eine leere Zeile „Neuer Punkt …“.
   4. Am Handy erscheint „Rückfrage“ erst, wenn man den Punkt antippt (am Computer beim Überfahren, D-018).
-  5. Bei Personen steht, was zu tun ist, statt „zu tun“ (D-016, heute im Bericht „Alles“, D-030); die oberste Einheit der Sammelrunde heisst „erhält den Bericht“ statt „Input“.
+  5. Bei Personen steht, was zu tun ist, statt „zu tun“ (D-016, heute im Bericht „Mit Details“, D-030); die oberste Einheit der Sammelrunde heisst „erhält den Bericht“ statt „Input“.
   6. Kopf einer Runde: Art und Datum der Sitzung in einer Zeile, ohne „Gestartet von“. „Zurück“ nur am Handy, am Computer steht die Liste daneben.
   7. Keine Tab-Leiste mehr: Der Eingang ist die Startseite, „+ Neue Runde“ ist ein Knopf im Kopf (nur Sekretariat und GL-Leitung, D-011), daneben das Zahnrad für die Verwaltung. Von „Neue Runde“ und Verwaltung führt „Zum Eingang“ zurück, ebenso ein Klick auf „Infotrain“.
   8. Rundenkarten im Eingang: Titel mit kleinem Richtungssymbol zuerst, darunter eine kurze Zeile „Sitzung Do., 17.12. · Frist Mo., 14.12.“ und in einer Zeile, was zu tun ist („Punkte beitragen · 1 Rückfrage“).
@@ -201,15 +201,15 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Begründung:** Der Inhaber fand unklar, worauf sich die Karten beziehen, und wollte flexiblere Rückfragen („wird z.b. eine antwort zu früh abgesendet kann nicht mehr reagiert werden“). Aus fünf Vorschlägen hat er 1, 3, 4 und 5 gewählt, das Zitat des Punkts in der Karte (2) nicht. Den Link „Rückfrage“ neben einer bestehenden Rückfrage fand er redundant.
 - **Folgen:** Das Ziel „kein Chat“ gilt weiter für allgemeine Unterhaltungen; Rückfragen bleiben an einen Punkt gebunden und enden mit „Erledigt“ oder der Frist. Gespeicherte Daten älterer Fassungen werden nicht übernommen, die App startet mit der Demo neu (neuer Speicherschlüssel, S-004). Lange Karten schieben am Computer die folgenden Punkte nach unten.
 
-### D-030 · Ein Bericht mit Umfang „eigene Einheit“ oder „Alles“ statt Bericht und Hierarchie
+### D-030 · Bericht mit Umschalter „Bericht | Mit Details“ statt Tabs Bericht und Hierarchie
 
-- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Bericht mit einem Umschalter für den Umfang. **Eigene Einheit** (Standard, beschriftet mit ihrem Namen, z. B. „Verkauf“ oder „Geschäftsleitung“) ist der Bericht der eigenen Einheit mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Alles“** zeigt ab der eigenen Einheit die ganze Hierarchie zum Lesen: jede Einheit als einklappbarer Abschnitt mit ihrem Stand an der Überschrift („sammelt noch“, „weitergegeben“ …), darunter ihre Personen mit dem, was sie noch tun müssen, und ihre eigenen Punkte (Sammelrunde mit „weitergegeben“ oder „weggelassen“ und Rückfragen). Oben steht „Wartet auf: …“ mit allen Personen darunter, die noch schreiben oder weitergeben müssen. Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht.
-- **Begründung:** Der Inhaber schlug „Mein Bericht“ und „Alle zeigen“ vor. Nur die eigenen Punkte hätten Mitgliedern den Kontext genommen; den Vorschlag mit Umschalter und Stand direkt im Bericht hat er bestätigt („ja“). „Mein Team“ passte für die GL nicht, deshalb steht der Name der Einheit im Umschalter. So springt man nicht mehr zwischen Bericht und Baum hin und her.
+- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Bericht mit einem Umschalter für den Umfang. **„Bericht“** (Standard) ist, was an die eigene Einheit weitergegeben wurde, plus die eigenen Punkte mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Mit Details“** zeigt zusätzlich ab der eigenen Einheit die ganze Hierarchie zum Lesen: jede Einheit als einklappbarer Abschnitt mit ihrem Stand an der Überschrift („sammelt noch“, „weitergegeben“ …), darunter ihre Personen mit dem, was sie noch tun müssen, und ihre eigenen Punkte (Sammelrunde mit „weitergegeben“ oder „weggelassen“ und Rückfragen). Oben steht „Wartet auf: …“ mit allen Personen darunter, die noch schreiben oder weitergeben müssen. Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht.
+- **Begründung:** Der Inhaber schlug „Mein Bericht“ und „Alle zeigen“ vor. Nur die eigenen Punkte hätten Mitgliedern den Kontext genommen; den Vorschlag mit Umschalter und Stand direkt im Bericht hat er bestätigt („ja“). „Mein Team“ und danach der Name der Einheit („Geschäftsleitung | Alles“) passten für die GL nicht; „Bericht | Mit Details“ hat er bestätigt („macht sinn“), weil es auf jeder Stufe und in beiden Runden gleich gilt: die zweite Ansicht zeigt nur mehr. So springt man nicht mehr zwischen Bericht und Baum hin und her.
 - **Folgen:** Der Baum und der Einblick per Klick auf eine Person fallen weg (D-013, D-016). Beiträge einer einzelnen Person über alle Einheiten zeigt die App nicht mehr gesondert; sie stehen mit Namen im Bericht.
 
 ### D-031 · Exportieren als PDF, Word oder Text statt Drucken
 
-- **Entscheidung:** Statt „Drucken“ hat eine geöffnete Runde ein Menü „Exportieren“ mit **PDF** (Druckdialog des Browsers, dort „Als PDF sichern“ oder drucken), **Word (.doc)** und **Text (.txt)**. Exportiert wird der Bericht so, wie er gerade angezeigt wird (eigene Einheit oder „Alles“, D-030), mit Rückfragen unter dem Punkt und ohne Knöpfe und Eingabefelder. Dateiname ist der Titel der Runde.
+- **Entscheidung:** Statt „Drucken“ hat eine geöffnete Runde ein Menü „Exportieren“ mit **PDF** (Druckdialog des Browsers, dort „Als PDF sichern“ oder drucken), **Word (.doc)** und **Text (.txt)**. Exportiert wird der Bericht so, wie er gerade angezeigt wird („Bericht“ oder „Mit Details“, D-030), mit Rückfragen unter dem Punkt und ohne Knöpfe und Eingabefelder. Dateiname ist der Titel der Runde.
 - **Begründung:** Vorgabe des Inhabers: „statt drucken exportieren als... pdf, word,...“.
 - **Folgen:** Alles entsteht auf dem Gerät, ohne Bibliothek und ohne fremden Dienst (Z-2, D-002). Die Word-Datei ist HTML mit der Endung `.doc`; Word öffnet sie direkt, speichert sie aber erst nach „Speichern unter“ als `.docx`. Eine PDF-Datei ohne Druckdialog bräuchte eine zusätzliche Bibliothek (rund 100 kB oder mehr) und ist bewusst nicht umgesetzt.
 
@@ -258,6 +258,6 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Folgen:** Neue Ansichten zuerst für den Bildschirm entwerfen, aber auf dem Handy bedienbar halten. Die Prüfung von Hand (R-002) beginnt am Computer. „Ansehen als“ zeigt in der Demo weiterhin alle Personen. Die Sichtbarkeit gilt nur in der Oberfläche, die Daten liegen vollständig im Browser (S-009).
 ### D-015 · Geöffnete Runde in der Adresse
 
-- **Entscheidung:** Eine geöffnete Runde steht in der Adresse als `#/runde/<id>` (eigene Einheit) oder `#/runde/<id>/alles` (D-030; alte Links auf `/hierarchie` öffnen „Alles“) (z. B. `tminder.github.io/infotrain/#/runde/demo-sammelrunde`). Ein Link öffnet sie direkt, Zurück im Browser schliesst sie. Die Demo-Runden haben feste IDs (`demo-sammelrunde`, `demo-verteilrunde`). Mit `#` statt eigener Pfade, weil GitHub Pages keine Weiterleitung auf `index.html` kennt.
+- **Entscheidung:** Eine geöffnete Runde steht in der Adresse als `#/runde/<id>` (Bericht) oder `#/runde/<id>/alles` (Mit Details, D-030; alte Links auf `/hierarchie` öffnen „Mit Details“) (z. B. `tminder.github.io/infotrain/#/runde/demo-sammelrunde`). Ein Link öffnet sie direkt, Zurück im Browser schliesst sie. Die Demo-Runden haben feste IDs (`demo-sammelrunde`, `demo-verteilrunde`). Mit `#` statt eigener Pfade, weil GitHub Pages keine Weiterleitung auf `index.html` kennt.
 - **Begründung:** Vorgabe des Inhabers. Runden lassen sich so verlinken, etwa in einer Einladung zur GL-Sitzung.
 - **Folgen:** Neu gestartete Runden haben zufällige IDs und liegen nur im eigenen Browser (D-007); ihre Links funktionieren erst mit Supabase auch bei anderen. Ein Link zeigt die Runde aus Sicht der Person, die unter „Ansehen als“ gewählt ist.

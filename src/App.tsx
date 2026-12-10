@@ -24,8 +24,8 @@ function useWide(): boolean {
   )
 }
 
-// Geöffnete Runde in der Adresse (D-015): #/runde/<id> (eigene Einheit) oder #/runde/<id>/alles (D-030),
-// damit sich eine Runde verlinken und mit Zurück verlassen lässt. Alte Links auf /hierarchie öffnen „Alles“.
+// Geöffnete Runde in der Adresse (D-015): #/runde/<id> (Bericht) oder #/runde/<id>/alles (Mit Details, D-030),
+// damit sich eine Runde verlinken und mit Zurück verlassen lässt. Alte Links auf /hierarchie öffnen „Mit Details“.
 const ROUTE = /^#\/runde\/([^/?#]+)(?:\/(alles|hierarchie))?/
 type Open = { id: string; view: View } | null
 function roundFromUrl(): Open {
