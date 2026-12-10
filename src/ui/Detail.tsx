@@ -1,12 +1,11 @@
 // Eine Runde aus Sicht der gewählten Person (D-012): beitragen, auswählen, weitergeben, Fristen.
 import { ArrowLeft, Printer } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { canEditPoint, canMarkDone, canReopen, canWrite, isDone, notDone, setDone, editPoint, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, reopen, setDeadline, stationOf, today } from '../lib/flow'
-import { childrenOf, membersOf, isBottom, isOrganizer, personById, unitById, type Person, type Round, type State, type Station } from '../lib/model'
+import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, reopen, setDeadline, stationOf, today } from '../lib/flow'
+import { childrenOf, membersOf, isBottom, isOrganizer, personById, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
-import { Editable } from './Editable'
 import { Md } from './Md'
 import { plain } from '../lib/markdown'
 import { LazyEditor as PointsEditor } from './LazyEditor'
@@ -95,33 +94,45 @@ type PointsProps = { state: State; me: Person; r: Round; st: Station; deciding: 
 
 /** Verteilrunde: Punkte der Station, mit Rückfragen an die vorgesetzte Person (D-018) */
 function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
-  if (!st.points.length) return <p className="empty">{t('noPointsYet')}</p>
+  // Sekretariat: Informationen direkt im Bericht schreiben, solange noch niemand weitergegeben hat (D-025)
+  const writing = !deciding && canEditDistribute(state, r, me)
+  if (!st.points.length && !writing) return <p className="empty">{t('noPointsYet')}</p>
+  const shown = writing ? st.points.filter((p) => p.withdrawn) : st.points
   return (
-    <ul className="points">
-      {st.points.map((p) => {
+    <ul className="report-points">
+      {writing && (
+        <li key="mine" className="mine">
+          <AutoEditor
+            key={me.id}
+            label={t('meetingInfo')}
+            state={state}
+            me={me}
+            r={r}
+            points={st.points.filter((p) => !p.withdrawn)}
+            save={(s, b) => saveDistributePoints(s, r.id, me.id, b)}
+          />
+        </li>
+      )}
+      {shown.map((p) => {
         const body = (
           <span>
-            {p.from && <b>{p.from}: </b>}
-            <Md text={p.text} />
+            <span className={p.withdrawn ? 'struck' : undefined}>
+              <Md text={p.text} />
+            </span>
+            {p.withdrawn && <span className="by"> · {t('withdrawn')}</span>}
+            {p.edited && <span className="edited"> {t('edited')}</span>}
           </span>
         )
         return (
           <li key={p.id} className={deciding && !keep.includes(p.id) ? 'dropped' : ''}>
-            <Editable
-              text={p.text}
-              edited={p.edited}
-              canEdit={canEditPoint(state, r, me, p.id)}
-              onSave={(text) => store.set((s) => editPoint(s, r.id, p.id, me.id, text))}
-            >
-              {deciding ? (
-                <label>
-                  <input type="checkbox" checked={keep.includes(p.id)} onChange={() => toggle(p.id)} />
-                  {body}
-                </label>
-              ) : (
-                body
-              )}
-            </Editable>
+            {deciding && !p.withdrawn ? (
+              <label>
+                <input type="checkbox" checked={keep.includes(p.id)} onChange={() => toggle(p.id)} />
+                {body}
+              </label>
+            ) : (
+              body
+            )}
             <Questions state={state} me={me} r={r} pointId={p.id} />
           </li>
         )
@@ -167,36 +178,36 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
 }
 
 /**
- * Eigene Punkte direkt im Bericht schreiben (D-020): Editor an der Stelle der eigenen Punkte.
- * Speichert kurz nach dem Schreiben und beim Verlassen. Rückfragen zu eigenen Punkten stehen darunter.
+ * Punkte direkt im Bericht schreiben (D-020, D-025): Editor an der Stelle der Punkte, speichert kurz nach dem Schreiben
+ * und beim Verlassen. Rückfragen zu diesen Punkten stehen darunter.
  */
-function MyPoints({ state, me, r }: { state: State; me: Person; r: Round }) {
+function AutoEditor({ state, me, r, points, save, label }: { state: State; me: Person; r: Round; points: Point[]; save: (s: State, b: Block[]) => State; label: string }) {
   const pending = useRef<Block[] | null>(null)
   const timer = useRef<number | undefined>(undefined)
+  const saveRef = useRef(save)
+  useEffect(() => {
+    saveRef.current = save
+  })
   const [saved, setSaved] = useState(true)
   // Inhalt nur beim Öffnen übernehmen; danach ist der Editor massgebend
-  const [initial] = useState(() => myPoints(r, me).map((p) => ({ id: p.id, text: p.text })))
-  const mine = myPoints(r, me)
-  const withQ = mine.filter((p) => p.questions?.length)
+  const [initial] = useState(() => points.map((p) => ({ id: p.id, text: p.text })))
+  const withQ = points.filter((p) => p.questions?.length)
   const questioned = new Map(withQ.map((p) => [p.id, p.questions!.length]))
-  const qKey = withQ.map((p) => `${p.id}:${p.questions!.length}`).join(',')
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const stableQ = useMemo(() => questioned, [qKey])
   const flush = useCallback(() => {
     window.clearTimeout(timer.current)
     const b = pending.current
     if (!b) return
     pending.current = null
-    store.set((s) => savePoints(s, r.id, me.id, b))
+    store.set((s) => saveRef.current(s, b))
     setSaved(true)
-  }, [r.id, me.id])
+  }, [])
   useEffect(() => flush, [flush])
   return (
     <div className="my-points">
       <PointsEditor
-        label={t('myPoints')}
+        label={label}
         initial={initial}
-        questioned={stableQ}
+        questioned={questioned}
         onBlur={flush}
         status={t(saved ? 'saved' : 'saving')}
         onChange={(b) => {
@@ -273,7 +284,7 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
         select={deciding && choosing ? { keep, toggle } : undefined}
         slot={
           canWrite(state, r, me) && !choosing
-            ? { ids: new Set(myPoints(r, me).map((p) => p.id)), node: <MyPoints key={me.id} state={state} me={me} r={r} /> }
+            ? { ids: new Set(myPoints(r, me).map((p) => p.id)), node: <AutoEditor key={me.id} label={t('myPoints')} state={state} me={me} r={r} points={myPoints(r, me)} save={(s, b) => savePoints(s, r.id, me.id, b)} /> }
             : undefined
         }
       />
@@ -317,6 +328,8 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   const deciding = open && choosing
   if (!me.lead && st.state !== 'passed') return <p className="empty">{t('notAtYourUnit')}</p>
   const targets = unit && !isBottom(state.org, unit) ? childrenOf(state.org, unit.id).map((u) => u.name) : []
+  const members = membersOf(state.org, st.unitId).filter((p) => !p.lead)
+  const pending = notDone(state, r, st.unitId)
   return (
     <>
       {open && <p className="hint">{t(choosing ? 'hintChoose' : 'hintDown')}</p>}
@@ -335,6 +348,24 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
         />
       )}
       {st.state === 'held' && <p className="status">{t('stateHeld')}</p>}
+      {/* Lesebestätigung (D-025): Mitglieder bestätigen, die Leitung sieht den Stand */}
+      {me.lead && st.state === 'passed' && members.length > 0 && (
+        <p className="meta">
+          {pending.length
+            ? t('readWaiting', { done: members.length - pending.length, all: members.length, names: pending.map((p) => p.name).join(', ') })
+            : t('readCount', { done: members.length, all: members.length })}
+        </p>
+      )}
+      {canMarkDone(state, r, me) &&
+        (isDone(r, me) ? (
+          <p className="status">{t('youRead')}</p>
+        ) : (
+          <div className="actions">
+            <button className="primary" onClick={() => store.set((s) => setDone(s, r.id, me.id, true))}>
+              {t('readConfirm')}
+            </button>
+          </div>
+        ))}
     </>
   )
 }

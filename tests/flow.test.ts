@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, answerQuestion, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, followUp, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
+import { addDays, addPoint, answerQuestion, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, canSeeQuestion, closeQuestion, followUp, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, passOn, setDeadline, startCollect, startDistribute, stationOf } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -86,7 +86,7 @@ describe('Verteilrunde (nach unten, nach der GL-Sitzung)', () => {
     expect(actions(s, 'p-nico')).toEqual([])
     expect(st(s, 'u-vk-in').points.map((x) => x.text)).toEqual(['Umsatz'])
     s = passOn(s, r().id, 'u-vk-in', ids(s, 'u-vk-in'))
-    expect(actions(s, 'p-nico')).toEqual(['read:Nach GL'])
+    expect(actions(s, 'p-nico')).toEqual(['acknowledge:Nach GL'])
     // Produktion hat noch nicht entschieden
     expect(actions(s, 'p-elena')).toEqual([])
     // Keine Beiträge in einer Verteilrunde
@@ -443,5 +443,39 @@ describe('„Ich bin fertig“ (D-024)', () => {
     expect(actions(s, 'p-luca')).toEqual(['decide:X'])
     s = setDeadline(s, s.rounds[0].id, 'p-eva', 'l-team', addDays(today(), 1))
     expect(actions(s, 'p-luca')).toEqual(['waiting:X'])
+  })
+})
+
+describe('Verteilrunde direkt im Bericht schreiben (D-025)', () => {
+  it('Sekretariat bearbeitet die Informationen bei allen Stationen, bis jemand weitergibt', () => {
+    let s = startDistribute(fresh(), 'p-eva', 'Nach GL', '2026-01-10', ['A', 'B'])
+    const id = s.rounds[0].id
+    const [a, b] = st(s, 'u-gl').points.map((x) => x.id)
+    s = askQuestion(s, id, b, 'p-peter', 'Warum?')
+    expect(saveDistributePoints(s, id, 'p-peter', [{ id: a, text: 'X' }])).toBe(s)
+    s = saveDistributePoints(s, id, 'p-eva', [{ id: a, text: 'A2' }, { id: 'n1', text: 'Neu' }])
+    // B hatte eine Rückfrage: zurückgezogen statt gelöscht, geht nicht weiter
+    for (const u of ['u-gl', 'u-pr', 'u-vk']) expect(st(s, u).points.map((x) => `${x.text}${x.withdrawn ? '-' : ''}`)).toEqual(['A2', 'Neu', 'B-'])
+    s = passOn(s, id, 'u-pr', st(s, 'u-pr').points.map((x) => x.id))
+    expect(st(s, 'u-pr').points.map((x) => x.text)).toEqual(['A2', 'Neu'])
+    expect(saveDistributePoints(s, id, 'p-eva', [{ id: a, text: 'zu spät' }])).toBe(s)
+  })
+})
+
+describe('Lesebestätigung in der Verteilrunde (D-025)', () => {
+  it('Mitglieder bestätigen, die Leitung sieht, wer noch fehlt', () => {
+    let s = startDistribute(fresh(), 'p-eva', 'Nach GL', '2026-01-10', ['A'])
+    const id = s.rounds[0].id
+    const k = st(s, 'u-gl').points[0].id
+    s = passOn(s, id, 'u-pr', [k])
+    s = passOn(s, id, 'u-pr-mo', [k])
+    expect(actions(s, 'p-elena')).toEqual(['acknowledge:Nach GL'])
+    expect(setDone(s, id, 'p-luca', true)).toBe(s)
+    s = setDone(s, id, 'p-elena', true)
+    expect(actions(s, 'p-elena')).toEqual(['read:Nach GL'])
+    expect(notDone(s, s.rounds[0], 'u-pr-mo').map((x) => x.id)).toEqual(['p-tim'])
+    // Gelesen lässt sich nicht zurücknehmen; die GL bestätigt nichts
+    expect(setDone(s, id, 'p-elena', false)).toBe(s)
+    expect(setDone(s, id, 'p-marco', true)).toBe(s)
   })
 })

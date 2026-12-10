@@ -37,9 +37,16 @@ test('Verteilrunde: GL → Abteilung → Team → Mitglied, Vertrauliches fällt
   await page.getByRole('button', { name: 'An die Mitglieder weitergeben' }).click()
 
   await viewAs(page, 'Nico Frei')
+  await expect(round(page, /Nach GL-Sitzung/)).toContainText('Lesen und bestätigen')
   await round(page, /Nach GL-Sitzung/).click()
   await expect(page.getByText('Neue Kantine öffnet am 1. Februar')).toBeVisible()
   await expect(page.getByText(/Übernahme/)).toHaveCount(0)
+  // Lesebestätigung (D-025)
+  await page.getByRole('button', { name: 'Gelesen', exact: true }).click()
+  await expect(page.getByText(/Du hast bestätigt/)).toBeVisible()
+  await viewAs(page, 'Lea Brunner (Leitung)')
+  await round(page, /Nach GL-Sitzung/).click()
+  await expect(page.getByText('Gelesen: 1 von 2 · noch offen: Sara Graf')).toBeVisible()
 
   // Mitglied in der anderen Abteilung: dort hat noch niemand weitergegeben
   await viewAs(page, 'Ben Wyss')
@@ -337,4 +344,27 @@ test('Ich bin fertig: Mitglied meldet fertig, Leitung sieht den Stand und wird z
   await expect(page.getByText('Fertig gemeldet: 2 von 2')).toBeVisible()
   await page.getByRole('button', { name: 'Hierarchie', exact: true }).click()
   await expect(page.getByRole('tree').getByRole('button', { name: /Tim Moser/ })).toContainText('fertig')
+})
+
+test('Verteilrunde: Sekretariat ergänzt und korrigiert die Informationen direkt im Bericht, bis jemand weitergibt', async ({ page }) => {
+  await viewAs(page, 'Eva Roth (Sekretariat)')
+  await round(page, /Nach GL-Sitzung/).click()
+  const ed = page.getByRole('textbox', { name: 'Informationen aus der Sitzung' })
+  await ed.click()
+  await ed.press('Control+End')
+  await ed.press('Enter')
+  await page.keyboard.type('Parkplätze werden ab März neu vergeben')
+  await expect(page.getByText('Gespeichert')).toBeVisible()
+
+  await viewAs(page, 'Sandra Meier (Leitung)')
+  await round(page, /Nach GL-Sitzung/).click()
+  await expect(page.getByText('Parkplätze werden ab März neu vergeben')).toBeVisible()
+  await prepare(page)
+  await page.getByRole('button', { name: 'Weitergeben an Innendienst, Aussendienst' }).click()
+
+  // Nach der ersten Weitergabe ist nichts mehr zu ändern
+  await viewAs(page, 'Eva Roth (Sekretariat)')
+  await round(page, /Nach GL-Sitzung/).click()
+  await expect(page.getByRole('textbox', { name: 'Informationen aus der Sitzung' })).toHaveCount(0)
+  await expect(page.getByText('Parkplätze werden ab März neu vergeben')).toBeVisible()
 })

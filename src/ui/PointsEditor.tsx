@@ -177,11 +177,14 @@ export function PointsEditor({ label, initial, questioned, onChange, onBlur, sta
     editorRef.current = editor
   }, [editor])
 
+  const qList = [...(questioned ?? new Map<string, number>())]
+  const qSig = qList.map(([k, v]) => `${k}:${v}`).join(',')
   // Rückfragen können sich ändern, während der Editor offen ist: Markierungen neu zeichnen
   useEffect(() => {
     if (!editor || editor.isDestroyed) return
-    editor.view.dispatch(editor.state.tr.setMeta(qKey, questioned ?? new Map()))
-  }, [editor, questioned])
+    editor.view.dispatch(editor.state.tr.setMeta(qKey, new Map(qList)))
+    // Nur neu zeichnen, wenn sich die Rückfragen wirklich ändern (die Map ist bei jedem Rendern neu)
+  }, [editor, qSig]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const link = () => {
     if (!editor) return

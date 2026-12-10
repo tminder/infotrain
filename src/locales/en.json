@@ -162,5 +162,12 @@
   "doneCount": "Reported done: {done} of {all}",
   "doneWaiting": "Reported done: {done} of {all} · still open: {names}",
   "personDone": "done",
-  "hintDone": "When your points are complete: “I'm done”."
+  "hintDone": "When your points are complete: “I'm done”.",
+  "meetingInfo": "Information from the meeting",
+  "action_acknowledge": "Read and confirm",
+  "readConfirm": "Read",
+  "youRead": "You confirmed that you have read the information.",
+  "readCount": "Read: {done} of {all}",
+  "readWaiting": "Read: {done} of {all} · still open: {names}",
+  "personRead": "read"
 }

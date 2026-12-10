@@ -22,6 +22,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - D-022 · Weitergeben in zwei Schritten
 - D-023 · Eingang mit „Laufende Runden“ statt Tab „Alle Runden“
 - D-024 · „Ich bin fertig“ für Mitglieder
+- D-025 · Verteilrunde wie Sammelrunde: im Bericht schreiben, Lesebestätigung
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -106,7 +107,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 
 ### D-019 · Eigene Punkte, Rückfragen und Antworten bearbeiten
 
-- **Entscheidung:** Wer etwas geschrieben hat, kann es korrigieren, solange noch niemand darauf aufbaut. Punkte in der Sammelrunde: die Person, die ihn beigetragen hat, solange ihre Einheit noch nicht weitergegeben hat (nach „Wieder öffnen“ wieder). Punkte der Verteilrunde: das Sekretariat bzw. die GL, solange noch keine Einheit weitergegeben hat. Rückfrage: bis zur Antwort. Antwort: bis zum Nachfassen. Nachfrage: bis zur Antwort darauf. Nach „erledigt“ und nach der Frist nichts mehr. Bearbeitetes trägt den Vermerk „(bearbeitet)“; eine geänderte Antwort erscheint wieder als „Antwort erhalten“. Eigene Punkte der Sammelrunde bearbeitet man direkt im Bericht (D-020), alles andere mit einem Stift, der wie „Rückfrage“ erst beim Überfahren mit der Maus erscheint.
+- **Entscheidung:** Wer etwas geschrieben hat, kann es korrigieren, solange noch niemand darauf aufbaut. Punkte in der Sammelrunde: die Person, die ihn beigetragen hat, solange ihre Einheit noch nicht weitergegeben hat (nach „Wieder öffnen“ wieder). Punkte der Verteilrunde: das Sekretariat bzw. die GL, solange noch keine Einheit weitergegeben hat. Rückfrage: bis zur Antwort. Antwort: bis zum Nachfassen. Nachfrage: bis zur Antwort darauf. Nach „erledigt“ und nach der Frist nichts mehr. Bearbeitetes trägt den Vermerk „(bearbeitet)“; eine geänderte Antwort erscheint wieder als „Antwort erhalten“. Punkte bearbeitet man direkt im Bericht (D-020, D-025), Rückfragen und Antworten mit einem Stift, der wie „Rückfrage“ erst beim Überfahren mit der Maus erscheint.
 - **Begründung:** Vorgabe des Inhabers: „Punkte sowie fragen und antworten sollen bearbeitbar werden“. Die Grenzen verhindern, dass sich etwas ändert, das andere schon gelesen, weitergegeben oder beantwortet haben.
 - **Folgen:** Leitungen ändern fremde Punkte weiterhin nicht (D-005, F-003). Frühere Fassungen werden nicht gespeichert, nur der Zeitpunkt der letzten Änderung.
 
@@ -125,7 +126,7 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
   10. **Länge:** Punkte über 500 Zeichen sind im Editor wellig unterstrichen, keine harte Grenze.
 - **Begründung:** Wahl des Inhabers: Punkte schreiben wie in einem Dokument, jede Person sammelt ihre Punkte selbst, Zurückziehen statt Löschen. Die erste Fassung mit eigenem Feld und Vorschau zeigte Markdown-Zeichen und doppelte den Inhalt; der Inhaber hat dann „direkt im Bericht schreiben“ mit Tiptap gewählt („Ok so umsetzen“).
 - **Darstellung:** Eigene Punkte stehen in derselben Liste und Einrückung wie die übrigen, nur dezent markiert (farbiger Aufzählungspunkt, beim Schreiben leicht hinterlegt), ohne Rahmen. Die Werkzeugleiste mit „Gespeichert“ schwebt nur beim Schreiben über dem Punkt; die Tastaturhinweise stehen als Tooltip (Rückmeldung des Inhabers: „Design ist etwas wirr und verschachtelt“).
-- **Folgen:** Der Editor ist rund 130 kB gross (komprimiert) und wird nur geladen, wenn jemand schreibt oder eine Verteilrunde startet. Tiptap gehört zu den Abhängigkeiten, die bei R-001 aktualisiert werden. Punkte der Verteilrunde bearbeitet das Sekretariat nach dem Start mit dem Stift (D-019). Tastatur und Screenreader im Editor sind nicht geprüft (S-006).
+- **Folgen:** Der Editor ist rund 130 kB gross (komprimiert) und wird nur geladen, wenn jemand schreibt oder eine Verteilrunde startet. Tiptap gehört zu den Abhängigkeiten, die bei R-001 aktualisiert werden. In der Verteilrunde gilt dasselbe für das Sekretariat (D-025). Tastatur und Screenreader im Editor sind nicht geprüft (S-006).
 
 ### D-021 · Schlanke Formatierung: fett, kursiv, Aufzählungen, Links
 
@@ -150,6 +151,12 @@ Stand: 2026-12-10 · Nur aktuell gültige Entscheidungen, nach Bereichen geordne
 - **Entscheidung:** In der Sammelrunde melden Mitglieder (nicht die Leitung) mit „Ich bin fertig“, dass ihre Punkte vollständig sind. Danach können sie keine Punkte mehr schreiben; mit „Doch nicht fertig“ nehmen sie es zurück, solange ihre Einheit nicht weitergegeben hat. Die Leitung sieht über dem Bericht „Fertig gemeldet: 1 von 2 · noch offen: …“ und in der Hierarchie „fertig“ bei der Person. Im Eingang steht bei der Leitung „Wartet auf Mitglieder“ (nicht unter „Zu erledigen“), bis alle fertig sind oder die Frist ihrer Stufe erreicht ist; dann „Auswählen und weitergeben“. Weitergeben kann sie jederzeit.
 - **Begründung:** Vorgabe des Inhabers: Auch die tiefste Stufe soll abschliessen können, „vielleicht besser ‚ich bin fertig‘“; Vorschlag mit Stand bei der Leitung bestätigt („Ja“). Mitglieder wählen nichts aus, sie melden nur Vollständigkeit.
 - **Folgen:** Abteilungsleitungen werden weiterhin sofort aufgefordert, auch wenn Teams darunter noch sammeln (fehlende Rückmeldungen zeigt der Bericht, D-014). Die Demo enthält eine Fertigmeldung im Aussendienst; die Montage wartet noch auf zwei Personen.
+
+### D-025 · Verteilrunde wie Sammelrunde: im Bericht schreiben, Lesebestätigung
+
+- **Entscheidung:** Die Verteilrunde sieht aus und funktioniert wie die Sammelrunde: gleiche Liste und Formatierung, Weitergeben in zwei Schritten (D-022). Das Sekretariat (bzw. die GL) ergänzt und korrigiert die Informationen aus der Sitzung direkt im Bericht, solange noch keine Einheit weitergegeben hat; Löschen von Punkten mit Rückfragen zieht nur zurück (D-020). Statt „Ich bin fertig“ bestätigen Mitglieder mit „Gelesen“ (nicht zurücknehmbar); im Eingang steht bis dahin „Lesen und bestätigen“. Die Leitung sieht „Gelesen: 1 von 2 · noch offen: …“, die Hierarchie „gelesen“ bei der Person. Die GL bestätigt nichts, sie war an der Sitzung.
+- **Begründung:** Vorgabe des Inhabers: „Verteilrunde ebenfalls anpassen“. Die Lesebestätigung ist die Entsprechung zu „Ich bin fertig“ (Empfehlung; Entscheid des Inhabers dazu steht aus).
+- **Folgen:** Ob Leitungen beim Weitergeben nach unten eigene Punkte ergänzen dürfen (z. B. was eine GL-Info fürs Team bedeutet), ist nicht umgesetzt; heute gilt weiterhin nur Weglassen (D-005, F-003).
 
 ## Technik und Betrieb
 
