@@ -51,6 +51,7 @@ Stand: 2026-12-11
 - D-052 · Sammelrunde: „Keine Information“, „Bericht vollständig“, abgehängte Einheiten
 - D-053 · Verteilrunde: „an alle verteilt“, Hinweis bei „Nichts weitergeben“; leerer Eingang
 - D-054 · Eingang in drei Gruppen, Sammelrunde endet nach dem Termin
+- D-055 · Stand auf einen Blick: Stufen und Statuszeile
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -408,7 +409,7 @@ Stand: 2026-12-11
 
 ### D-050 · Fristen mit verbleibenden Tagen
 
-- **Entscheidung:** Überall, wo eine Frist steht, folgen die verbleibenden Kalendertage: „Frist Di., 15.12. (noch 2 Tage)“, „(heute)“, „(3 Tage überfällig)“. Das gilt im Eingang, in der Fristenzeile der Runde (D-047), im Bericht bei fehlenden Rückmeldungen, in „Stand“ und bei „Neue Runde“. Bei Einheiten, die schon erledigt sind, steht in „Stand“ nur das Datum.
+- **Entscheidung:** Überall, wo eine Frist steht, folgen die verbleibenden Kalendertage: „Frist Di., 15.12. (noch 2 Tage)“, „(heute)“, „(3 Tage überfällig)“. Das gilt im Eingang, in der Fristenzeile der Runde (D-047), im Bericht bei fehlenden Rückmeldungen, in „Stand“ und bei „Neue Runde“.
 - **Begründung:** Vorgabe des Inhabers: „bei fristen jeweils zusätzlich die tage anzeigen“. Kalendertage statt Arbeitstagen, weil man sie ohne Nachrechnen versteht; die Fristen selbst sind in Arbeitstagen vorgeschlagen (D-046).
 - **Folgen:** Logik in `daysUntil` (`src/lib/flow.ts`), Anzeige mit `fmtDue` (`src/ui/format.ts`). Die Tage richten sich nach dem Datum des Geräts.
 
@@ -445,7 +446,16 @@ Stand: 2026-12-11
      - **Abgeschlossen:** zugeklappt mit Anzahl, neueste zuerst, die neuesten 20 und „Ältere anzeigen“. Eine offene Rückfrage holt eine Runde nach „Zu erledigen“.
   2. **Sammelrunde endet nach dem Termin:** Ab dem Tag nach dem Termin kann darunter niemand mehr schreiben, fertig melden oder weitergeben; es gibt keine Aufgaben „Punkte beitragen“ oder „Auswählen und weitergeben“ mehr und kein „Wartet auf …“. Im Bericht steht bei offenen Einheiten „Nicht rechtzeitig weitergegeben.“ (D-052), in der Runde „Der Termin ist vorbei. Punkte kommen nicht mehr mit.“
   3. **Weitergegeben an wen:** Mitglieder sehen „Weitergegeben an Lea Brunner (Leitung Innendienst).“, Leitungen „Weitergegeben an Sandra Meier (Leitung Verkauf).“; ohne Leitung nur der Name der Einheit.
-  4. **Eigene Frist bleibt sichtbar**, auch nach „Fertig gemeldet“ und nach dem Weitergeben, dann ohne verbleibende Tage.
+  4. **Eigene Frist bleibt sichtbar**, auch nach „Fertig gemeldet“ und nach dem Weitergeben, immer mit den verbleibenden Tagen (D-050).
   5. **„Stand“:** Bei Punkten steht nur noch „weggelassen“; das blaue „weitergegeben“ entfällt.
 - **Begründung:** Vorgaben des Inhabers: Verteilrunden gehören nach dem Lesen zu „Abgeschlossen“, der fertige Sammelbericht soll „noch gut sichtbar bleiben, z.b bis datum einige tage überschritten“; Konzept bestätigt („passt“) mit 7 Tagen fest, Runde „nicht unbegrenzt“ offen, „Bericht vollständig“ als Aufgabe, Archiv mit Suche später. Weiter: „teammitglieder geben an teamleitung weiter“, „teammitglieder sollen ihre deadline auch sehen“, „blaue weitergegeben tags braucht es nicht“.
 - **Folgen:** Die Runde merkt sich, wer sie geöffnet hat (`seen`) und wer den vollständigen Bericht gesehen hat (`reportSeen`). Logik in `inboxGroups`, `markSeen` und `cutOff` (`src/lib/flow.ts`). „Wieder öffnen“ geht nach dem Termin nicht mehr. Ein Archiv mit Suche folgt später (F-033).
+
+### D-055 · Stand auf einen Blick: Stufen und Statuszeile
+
+- **Entscheidung:** Direkt unter dem Titel jeder Runde stehen zwei Zeilen:
+  1. **Stufen:** die Kette der Einheiten aus Sicht der Person, in der Sammelrunde nach oben („Montage → Produktion → Geschäftsleitung“), in der Verteilrunde nach unten. Die eigene Einheit ist umrandet, erledigte haben einen grünen Haken. Wer oben ist, sieht die Einheiten direkt darunter als Gruppe und dann die eigene.
+  2. **Statuszeile in festen Farben:** gelb „Du bist dran: Punkte beitragen“ (bzw. „Auswählen und weitergeben“, „Rückfrage beantworten“); blau, wenn es läuft („Wartet auf Mitglieder“, „Bericht entsteht: 1 von 2 Einheiten haben sich gemeldet.“, „Wird verteilt: …“); grün mit Haken, wenn die eigene Arbeit erledigt ist („Fertig gemeldet“, „Weitergegeben an Lea Brunner (Leitung Innendienst).“, „Nichts weitergegeben.“, „Information erhalten.“, „Bericht vollständig …“, „An alle verteilt …“); grau, wenn es vorbei ist („Der Termin ist vorbei …“, „Produktion hat schon weitergegeben …“). Eine offene Rückfrage geht vor.
+  Die gleichen Angaben stehen nicht noch einmal weiter unten; die Frist steht in der Fristenzeile (D-047).
+- **Begründung:** Vorgabe des Inhabers: Haken bei „Weitergegeben an …“ und „überlege generell wie der aktuelle stand sichtbarer werden könnte“; aus vier Vorschlägen die Fortschrittsleiste und die Statuszeile gewählt („ja“).
+- **Folgen:** Umsetzung in `src/ui/RoundStatus.tsx`. Ein Mini-Fortschritt auf den Karten im Eingang und das Verfolgen der eigenen Punkte nach oben sind noch offen (nicht gewählt).

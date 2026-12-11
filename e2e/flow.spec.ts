@@ -155,6 +155,24 @@ test('Sekretariat startet eine Sammelrunde, Teams sehen sie mit Frist', async ({
   await expect(page.getByRole('button', { name: 'Weitergabe vorbereiten' })).toHaveCount(0)
 })
 
+test('Stand auf einen Blick: Stufen und Statuszeile in festen Farben (D-055)', async ({ page }) => {
+  await viewAs(page, 'Tim Moser')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.locator('.progress')).toHaveText(/Montage.*Produktion.*Geschäftsleitung/)
+  await expect(page.locator('.progress .step.me')).toHaveText('Montage')
+  await expect(page.locator('.round-status.k-todo')).toHaveText('Du bist dran: Punkte beitragen')
+  await viewAs(page, 'Luca Baumann (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.locator('.round-status.k-wait')).toHaveText(/^Wartet auf Mitglieder/)
+  await viewAs(page, 'Claudia Keller (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.locator('.round-status.k-wait')).toHaveText('Bericht entsteht: 0 von 2 Einheiten haben sich gemeldet.')
+  await expect(page.locator('.progress .step.me')).toHaveText('Geschäftsleitung')
+  await viewAs(page, 'Anna Steiner (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.locator('.progress .step.done')).toHaveText('Logistik')
+})
+
 test('Verteilrunde: bei „Nichts weitergeben“ steht, wer dann nichts erhält (D-053)', async ({ page }) => {
   await viewAs(page, 'Peter Huber (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
@@ -285,7 +303,7 @@ test('Sammelrunde: Leitung öffnet wieder und ergänzt, solange die Abteilung no
   await viewAs(page, 'Nico Frei')
   await round(page, /Vor GL-Sitzung/).click()
   // Mit Namen statt nur der Einheit (D-054)
-  await expect(page.getByText('Weitergegeben an Lea Brunner (Leitung Innendienst).')).toBeVisible()
+  await expect(page.locator('.round-status.k-done')).toHaveText('Weitergegeben an Lea Brunner (Leitung Innendienst).')
   // Die eigene Frist bleibt sichtbar (D-054)
   await expect(page.locator('.collect-line')).toContainText(/^Frist /)
   await expect(page.getByText(/wieder öffnen/)).toHaveCount(0)
@@ -500,7 +518,8 @@ test('Ich bin fertig: Mitglied meldet fertig, Leitung sieht den Stand und wird z
     await viewAs(page, name)
     await round(page, /Vor GL-Sitzung/).click()
     await page.getByRole('button', { name: 'Ich bin fertig' }).click()
-    await expect(page.getByText('Fertig gemeldet ✓')).toBeVisible()
+    // Statuszeile grün mit Haken (D-055); eine offene Rückfrage an Tim hat Vorrang
+    await expect(page.locator('.round-status')).toHaveText(name === 'Tim Moser' ? 'Du bist dran: Rückfrage beantworten' : 'Fertig gemeldet')
     await expect(page.locator('.collect-line')).toContainText(/^Frist /)
     await expect(editor(page)).toHaveCount(0)
   }

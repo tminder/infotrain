@@ -13,7 +13,8 @@ import { Questions } from './Questions'
 import { Report } from './Report'
 import { DateField } from './DateField'
 import { StatusView } from './StatusView'
-import { fmtDate, fmtDue, fmtShort, nameList } from './format'
+import { Progress, StatusLine } from './RoundStatus'
+import { fmtDate, fmtDue, nameList } from './format'
 
 /** Umschalter (D-030): Bericht (Standard) oder Stand (kompakte Liste der Einheiten ab der eigenen, nur Veränderungen) */
 export type View = 'team' | 'stand'
@@ -50,6 +51,9 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
         <Export title={r.title} source={() => document.querySelector<HTMLElement>('.detail')} />
       </div>
       <h2 className="title">{r.title}</h2>
+      {/* Stand auf einen Blick (D-055): Stufen und eine Statuszeile in festen Farben */}
+      <Progress state={state} me={me} r={r} />
+      <StatusLine state={state} me={me} r={r} />
       {/* Umschalter „Bericht | Stand“ (D-030), nur wer Einheiten unter sich hat; darunter immer, wer noch etwas tun muss */}
       {sub && (
         <>
@@ -251,18 +255,6 @@ function AutoEditor({ state, me, r, points, save, label }: { state: State; me: P
   )
 }
 
-/**
- * Sammelrunde weitergegeben (D-054), aus Sicht der Person: Mitglieder geben an ihre Leitung weiter, die Leitung an die
- * Leitung darüber, jeweils mit Namen („Weitergegeben an Lea Brunner (Leitung Innendienst)“).
- */
-function passedText(state: State, me: Person, unitId: string, parent: { id: string; name: string }): string {
-  const to = (id: string, name: string) => {
-    const leads = nameList(membersOf(state.org, id).filter((p) => p.lead).map((p) => p.name))
-    return leads ? t('passedToPeople', { names: leads, unit: name }) : name
-  }
-  return t('statePassedTo', { unit: me.lead ? to(parent.id, parent.name) : to(unitId, unitById(state.org, unitId)?.name ?? '') })
-}
-
 /** Sammelrunde: Punkte beitragen; Leitung wählt aus und gibt an die übergeordnete Einheit weiter */
 function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st: Station }) {
   const [keep, toggle] = useKeep(st)
@@ -302,8 +294,6 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
   return (
     <>
       <CollectLine state={state} me={me} r={r} st={st} deadline={deadline} finished={!open || isDone(r, me)} done={me.lead && open && parent && members.length > 0 ? { all: members.length, pending: pending.map((p) => p.name) } : undefined} />
-      {/* Oberste Einheit: sichtbar, sobald alle Einheiten darunter fertig sind (D-052) */}
-      {!parent && unitDone(state, r, st.unitId) && childrenOf(state.org, st.unitId).length > 0 && <p className="status complete">{t('reportComplete')}</p>}
       {/* Nur beim Auswählen ein Hinweis; sonst erklären Titel, Platzhalter und Knöpfe genug (D-047, D-049) */}
       {open && choosing && <p className="hint">{t('hintChoose')}</p>}
       {/* Beide Schritte an derselben Stelle über dem Bericht, beim Scrollen oben sichtbar (D-051) */}
@@ -324,8 +314,7 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
       {canMarkDone(state, r, me) && !over &&
         (isDone(r, me) ? (
           <div className="actions">
-            {/* Kurz statt Satz (D-049); zurücknehmen geht, solange der Knopf da ist */}
-            <span className="done-mark">{t('youAreDone')}</span>
+            {/* „Fertig gemeldet“ steht in der Statuszeile (D-055); zurücknehmen geht, solange der Knopf da ist */}
             <button onClick={() => store.set((s) => setDone(s, r.id, me.id, false))}>{t('undoDone')}</button>
           </div>
         ) : (
@@ -335,14 +324,9 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
             </button>
           </div>
         ))}
-      {open && parent && parentSt?.state !== 'open' && <p className="status">{t('parentClosed', { unit: parent.name })}</p>}
-      {open && over && parentSt?.state === 'open' && <p className="status">{t('roundOver')}</p>}
-      {st.state !== 'open' && (
-        <p className="status">
-          {st.state === 'passed' && parent ? passedText(state, me, st.unitId, parent) : t(st.state === 'passed' ? 'statePassedUp' : 'stateHeld')}{' '}
-          {/* Wieder öffnen kann nur die Leitung */}
-          {me.lead && parent && !over && (canReopen(state, r, st.unitId) ? t('canReopen', { unit: parent.name }) : t('parentPassed', { unit: parent.name }))}
-        </p>
+      {/* „Weitergegeben an …“ steht in der Statuszeile (D-055); hier nur, ob die Leitung noch wieder öffnen kann */}
+      {st.state !== 'open' && me.lead && parent && !over && (
+        <p className="status">{canReopen(state, r, st.unitId) ? t('canReopen', { unit: parent.name }) : t('parentPassed', { unit: parent.name })}</p>
       )}
       {me.lead && canReopen(state, r, st.unitId) && !over && (
         <div className="actions">
@@ -380,16 +364,11 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   return (
     <>
       {open && choosing && <p className="hint">{t('hintDown')}</p>}
-      {/* Oberste Einheit: sichtbar, sobald es überall angekommen ist (D-053) */}
-      {atRoot && unitDone(state, r, st.unitId) && <p className="status complete">{t('distributedAll')}</p>}
       {pass}
       <article className="report">
         <h3 className="report-title">{!atRoot && unit ? t('reportMeetingFor', { top: root?.name ?? '', unit: unit.name }) : t('reportMeeting', { top: unit?.name ?? '' })}</h3>
         <Points state={state} me={me} r={r} st={st} deciding={deciding} keep={keep} toggle={toggle} />
       </article>
-      {me.lead && !atRoot && st.state !== 'open' && (
-        <p className="status">{st.state === 'held' ? t('stateHeld') : targets.length ? t('statePassedTo', { unit: targets.join(', ') }) : t('statePassedMembers')}</p>
-      )}
     </>
   )
 }
@@ -415,12 +394,12 @@ function CollectLine({ state, me, r, st, deadline, finished, done }: { state: St
       set: (v: string | null) => store.set((s) => setUnitDeadline(s, r.id, me.id, u.id, v)),
     })),
   ].filter((x) => x.value)
-  // Die eigene Frist bleibt sichtbar, auch nach „Fertig gemeldet“ und dem Weitergeben; dann ohne Tage (D-054)
+  // Die eigene Frist bleibt sichtbar, auch nach „Fertig gemeldet“ und dem Weitergeben, immer mit Tagen (D-054, D-050)
   const late = !finished && !!deadline && deadline < today()
   const parts = [
     deadline && (
       <span key="own" className={late ? 'late' : ''}>
-        {t('deadline', { date: finished ? fmtShort(deadline) : fmtDue(deadline) })}
+        {t('deadline', { date: fmtDue(deadline) })}
       </span>
     ),
     ...rows.map((x) => <span key={x.id}>{`${x.name} ${fmtDue(x.value)}`}</span>),
