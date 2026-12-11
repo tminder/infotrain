@@ -343,24 +343,32 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   const deciding = open && choosing
   if (!me.lead && st.state !== 'passed') return <p className="empty">{t('notAtYourUnit')}</p>
   const targets = unit && !isBottom(state.org, unit) ? childrenOf(state.org, unit.id).map((u) => u.name) : []
+  // GL schreibt die Informationen aus der Sitzung, bis die erste Einheit weitergibt (D-025, D-034)
+  const writing = !choosing && canEditDistribute(state, r, me)
+  // Gleicher Aufbau wie die Sammelrunde (D-038): Hinweis, „Weitergabe vorbereiten“ über dem Bericht, Bestätigen unten, Stand am Ende
+  const pass = open && (
+    <PassActions
+      choosing={choosing}
+      setChoosing={setChoosing}
+      disabled={!keep.length}
+      passLabel={targets.length ? t('passTo', { names: targets.join(', ') }) : t('passMembers')}
+      onPass={() => store.set((s) => passOn(s, r.id, st.unitId, keep))}
+      onHold={() => store.set((s) => hold(s, r.id, st.unitId))}
+    />
+  )
   return (
     <>
+      {writing && <p className="hint">{t('hintMeeting')}</p>}
       {open && <p className="hint">{t(choosing ? 'hintChoose' : 'hintDown')}</p>}
+      {!choosing && pass}
       <article className="report">
-        <h3 className="report-title">{t('reportMeeting', { date: fmtDate(r.date) })}</h3>
+        <h3 className="report-title">{unit?.parentId ? t('reportMeetingFor', { unit: unit.name }) : t('reportMeeting')}</h3>
         <Points state={state} me={me} r={r} st={st} deciding={deciding} keep={keep} toggle={toggle} />
       </article>
-      {open && (
-        <PassActions
-          choosing={choosing}
-          setChoosing={setChoosing}
-          disabled={!keep.length}
-          passLabel={targets.length ? t('passTo', { names: targets.join(', ') }) : t('passMembers')}
-          onPass={() => store.set((s) => passOn(s, r.id, st.unitId, keep))}
-          onHold={() => store.set((s) => hold(s, r.id, st.unitId))}
-        />
+      {choosing && pass}
+      {me.lead && unit?.parentId && st.state !== 'open' && (
+        <p className="status">{st.state === 'held' ? t('stateHeld') : targets.length ? t('statePassedTo', { unit: targets.join(', ') }) : t('statePassedMembers')}</p>
       )}
-      {st.state === 'held' && <p className="status">{t('stateHeld')}</p>}
     </>
   )
 }

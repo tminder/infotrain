@@ -35,6 +35,7 @@ Stand: 2026-12-10
 - D-035 · UI-Feinschliff: Datum TT.MM.JJJJ, eine Schrift, kompakte Rückfrage-Karten
 - D-036 · Beiträge direkt im Text bearbeiten
 - D-037 · Warnung beim Weitergeben vor Fristende
+- D-038 · Sammel- und Verteilrunde mit gleichem Aufbau
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -166,7 +167,7 @@ Stand: 2026-12-10
 
 ### D-025 · Verteilrunde wie Sammelrunde: im Bericht schreiben
 
-- **Entscheidung:** Die Verteilrunde sieht aus und funktioniert wie die Sammelrunde: gleiche Liste und Formatierung, Weitergeben in zwei Schritten (D-022). Alle GL-Mitglieder (D-034) ergänzen und korrigieren die Informationen aus der Sitzung direkt im Bericht, solange noch keine Einheit weitergegeben hat; Löschen von Punkten mit Rückfragen zieht nur zurück (D-020).
+- **Entscheidung:** Die Verteilrunde sieht aus und funktioniert wie die Sammelrunde: gleiche Liste und Formatierung, Weitergeben in zwei Schritten (D-022), gleicher Aufbau der Seite (D-038). Alle GL-Mitglieder (D-034) ergänzen und korrigieren die Informationen aus der Sitzung direkt im Bericht, solange noch keine Einheit weitergegeben hat; Löschen von Punkten mit Rückfragen zieht nur zurück (D-020).
 - **Begründung:** Vorgabe des Inhabers: „Verteilrunde ebenfalls anpassen“, auf Nachfrage „Nur Design und Bearbeiten“. Eine Lesebestätigung (Entsprechung zu „Ich bin fertig“) gibt es bewusst nicht.
 - **Folgen:** Ob Leitungen beim Weitergeben nach unten eigene Punkte ergänzen dürfen (z. B. was eine GL-Info fürs Team bedeutet), ist nicht umgesetzt; heute gilt weiterhin nur Weglassen (D-005, F-003).
 
@@ -310,3 +311,13 @@ Stand: 2026-12-10
 - **Entscheidung:** Bereitet eine Leitung in der Sammelrunde die Weitergabe vor, solange die Frist ihrer Stufe noch läuft (bis und mit Fristtag) und noch nicht alle fertig sind, steht über „Weitergeben an …“ ein gelber Hinweis: „Die Frist läuft noch bis …, und noch nicht fertig sind: Elena Fischer und Tim Moser. Trotzdem weitergeben?“ Nicht fertig sind Mitglieder ohne „Ich bin fertig“ (D-024) und Einheiten darunter, die noch sammeln. Weitergeben bleibt möglich. Ohne Frist oder nach Fristende gibt es keine Warnung.
 - **Begründung:** Vorgabe des Inhabers: „weiterleiten vor ablauf der frist und wenn noch nicht alle fertig sind soll warnung geben“. Der Hinweis im zweiten Schritt (D-022) genügt, ein zusätzliches Bestätigungsfenster bremst nur.
 - **Folgen:** Logik in `passWarning` (`src/lib/flow.ts`). In der Verteilrunde gibt es keine Fristen und keine Warnung.
+
+### D-038 · Sammel- und Verteilrunde mit gleichem Aufbau
+
+- **Entscheidung:** Beide Runden haben dieselbe Reihenfolge: Kopf, Umschalter „Bericht | Stand“ mit „Wartet auf …“, Hinweis, „Weitergabe vorbereiten“ und „Nichts weitergeben“ über dem Bericht, der Bericht, beim Auswählen „Weitergeben an …“ unten, am Ende der Stand der eigenen Einheit. Dafür hat die Verteilrunde übernommen:
+  1. „Weitergabe vorbereiten“ steht über dem Bericht statt darunter.
+  2. Nach dem Weitergeben steht bei der Leitung „Weitergegeben an Montage, Logistik.“ bzw. „An die Mitglieder weitergegeben.“
+  3. Die GL hat beim Schreiben einen Hinweis wie in der Sammelrunde: „Halte fest, was aus der Sitzung weitergeht. Ergänzen und korrigieren geht, bis die erste Einheit weitergibt.“
+  4. Der Titel nennt wie in der Sammelrunde die Einheit: „Information aus der GL-Sitzung für Produktion“, bei der GL „Information aus der GL-Sitzung“. Das Datum steht nur noch im Kopf.
+- **Begründung:** Auftrag des Inhabers: „layout von sammel- und verteilrunde vereinheitlichen wo sinnvoll. kritisch prüfen“. Bewusst verschieden bleiben, weil die Abläufe verschieden sind: Fristen, Warnung (D-037), „Ich bin fertig“ (D-024) und die Gliederung nach Einheiten mit Namen gibt es nur in der Sammelrunde, wo Punkte von vielen Personen zusammenkommen. In der Verteilrunde fliesst eine Liste der GL nach unten, ohne Absender pro Punkt.
+- **Folgen:** Nach dem Weitergeben kann eine Leitung in der Verteilrunde nicht wieder öffnen, in der Sammelrunde schon (F-032). Die Verteilrunde zeigt ihre Punkte weiterhin mit eigenem Code (`Points` in `Detail.tsx`), nicht mit dem Bericht der Sammelrunde.
