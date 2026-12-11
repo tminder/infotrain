@@ -2,7 +2,7 @@
 
 Stand: 2026-12-11
 
-**Kurz:** Eine Web-App für Firmen (SaaS, am Computer zuerst, D-011), mit der Informationen Stufe für Stufe weitergegeben werden, in zwei unabhängigen Runden (D-012). Anlass kann eine Sitzung der Geschäftsleitung sein, aber auch ein Monatsbericht, ein Stichtag oder eine Ankündigung (D-041). **Sammelrunde bis zu einem Termin:** Das Sekretariat oder die Leitung der obersten Einheit startet sie, die Teams liefern Punkte, jede Stufe lässt weg, was für die nächste unwichtig ist, und gibt gebündelt nach oben. **Verteilrunde:** Die Informationen der obersten Einheit gehen Stufe für Stufe nach unten, jede Stufe lässt Vertrauliches weg. Alle Runden richten sich nach einer Organisationsstruktur (D-003).
+**Kurz:** Eine Web-App für Firmen (SaaS, am Computer zuerst, D-011), mit der Informationen Stufe für Stufe weitergegeben werden, in zwei unabhängigen Runden (D-012). Anlass kann eine Sitzung der Geschäftsleitung sein, aber auch ein Monatsbericht, ein Stichtag oder eine Ankündigung (D-041). **Sammelrunde bis zu einem Termin:** Wer dafür freigegeben ist, startet sie für die ganze Firma oder die eigene Abteilung (D-042, D-043), die Teams liefern Punkte, jede Stufe lässt weg, was für die nächste unwichtig ist, und gibt gebündelt nach oben. **Verteilrunde:** Die Informationen der obersten Einheit gehen Stufe für Stufe nach unten, jede Stufe lässt Vertrauliches weg. Alle Runden richten sich nach einer Organisationsstruktur (D-003).
 
 **Zielgruppe:** Unternehmen als zahlende Kunden (Business-SaaS, nicht primär Handy-App), mit mehreren Hierarchiestufen (vorerst KMU in der Schweiz, etwa 30–500 Mitarbeitende). Genutzt wird die App vor allem von Leitungspersonen (Team-, Abteilungs-, Geschäftsleitung), die heute Protokolle, Berichte und Mails von Hand kürzen und weiterleiten. Mitglieder lesen und antworten.
 
@@ -21,7 +21,7 @@ Stand: 2026-12-11
 - Kein allgemeiner Chat; zu einem Punkt nur ein Rückfrage-Verlauf, der mit „Erledigt“ oder der Frist endet (D-029, D-033)
 - Keine einzelnen Meldungen ohne Runde (etwa für Dringendes): später, nicht im MVP (D-012)
 - Keine mehreren Organisationsstrukturen: vielleicht später (D-003)
-- Keine eigenen Sitzungen von Abteilungen und Teams, die sich zu einer Kette bis zur GL verbinden: vielleicht später (D-012)
+- Runden einer Abteilung verbinden sich nicht zu einer Kette mit Runden der GL: vielleicht später (D-012, D-043)
 - Keine Dokumentablage und kein Intranet
 - Keine Aufgabenverwaltung mit Fristen und Zuständigkeiten
 - Keine echten Firmendaten, bevor Anmeldung und Datenschutz geklärt sind (F-001, F-002)

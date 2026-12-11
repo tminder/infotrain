@@ -1,7 +1,7 @@
 // Eingang: Runden, bei denen die Person etwas tun muss, und Runden, die sie sehen darf (D-012).
 import { t } from '../i18n'
-import { inbox, isTodo, today, waitingAt, type InboxEntry } from '../lib/flow'
-import { canStartRounds, isOrganizer, unitLabel, type Person, type Round, type State } from '../lib/model'
+import { canManage, inbox, isTodo, today, waitingAt, type InboxEntry } from '../lib/flow'
+import { unitLabel, type Person, type Round, type State } from '../lib/model'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { fmtShort } from './format'
 
@@ -9,8 +9,8 @@ export function Inbox({ state, me, onOpen, openId }: { state: State; me: Person;
   const entries = inbox(state, me)
   const todo = entries.filter((e) => isTodo(e.action))
   const done = entries.filter((e) => !isTodo(e.action))
-  // Sekretariat und GL sehen bei jeder Runde den Stand (D-023, früher Tab „Alle Runden“)
-  const status = isOrganizer(state.org, me) || canStartRounds(state.org, me) ? (r: Round) => statusOf(state, r) : undefined
+  // Wer die Runde verwaltet, sieht ihren Stand (D-023, D-043)
+  const status = (r: Round) => (canManage(state, r, me) ? statusOf(state, r) : '')
   return (
     <section>
       <h2>{t('todo')}</h2>
@@ -66,7 +66,7 @@ function List({ entries, onOpen, openId, status }: ListProps) {
                 )}
               </span>
               {todo.length > 0 && <span className="action">{todo.join(' · ')}</span>}
-              {status && <span className="meta">{status(round)}</span>}
+              {status?.(round) && <span className="meta">{status(round)}</span>}
             </button>
           </li>
         )

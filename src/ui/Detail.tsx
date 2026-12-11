@@ -3,8 +3,8 @@ import { ArrowLeft } from 'lucide-react'
 import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, passWarning, reopen, setDeadline, stationOf, today, waitingFor } from '../lib/flow'
-import { childrenOf, membersOf, isBottom, canStartRounds, topUnit, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
+import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, passWarning, canManage, rootOf, reopen, setDeadline, stationOf, today, waitingFor } from '../lib/flow'
+import { childrenOf, membersOf, isBottom, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
 import { Md } from './Md'
@@ -71,7 +71,7 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
         <StatusView state={state} me={me} r={r} />
       ) : (
         <>
-          {r.direction === 'up' && canStartRounds(state.org, me) && r.date >= today() && <Deadlines state={state} me={me} r={r} />}
+          {r.direction === 'up' && canManage(state, r, me) && r.date >= today() && <Deadlines state={state} me={me} r={r} />}
           <MyStation state={state} me={me} r={r} st={st} />
         </>
       )}
@@ -240,8 +240,9 @@ function AutoEditor({ state, me, r, points, save, label }: { state: State; me: P
 function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st: Station }) {
   const [keep, toggle] = useKeep(st)
   const unit = unitById(state.org, st.unitId)
-  const parent = unit?.parentId ? unitById(state.org, unit.parentId) : undefined
-  const parentSt = parent && stationOf(r, parent.id)
+  // Übergeordnete Einheit nur, wenn sie an der Runde beteiligt ist (D-043)
+  const parentSt = unit?.parentId ? stationOf(r, unit.parentId) : undefined
+  const parent = parentSt ? unitById(state.org, parentSt.unitId) : undefined
   const open = st.state === 'open'
   const deciding = open && me.lead && !!parent && parentSt?.state === 'open'
   const [choosing, setChoosing] = useState(false)
@@ -287,7 +288,7 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
         </p>
       )}
       {/* Kein „Trage bei …“ mehr, wenn man nicht mehr schreiben kann (z. B. nach „Ich bin fertig“) */}
-      {open && (me.lead || !parent || canWrite(state, r, me)) && <p className="hint">{t(!parent ? 'hintTop' : choosing ? 'hintChoose' : me.lead ? 'hintUp' : 'hintContribute', { unit: topUnit(state.org)?.name ?? '' })}</p>}
+      {open && (me.lead || !parent || canWrite(state, r, me)) && <p className="hint">{t(!parent ? 'hintTop' : choosing ? 'hintChoose' : me.lead ? 'hintUp' : 'hintContribute', { unit: unitById(state.org, rootOf(state, r) ?? null)?.name ?? '' })}</p>}
       {/* Weitergabe vorbereiten steht oben: Neue Punkte verschieben den Bericht darunter, nicht die Knöpfe */}
       {deciding && !choosing && passUp}
       <Report
@@ -338,6 +339,8 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
 function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; st: Station }) {
   const [keep, toggle] = useKeep(st)
   const unit = unitById(state.org, st.unitId)
+  const root = unitById(state.org, rootOf(state, r) ?? null)
+  const atRoot = st.unitId === root?.id
   const open = st.state === 'open' && me.lead
   const [choosing, setChoosing] = useState(false)
   const deciding = open && choosing
@@ -362,11 +365,11 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
       {open && <p className="hint">{t(choosing ? 'hintChoose' : 'hintDown')}</p>}
       {!choosing && pass}
       <article className="report">
-        <h3 className="report-title">{unit?.parentId ? t('reportMeetingFor', { top: topUnit(state.org)?.name ?? '', unit: unit.name }) : t('reportMeeting', { top: unit?.name ?? '' })}</h3>
+        <h3 className="report-title">{!atRoot && unit ? t('reportMeetingFor', { top: root?.name ?? '', unit: unit.name }) : t('reportMeeting', { top: unit?.name ?? '' })}</h3>
         <Points state={state} me={me} r={r} st={st} deciding={deciding} keep={keep} toggle={toggle} />
       </article>
       {choosing && pass}
-      {me.lead && unit?.parentId && st.state !== 'open' && (
+      {me.lead && !atRoot && st.state !== 'open' && (
         <p className="status">{st.state === 'held' ? t('stateHeld') : targets.length ? t('statePassedTo', { unit: targets.join(', ') }) : t('statePassedMembers')}</p>
       )}
     </>

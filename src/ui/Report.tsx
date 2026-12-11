@@ -1,7 +1,7 @@
 // Sammelrunde als Bericht (D-014): Input gegliedert nach Abteilungen und Teams, wie ein Dokument.
 import type { ReactNode } from 'react'
 import { t } from '../i18n'
-import { canLeadEdit, leadEditPoint, report, stationPointFor, today, type ReportSection } from '../lib/flow'
+import { canLeadEdit, leadEditPoint, report, stationOf, stationPointFor, today, type ReportSection } from '../lib/flow'
 import { store } from '../lib/store'
 import { Editable } from './Editable'
 import { Marks, Original } from './PointMarks'
@@ -16,7 +16,8 @@ export type Slot = { ids: Set<string>; node: ReactNode }
 
 export function Report({ state, me, r, unitId, select, slot }: { state: State; me: Person; r: Round; unitId: string; select?: Select; slot?: Slot }) {
   const unit = unitById(state.org, unitId)
-  const parent = unit?.parentId ? unitById(state.org, unit.parentId) : undefined
+  // Übergeordnete Einheit nur, wenn sie an der Runde beteiligt ist (D-043)
+  const parent = unit?.parentId && stationOf(r, unit.parentId) ? unitById(state.org, unit.parentId) : undefined
   const rep = report(state, r, unitId)
   const empty = !rep.own.length && !rep.children.length && !slot
   return (

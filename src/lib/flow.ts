@@ -48,9 +48,28 @@ export function prepDaysOf(org: Org, levelId: string): number {
   return org.levels[i].prepDays ?? i + 1
 }
 
-/** Fristen pro Stufe aus dem Sitzungsdatum und den Standardfristen (D-012) */
-export function defaultDeadlines(org: Org, date: string): Record<string, string> {
-  return Object.fromEntries(org.levels.slice(1).map((l) => [l.id, addDays(date, -prepDaysOf(org, l.id))]))
+/** Fristen pro Stufe aus dem Termin und den Standardfristen (D-012); nur Stufen unter der Einheit, bei der die Runde beginnt (D-043) */
+export function defaultDeadlines(org: Org, date: string, rootId?: string): Record<string, string> {
+  const root = unitById(org, rootId ?? topUnit(org)?.id ?? null)
+  const from = root ? levelIndex(org, root.levelId) + 1 : 1
+  return Object.fromEntries(org.levels.slice(from).map((l) => [l.id, addDays(date, -prepDaysOf(org, l.id))]))
+}
+
+/**
+ * Wo eine Runde beginnt (D-043): Wer in der obersten Einheit startet, startet für die ganze Firma. Eine Leitung weiter unten
+ * startet für ihre Einheit und darunter; die Einheiten darüber sind nicht beteiligt.
+ */
+export function roundRootFor(org: Org, person: Person): string | undefined {
+  const top = topUnit(org)?.id
+  return person.unitId === top || !person.lead ? top : person.unitId
+}
+
+/** Oberste Einheit dieser Runde (D-043) */
+export const rootOf = (s: State, r: Round): string | undefined => r.root ?? topUnit(s.org)?.id
+
+/** Runde verwalten (Fristen, Stand im Eingang): wer Runden starten darf und in der Einheit ist, bei der sie beginnt */
+export function canManage(s: State, r: Round, person: Person): boolean {
+  return canStartRounds(s.org, person) && person.unitId === rootOf(s, r)
 }
 
 export function stationOf(r: Round, unitId: string): Station | undefined {
@@ -77,7 +96,9 @@ const station = (unitId: string, points: Point[], state: Station['state']): Stat
 function base(s: State, personId: string, direction: Direction, title: string, date: string): Round | null {
   const p = personById(s.org, personId)
   if (!p || !canStartRounds(s.org, p) || !title.trim() || !DATE.test(date)) return null
-  return { id: uid('r'), direction, title: title.trim(), date, createdBy: personId, createdAt: now(), deadlines: {}, stations: [] }
+  const root = roundRootFor(s.org, p)
+  if (!root) return null
+  return { id: uid('r'), direction, title: title.trim(), date, ...(root !== topUnit(s.org)?.id ? { root } : {}), createdBy: personId, createdAt: now(), deadlines: {}, stations: [] }
 }
 
 /**
@@ -87,8 +108,8 @@ function base(s: State, personId: string, direction: Direction, title: string, d
 export function startCollect(s: State, personId: string, title: string, date: string): State {
   const r = base(s, personId, 'up', title, date)
   if (!r) return s
-  r.deadlines = defaultDeadlines(s.org, date)
-  r.stations = s.org.units.map((u) => station(u.id, [], 'open'))
+  r.deadlines = defaultDeadlines(s.org, date, r.root)
+  r.stations = subtree(s.org, rootOf(s, r)!).map((u) => station(u.id, [], 'open'))
   return { ...s, rounds: [r, ...s.rounds] }
 }
 
@@ -96,7 +117,7 @@ export function startCollect(s: State, personId: string, title: string, date: st
 export function setDeadline(s: State, roundId: string, personId: string, levelId: string, date: string): State {
   const r = find(s, roundId)
   const p = personById(s.org, personId)
-  if (!r || r.direction !== 'up' || !p || !canStartRounds(s.org, p) || !DATE.test(date) || date > r.date || !(levelId in r.deadlines)) return s
+  if (!r || r.direction !== 'up' || !p || !canManage(s, r, p) || !DATE.test(date) || date > r.date || !(levelId in r.deadlines)) return s
   return replaceRound(s, { ...r, deadlines: { ...r.deadlines, [levelId]: date } })
 }
 
@@ -128,14 +149,14 @@ function openChildren(s: State, r: Round, unitId: string, points: Point[]): Roun
 /**
  * Verteilrunde starten (Sekretariat): Die Informationen aus der GL-Sitzung gehen an alle Einheiten der nächsten Stufe.
  */
-export function startDistribute(s: State, personId: string, title: string, date: string, texts: string[]): State {
+export function startDistribute(s: State, personId: string, title: string, date: string, texts: string[] = []): State {
   const r = base(s, personId, 'down', title, date)
-  const top = topUnit(s.org)
-  if (!r || !top) return s
+  if (!r) return s
+  const root = rootOf(s, r)!
+  // Ohne Punkte starten (D-043): die Verantwortlichen schreiben sie danach in der Runde (D-025)
   const points = texts.map((x) => x.trim()).filter(Boolean).map((text) => ({ id: uid('p'), text, at: now() }))
-  if (!points.length) return s
-  r.stations = [station(top.id, points, 'passed')]
-  return { ...s, rounds: [openChildren(s, r, top.id, points), ...s.rounds] }
+  r.stations = [station(root, points, 'passed')]
+  return { ...s, rounds: [openChildren(s, r, root, points), ...s.rounds] }
 }
 
 /**
@@ -166,7 +187,7 @@ export function passOn(s: State, roundId: string, unitId: string, keepIds: strin
 export function hold(s: State, roundId: string, unitId: string): State {
   const r = find(s, roundId)
   const st = r && stationOf(r, unitId)
-  if (!r || !st || st.state !== 'open' || unitId === topUnit(s.org)?.id) return s
+  if (!r || !st || st.state !== 'open' || unitId === rootOf(s, r)) return s
   return replaceRound(s, setStation(r, { ...st, state: 'held', at: now() }))
 }
 
@@ -280,7 +301,7 @@ export function isAnswerer(s: State, r: Round, person: Person, pointId: string, 
   if (r.direction === 'down') {
     if (!q.to) return false
     // An die GL: alle GL-Mitglieder wirken mit (D-033); sonst die angefragte Leitung
-    return q.to === topUnit(s.org)?.id ? person.unitId === q.to : person.lead && person.unitId === q.to
+    return q.to === rootOf(s, r) ? person.unitId === q.to : person.lead && person.unitId === q.to
   }
   if (o.point.by === person.id) return true
   if (!person.lead) return false
@@ -415,7 +436,8 @@ export function reopenQuestion(s: State, roundId: string, pointId: string, quest
 /** Verteilrunde: die angefragte Leitung gibt die Rückfrage eine Stufe weiter nach oben */
 export function canForward(s: State, r: Round, person: Person, pointId: string, q: Question): boolean {
   const parent = q.to ? unitById(s.org, q.to)?.parentId : undefined
-  return r.direction === 'down' && !!parent && canAnswer(s, r, person, pointId, q)
+  // Nicht über die Einheit hinaus, bei der die Runde beginnt (D-043)
+  return r.direction === 'down' && !!parent && !!stationOf(r, parent) && canAnswer(s, r, person, pointId, q)
 }
 
 export function forwardQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string): State {
@@ -465,7 +487,7 @@ export function canEditPoint(s: State, r: Round, person: Person, pointId: string
   const o = originOf(r, pointId)
   if (!o) return false
   if (r.direction === 'up') return o.point.by === person.id && o.station.state === 'open'
-  return person.unitId === topUnit(s.org)?.id && r.stations.every((st) => st.unitId === o.station.unitId || st.state === 'open')
+  return person.unitId === rootOf(s, r) && r.stations.every((st) => st.unitId === o.station.unitId || st.state === 'open')
 }
 
 /**
@@ -538,8 +560,8 @@ export function leadEditPoint(s: State, roundId: string, pointId: string, person
  * direkt im Bericht, solange noch keine Einheit weitergegeben hat.
  */
 export function canEditDistribute(s: State, r: Round, person: Person): boolean {
-  const top = topUnit(s.org)?.id
-  // Alle GL-Mitglieder schreiben und ergänzen die Informationen aus der Sitzung (D-034)
+  const top = rootOf(s, r)
+  // Alle Mitglieder der Einheit, bei der die Runde beginnt, schreiben und ergänzen die Informationen (D-034, D-043)
   return r.direction === 'down' && person.unitId === top && r.stations.every((st) => st.unitId === top || st.state === 'open')
 }
 
@@ -551,8 +573,8 @@ export function canEditDistribute(s: State, r: Round, person: Person): boolean {
 export function saveDistributePoints(s: State, roundId: string, personId: string, blocks: Block[]): State {
   const r = find(s, roundId)
   const person = personById(s.org, personId)
-  const top = topUnit(s.org)
-  const st = r && top && stationOf(r, top.id)
+  const top = r && rootOf(s, r)
+  const st = r && top && stationOf(r, top)
   if (!r || !person || !st || !canEditDistribute(s, r, person)) return s
   const old = new Map(st.points.filter((p) => !p.withdrawn).map((p) => [p.id, p]))
   const at = now()
@@ -733,11 +755,11 @@ export type InboxEntry = { round: Round; action: Action; deadline?: string; ques
  * Runden, die die Person nichts angehen (noch nicht angekommen), fehlen.
  */
 export function inbox(s: State, person: Person): InboxEntry[] {
-  const top = topUnit(s.org)
   const out: InboxEntry[] = []
   for (const r of s.rounds) {
     const st = stationOf(r, person.unitId)
     if (!st) continue
+    const top = { id: rootOf(s, r) }
     const questions = openQuestions(s, r, person)
     const answers = newAnswers(r, person)
     const rest: Action = questions ? 'answer' : answers ? 'answered' : 'read'
@@ -750,7 +772,10 @@ export function inbox(s: State, person: Person): InboxEntry[] {
         const action: Action = person.lead ? (ready ? 'decide' : questions ? 'answer' : 'waiting') : st.done?.includes(person.id) ? rest : 'contribute'
         out.push({ round: r, action, deadline, questions, answers })
       } else out.push({ round: r, action: rest, questions, answers })
-    } else if (st.state === 'open' && person.lead) out.push({ round: r, action: 'decide', questions, answers })
+    } else if (st.state === 'open' && person.lead) {
+      // Verteilrunde ohne Punkte (D-043): erscheint erst, wenn oben etwas steht
+      if (st.points.some((p) => !p.withdrawn)) out.push({ round: r, action: 'decide', questions, answers })
+    }
     else if (st.state === 'passed' || person.lead) out.push({ round: r, action: rest, questions, answers })
   }
   return out
@@ -758,8 +783,8 @@ export function inbox(s: State, person: Person): InboxEntry[] {
 
 /** Stand einer Runde (D-023): Einheiten, bei denen sie noch wartet (ohne die oberste Einheit) */
 export function waitingAt(s: State, r: Round): string[] {
-  const top = topUnit(s.org)?.id
-  return r.stations.filter((x) => x.state === 'open' && x.unitId !== top).map((x) => x.unitId)
+  const top = rootOf(s, r)
+  return r.stations.filter((x) => x.state === 'open' && x.unitId !== top && (r.direction === 'up' || x.points.length)).map((x) => x.unitId)
 }
 
 /** Anzahl offener Aufgaben einer Person, über alle Runden oder in einer Runde (D-016: der Baum zeigt sie pro Runde) */

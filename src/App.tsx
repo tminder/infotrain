@@ -144,8 +144,10 @@ export default function App() {
           <Compose
             state={s}
             me={me}
-            onDone={() => {
+            // Neue Runde gleich öffnen: in der Verteilrunde werden die Punkte dort geschrieben (D-043)
+            onDone={(id) => {
               setTab('inbox')
+              if (id) setOpen(id)
             }}
           />
         ) : (

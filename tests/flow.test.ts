@@ -650,3 +650,55 @@ describe('Leitung bearbeitet fremde Punkte (D-039)', () => {
     expect(pt.original).toBeUndefined()
   })
 })
+
+describe('Runden ab einer Abteilung (D-043)', () => {
+  const withLeads = (): State => {
+    const s = fresh()
+    return { ...s, org: { ...s.org, starters: ['secretary', 'topLead', 'lead'] } }
+  }
+  it('Sammelrunde: nur die Abteilung und darunter, die GL ist nicht beteiligt', () => {
+    let s = startCollect(withLeads(), 'p-peter', 'Abteilungssitzung', '2099-01-15')
+    const r = () => s.rounds[0]
+    expect(r().root).toBe('u-pr')
+    expect(r().stations.map((x) => x.unitId).sort()).toEqual(['u-pr', 'u-pr-lo', 'u-pr-mo'])
+    // Fristen nur für die Stufen darunter
+    expect(Object.keys(r().deadlines)).toEqual(['l-team'])
+    expect(actions(s, 'p-claudia')).toEqual([])
+    expect(actions(s, 'p-sandra')).toEqual([])
+    expect(actions(s, 'p-elena')).toEqual(['contribute:Abteilungssitzung'])
+    s = addPoint(s, r().id, 'p-elena', 'A')
+    s = passOn(s, r().id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    expect(st(s, 'u-pr').points.map((x) => x.text)).toEqual(['A'])
+    // Die Abteilung gibt nicht weiter, sie erhält den Bericht
+    expect(passOn(s, r().id, 'u-pr', ids(s, 'u-pr'))).toBe(s)
+    expect(hold(s, r().id, 'u-pr')).toBe(s)
+    expect(waitingAt(s, r())).toEqual(['u-pr-lo'])
+    // Fristen setzt die Abteilungsleitung, nicht das Sekretariat
+    expect(setDeadline(s, r().id, 'p-eva', 'l-team', '2099-01-10')).toBe(s)
+    expect(setDeadline(s, r().id, 'p-peter', 'l-team', '2099-01-10').rounds[0].deadlines['l-team']).toBe('2099-01-10')
+  })
+  it('Verteilrunde: startet ohne Punkte, die Abteilung schreibt sie, Rückfragen enden bei der Abteilung', () => {
+    let s = startDistribute(withLeads(), 'p-peter', 'Info Produktion', '2099-01-15')
+    const r = () => s.rounds[0]
+    expect(r().root).toBe('u-pr')
+    expect(r().stations.map((x) => x.unitId).sort()).toEqual(['u-pr', 'u-pr-lo', 'u-pr-mo'])
+    // Ohne Punkte sehen die Teamleitungen die Runde noch nicht
+    expect(actions(s, 'p-luca')).toEqual([])
+    expect(canEditDistribute(s, r(), p(s, 'p-peter'))).toBe(true)
+    expect(canEditDistribute(s, r(), p(s, 'p-claudia'))).toBe(false)
+    s = saveDistributePoints(s, r().id, 'p-peter', [{ id: 'x1', text: 'Neue Maschine ab März' }])
+    expect(actions(s, 'p-luca')).toEqual(['decide:Info Produktion'])
+    s = passOn(s, r().id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    s = askQuestion(s, r().id, 'x1', 'p-luca', 'Welche Halle?')
+    const q = st(s, 'u-pr').points[0].questions![0]
+    expect(q.to).toBe('u-pr')
+    // Weiter nach oben geht nicht, die GL ist nicht beteiligt
+    expect(canForward(s, r(), p(s, 'p-peter'), 'x1', q)).toBe(false)
+  })
+  it('wer oben startet, startet für die ganze Firma; ohne Punkte geht auch das', () => {
+    const s = startDistribute(withLeads(), 'p-eva', 'Info', '2099-01-15')
+    expect(s.rounds[0].root).toBeUndefined()
+    expect(s.rounds[0].stations[0].points).toEqual([])
+    expect(defaultDeadlines(s.org, '2099-01-15', 'u-pr')).toEqual({ 'l-team': '2099-01-12' })
+  })
+})

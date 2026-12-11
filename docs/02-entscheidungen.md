@@ -40,6 +40,7 @@ Stand: 2026-12-11
 - D-040 · „Ansehen als“: Runde bleibt offen, Einheiten wie im Aufbau
 - D-041 · Allgemein statt nur GL-Sitzung, ein Feld „Titel“
 - D-042 · Wer Runden startet, nach Rolle einstellbar
+- D-043 · Runden ab einer Abteilung, Verteilrunde startet ohne Punkte
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -84,7 +85,7 @@ Stand: 2026-12-11
 
 - **Entscheidung:** Informationen werden nicht einzeln weitergegeben, sondern in Runden. Eine Runde läuft in genau eine Richtung; Sammelrunde und Verteilrunde sind voneinander unabhängig. Jede Runde hat einen Termin (Datum), z. B. eine Sitzung der Geschäftsleitung oder einen Stichtag (D-041).
   - **Sammelrunde (bis zum Termin, nach oben):** Das Sekretariat startet sie. Jede Einheit bekommt eine offene Station. Mitglieder und Leitung tragen Punkte bei; die Leitung wählt aus und gibt gebündelt eine Stufe höher. Bei der obersten Einheit kommt der Input mit Herkunft an, dazu, welche Einheiten noch ausstehen. Hat eine übergeordnete Einheit schon weitergegeben, kommt nichts mehr mit. Eine Leitung kann ihre Station wieder öffnen (nach „Weitergeben“ oder „Nichts weitergeben“), solange die übergeordnete Einheit noch nicht weitergegeben hat: Das schon Weitergegebene verschwindet oben wieder, die Einheit kann ergänzen und neu weitergeben.
-  - **Verteilrunde (nach unten):** Das Sekretariat startet sie, alle Mitglieder der obersten Einheit erfassen die Informationen, z. B. aus der Sitzung (D-034). Sie gehen Stufe für Stufe nach unten, jede Leitung lässt Vertrauliches weg, auf der untersten Stufe sehen sie die Mitglieder.
+  - **Verteilrunde (nach unten):** Sie startet ohne Punkte; alle Mitglieder der Einheit, bei der sie beginnt, schreiben die Informationen danach in der Runde (D-034, D-043). Sie gehen Stufe für Stufe nach unten, jede Leitung lässt Vertrauliches weg, auf der untersten Stufe sehen sie die Mitglieder.
   - **Fristen:** Jede Stufe hat eine Standardfrist in Tagen vor dem Termin (in der Organisationsstruktur, ohne Angabe: Abteilung 2, Team 3, je tiefer desto früher). Beim Start werden daraus Daten; das Sekretariat kann sie pro Runde anpassen, höchstens bis zum Termin. Überfällige Fristen sind markiert.
   - **Sekretariat:** eigene Rolle für eine Person der obersten Einheit. Wer Sammel- und Verteilrunden startet und Fristen setzt, legt die Verwaltung nach Rolle fest; Standard sind Sekretariat und Leitung der obersten Einheit (D-042).
   - Anfragen als eigene Art gibt es nicht; Fragen der GL gehen über die Sammelrunde.
@@ -345,6 +346,14 @@ Stand: 2026-12-11
 - **Folgen:** Wer Runden startet und wie weit sie reichen, regelt D-042.
 ### D-042 · Wer Runden startet, nach Rolle einstellbar
 
-- **Entscheidung:** In der Verwaltung gibt es den Abschnitt „Wer startet Runden“ mit vier Rollen zum Ankreuzen: Sekretariat, Leitung der obersten Einheit, alle in der obersten Einheit, alle Leitungen (auch Abteilungen und Teams). Standard sind Sekretariat und Leitung der obersten Einheit. Mindestens eine Rolle bleibt angekreuzt. Wer starten darf, sieht „+ Neue Runde“, setzt die Fristen und sieht im Eingang den Stand jeder Runde. Runden gehen immer durch die ganze Firma.
+- **Entscheidung:** In der Verwaltung gibt es den Abschnitt „Wer startet Runden“ mit vier Rollen zum Ankreuzen: Sekretariat, Leitung der obersten Einheit, alle in der obersten Einheit, alle Leitungen (auch Abteilungen und Teams). Standard sind Sekretariat und Leitung der obersten Einheit. Mindestens eine Rolle bleibt angekreuzt. Wer starten darf, sieht „+ Neue Runde“. Wer in der obersten Einheit startet, startet für die ganze Firma; eine Leitung weiter unten nur für ihre Einheit (D-043).
 - **Begründung:** Vorgabe des Inhabers: „wer runde erstell kann soll in einstellungen definiert werden“, präzisiert: „welche rolle, nicht welcher name“. Rollen bleiben richtig, wenn Personen wechseln.
-- **Folgen:** Die Verwaltung selbst bleibt bei Sekretariat und Leitung der obersten Einheit, damit sich niemand aussperrt. Eine Abteilungsleitung, die starten darf, startet eine Runde für die ganze Firma, nicht nur für ihre Abteilung. Die Einstellung liegt beim Aufbau (`Org.starters`) und gehört später in die Datenbank (S-001).
+- **Folgen:** Die Verwaltung selbst bleibt bei Sekretariat und Leitung der obersten Einheit, damit sich niemand aussperrt. Die Einstellung liegt beim Aufbau (`Org.starters`) und gehört später in die Datenbank (S-001).
+
+### D-043 · Runden ab einer Abteilung, Verteilrunde startet ohne Punkte
+
+- **Entscheidung:**
+  1. **Reichweite:** Startet eine Leitung unterhalb der obersten Einheit eine Runde (sofern sie darf, D-042), betrifft die Runde nur ihre Einheit und die Einheiten darunter. Die Einheiten darüber, auch die GL, sind nicht beteiligt und sehen die Runde nicht. Die startende Einheit hat die Rolle, die sonst die oberste Einheit hat: In der Sammelrunde erhält sie den Bericht und gibt nicht weiter, in der Verteilrunde schreibt sie die Informationen, und Rückfragen enden bei ihr. Fristen gibt es nur für die Stufen darunter; sie setzt, wer in dieser Einheit Runden starten darf, und nur diese Personen sehen im Eingang den Stand der Runde. Wer in der obersten Einheit startet, startet wie bisher für die ganze Firma. Beim Start steht dann „Die Runde betrifft nur Produktion und die Einheiten darunter.“
+  2. **Verteilrunde ohne Punkte:** Beim Start einer Verteilrunde gibt man keine Punkte mehr ein. Die Runde öffnet sich nach dem Start, und die Verantwortlichen schreiben die Informationen direkt im Bericht (D-025), bis die erste Einheit weitergibt. Die Leitungen darunter sehen die Runde erst, wenn dort etwas steht.
+- **Begründung:** Vorgaben des Inhabers: „wenn abteilungsleitung eine runde startet soll gl nicht involviert sein. dann ist die kontrolle bei abteilungsleitung und runde geht nur runter bzw. hinauf bis abteilung“ und „bei neue verteilrunde starten sollen initial keine punkte eingegeben werden. erst wenn runde erstellt wird kann verantwortlicher punkte hinzufügen“.
+- **Folgen:** Eine Runde speichert ihre oberste Einheit (`Round.root`, ohne Angabe die oberste Einheit der Firma). Runden einer Abteilung verbinden sich nicht mit Runden der GL; eine Kette von Sitzungen gibt es weiterhin nicht. Ändert sich der Aufbau während einer Runde, gilt S-003 auch hier.

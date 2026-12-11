@@ -94,6 +94,8 @@ export type Round = {
   direction: Direction
   title: string
   date: string
+  /** Einheit, bei der die Runde beginnt bzw. endet (D-043); ohne Angabe die oberste Einheit */
+  root?: string
   createdBy: string
   createdAt: string
   deadlines: Record<string, string>

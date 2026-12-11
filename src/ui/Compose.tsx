@@ -2,23 +2,24 @@
 import { useState } from 'react'
 import { t } from '../i18n'
 import { DateField } from './DateField'
-import { addDays, defaultDeadlines, startCollect, startDistribute, today } from '../lib/flow'
-import { canStartRounds, type Direction, type Person, type State } from '../lib/model'
+import { addDays, defaultDeadlines, roundRootFor, startCollect, startDistribute, today } from '../lib/flow'
+import { canStartRounds, topUnit, unitById, type Direction, type Person, type State } from '../lib/model'
 import { store } from '../lib/store'
 import { fmtDate } from './format'
-import { LazyEditor as PointsEditor } from './LazyEditor'
 
-export function Compose({ state, me, onDone }: { state: State; me: Person; onDone: () => void }) {
+export function Compose({ state, me, onDone }: { state: State; me: Person; onDone: (roundId?: string) => void }) {
   const [dir, setDir] = useState<Direction>('up')
   const [date, setDate] = useState(addDays(today(), 7))
   const [title, setTitle] = useState('')
-  const [points, setPoints] = useState<string[]>([''])
   if (!canStartRounds(state.org, me)) return <p className="empty">{t('cannotCompose')}</p>
 
   // Ein Feld für den Titel (D-041); das Datum steht im Kopf der Runde
   const shown = title
-  const valid = !!date && shown.trim() && (dir === 'up' || points.some((p) => p.trim()))
-  const deadlines = date ? defaultDeadlines(state.org, date) : {}
+  const valid = !!date && !!shown.trim()
+  // Wo die Runde beginnt (D-043): ganze Firma oder die eigene Einheit und darunter
+  const root = roundRootFor(state.org, me)
+  const scoped = root !== topUnit(state.org)?.id ? unitById(state.org, root ?? null) : undefined
+  const deadlines = date ? defaultDeadlines(state.org, date, root) : {}
 
   return (
     <form
@@ -26,8 +27,13 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
       onSubmit={(e) => {
         e.preventDefault()
         if (!valid) return
-        store.set((s) => (dir === 'up' ? startCollect(s, me.id, shown, date) : startDistribute(s, me.id, shown, date, points)))
-        onDone()
+        let id: string | undefined
+        store.set((s) => {
+          const next = dir === 'up' ? startCollect(s, me.id, shown, date) : startDistribute(s, me.id, shown, date)
+          id = next !== s ? next.rounds[0].id : undefined
+          return next
+        })
+        onDone(id)
       }}
     >
       <fieldset className="kinds">
@@ -65,6 +71,7 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
         <span>{t('composeDate')}</span>
         <DateField label={t('composeDate')} value={date} onChange={setDate} />
       </label>
+      {scoped && <p className="hint">{t('composeScope', { unit: scoped.name })}</p>}
       {dir === 'up' ? (
         <p className="hint">
           {t('composeDeadlines', {
@@ -75,11 +82,8 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
           })}
         </p>
       ) : (
-        <div className="field">
-          <span>{t('composePoints')}</span>
-          {/* Dasselbe Feld wie „Meine Punkte“ (D-020): jeder Absatz eine Information */}
-          <PointsEditor label={t('composePoints')} initial={[]} onChange={(b) => setPoints(b.map((x) => x.text))} />
-        </div>
+        // Punkte erst in der Runde (D-043): wer sie verantwortet, schreibt sie dort, bevor die erste Einheit weitergibt
+        <p className="hint">{t('composeDownHint')}</p>
       )}
       <button className="primary" type="submit" disabled={!valid}>
         {t('start')}
