@@ -54,6 +54,7 @@ Stand: 2026-12-11
 - D-055 · Stand auf einen Blick: Statuszeile
 - D-056 · Fristen und „Fertig“ als kleine Blöcke
 - D-057 · „Wartet auf“ nach Einheiten gruppiert
+- D-058 · Vertrauliche Punkte in der Verteilrunde
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -84,7 +85,7 @@ Stand: 2026-12-11
 
 - **Entscheidung:** Informationen bestehen aus einzelnen Punkten. Wer weitergibt, wählt Punkte ab. In der Sammelrunde kann die Leitung fremde Punkte vorher sichtbar bearbeiten (D-039). Mindestens ein Punkt muss weitergehen, sonst „Nichts weitergeben“.
   - **Sammelrunde:** Die Leitung wählt ab, was für die nächste Stufe unwichtig ist. Die eigene Station behält alle Punkte; oben erscheinen die weitergegebenen mit Herkunft („Produktion · Montage · Elena Fischer“).
-  - **Verteilrunde:** Die Leitung wählt Vertrauliches ab. Ihre Mitglieder und die Einheiten darunter sehen nur die weitergegebene Fassung.
+  - **Verteilrunde:** Die Leitung wählt ab, was nicht weitergehen soll. Ihre Mitglieder und die Einheiten darunter sehen nur die weitergegebene Fassung. Als vertraulich markierte Punkte gehen nie weiter (D-058).
 - **Begründung:** Weglassen ist schnell, nachvollziehbar und verfälscht nichts. Einzelne Punkte statt Fliesstext machen das Weglassen erst möglich.
 - **Folgen:** Ob Leitungen in der Verteilrunde umformulieren oder ergänzen dürfen, ist offen (F-003). Was passiert, wenn eine Leitung ihre Frist verpasst, ebenfalls (F-006).
 
@@ -98,7 +99,7 @@ Stand: 2026-12-11
 
 - **Entscheidung:** Informationen werden nicht einzeln weitergegeben, sondern in Runden. Eine Runde läuft in genau eine Richtung; Sammelrunde und Verteilrunde sind voneinander unabhängig. Jede Runde hat einen Termin (Datum), z. B. eine Sitzung der Geschäftsleitung oder einen Stichtag (D-041).
   - **Sammelrunde (bis zum Termin, nach oben):** Das Sekretariat startet sie. Jede Einheit bekommt eine offene Station. Mitglieder und Leitung tragen Punkte bei; die Leitung wählt aus und gibt gebündelt eine Stufe höher. Bei der obersten Einheit kommt der Input mit Herkunft an, dazu, welche Einheiten noch ausstehen. Hat eine übergeordnete Einheit schon weitergegeben, kommt nichts mehr mit. Eine Leitung kann ihre Station wieder öffnen (nach „Weitergeben“ oder „Nichts weitergeben“), solange die übergeordnete Einheit noch nicht weitergegeben hat: Das schon Weitergegebene verschwindet oben wieder, die Einheit kann ergänzen und neu weitergeben.
-  - **Verteilrunde (nach unten):** Sie startet ohne Punkte; alle Mitglieder der Einheit, bei der sie beginnt, schreiben die Informationen danach in der Runde (D-034, D-043). Sie gehen Stufe für Stufe nach unten, jede Leitung lässt Vertrauliches weg, auf der untersten Stufe sehen sie die Mitglieder.
+  - **Verteilrunde (nach unten):** Sie startet ohne Punkte; alle Mitglieder der Einheit, bei der sie beginnt, schreiben die Informationen danach in der Runde (D-034, D-043). Sie gehen Stufe für Stufe nach unten, jede Leitung lässt weg, was nicht weitergehen soll; vertrauliche Punkte erreichen nur die Leitungen der Stufe darunter (D-058). Auf der untersten Stufe sehen sie die Mitglieder.
   - **Fristen:** Jede Stufe hat eine Standardfrist in Arbeitstagen vor dem Termin (in der Organisationsstruktur, ohne Angabe: Abteilung 2, Team 3, je tiefer desto früher). Daraus schlägt Infotrain beim Start Fristen vor; die Leitungen passen sie an (D-046). Überfällige Fristen sind markiert.
   - **Sekretariat:** eigene Rolle für eine Person der obersten Einheit. Wer Sammel- und Verteilrunden startet, legt die Verwaltung nach Rolle fest; Standard sind Sekretariat und Leitung der obersten Einheit (D-042).
   - Anfragen als eigene Art gibt es nicht; Fragen der GL gehen über die Sammelrunde.
@@ -471,3 +472,9 @@ Stand: 2026-12-11
 - **Entscheidung:** „Wartet auf:“ (D-030) nennt die Personen nach Einheit gruppiert, z. B. „Wartet auf: Verkauf (Sandra Meier), Aussendienst (Jonas Weber), Produktion (Peter Huber), Montage (Elena Fischer, Tim Moser)“. Die Person, die schaut, steht nicht drin; ihr Auftrag steht in der Statuszeile (D-055). Mitglieder fehlen, sobald ihre Frist vorbei ist, weil die Leitung dann weitergeben darf (D-046). „Niemand muss mehr schreiben oder weitergeben.“ erscheint in der Ansicht „Stand“ nur, wenn auch die eigene Person nichts mehr tun muss.
 - **Begründung:** Auftrag des Inhabers „Prüfe ob Wartet auf: immer sinnmacht und unmissverständlich ist“. Bisher standen Namen verschiedener Stufen ohne Einheit nebeneinander, die eigene Person doppelt zur Statuszeile und Mitglieder auch nach ihrer Frist. Aus drei Varianten hat er die Gruppierung nach Einheiten gewählt.
 - **Folgen:** Eine Teamleitung, die selbst noch auf ihre Mitglieder wartet, erscheint nicht; ihre Einheit steht mit den Mitgliedern da.
+
+### D-058 · Vertrauliche Punkte in der Verteilrunde
+
+- **Entscheidung:** Wer die Verteilrunde schreibt (D-034), markiert einen Punkt mit dem Schloss in der Werkzeugleiste als vertraulich; im Editor ist er gelb hinterlegt mit einem Schloss statt des Aufzählungszeichens. Die Leitungen der Stufe direkt darunter erhalten ihn mit dem Etikett „Vertraulich · bleibt bei dir“. Sie können ihn nicht weitergeben (kein Häkchen beim Auswählen), sehen ihn aber auch nach dem Weitergeben. Ihre Mitglieder und alle Stufen darunter sehen ihn nie; in der Ansicht „Stand“ gilt er nicht als „weggelassen“. Ein neuer Punkt, der durch Enter aus einem vertraulichen entsteht, ist nicht vertraulich. In der Demo ist die Übernahme der Beispiel GmbH vertraulich.
+- **Begründung:** Vorgabe des Inhabers: „Verteilrunden: elemente sollen als vertraulich markiert werden können. Diese können nicht weiter nach unten gegeben werden“. Annahme von Claude: Die Stufe direkt darunter erhält den Punkt noch (sonst genügte das bisherige Abwählen), und zwar nur die Leitung.
+- **Folgen:** Markieren kann nur, wer die Verteilrunde schreibt, solange noch keine Einheit weitergegeben hat. Leitungen weiter unten können eigene Punkte nicht als vertraulich markieren; abwählen geht weiterhin.

@@ -1,9 +1,9 @@
 // Eine Runde aus Sicht der gewählten Person (D-012): beitragen, auswählen, weitergeben, Fristen.
-import { ArrowLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Lock } from 'lucide-react'
 import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, markSeen, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, unitDone, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, todoIn, waitingFor } from '../lib/flow'
+import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, markSeen, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, unitDone, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, todoIn, visiblePoints, waitingFor } from '../lib/flow'
 import { childrenOf, membersOf, isBottom, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
@@ -107,8 +107,11 @@ type PointsProps = { state: State; me: Person; r: Round; st: Station; deciding: 
 function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
   // Sekretariat: Informationen direkt im Bericht schreiben, solange noch niemand weitergegeben hat (D-025)
   const writing = !deciding && canEditDistribute(state, r, me)
-  if (!st.points.length && !writing) return <p className="empty">{t('noPointsYet')}</p>
-  const shown = writing ? st.points.filter((p) => p.withdrawn) : st.points
+  // Vertrauliches (D-058) sehen Mitglieder unterhalb der obersten Einheit nicht
+  const visible = visiblePoints(state, r, st, me)
+  if (!visible.length && !writing) return <p className="empty">{t('noPointsYet')}</p>
+  const shown = writing ? visible.filter((p) => p.withdrawn) : visible
+  const atRoot = st.unitId === rootOf(state, r)
   return (
     <ul className="report-points">
       {writing && (
@@ -121,6 +124,7 @@ function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
             r={r}
             points={st.points.filter((p) => !p.withdrawn)}
             save={(s, b) => saveDistributePoints(s, r.id, me.id, b)}
+            confidential
           />
         </li>
       )}
@@ -132,6 +136,12 @@ function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
               tail={
                 <>
                   {p.withdrawn && <span className="by">{'\u00a0· '}{t('withdrawn')}</span>}
+                  {p.confidential && !p.withdrawn && (
+                    <span className="tag confidential" title={t('confidentialHelp')}>
+                      <Lock size={11} aria-hidden="true" />
+                      {t(atRoot ? 'confidential' : 'confidentialStays')}
+                    </span>
+                  )}
                   {p.revised ? <span className="edited"> {t('revised')}</span> : p.edited && <span className="edited"> {t('edited')}</span>}
                 </>
               }
@@ -139,9 +149,9 @@ function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
           </span>
         )
         return (
-          <li key={p.id} tabIndex={-1} className={deciding && !keep.includes(p.id) ? 'dropped' : ''}>
+          <li key={p.id} tabIndex={-1} className={deciding && !keep.includes(p.id) && !p.confidential ? 'dropped' : ''}>
             <Questions state={state} me={me} r={r} pointId={p.id} />
-            {deciding && !p.withdrawn ? (
+            {deciding && !p.withdrawn && !p.confidential ? (
               <label>
                 <input type="checkbox" checked={keep.includes(p.id)} onChange={() => toggle(p.id)} />
                 {body}
@@ -214,7 +224,8 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
  * Punkte direkt im Bericht schreiben (D-020, D-025): Editor an der Stelle der Punkte, speichert kurz nach dem Schreiben
  * und beim Verlassen. Rückfragen stehen direkt unter dem jeweiligen Punkt.
  */
-function AutoEditor({ state, me, r, points, save, label }: { state: State; me: Person; r: Round; points: Point[]; save: (s: State, b: Block[]) => State; label: string }) {
+/** `confidential`: Werkzeug „Vertraulich“ (nur Verteilrunde, D-058) */
+function AutoEditor({ state, me, r, points, save, label, confidential }: { state: State; me: Person; r: Round; points: Point[]; save: (s: State, b: Block[]) => State; label: string; confidential?: boolean }) {
   const pending = useRef<Block[] | null>(null)
   const timer = useRef<number | undefined>(undefined)
   const saveRef = useRef(save)
@@ -223,7 +234,7 @@ function AutoEditor({ state, me, r, points, save, label }: { state: State; me: P
   })
   const [saved, setSaved] = useState(true)
   // Inhalt nur beim Öffnen übernehmen; danach ist der Editor massgebend
-  const [initial] = useState(() => points.map((p) => ({ id: p.id, text: p.text })))
+  const [initial] = useState(() => points.map((p) => ({ id: p.id, text: p.text, confidential: p.confidential })))
   const withQ = points.filter((p) => p.questions?.length)
   const questioned = new Map(withQ.map((p) => [p.id, p.questions!.length]))
   const flush = useCallback(() => {
@@ -243,9 +254,10 @@ function AutoEditor({ state, me, r, points, save, label }: { state: State; me: P
         questioned={questioned}
         renderQuestions={(pid) => <Questions state={state} me={me} r={r} pointId={pid} />}
         onBlur={flush}
+        confidential={confidential}
         status={t(saved ? 'saved' : 'saving')}
         onChange={(b) => {
-          pending.current = b.map((x) => ({ id: x.id!, text: x.text }))
+          pending.current = b.map((x) => ({ id: x.id!, text: x.text, ...(x.confidential ? { confidential: true } : {}) }))
           setSaved(false)
           window.clearTimeout(timer.current)
           timer.current = window.setTimeout(flush, 600)
@@ -351,7 +363,7 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   // Gleicher Aufbau wie die Sammelrunde (D-038): Hinweis, „Weitergabe vorbereiten“ über dem Bericht, Bestätigen an derselben Stelle (D-051), Stand am Ende
   const pass = open && (
     <PassActions
-      hasPoints={st.points.some((p) => !p.withdrawn)}
+      hasPoints={st.points.some((p) => !p.withdrawn && !p.confidential)}
       choosing={choosing}
       setChoosing={setChoosing}
       disabled={!keep.length}

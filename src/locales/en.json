@@ -17,7 +17,7 @@
   "points": "{n, plural, one {# point} other {# points}}",
   "back": "Back",
   "notAtYourUnit": "This round has not reached your unit (yet).",
-  "hintDown": "Choose what may go further. Unselect anything confidential.",
+  "hintDown": "Choose what may go further.",
   "passTo": "Pass on to {names}",
   "passMembers": "Pass on to the members",
   "hold": "Pass on nothing",
@@ -200,5 +200,8 @@
   "statusReceived": "Information received.",
   "statusNothingYet": "Nothing has arrived yet.",
   "yourDeadline": "Your deadline",
-  "doneLabel": "Done"
+  "doneLabel": "Done",
+  "confidential": "Confidential",
+  "confidentialStays": "Confidential · stays with you",
+  "confidentialHelp": "Only for the leads one level down. Is not passed further down."
 }

@@ -1,5 +1,5 @@
 // Demo-Firma (D-006): Damit eine Person allein alle Rollen durchspielen kann, ist eine Beispielfirma vorgefüllt.
-import { addDays, addPoint, answerQuestion, askQuestion, closeQuestion, passOn, setDone, startCollect, startDistribute, today } from './flow'
+import { addDays, addPoint, answerQuestion, askQuestion, closeQuestion, passOn, setConfidential, setDone, startCollect, startDistribute, today } from './flow'
 import type { Org, State } from './model'
 
 export function demoOrg(): Org {
@@ -73,11 +73,14 @@ export function demoState(): State {
     'Lieferprobleme bei Ferrum AG: Der Einkauf holt Offerten für einen zweiten Stahllieferanten ein',
     'Ab Februar ist in der Montage eine zusätzliche Schicht geplant, falls der Rahmenvertrag mit Alpina Bau zustande kommt',
     'Swissbau im Januar: Der Stand ist gebucht, der Aussendienst plant die Kundentermine',
-    'Vertraulich: Gespräche über Übernahme der Firma Beispiel GmbH laufen',
+    'Gespräche über Übernahme der Firma Beispiel GmbH laufen',
     'Neue Kantine öffnet am 1. Februar',
     'Weihnachtsessen am 19. Dezember im Restaurant Löwen',
   ])
   s = named(s, 'demo-verteilrunde')
+  // Vertraulich (D-058): nur die Abteilungsleitungen erfahren davon
+  const deal = s.rounds[0].stations[0].points.find((p) => p.text.startsWith('Gespräche über Übernahme'))!.id
+  s = setConfidential(s, 'demo-verteilrunde', 'p-eva', deal, true)
   // Rückfragen in der Verteilrunde (D-018): Die Abteilungsleitungen fragen die GL, das Sekretariat hat eine schon beantwortet
   const gl = s.rounds[0].stations[0].points
   const fair = gl.find((p) => p.text.startsWith('Swissbau'))!.id

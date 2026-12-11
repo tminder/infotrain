@@ -163,7 +163,7 @@ export function textToParagraphs(text: string): string[] {
 
 export type JMark = { type: 'bold' | 'italic' | 'link'; attrs?: { href?: string } }
 export type JNode = { type: string; attrs?: Record<string, unknown>; content?: JNode[]; text?: string; marks?: JMark[] }
-export type DocPoint = { id: string | null; text: string }
+export type DocPoint = { id: string | null; text: string; confidential?: boolean }
 
 function inlineToJson(xs: Inline[], marks: JMark[] = []): JNode[] {
   return xs.flatMap((x): JNode[] => {
@@ -175,18 +175,22 @@ function inlineToJson(xs: Inline[], marks: JMark[] = []): JNode[] {
   })
 }
 
-const para = (content: JNode[], pid?: string | null): JNode => ({ type: 'paragraph', ...(pid !== undefined ? { attrs: { pid } } : {}), ...(content.length ? { content } : {}) })
+const para = (content: JNode[], pid?: string | null, confidential?: boolean): JNode => ({
+  type: 'paragraph',
+  ...(pid !== undefined ? { attrs: { pid, ...(confidential ? { confidential: true } : {}) } } : {}),
+  ...(content.length ? { content } : {}),
+})
 const bullets = (items: Inline[][]): JNode => ({ type: 'bulletList', content: items.map((i) => ({ type: 'listItem', content: [para(inlineToJson(i))] })) })
 
 /** Punkte → Dokument des Editors */
-export function pointsToDoc(points: { id: string; text: string }[]): JNode {
+export function pointsToDoc(points: { id: string; text: string; confidential?: boolean }[]): JNode {
   const content: JNode[] = []
   for (const p of points) {
     const blocks = parseBlocks(p.text)
     // Alle Zeilen ausserhalb von Aufzählungen bilden den Absatz des Punkts (mit Zeilenumbrüchen), Aufzählungen folgen
     const lines = blocks.flatMap((b) => (b.t === 'p' ? b.lines : []))
     const inl = lines.flatMap((l, i) => [...(i ? [{ type: 'hardBreak' } as JNode] : []), ...inlineToJson(l)])
-    content.push(para(inl, p.id))
+    content.push(para(inl, p.id, p.confidential))
     for (const b of blocks) if (b.t === 'ul') content.push(bullets(b.items))
   }
   return { type: 'doc', content: content.length ? content : [para([], null)] }
@@ -260,7 +264,7 @@ export function docToPoints(doc: JNode): DocPoint[] {
       else out.push({ id: null, text: lines.join('\n') })
     } else {
       const text = n.type === 'paragraph' ? inlineToMd(n.content).trim() : ''
-      out.push({ id: (n.attrs?.pid as string | null | undefined) ?? null, text })
+      out.push({ id: (n.attrs?.pid as string | null | undefined) ?? null, text, ...(n.attrs?.confidential ? { confidential: true } : {}) })
     }
   }
   return out.filter((p) => p.text.trim())

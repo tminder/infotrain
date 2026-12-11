@@ -1728,3 +1728,26 @@ button.icon.edit:focus-visible {
 .q-margin.has.all-done::before {
   display: none;
 }
+
+/* Vertraulich (D-058): im Editor gelb hinterlegt mit Schloss statt Aufzählungszeichen, im Bericht als kleines Etikett */
+.points-editor > p.confidential {
+  background: var(--req-soft) !important;
+}
+.points-editor > p.confidential::marker {
+  content: '🔒 ';
+  font-size: 0.8em;
+}
+.report .tag.confidential {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--req-soft);
+  color: var(--req);
+  font-size: 0.75em;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: 1px;
+}

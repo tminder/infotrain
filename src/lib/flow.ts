@@ -270,10 +270,14 @@ export function passOn(s: State, roundId: string, unitId: string, keepIds: strin
   const unit = unitById(s.org, unitId)
   const st = r && stationOf(r, unitId)
   if (!r || !unit || !st || st.state !== 'open') return s
-  // Zurückgezogene Punkte (D-020) gehen nie weiter
-  const kept = st.points.filter((p) => keepIds.includes(p.id) && !p.withdrawn)
+  // Zurückgezogene Punkte (D-020) gehen nie weiter, vertrauliche (D-058) in der Verteilrunde auch nicht
+  const kept = st.points.filter((p) => keepIds.includes(p.id) && !p.withdrawn && !(r.direction === 'down' && p.confidential))
   if (!kept.length) return s
-  if (r.direction === 'down') return replaceRound(s, openChildren(s, setStation(r, { ...st, points: kept, state: 'passed', at: now() }), unitId, kept))
+  if (r.direction === 'down') {
+    // Vertrauliches bleibt bei der Leitung sichtbar, die eigenen Mitglieder sehen es nicht (visiblePoints)
+    const own = st.points.filter((p) => kept.includes(p) || (p.confidential && !p.withdrawn))
+    return replaceRound(s, openChildren(s, setStation(r, { ...st, points: own, state: 'passed', at: now() }), unitId, kept))
+  }
   const parent = unit.parentId ? stationOf(r, unit.parentId) : undefined
   if (!parent || parent.state !== 'open') return s
   const sent = kept.map((p) => ({ id: uid('p'), text: p.text, from: p.from ? `${unit.name} · ${p.from}` : unit.name, src: p.id }))
@@ -682,8 +686,10 @@ export function saveDistributePoints(s: State, roundId: string, personId: string
     const text = b.text.trim()
     if (!text || wanted.some((w) => w.id === b.id)) continue
     const o = old.get(b.id)
-    if (o) wanted.push(o.text === text ? o : edited({ ...o, text }, at))
-    else if (!st.points.some((p) => p.id === b.id)) wanted.push({ id: b.id, text, at })
+    // Vertraulich (D-058) ist keine Bearbeitung des Texts
+    const secret = (p: Point): Point => (!!p.confidential === !!b.confidential ? p : { ...p, confidential: b.confidential || undefined })
+    if (o) wanted.push(secret(o.text === text ? o : edited({ ...o, text }, at)))
+    else if (!st.points.some((p) => p.id === b.id)) wanted.push({ id: b.id, text, at, ...(b.confidential ? { confidential: true } : {}) })
   }
   if (!wanted.length) return s
   const keep = new Set(wanted.map((p) => p.id))
@@ -691,6 +697,25 @@ export function saveDistributePoints(s: State, roundId: string, personId: string
   const points = [...wanted, ...gone]
   const same = points.length === st.points.length && points.every((p, i) => p === st.points[i])
   return same ? s : replaceRound(s, { ...r, stations: r.stations.map((x) => ({ ...x, points })) })
+}
+
+/**
+ * Vertraulich (D-058): Wer die Verteilrunde schreibt, markiert einen Punkt als vertraulich. Die Leitungen der Stufe
+ * direkt darunter erhalten ihn, können ihn aber nicht weitergeben; ihre Mitglieder und die Stufen darunter sehen ihn nie.
+ */
+export function setConfidential(s: State, roundId: string, personId: string, pointId: string, on: boolean): State {
+  const r = find(s, roundId)
+  const person = personById(s.org, personId)
+  if (!r || !person || !canEditDistribute(s, r, person)) return s
+  const top = stationOf(r, rootOf(s, r) ?? '')
+  const blocks = (top?.points ?? []).filter((p) => !p.withdrawn).map((p) => ({ id: p.id, text: p.text, confidential: p.id === pointId ? on : p.confidential }))
+  return saveDistributePoints(s, roundId, personId, blocks)
+}
+
+/** Punkte einer Station, wie eine Person sie sieht: Mitglieder unterhalb der obersten Einheit sehen nichts Vertrauliches (D-058) */
+export function visiblePoints(s: State, r: Round, st: Station, person: Person): Point[] {
+  const hide = r.direction === 'down' && st.unitId !== rootOf(s, r) && person.unitId === st.unitId && !person.lead
+  return hide ? st.points.filter((p) => !p.confidential) : st.points
 }
 
 /**
@@ -753,7 +778,7 @@ export function myPoints(r: Round, person: Person): Point[] {
 /** Darf ein Absatz mit dem darüber zusammengeführt werden? Nicht, wenn der Punkt Rückfragen hat (D-020) */
 export const canMerge = (p: Point | undefined) => !p?.questions?.length
 
-export type Block = { id: string; text: string }
+export type Block = { id: string; text: string; confidential?: boolean }
 
 /**
  * Feld speichern: gleicht die eigenen Punkte mit den Absätzen ab.
@@ -1064,7 +1089,8 @@ export function unitChanges(s: State, r: Round, unitId: string): { added: Insigh
   const above = new Set(parent.points.map((p) => p.id))
   return {
     added: st.points.filter((p) => !above.has(p.id) && !p.withdrawn).map((p) => ({ ...p, forwarded: null })),
-    dropped: parent.points.filter((p) => !mine.has(p.id) && !p.withdrawn),
+    // Vertrauliches (D-058) kann nicht weitergehen, es gilt nicht als weggelassen
+    dropped: parent.points.filter((p) => !mine.has(p.id) && !p.withdrawn && !p.confidential),
   }
 }
 

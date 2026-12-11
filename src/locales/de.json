@@ -17,7 +17,7 @@
   "points": "{n, plural, one {# Punkt} other {# Punkte}}",
   "back": "Zurück",
   "notAtYourUnit": "Diese Runde ist (noch) nicht bei deiner Einheit angekommen.",
-  "hintDown": "Wähle, was weitergehen darf. Vertrauliches abwählen.",
+  "hintDown": "Wähle, was weitergehen darf.",
   "passTo": "Weitergeben an {names}",
   "passMembers": "An die Mitglieder weitergeben",
   "hold": "Nichts weitergeben",
@@ -200,5 +200,8 @@
   "statusReceived": "Information erhalten.",
   "statusNothingYet": "Noch nichts angekommen.",
   "yourDeadline": "Deine Frist",
-  "doneLabel": "Fertig"
+  "doneLabel": "Fertig",
+  "confidential": "Vertraulich",
+  "confidentialStays": "Vertraulich · bleibt bei dir",
+  "confidentialHelp": "Nur für die Leitungen der Stufe darunter. Wird nicht weiter nach unten gegeben."
 }

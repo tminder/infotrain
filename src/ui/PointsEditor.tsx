@@ -9,7 +9,7 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { Placeholder } from '@tiptap/extensions'
 import { EditorContent, useEditor, type Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-import { Bold, Italic, Link, List } from 'lucide-react'
+import { Bold, Italic, Link, List, Lock } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { t } from '../i18n'
@@ -53,6 +53,13 @@ const PointIds = Extension.create<Opts>({
       attributes: {
         // keepOnSplit: false = beim Teilen bekommt der zweite Teil eine neue ID, der erste behält sie
         pid: { default: null, keepOnSplit: false, rendered: false },
+        // Vertraulich (D-058): der neue Teil nach dem Teilen ist es nicht
+        confidential: {
+          default: false,
+          keepOnSplit: false,
+          renderHTML: (a: { confidential?: boolean }) => (a.confidential ? { class: 'confidential', 'data-label': t('confidential') } : {}),
+          parseHTML: () => false,
+        },
       },
     },
   ],
@@ -154,9 +161,11 @@ type Props = {
   renderQuestions?: (pid: string) => ReactNode
   /** z. B. „Gespeichert“, klein in der Werkzeugleiste */
   status?: string
+  /** Werkzeug „Vertraulich“ für den Punkt beim Cursor (Verteilrunde, D-058) */
+  confidential?: boolean
 }
 
-export function PointsEditor({ label, initial, questioned, onChange, onBlur, renderQuestions, status }: Props) {
+export function PointsEditor({ label, initial, questioned, onChange, onBlur, renderQuestions, status, confidential }: Props) {
   const [hint, setHint] = useState('')
   const [hosts] = useState(() => new Hosts())
   const change = useRef(onChange)
@@ -237,12 +246,34 @@ export function PointsEditor({ label, initial, questioned, onChange, onBlur, ren
     else if (safeUrl(url)) editor.chain().focus().extendMarkRange('link').setLink({ href: url.trim() }).run()
   }
 
+  // Absatz des Punkts beim Cursor (bei Unterpunkten der Absatz darüber)
+  const pointAt = () => {
+    if (!editor) return null
+    const { doc, selection } = editor.state
+    let found: { pos: number; node: typeof doc } | null = null
+    doc.forEach((node, offset, index) => {
+      if (index <= selection.$from.index(0) && node.type.name === 'paragraph') found = { pos: offset, node }
+    })
+    return found as { pos: number; node: typeof doc } | null
+  }
+  const secret = () => {
+    const at = pointAt()
+    if (!editor || !at) return
+    editor.chain().focus().command(({ tr }) => {
+      tr.setNodeMarkup(at.pos, undefined, { ...at.node.attrs, confidential: !at.node.attrs.confidential })
+      return true
+    }).run()
+  }
+  const isSecret = !!pointAt()?.node.attrs.confidential
+
   const tools = [
     { label: t('fmtBold'), icon: Bold, on: () => editor?.chain().focus().toggleBold().run(), active: 'bold' },
     { label: t('fmtItalic'), icon: Italic, on: () => editor?.chain().focus().toggleItalic().run(), active: 'italic' },
     { label: t('fmtList'), icon: List, on: () => editor?.chain().focus().toggleBulletList().run(), active: 'bulletList' },
     { label: t('fmtLink'), icon: Link, on: link, active: 'link' },
+    ...(confidential ? [{ label: t('confidential'), icon: Lock, on: secret, active: 'confidential' }] : []),
   ]
+  const isOn = (active: string) => (active === 'confidential' ? isSecret : !!editor?.isActive(active))
 
   return (
     <div className="editor">
@@ -251,9 +282,9 @@ export function PointsEditor({ label, initial, questioned, onChange, onBlur, ren
           <button
             key={l}
             type="button"
-            className={'icon' + (editor?.isActive(active) ? ' on' : '')}
+            className={'icon' + (isOn(active) ? ' on' : '')}
             aria-label={l}
-            aria-pressed={!!editor?.isActive(active)}
+            aria-pressed={isOn(active)}
             title={l}
             onMouseDown={(e) => e.preventDefault()}
             onClick={on}

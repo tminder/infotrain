@@ -67,17 +67,22 @@ test.beforeEach(async ({ page }) => {
   await page.reload()
 })
 
-test('Verteilrunde: GL → Abteilung → Team → Mitglied, Vertrauliches fällt weg', async ({ page }) => {
+test('Verteilrunde: GL → Abteilung → Team → Mitglied, Vertrauliches bleibt bei der Abteilungsleitung (D-058)', async ({ page }) => {
   await viewAs(page, 'Sandra Meier (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
-  await expect(page.getByLabel(/Vertraulich/)).toHaveCount(0)
+  const deal = page.getByRole('listitem').filter({ hasText: /Übernahme/ })
+  await expect(deal.locator('.tag.confidential')).toHaveText('Vertraulich · bleibt bei dir')
   await prepare(page)
-  await page.getByLabel(/Vertraulich/).uncheck()
+  // Vertrauliches lässt sich nicht weitergeben, anderes abwählen geht weiterhin
+  await expect(deal.getByRole('checkbox')).toHaveCount(0)
+  await page.getByLabel(/Weihnachtsessen/).uncheck()
   await page.getByRole('button', { name: 'Weitergeben an Innendienst, Aussendienst' }).click()
+  await expect(deal).toBeVisible()
 
   await viewAs(page, 'Lea Brunner (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
   await expect(page.getByText(/Übernahme/)).toHaveCount(0)
+  await expect(page.getByText(/Weihnachtsessen/)).toHaveCount(0)
   await prepare(page)
   await page.getByRole('button', { name: 'An die Mitglieder weitergeben' }).click()
 
@@ -89,6 +94,23 @@ test('Verteilrunde: GL → Abteilung → Team → Mitglied, Vertrauliches fällt
   // Mitglied in der anderen Abteilung: dort hat noch niemand weitergegeben
   await viewAs(page, 'Ben Wyss')
   await expect(round(page, /Nach GL-Sitzung/)).toHaveCount(0)
+})
+
+test('Verteilrunde: Sekretariat markiert einen Punkt als vertraulich (D-058)', async ({ page }) => {
+  await viewAs(page, 'Eva Roth (Sekretariat)')
+  await round(page, /Nach GL-Sitzung/).click()
+  const ed = page.locator('.points-editor')
+  await expect(ed.locator('p.confidential')).toHaveText(/Übernahme/)
+  await ed.locator('p', { hasText: 'Neue Kantine' }).click()
+  const tool = page.getByRole('button', { name: 'Vertraulich' })
+  await expect(tool).toHaveAttribute('aria-pressed', 'false')
+  await tool.click()
+  await expect(tool).toHaveAttribute('aria-pressed', 'true')
+  await expect(ed.locator('p.confidential')).toHaveCount(2)
+  await expect(page.getByText('Gespeichert')).toBeVisible()
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await round(page, /Nach GL-Sitzung/).click()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Neue Kantine' }).locator('.tag.confidential')).toBeVisible()
 })
 
 test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input mit Herkunft', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, cutOff, inboxGroups, markSeen, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone } from '../src/lib/flow'
+import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, cutOff, inboxGroups, markSeen, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone, setConfidential, visiblePoints } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -182,6 +182,34 @@ describe('Verteilrunde (nach unten, nach der GL-Sitzung)', () => {
     expect(actions(s, 'p-elena')).toEqual([])
     // Keine Beiträge in einer Verteilrunde
     expect(addPoint(s, r().id, 'p-nico', 'X')).toBe(s)
+  })
+
+  it('Vertrauliches (D-058): erreicht nur die Leitungen der Stufe darunter', () => {
+    let s = startDistribute(fresh(), 'p-eva', 'Nach GL', '2027-01-15', ['Umsatz', 'Geheim'])
+    const id = s.rounds[0].id
+    const secret = st(s, 'u-gl').points[1].id
+    // Nur wer die Runde schreibt, darf markieren
+    expect(setConfidential(s, id, 'p-sandra', secret, true)).toBe(s)
+    s = setConfidential(s, id, 'p-eva', secret, true)
+    expect(st(s, 'u-vk').points.find((p) => p.id === secret)!.confidential).toBe(true)
+    expect(st(s, 'u-gl').points[1].edited).toBeUndefined()
+    // Auch wenn die Leitung ihn auswählt, geht er nicht weiter, bleibt aber bei ihr sichtbar
+    s = passOn(s, id, 'u-vk', ids(s, 'u-vk'))
+    expect(st(s, 'u-vk-in').points.map((x) => x.text)).toEqual(['Umsatz'])
+    expect(st(s, 'u-vk').points.map((x) => x.text)).toEqual(['Umsatz', 'Geheim'])
+    expect(visiblePoints(s, s.rounds[0], st(s, 'u-vk'), p(s, 'p-sandra')).map((x) => x.text)).toEqual(['Umsatz', 'Geheim'])
+    expect(visiblePoints(s, s.rounds[0], st(s, 'u-gl'), p(s, 'p-marco')).map((x) => x.text)).toEqual(['Umsatz', 'Geheim'])
+    // Nicht als „weggelassen“ beim Team
+    expect(unitChanges(s, s.rounds[0], 'u-vk-in').dropped).toEqual([])
+    // Nur Vertrauliches: nichts weiterzugeben
+    let t = startDistribute(fresh(), 'p-eva', 'N', '2027-01-15', ['Geheim'])
+    t = setConfidential(t, t.rounds[0].id, 'p-eva', st(t, 'u-gl').points[0].id, true)
+    expect(passOn(t, t.rounds[0].id, 'u-pr', ids(t, 'u-pr'))).toBe(t)
+    // Mitglieder einer Einheit unterhalb der obersten sehen Vertrauliches nicht
+    expect(visiblePoints(t, t.rounds[0], st(t, 'u-pr'), { ...p(t, 'p-peter'), lead: false }).length).toBe(0)
+    // Speichern aus dem Editor übernimmt die Markierung
+    t = saveDistributePoints(t, t.rounds[0].id, 'p-eva', [{ id: st(t, 'u-gl').points[0].id, text: 'Geheim' }])
+    expect(st(t, 'u-gl').points[0].confidential).toBeUndefined()
   })
 
   it('Leitung kann anhalten, dann sehen die Mitglieder nichts', () => {

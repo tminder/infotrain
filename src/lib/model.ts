@@ -22,6 +22,7 @@ export type Person = { id: string; name: string; unitId: string; lead: boolean; 
  * `by` = Person, die den Punkt beigetragen hat. `questions` = Rückfragen dazu (D-017).
  * `text` = eingeschränktes Markdown (D-021). `at` = erstellt · `edited` = zuletzt bearbeitet (D-019).
  * `withdrawn` = zurückgezogen: gelöscht, aber wegen Rückfragen durchgestrichen sichtbar (D-020).
+ * `confidential` = vertraulich (D-058).
  * `src` = ID des Punkts eine Stufe tiefer, aus dem dieser weitergegebene Punkt stammt (zeigt im Einblick, was weiterging).
  */
 export type Point = {
@@ -39,6 +40,8 @@ export type Point = {
   /** Von einer Leitung bearbeitet (D-039): Person, die zuletzt geändert hat; `original` = Fassung der verfassenden Person */
   editedBy?: string
   original?: string
+  /** Verteilrunde (D-058): vertraulich, nur für die Leitungen der Stufe direkt darunter; geht nicht weiter nach unten */
+  confidential?: boolean
 }
 
 /**
