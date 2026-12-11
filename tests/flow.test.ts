@@ -83,7 +83,7 @@ describe('Sammelrunde (nach oben, vor der GL-Sitzung)', () => {
     s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
     expect(cutOff(s, s.rounds[0], 'u-pr-mo')).toBe(true)
     expect(waitingAt(s, s.rounds[0])).not.toContain('u-pr-mo')
-    expect(waitingFor(s, s.rounds[0], 'u-gl').map((x) => x.id)).not.toContain('p-elena')
+    expect(waitingFor(s, s.rounds[0], 'u-gl').flatMap((g) => g.people.map((x) => x.id))).not.toContain('p-elena')
     expect(actions(s, 'p-elena')).toEqual(['read:X'])
     const mo = report(s, s.rounds[0], 'u-gl').children.find((c) => c.unitId === 'u-pr')!.children.find((c) => c.unitId === 'u-pr-mo')!
     expect(mo.cutOff).toBe(true)
@@ -210,10 +210,15 @@ describe('Demo-Firma', () => {
     expect(todoIn(s, p(s, 'p-ben'), 'demo-sammelrunde')).toBe('answer')
     expect(todoIn(s, p(s, 'p-tim'), 'demo-sammelrunde')).toBe('contribute')
     expect(todoIn(s, p(s, 'p-luca'), 'demo-sammelrunde')).toBeUndefined()
-    // „Wartet auf“ im Bericht „Alles“ (D-030): wer ab der Einheit noch schreibt oder weitergibt, ohne offene Rückfragen
-    const waits = (unit: string) => waitingFor(s, s.rounds[0], unit).map((x) => x.id)
-    expect(waits('u-pr')).toEqual(['p-peter', 'p-elena', 'p-tim'])
+    // „Wartet auf“ (D-030, D-057): pro Einheit, wer ab der Einheit noch schreibt oder weitergibt, ohne offene Rückfragen
+    const waits = (unit: string, except?: string) => waitingFor(s, s.rounds[0], unit, except).map((g) => `${g.unitId}:${g.people.map((x) => x.id).join('+')}`)
+    expect(waits('u-pr')).toEqual(['u-pr:p-peter', 'u-pr-mo:p-elena+p-tim'])
+    expect(waits('u-pr', 'p-peter')).toEqual(['u-pr-mo:p-elena+p-tim'])
+    expect(waits('u-gl', 'p-claudia')).toEqual(['u-vk:p-sandra', 'u-vk-out:p-jonas', 'u-pr:p-peter', 'u-pr-mo:p-elena+p-tim'])
     expect(waits('u-pr-lo')).toEqual([])
+    // Ist die Frist der Mitglieder vorbei, wartet niemand mehr auf sie (D-057)
+    const late = addDays(memberDeadlineOf(s, s.rounds[0], 'u-pr-mo')!, 1)
+    expect(waitingFor(s, s.rounds[0], 'u-pr', 'p-peter', late)).toEqual([])
     expect(actions(s, 'p-jonas').map((a) => a.split(':')[0])).toEqual(['decide'])
     expect(actions(s, 'p-luca').map((a) => a.split(':')[0])).toEqual(['waiting'])
     // Stand für Sekretariat und GL im Eingang (D-023)

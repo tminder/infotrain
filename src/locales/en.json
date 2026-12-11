@@ -172,8 +172,6 @@
   "msgBy": "{name}:",
   "datePlaceholder": "DD.MM.YYYY",
   "datePick": "Open calendar",
-  "waitingForYou": "Waiting for {names}",
-  "you": "you",
   "replyCount": "{n, plural, =0 {no reply} one {# reply} other {# replies}}",
   "collapse": "Collapse",
   "deadlineMembers": "Members",

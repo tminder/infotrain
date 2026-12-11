@@ -172,8 +172,6 @@
   "msgBy": "{name}:",
   "datePlaceholder": "TT.MM.JJJJ",
   "datePick": "Kalender öffnen",
-  "waitingForYou": "Wartet auf {names}",
-  "you": "dich",
   "replyCount": "{n, plural, =0 {keine Antwort} one {# Antwort} other {# Antworten}}",
   "collapse": "Zuklappen",
   "deadlineMembers": "Mitglieder",

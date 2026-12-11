@@ -53,6 +53,7 @@ Stand: 2026-12-11
 - D-054 · Eingang in drei Gruppen, Sammelrunde endet nach dem Termin
 - D-055 · Stand auf einen Blick: Statuszeile
 - D-056 · Fristen und „Fertig“ als kleine Blöcke
+- D-057 · „Wartet auf“ nach Einheiten gruppiert
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -227,7 +228,7 @@ Stand: 2026-12-11
 
 ### D-030 · Umschalter „Bericht | Stand“ statt Tabs Bericht und Hierarchie
 
-- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Umschalter **„Bericht | Stand“**, in Sammel- und Verteilrunde gleich. **„Bericht“** (Standard) ist, was an die eigene Einheit weitergegeben wurde, plus die eigenen Punkte mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Stand“** ist eine kompakte Liste ab der eigenen Einheit: jede Einheit eine Zeile mit ihrem Stand („offen“ oder „erledigt“, D-045), einer kurzen Zusammenfassung und ihren Personen mit dem, was sie noch tun müssen. Aufklappen zeigt nur, was die Einheit selbst verändert hat, nie den ganzen Inhalt noch einmal: in der Sammelrunde ihre eigenen Punkte, weggelassene durchgestrichen mit „weggelassen“ (D-054), und Rückfragen (aufgeklappt), in der Verteilrunde „Ergänzt“ und „Weggelassen“ gegenüber der Stufe darüber, bei der obersten Einheit die Punkte mit Rückfragen (zugeklappt; ohne Veränderung steht „unverändert“). Die Zeilen sind nicht verschachtelt, Zuklappen einer Einheit versteckt die Einheiten darunter nicht. „Wartet auf: …“ mit allen Personen darunter, die noch schreiben oder weitergeben müssen, steht unter dem Umschalter, also auch im Bericht. Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht.
+- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Umschalter **„Bericht | Stand“**, in Sammel- und Verteilrunde gleich. **„Bericht“** (Standard) ist, was an die eigene Einheit weitergegeben wurde, plus die eigenen Punkte mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Stand“** ist eine kompakte Liste ab der eigenen Einheit: jede Einheit eine Zeile mit ihrem Stand („offen“ oder „erledigt“, D-045), einer kurzen Zusammenfassung und ihren Personen mit dem, was sie noch tun müssen. Aufklappen zeigt nur, was die Einheit selbst verändert hat, nie den ganzen Inhalt noch einmal: in der Sammelrunde ihre eigenen Punkte, weggelassene durchgestrichen mit „weggelassen“ (D-054), und Rückfragen (aufgeklappt), in der Verteilrunde „Ergänzt“ und „Weggelassen“ gegenüber der Stufe darüber, bei der obersten Einheit die Punkte mit Rückfragen (zugeklappt; ohne Veränderung steht „unverändert“). Die Zeilen sind nicht verschachtelt, Zuklappen einer Einheit versteckt die Einheiten darunter nicht. „Wartet auf: …“ mit den Personen darunter, die noch schreiben oder weitergeben müssen (nach Einheiten gruppiert, D-057), steht unter dem Umschalter, also auch im Bericht. Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht.
 - **Begründung:** Der Inhaber schlug „Mein Bericht“ und „Alle zeigen“ vor; Umschalter mit Stand hat er bestätigt („ja“). „Mein Team“, „Geschäftsleitung | Alles“ und „Mit Details“ passten nicht: In der Verteilrunde fliesst derselbe Inhalt nach unten, „Mit Details“ wiederholte ihn auf jeder Stufe („zu viel doppelt“). Er schlug vor, „generell immer ‚bericht‘ und ‚stand‘“ zu verwenden.
 - **Folgen:** Der Baum und der Einblick per Klick auf eine Person fallen weg (D-013, D-016). Beiträge einer einzelnen Person über alle Einheiten zeigt die App nicht mehr gesondert; sie stehen mit Namen im Bericht. Was eine Leitung in der Verteilrunde weggelassen hat, ergibt sich aus dem Vergleich mit der Stufe darüber (`unitChanges`), es wird nicht eigens gespeichert.
 
@@ -312,7 +313,7 @@ Stand: 2026-12-11
   2. **Schrift:** Der Bericht steht am Bildschirm in derselben Schrift wie die übrige App; die Serifenschrift gibt es nur beim Drucken bzw. als PDF und in der Word-Datei (D-031).
   3. **Knöpfe am Handy:** „Weitergabe vorbereiten“, „Nichts weitergeben“ und die übrigen Aktionsknöpfe nehmen bis 600 px Breite je eine ganze Zeile ein.
   4. **Name am Punkt:** „· Name“ hinter einem Punkt bricht nie allein in eine neue Zeile um, sondern nimmt das letzte Wort mit.
-  5. **„Wartet auf dich und …“:** Steht die Person selbst unter „Wartet auf“, heisst es „Wartet auf dich und Jonas Weber“ statt ihres eigenen Namens.
+  5. **Eigene Person nicht unter „Wartet auf“:** Was die Person selbst tun muss, steht in der Statuszeile (D-055, D-057).
   6. **Kompakte Rückfrage-Karten:** Am Computer zeigt eine Karte nur die erste Frage in einer Zeile („Claudia Keller: Wie lange …“) und darunter „n Antworten · offen“. Ein Klick zeigt den ganzen Verlauf, „Zuklappen“ macht sie wieder klein. Wird eine Rückfrage erledigt, klappt sie zum ✓ zu (D-049). Am Handy (Fenster von unten) und im Export steht immer der ganze Verlauf.
 - **Begründung:** Vorschläge aus der Prüfung der Oberfläche, vom Inhaber bestätigt (Punkte 1 bis 5). Zu den langen Karten hat er statt Weiterschieben der Folgepunkte oder überlappender Karten die kompakte Karte gewählt.
 - **Folgen:** Datumswerte werden weiterhin als JJJJ-MM-TT gespeichert (`src/lib/dates.ts`). Was in einer zugeklappten Karte neu ist, zeigt nur „n Antworten“ und der Zustand; „Antwort erhalten“ steht weiterhin im Eingang.
@@ -464,3 +465,9 @@ Stand: 2026-12-11
 - **Entscheidung:** Statt einer Zeile mit Punkten dazwischen stehen über dem Bericht kleine Blöcke nebeneinander, je mit grauem Label und fettem Wert: „Deine Frist“ (Di., 15.12. · noch 4 Tage), bei Leitungen „Mitglieder“ und die Einheiten darunter mit ihrer Frist, und „Fertig“ (1 von 2, alle fertig mit ✓). Mitglieder sehen nur „Deine Frist“. Wer Fristen anpassen darf, klappt die Blöcke auf (D-046). Die Tage stehen überall im Format „· noch 4 Tage“ statt in Klammern.
 - **Begründung:** Dem Inhaber war die Zeile „Frist Di., 15.12. (noch 4 Tage) · Mitglieder Mo., 14.12. (noch 3 Tage) · 1 von 1 fertig“ „zu viel information“; aus zwei Varianten die Blöcke gewählt.
 - **Folgen:** Überfällige Fristen sind im Block rot.
+
+### D-057 · „Wartet auf“ nach Einheiten gruppiert
+
+- **Entscheidung:** „Wartet auf:“ (D-030) nennt die Personen nach Einheit gruppiert, z. B. „Wartet auf: Verkauf (Sandra Meier), Aussendienst (Jonas Weber), Produktion (Peter Huber), Montage (Elena Fischer, Tim Moser)“. Die Person, die schaut, steht nicht drin; ihr Auftrag steht in der Statuszeile (D-055). Mitglieder fehlen, sobald ihre Frist vorbei ist, weil die Leitung dann weitergeben darf (D-046). „Niemand muss mehr schreiben oder weitergeben.“ erscheint in der Ansicht „Stand“ nur, wenn auch die eigene Person nichts mehr tun muss.
+- **Begründung:** Auftrag des Inhabers „Prüfe ob Wartet auf: immer sinnmacht und unmissverständlich ist“. Bisher standen Namen verschiedener Stufen ohne Einheit nebeneinander, die eigene Person doppelt zur Statuszeile und Mitglieder auch nach ihrer Frist. Aus drei Varianten hat er die Gruppierung nach Einheiten gewählt.
+- **Folgen:** Eine Teamleitung, die selbst noch auf ihre Mitglieder wartet, erscheint nicht; ihre Einheit steht mit den Mitgliedern da.

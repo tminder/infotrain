@@ -3,7 +3,7 @@ import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, markSeen, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, unitDone, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, waitingFor } from '../lib/flow'
+import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, markSeen, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, unitDone, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, todoIn, waitingFor } from '../lib/flow'
 import { childrenOf, membersOf, isBottom, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
@@ -36,7 +36,10 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
   if (!r) return null
   const st = stationOf(r, me.unitId)
   const sub = childrenOf(state.org, me.unitId).length > 0
-  const waiting = sub ? waitingFor(state, r, me.unitId) : []
+  const waiting = sub ? waitingFor(state, r, me.unitId, me.id) : []
+  // „Niemand muss mehr …“ nur, wenn auch die eigene Person nichts mehr schreiben oder weitergeben muss
+  const myTodo = todoIn(state, me, r.id)
+  const meToo = myTodo === 'contribute' || myTodo === 'decide'
   return (
     <section className="detail">
       <button className="back no-print" onClick={onBack}>
@@ -63,13 +66,11 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
               </button>
             ))}
           </div>
-          {(waiting.length > 0 || view === 'stand') && (
+          {(waiting.length > 0 || (view === 'stand' && !meToo)) && (
             <p className={'status waiting' + (waiting.length ? '' : ' ok')}>
               {waiting.length
-                ? // Die eigene Person als „dich“ zuerst (D-035)
-                  waiting.some((p) => p.id === me.id)
-                  ? t('waitingForYou', { names: nameList([t('you'), ...waiting.filter((p) => p.id !== me.id).map((p) => p.name)]) })
-                  : t('waitingFor', { names: waiting.map((p) => p.name).join(', ') })
+                ? // Nach Einheiten gruppiert, ohne die eigene Person (D-057)
+                  t('waitingFor', { names: waiting.map((g) => `${unitById(state.org, g.unitId)?.name ?? ''} (${g.people.map((p) => p.name).join(', ')})`).join(', ') })
                 : t('nobodyWaiting')}
             </p>
           )}

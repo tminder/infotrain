@@ -243,7 +243,8 @@ test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur
   await round(page, /Vor GL-Sitzung/).click()
   await expect(page.getByRole('button', { name: 'Bericht', exact: true })).toHaveAttribute('aria-pressed', 'true')
   // „Wartet auf“ steht auch im Bericht
-  await expect(page.getByText(/^Wartet auf: .*Sandra Meier/)).toBeVisible()
+  // nach Einheiten gruppiert (D-057)
+  await expect(page.getByText(/^Wartet auf: Verkauf \(Sandra Meier\), Aussendienst \(Jonas Weber\), .*Montage \(Elena Fischer, Tim Moser\)/)).toBeVisible()
   await page.getByRole('button', { name: 'Stand', exact: true }).click()
   await expect(page).toHaveURL(/#\/runde\/demo-sammelrunde\/stand$/)
   await expect(page.getByText(/^Wartet auf: .*Sandra Meier/)).toBeVisible()
