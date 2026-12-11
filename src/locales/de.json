@@ -186,7 +186,6 @@
   "collapse": "Zuklappen",
   "deadlineMembers": "Mitglieder",
   "deadlineReset": "Vorschlag",
-  "deadlinesHint": "Vorgeschlagen ohne Wochenenden. Du kannst sie verschieben, aber nicht später als {date}.",
   "doneShort": "{done} von {all} fertig",
   "doneOpen": "Noch offen: {names}"
 }

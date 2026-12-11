@@ -430,7 +430,6 @@ function CollectLine({ state, me, r, st, deadline, done }: { state: State; me: P
       </summary>
       {/* Am Handy gibt es kein Darüberfahren: aufgeklappt steht, wer noch offen ist */}
       {!!done?.pending.length && <p>{t('doneOpen', { names: done.pending.join(', ') })}</p>}
-      <p className="hint">{t('deadlinesHint', { date: fmtDate(rows[0].max) })}</p>
       {rows.map((x) => (
         <span key={x.id} className="field inline">
           <span>{x.name}</span>

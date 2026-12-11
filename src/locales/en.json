@@ -186,7 +186,6 @@
   "collapse": "Collapse",
   "deadlineMembers": "Members",
   "deadlineReset": "Proposal",
-  "deadlinesHint": "Proposed without weekends. You can move them, but not later than {date}.",
   "doneShort": "{done} of {all} done",
   "doneOpen": "Still open: {names}"
 }
