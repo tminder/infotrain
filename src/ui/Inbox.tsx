@@ -36,7 +36,7 @@ function List({ entries, onOpen, openId, status }: ListProps) {
   const now = today()
   return (
     <ul className="cards">
-      {entries.map(({ round, action, deadline, questions, answers }) => {
+      {entries.map(({ round, action, deadline, questions, answers, complete }) => {
         // Karte (D-026): Titel zuerst, eine kurze Zeile mit Daten, darunter in einer Zeile, was zu tun ist
         const Dir = round.direction === 'up' ? ArrowUp : ArrowDown
         const todo = [
@@ -65,7 +65,9 @@ function List({ entries, onOpen, openId, status }: ListProps) {
                 )}
               </span>
               {todo.length > 0 && <span className="action">{todo.join(' · ')}</span>}
-              {status?.(round) && <span className="meta">{status(round)}</span>}
+              {/* Für die oberste Einheit sichtbar, sobald alle weitergegeben haben (D-052) */}
+              {complete && <span className="action complete">{t('state_rootComplete')}</span>}
+              {!complete && status?.(round) && <span className="meta">{status(round)}</span>}
             </button>
           </li>
         )

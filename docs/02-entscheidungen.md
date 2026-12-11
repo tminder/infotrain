@@ -48,6 +48,7 @@ Stand: 2026-12-11
 - D-049 · Weniger Hinweistexte in den Runden, „Fertig gemeldet ✓“, erledigte Rückfragen als ✓
 - D-050 · Fristen mit verbleibenden Tagen
 - D-051 · Knöpfe zum Weitergeben oben, beim Scrollen sichtbar
+- D-052 · Sammelrunde: „Keine Information“, „Bericht vollständig“, abgehängte Einheiten
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -108,7 +109,7 @@ Stand: 2026-12-11
 
 ### D-014 · Sammelrunde als Bericht
 
-- **Entscheidung:** Was in einer Sammelrunde bei einer Einheit liegt, erscheint als zusammenhängendes Dokument: Titel „Information für Geschäftsleitung“ (bzw. „Information von Produktion für Geschäftsleitung“), darunter Abschnitte „Information von Abteilung …“ und darin „Information von Team …“ (überall „von … für …“, damit der Titel bei jedem Namen der obersten Einheit stimmt), jeweils mit den Punkten und dem Namen der Person. Einheiten, die noch nicht geliefert haben, stehen mit „Rückmeldung fehlt noch, Frist Di., 15.12. (noch 2 Tage)“ (überfällig rot, D-050) oder „Keine Information weitergegeben“ direkt im Bericht. Die Leitung wählt die Punkte direkt im Bericht ab. Die Verteilrunde erscheint ebenso als Dokument („Information aus der GL-Sitzung vom …“). Der Bericht lässt sich exportieren (D-031); dabei fallen Navigation und Bedienelemente weg.
+- **Entscheidung:** Was in einer Sammelrunde bei einer Einheit liegt, erscheint als zusammenhängendes Dokument: Titel „Information für Geschäftsleitung“ (bzw. „Information von Produktion für Geschäftsleitung“), darunter Abschnitte „Information von Abteilung …“ und darin „Information von Team …“ (überall „von … für …“, damit der Titel bei jedem Namen der obersten Einheit stimmt), jeweils mit den Punkten und dem Namen der Person. Einheiten, die noch nicht geliefert haben, stehen mit „Rückmeldung fehlt noch, Frist Di., 15.12. (noch 2 Tage)“ (überfällig rot, D-050) oder „Keine Information weitergegeben“ bzw. „Nicht rechtzeitig weitergegeben.“ (D-052) direkt im Bericht. Die Leitung wählt die Punkte direkt im Bericht ab. Die Verteilrunde erscheint ebenso als Dokument („Information aus der GL-Sitzung vom …“). Der Bericht lässt sich exportieren (D-031); dabei fallen Navigation und Bedienelemente weg.
 - **Begründung:** Vorgaben des Inhabers: Die Informationen sollen wie ein Bericht daherkommen, nicht als Liste einzelner Meldungen, und fehlende Rückmeldungen direkt im Bericht zeigen. Die Gliederung zeigt die Herkunft, ohne sie in jedem Punkt zu wiederholen.
 - **Folgen:** Die Herkunft wird über die weitergegebenen Punkte (`src`) bis zur Einheit zurückverfolgt.
 
@@ -414,3 +415,12 @@ Stand: 2026-12-11
 - **Entscheidung:** „Weitergabe vorbereiten“ (bzw. „Nichts weitergeben“) und danach „Weitergeben an …“ mit „Abbrechen“ und dem Textlink „Nichts weitergeben“ stehen an derselben Stelle über dem Bericht. Die Leiste bleibt beim Scrollen oben am Fenster sichtbar. Gilt für Sammel- und Verteilrunde.
 - **Begründung:** Der Inhaber fragte, warum „vorbereiten“ oben und „weitergeben“ unten steht; aus drei Möglichkeiten gewählt: „Beide oben, Leiste bleibt sichtbar“. Ein fester Ort für beide Schritte, ohne Springen.
 - **Folgen:** Die Warnung beim Weitergeben (D-037) steht ebenfalls in dieser Leiste oben.
+
+### D-052 · Sammelrunde: „Keine Information“, „Bericht vollständig“, abgehängte Einheiten
+
+- **Entscheidung:**
+  1. **Keine Information:** Gibt eine Einheit nichts weiter, oder hat die Einheit darüber alle ihre Punkte weggelassen, steht im Bericht bei ihr „Keine Information weitergegeben.“ statt „Rückmeldung fehlt noch“.
+  2. **Bericht vollständig:** Sobald alle Einheiten direkt unter der obersten weitergegeben oder nichts weitergegeben haben, sehen alle in der obersten Einheit über dem Bericht grün „Bericht vollständig: Alle Einheiten haben sich gemeldet.“ und auf der Karte im Eingang „Bericht vollständig“.
+  3. **Abgehängte Einheiten:** Hat eine Einheit darüber schon weitergegeben, kommen Punkte einer noch offenen Einheit nicht mehr mit. Sie steht in keinem „Wartet auf …“ mehr, ihre Mitglieder werden nicht mehr zum Beitragen aufgefordert, und im Bericht steht „Nicht rechtzeitig weitergegeben.“ Mit „Wieder öffnen“ (D-012) ist sie wieder dabei.
+- **Begründung:** Vorgabe des Inhabers: „wenn z.b. abteilungsleitung nichts weitergibt soll im bericht stehen keine information oder sowas“ und „wenn alle abteilungsleiter weitergegeben haben soll das sichtbar werden für gl“. Punkt 3 ist bei der Umsetzung aufgefallen: Sonst stand „Bericht vollständig“ neben „Wartet auf …“ mit Personen, die nichts mehr beitragen können.
+- **Folgen:** Logik in `cutOff` und `unitDone` (`src/lib/flow.ts`), Kennzeichen `complete` im Eingang. In „Stand“ bleibt eine abgehängte Einheit „offen“.

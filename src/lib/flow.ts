@@ -213,6 +213,20 @@ export function addPoint(s: State, roundId: string, personId: string, text: stri
 }
 
 /** Sammelrunde: untergeordnete Einheiten, die noch nicht weitergegeben haben */
+/**
+ * Sammelrunde: Die Station ist noch offen, aber eine Einheit darüber hat schon weitergegeben oder nichts weitergegeben.
+ * Ihre Punkte kommen nicht mehr mit (bis „Wieder öffnen“); sie steht in keinem „Wartet auf“ mehr (D-052).
+ */
+export function cutOff(s: State, r: Round, unitId: string): boolean {
+  if (r.direction !== 'up' || stationOf(r, unitId)?.state !== 'open') return false
+  for (let u = unitById(s.org, unitId); u?.parentId; u = unitById(s.org, u.parentId)) {
+    const pst = stationOf(r, u.parentId)
+    if (!pst) return false
+    if (pst.state !== 'open') return true
+  }
+  return false
+}
+
 export function missing(s: State, r: Round, unitId: string): string[] {
   return childrenOf(s.org, unitId)
     .filter((u) => stationOf(r, u.id)?.state === 'open')
@@ -826,7 +840,8 @@ export function deleteQuestion(s: State, roundId: string, pointId: string, quest
  * waiting = Leitung wartet noch auf Mitglieder (D-024) · answered = Antwort auf eigene Rückfrage erhalten · read = nur ansehen
  */
 export type Action = 'contribute' | 'decide' | 'waiting' | 'answer' | 'answered' | 'read'
-export type InboxEntry = { round: Round; action: Action; deadline?: string; questions?: number; answers?: number }
+/** `complete` = Sammelrunde bei der obersten Einheit: alle Einheiten darunter haben weitergegeben oder nichts weitergegeben (D-052) */
+export type InboxEntry = { round: Round; action: Action; deadline?: string; questions?: number; answers?: number; complete?: boolean }
 
 /**
  * Was bei dieser Person ansteht.
@@ -848,13 +863,13 @@ export function inbox(s: State, person: Person): InboxEntry[] {
       // Mitglieder haben ihre eigene Frist (D-046)
       const members = memberDeadlineOf(s, r, person.unitId)
       const deadline = person.lead ? deadlineOf(s, r, person.unitId) : members
-      if (st.state === 'open' && person.unitId !== top?.id) {
+      if (st.state === 'open' && person.unitId !== top?.id && !cutOff(s, r, person.unitId)) {
         // Leitung: zum Weitergeben auffordern, wenn alle Mitglieder fertig sind oder ihre Frist vorbei ist (D-024)
         const ready = !notDone(s, r, person.unitId).length || (!!members && members < today())
         // Mitglied, das fertig gemeldet hat: nichts mehr zu tun, ausser Rückfragen
         const action: Action = person.lead ? (ready ? 'decide' : questions ? 'answer' : 'waiting') : st.done?.includes(person.id) ? rest : 'contribute'
         out.push({ round: r, action, deadline, questions, answers })
-      } else out.push({ round: r, action: rest, questions, answers })
+      } else out.push({ round: r, action: rest, questions, answers, ...(person.unitId === top.id && unitDone(s, r, top.id) ? { complete: true } : {}) })
     } else if (st.state === 'open' && person.lead) {
       // Verteilrunde ohne Punkte (D-043): erscheint erst, wenn oben etwas steht
       if (st.points.some((p) => !p.withdrawn)) out.push({ round: r, action: 'decide', questions, answers })
@@ -867,7 +882,7 @@ export function inbox(s: State, person: Person): InboxEntry[] {
 /** Stand einer Runde (D-023): Einheiten, bei denen sie noch wartet (ohne die oberste Einheit) */
 export function waitingAt(s: State, r: Round): string[] {
   const top = rootOf(s, r)
-  return r.stations.filter((x) => x.state === 'open' && x.unitId !== top && (r.direction === 'up' || x.points.length)).map((x) => x.unitId)
+  return r.stations.filter((x) => x.state === 'open' && x.unitId !== top && (r.direction === 'up' || x.points.length) && !cutOff(s, r, x.unitId)).map((x) => x.unitId)
 }
 
 /** Anzahl offener Aufgaben einer Person, über alle Runden oder in einer Runde (D-016: der Baum zeigt sie pro Runde) */
@@ -938,7 +953,8 @@ export function insight(s: State, unitId: string, personId?: string, roundId?: s
  * Abschnitt eines Berichts: eigene Punkte der Einheit (mit Person) und die Abschnitte der Einheiten darunter.
  * `state` = Stand der Einheit: passed = hat geliefert, open = Rückmeldung fehlt noch, held = nichts weitergegeben.
  */
-export type ReportSection = { unitId: string; state: Station['state']; deadline?: string; own: Point[]; children: ReportSection[] }
+/** `cutOff` = noch offen, aber die Einheit darüber hat schon weitergegeben (D-052) */
+export type ReportSection = { unitId: string; state: Station['state']; deadline?: string; own: Point[]; children: ReportSection[]; cutOff?: boolean }
 
 /**
  * Sammelrunde als Bericht (D-014): Was bei einer Einheit liegt, gegliedert nach Herkunft,
@@ -957,7 +973,7 @@ export function report(s: State, r: Round, unitId: string, only?: Set<string>): 
     const srcs = new Set(points.filter((p) => p.src && mine.has(p.src)).map((p) => p.src!))
     // Fehlende Rückmeldungen erscheinen im Bericht als eigener Abschnitt ohne Punkte (D-014)
     if (srcs.size) children.push(report(s, r, c.id, srcs))
-    else children.push({ unitId: c.id, state: cst.state, deadline: deadlineOf(s, r, c.id), own: [], children: [] })
+    else children.push({ unitId: c.id, state: cst.state, deadline: deadlineOf(s, r, c.id), own: [], children: [], ...(cutOff(s, r, c.id) ? { cutOff: true } : {}) })
   }
   return { unitId, state: st?.state ?? 'open', deadline: deadlineOf(s, r, unitId), own, children }
 }

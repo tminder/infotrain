@@ -184,5 +184,7 @@
   "doneShort": "{done} of {all} done",
   "doneOpen": "Still open: {names}",
   "dueIn": "{n, plural, =0 {today} one {# day left} other {# days left}}",
-  "dueLate": "{n, plural, one {# day overdue} other {# days overdue}}"
+  "dueLate": "{n, plural, one {# day overdue} other {# days overdue}}",
+  "reportComplete": "Report complete: all units have responded.",
+  "reportCutOff": "Not passed on in time."
 }

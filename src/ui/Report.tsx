@@ -43,9 +43,12 @@ function Section({ state, me, r, station, sec, depth, select, slot }: SectionPro
     <section className={`report-sec d${Math.min(depth, 3)}`}>
       {H && <H>{t('reportFrom', { level, unit: unit?.name ?? '' })}</H>}
       {depth > 0 && !sec.own.length && !sec.children.length && (
-        <p className={'report-missing' + (sec.state === 'open' && sec.deadline && sec.deadline < today() ? ' late' : '')}>
-          {sec.state === 'held'
+        <p className={'report-missing' + (sec.state === 'open' && !sec.cutOff && sec.deadline && sec.deadline < today() ? ' late' : '')}>
+          {/* Nichts weitergegeben oder alle Punkte darüber weggelassen: kein „fehlt noch“ (D-052) */}
+          {sec.state !== 'open'
             ? t('reportHeld')
+            : sec.cutOff
+              ? t('reportCutOff')
             : sec.deadline
               ? t('reportMissingDue', { date: fmtDue(sec.deadline) })
               : t('reportMissing')}

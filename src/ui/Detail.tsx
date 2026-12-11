@@ -3,7 +3,7 @@ import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, waitingFor } from '../lib/flow'
+import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, unitDone, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, waitingFor } from '../lib/flow'
 import { childrenOf, membersOf, isBottom, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
@@ -280,6 +280,8 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
   return (
     <>
       <CollectLine state={state} me={me} r={r} st={st} deadline={open ? deadline : undefined} done={me.lead && open && parent && members.length > 0 ? { all: members.length, pending: pending.map((p) => p.name) } : undefined} />
+      {/* Oberste Einheit: sichtbar, sobald alle Einheiten darunter fertig sind (D-052) */}
+      {!parent && unitDone(state, r, st.unitId) && childrenOf(state.org, st.unitId).length > 0 && <p className="status complete">{t('reportComplete')}</p>}
       {/* Nur beim Auswählen ein Hinweis; sonst erklären Titel, Platzhalter und Knöpfe genug (D-047, D-049) */}
       {open && choosing && <p className="hint">{t('hintChoose')}</p>}
       {/* Beide Schritte an derselben Stelle über dem Bericht, beim Scrollen oben sichtbar (D-051) */}

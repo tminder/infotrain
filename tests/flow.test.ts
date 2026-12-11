@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone } from '../src/lib/flow'
+import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, cutOff, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -55,6 +55,38 @@ describe('Sammelrunde (nach oben, vor der GL-Sitzung)', () => {
     expect(inbox(s, p(s, 'p-luca'))[0].deadline).toBe('2027-01-12')
     expect(inbox(s, p(s, 'p-elena'))[0].deadline).toBe('2027-01-11')
     expect(deadlineOf(s, s.rounds[0], 'u-gl')).toBeUndefined()
+  })
+
+  it('Bericht vollständig für die oberste Einheit, auch wenn eine Einheit nichts weitergibt (D-052)', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2099-01-15')
+    const id = s.rounds[0].id
+    const complete = (who: string) => inbox(s, p(s, who))[0].complete
+    expect(complete('p-marco')).toBeUndefined()
+    s = addPoint(s, id, 'p-peter', 'P')
+    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
+    expect(complete('p-marco')).toBeUndefined()
+    s = hold(s, id, 'u-vk')
+    expect(complete('p-marco')).toBe(true)
+    expect(complete('p-eva')).toBe(true)
+    // Nicht für die Einheiten darunter
+    expect(inbox(s, p(s, 'p-peter'))[0].complete).toBeUndefined()
+    // Im Bericht: Verkauf hat nichts weitergegeben, Montage ist erledigt, auch ohne Punkte bis oben
+    const rep = report(s, s.rounds[0], 'u-gl')
+    expect(rep.children.map((c) => [c.unitId, c.state])).toEqual([['u-vk', 'held'], ['u-pr', 'passed']])
+  })
+
+  it('Team, dessen Abteilung schon weitergegeben hat: nicht mehr „wartet“, im Bericht „nicht rechtzeitig“ (D-052)', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2099-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-peter', 'P')
+    expect(cutOff(s, s.rounds[0], 'u-pr-mo')).toBe(false)
+    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
+    expect(cutOff(s, s.rounds[0], 'u-pr-mo')).toBe(true)
+    expect(waitingAt(s, s.rounds[0])).not.toContain('u-pr-mo')
+    expect(waitingFor(s, s.rounds[0], 'u-gl').map((x) => x.id)).not.toContain('p-elena')
+    expect(actions(s, 'p-elena')).toEqual(['read:X'])
+    const mo = report(s, s.rounds[0], 'u-gl').children.find((c) => c.unitId === 'u-pr')!.children.find((c) => c.unitId === 'u-pr-mo')!
+    expect(mo.cutOff).toBe(true)
   })
 
   it('Tage bis zur Frist (D-050)', () => {

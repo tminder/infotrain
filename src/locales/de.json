@@ -184,5 +184,7 @@
   "doneShort": "{done} von {all} fertig",
   "doneOpen": "Noch offen: {names}",
   "dueIn": "{n, plural, =0 {heute} one {noch # Tag} other {noch # Tage}}",
-  "dueLate": "{n, plural, one {# Tag überfällig} other {# Tage überfällig}}"
+  "dueLate": "{n, plural, one {# Tag überfällig} other {# Tage überfällig}}",
+  "reportComplete": "Bericht vollständig: Alle Einheiten haben sich gemeldet.",
+  "reportCutOff": "Nicht rechtzeitig weitergegeben."
 }

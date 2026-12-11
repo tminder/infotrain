@@ -235,6 +235,11 @@ main section {
   align-items: center;
   gap: 8px;
 }
+.action.complete,
+.status.complete {
+  color: #15803d;
+  font-weight: 600;
+}
 .card .meta,
 .card .action {
   padding-left: 30px;
