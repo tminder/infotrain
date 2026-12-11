@@ -41,7 +41,7 @@ Stand: 2026-12-11
 - D-041 · Allgemein statt nur GL-Sitzung, ein Feld „Titel“
 - D-042 · Wer Runden startet, nach Rolle einstellbar
 - D-043 · Runden ab einer Abteilung, Verteilrunde startet ohne Punkte
-- D-044 · Klare Bezeichnungen in der Ansicht „Stand“
+- D-045 · „Stand“: pro Einheit nur offen oder erledigt
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -108,7 +108,7 @@ Stand: 2026-12-11
 
 ### D-016 · Jede Runde ist eine eigene Instanz
 
-- **Entscheidung:** Eine Runde wird als abgeschlossene Einheit behandelt. Geöffnet zeigt sie einen Bericht mit dem Umschalter „Bericht | Stand“ (D-030); bei Personen, die in dieser Runde etwas erledigen müssen, steht dort, was zu tun ist (Bezeichnungen siehe D-044). Es gibt keinen rundenübergreifenden Baum und keine Zähler über alle Runden.
+- **Entscheidung:** Eine Runde wird als abgeschlossene Einheit behandelt. Geöffnet zeigt sie einen Bericht mit dem Umschalter „Bericht | Stand“ (D-030); bei Personen, die in dieser Runde etwas erledigen müssen, steht dort, was zu tun ist (heute ohne Tags bei Personen, D-045). Es gibt keinen rundenübergreifenden Baum und keine Zähler über alle Runden.
 - **Begründung:** Vorgabe des Inhabers: offene Punkte pro Runde anzeigen, nicht global; jede Runde ist eine eigene, abgeschlossene Instanz.
 - **Folgen:** Wer wissen will, was bei einer Person über alle Runden offen ist, sieht das nur im Eingang dieser Person (über „Ansehen als“).
 
@@ -216,7 +216,7 @@ Stand: 2026-12-11
 
 ### D-030 · Umschalter „Bericht | Stand“ statt Tabs Bericht und Hierarchie
 
-- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Umschalter **„Bericht | Stand“**, in Sammel- und Verteilrunde gleich. **„Bericht“** (Standard) ist, was an die eigene Einheit weitergegeben wurde, plus die eigenen Punkte mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Stand“** ist eine kompakte Liste ab der eigenen Einheit: jede Einheit eine Zeile mit ihrem Stand („noch nichts eingegangen“, „sammelt“, „weitergegeben“ …, D-044), einer kurzen Zusammenfassung und ihren Personen mit dem, was sie noch tun müssen. Aufklappen zeigt nur, was die Einheit selbst verändert hat, nie den ganzen Inhalt noch einmal: in der Sammelrunde ihre eigenen Punkte mit „weitergegeben“ oder „weggelassen“ und Rückfragen (aufgeklappt), in der Verteilrunde „Ergänzt“ und „Weggelassen“ gegenüber der Stufe darüber, bei der obersten Einheit die Punkte mit Rückfragen (zugeklappt; ohne Veränderung steht „unverändert“). Die Zeilen sind nicht verschachtelt, Zuklappen einer Einheit versteckt die Einheiten darunter nicht. „Wartet auf: …“ mit allen Personen darunter, die noch schreiben oder weitergeben müssen, steht unter dem Umschalter, also auch im Bericht. Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht.
+- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Umschalter **„Bericht | Stand“**, in Sammel- und Verteilrunde gleich. **„Bericht“** (Standard) ist, was an die eigene Einheit weitergegeben wurde, plus die eigenen Punkte mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Stand“** ist eine kompakte Liste ab der eigenen Einheit: jede Einheit eine Zeile mit ihrem Stand („offen“ oder „erledigt“, D-045), einer kurzen Zusammenfassung und ihren Personen mit dem, was sie noch tun müssen. Aufklappen zeigt nur, was die Einheit selbst verändert hat, nie den ganzen Inhalt noch einmal: in der Sammelrunde ihre eigenen Punkte mit „weitergegeben“ oder „weggelassen“ und Rückfragen (aufgeklappt), in der Verteilrunde „Ergänzt“ und „Weggelassen“ gegenüber der Stufe darüber, bei der obersten Einheit die Punkte mit Rückfragen (zugeklappt; ohne Veränderung steht „unverändert“). Die Zeilen sind nicht verschachtelt, Zuklappen einer Einheit versteckt die Einheiten darunter nicht. „Wartet auf: …“ mit allen Personen darunter, die noch schreiben oder weitergeben müssen, steht unter dem Umschalter, also auch im Bericht. Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht.
 - **Begründung:** Der Inhaber schlug „Mein Bericht“ und „Alle zeigen“ vor; Umschalter mit Stand hat er bestätigt („ja“). „Mein Team“, „Geschäftsleitung | Alles“ und „Mit Details“ passten nicht: In der Verteilrunde fliesst derselbe Inhalt nach unten, „Mit Details“ wiederholte ihn auf jeder Stufe („zu viel doppelt“). Er schlug vor, „generell immer ‚bericht‘ und ‚stand‘“ zu verwenden.
 - **Folgen:** Der Baum und der Einblick per Klick auf eine Person fallen weg (D-013, D-016). Beiträge einer einzelnen Person über alle Einheiten zeigt die App nicht mehr gesondert; sie stehen mit Namen im Bericht. Was eine Leitung in der Verteilrunde weggelassen hat, ergibt sich aus dem Vergleich mit der Stufe darüber (`unitChanges`), es wird nicht eigens gespeichert.
 
@@ -359,10 +359,8 @@ Stand: 2026-12-11
 - **Begründung:** Vorgaben des Inhabers: „wenn abteilungsleitung eine runde startet soll gl nicht involviert sein. dann ist die kontrolle bei abteilungsleitung und runde geht nur runter bzw. hinauf bis abteilung“ und „bei neue verteilrunde starten sollen initial keine punkte eingegeben werden. erst wenn runde erstellt wird kann verantwortlicher punkte hinzufügen“.
 - **Folgen:** Eine Runde speichert ihre oberste Einheit (`Round.root`, ohne Angabe die oberste Einheit der Firma). Runden einer Abteilung verbinden sich nicht mit Runden der GL; eine Kette von Sitzungen gibt es weiterhin nicht. Ändert sich der Aufbau während einer Runde, gilt S-003 auch hier.
 
-### D-044 · Klare Bezeichnungen in der Ansicht „Stand“
+### D-045 · „Stand“: pro Einheit nur offen oder erledigt
 
-- **Entscheidung:** Die Bezeichnungen in „Stand“ sagen, was tatsächlich der Fall ist. Farben bleiben wie bisher (offen gelb).
-  - **Einheit (Sammelrunde):** „noch nichts eingegangen“, solange niemand etwas geschrieben hat; danach „sammelt“; nach der Frist „Frist überschritten“; „weitergegeben“, „nichts weitergegeben“; die Einheit, bei der die Runde beginnt: „erhält den Bericht“. Verteilrunde: „noch nichts eingegangen“, sonst „wartet auf Leitung“.
-  - **Personen:** Mitglieder „noch nicht fertig“ (bis „Ich bin fertig“, D-024), danach „fertig“. Leitung „wartet auf Einheiten darunter“, solange Einheiten darunter noch sammeln und die Frist läuft, sonst „Weitergabe offen“. Dazu wie bisher „Rückfrage offen“ und „Antwort erhalten“.
-- **Begründung:** Der Inhaber fand die Tags am Anfang einer Runde verwirrend: Alle zeigten „sammelt noch“, „schreibt noch“ und „muss weitergeben“, obwohl noch niemand etwas geschrieben hatte. Die Farbe war in Ordnung, die Bezeichnungen nicht.
-- **Folgen:** Im Eingang wird die Abteilungsleitung weiterhin sofort zum Weitergeben aufgefordert (D-024); nur „Stand“ zeigt, dass sie auf die Teams wartet.
+- **Entscheidung:** In der Ansicht „Stand“ hat nur jede Einheit einen Stand, die Personen haben keine Tags mehr. Es gibt zwei Zustände: **„offen“** (gelb) und **„erledigt“** (grün). Erledigt heisst, die Leitung hat weitergegeben oder bewusst nichts weitergegeben. Bei der Einheit, bei der die Runde beginnt (D-043): in der Sammelrunde, wenn alle Einheiten darunter erledigt sind (der Bericht ist vollständig), in der Verteilrunde immer. Noch nicht angekommen zählt als offen. Wer noch etwas tun muss, steht wie bisher oben unter „Wartet auf: …“.
+- **Begründung:** Der Inhaber fand die Tags verwirrend („sammelt noch“, „schreibt noch“, „muss weitergeben“, obwohl noch niemand geschrieben hatte) und wünschte „status nur pro einheit“ und „nur positiv oder negativ“. Vorschlag „offen“ / „erledigt“ bestätigt („ja“).
+- **Folgen:** Rückfragen, „fertig“ und Fristen sieht man in „Stand“ nicht mehr bei der Person; Rückfragen stehen bei den Punkten, „Fertig gemeldet“ und die Frist über dem Bericht.

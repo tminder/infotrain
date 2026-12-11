@@ -941,3 +941,15 @@ export function mergeQuestions(s: State): State {
   }))
   return changed ? { ...s, rounds } : s
 }
+
+/**
+ * Stand einer Einheit in „Stand“ (D-045): nur erledigt oder offen. Erledigt = die Leitung hat weitergegeben (oder bewusst
+ * nichts); bei der Einheit, bei der die Runde beginnt: Sammelrunde, wenn alle Einheiten darunter erledigt sind, Verteilrunde immer.
+ * Noch nicht angekommen zählt als offen.
+ */
+export function unitDone(s: State, r: Round, unitId: string): boolean {
+  const st = stationOf(r, unitId)
+  if (!st) return false
+  if (unitId === rootOf(s, r)) return r.direction === 'down' || !missing(s, r, unitId).length
+  return st.state !== 'open'
+}

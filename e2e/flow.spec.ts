@@ -165,9 +165,10 @@ test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur
   await expect(page).toHaveURL(/#\/runde\/demo-sammelrunde\/stand$/)
   await expect(page.getByText(/^Wartet auf: .*Sandra Meier/)).toBeVisible()
   // Stand und offene Aufgaben in der Zeile der Einheit
-  await expect(row(/^Logistik/).locator('.status-head')).toContainText('weitergegeben')
-  await expect(row(/^Verkauf/).locator('.all-people')).toContainText('Sandra Meier (Leitung)wartet auf Einheiten darunter')
-  await expect(row(/^Logistik/).locator('.all-people')).toContainText('Ben WyssRückfrage offen')
+  // Stand nur pro Einheit: offen oder erledigt (D-045)
+  await expect(row(/^Logistik/).locator('.status-head .state')).toHaveText('erledigt')
+  await expect(row(/^Verkauf/).locator('.status-head .state')).toHaveText('offen')
+  await expect(row(/^Logistik/).locator('.all-people')).toHaveText('Anna Steiner (Leitung) · Ben Wyss')
   // Sammelrunde: eigene Beiträge jeder Einheit, auch weggelassene; Weitergegebenes von unten nicht noch einmal
   await expect(row(/^Montage/)).toContainText('Kaffeemaschine im Pausenraum defekt')
   await expect(row(/^Innendienst/)).toContainText('4 eigene Punkte · 1 weggelassen')
@@ -181,7 +182,7 @@ test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur
   // Verteilrunde: zugeklappt, „unverändert“ oder was ergänzt / weggelassen wurde
   await page.goto('/#/runde/demo-verteilrunde/stand')
   await expect(row(/^Geschäftsleitung/)).toContainText('2 Rückfragen')
-  await expect(row(/^Innendienst/)).toContainText('noch nicht angekommen')
+  await expect(row(/^Innendienst/).locator('.status-head .state')).toHaveText('offen')
   await expect(page.getByText('Weihnachtsessen am 19. Dezember')).toHaveCount(0)
 
   // Verkauf sieht nichts darüber und nichts daneben
@@ -583,14 +584,12 @@ test('Abteilungsleitung startet eine Verteilrunde ohne Punkte, schreibt sie in d
   await expect(round(page, /Info Produktion/)).toHaveCount(0)
 })
 
-test('Stand am Anfang: noch nichts eingegangen, noch nicht fertig (D-044)', async ({ page }) => {
+test('Stand am Anfang: alle Einheiten offen, keine Tags bei Personen (D-045)', async ({ page }) => {
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await tab(page, 'Neue Runde').click()
   await page.getByLabel('Titel').fill('Nachhaltigkeitsbericht')
   await page.getByRole('button', { name: 'Runde starten' }).click()
   await page.getByRole('button', { name: 'Stand', exact: true }).click()
-  const row = (name: RegExp) => page.locator('.status-row').filter({ has: page.getByRole('heading', { name }) })
-  await expect(row(/^Montage/).locator('.status-head')).toContainText('noch nichts eingegangen')
-  await expect(row(/^Montage/).locator('.all-people')).toContainText('Elena Fischernoch nicht fertig')
-  await expect(row(/^Produktion/).locator('.all-people')).toContainText('Peter Huber (Leitung)wartet auf Einheiten darunter')
+  await expect(page.locator('.status-head .state')).toHaveText(Array(7).fill('offen'))
+  await expect(page.locator('.status-row').filter({ has: page.getByRole('heading', { name: /^Montage/ }) }).locator('.all-people')).toHaveText('Luca Baumann (Leitung) · Elena Fischer · Tim Moser')
 })

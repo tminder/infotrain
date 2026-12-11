@@ -1,9 +1,9 @@
-// „Stand“ (D-030): kompakte Liste der Einheiten ab der eigenen, je eine Zeile mit Stand, Personen mit offenen Aufgaben
+// „Stand“ (D-030, D-045): kompakte Liste der Einheiten ab der eigenen, je eine Zeile mit Stand (offen / erledigt), Personen
 // und einer Zusammenfassung. Aufgeklappt nur, was die Einheit selbst verändert hat, damit sich nichts wiederholt:
 // Sammelrunde = eigene Punkte (mit „weitergegeben“ / „weggelassen“ und Rückfragen), Verteilrunde = ergänzt / weggelassen.
 // Den ganzen Inhalt zeigt der Bericht. Ersetzt die frühere Ansicht „Hierarchie“ (D-016).
 import { t } from '../i18n'
-import { deadlineOf, isDone, missing, stationOf, today, todoIn, unitChanges, type InsightPoint } from '../lib/flow'
+import { stationOf, unitChanges, type InsightPoint } from '../lib/flow'
 import { childrenOf, membersOf, unitById, type Person, type Round, type State, type Unit } from '../lib/model'
 import { StateChip } from './bits'
 import { personName } from './format'
@@ -57,10 +57,6 @@ function Row({ state, me, r, unit, depth }: RowProps) {
           ? t('statusSame')
           : ''
   const people = membersOf(state.org, unit.id).sort((a, b) => Number(b.lead) - Number(a.lead))
-  // Bezeichnungen (D-044): Leitung wartet, solange Einheiten darunter noch sammeln (ausser nach der Frist)
-  const deadline = r.direction === 'up' ? deadlineOf(state, r, unit.id) : undefined
-  const late = !!deadline && deadline < today()
-  const below = r.direction === 'up' && missing(state, r, unit.id).length > 0
   const H = depth === 0 ? 'h3' : depth === 1 ? 'h4' : 'h5'
   const head = (
     <>
@@ -69,23 +65,12 @@ function Row({ state, me, r, unit, depth }: RowProps) {
           {unit.name}
           {level !== unit.name && <span className="tree-level"> {level}</span>}
         </H>
-        {st ? <StateChip state={state} round={r} unitId={unit.id} /> : <span className="state s-none">{t('state_notReached')}</span>}
+        <StateChip state={state} round={r} unitId={unit.id} />
         {summary && <span className="status-sum">{summary}</span>}
       </span>
       <span className="all-people">
-        {people.map((p, i) => {
-          const todo = todoIn(state, p, r.id)
-          return (
-            <span key={p.id}>
-              {i > 0 && ' · '}
-              {personName(p)}
-              {todo && (
-                <span className="tree-count">{t(todo === 'decide' && below && !late ? 'todo_waitingBelow' : `todo_${todo}`)}</span>
-              )}
-              {isDone(r, p) && <span className="tree-done">{t('personDone')}</span>}
-            </span>
-          )
-        })}
+        {/* Stand nur pro Einheit (D-045); wer noch etwas tun muss, steht oben unter „Wartet auf“ */}
+        {people.map((p) => personName(p)).join(' · ')}
       </span>
     </>
   )

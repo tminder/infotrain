@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setDeadline, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint } from '../src/lib/flow'
+import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setDeadline, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -700,5 +700,29 @@ describe('Runden ab einer Abteilung (D-043)', () => {
     expect(s.rounds[0].root).toBeUndefined()
     expect(s.rounds[0].stations[0].points).toEqual([])
     expect(defaultDeadlines(s.org, '2099-01-15', 'u-pr')).toEqual({ 'l-team': '2099-01-12' })
+  })
+})
+
+describe('Stand pro Einheit: offen oder erledigt (D-045)', () => {
+  it('erledigt nach dem Weitergeben; oben, wenn alles da ist; nicht angekommen ist offen', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2099-01-15')
+    const id = s.rounds[0].id
+    const r = () => s.rounds[0]
+    expect(unitDone(s, r(), 'u-pr-mo')).toBe(false)
+    s = addPoint(s, id, 'p-elena', 'A')
+    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    expect(unitDone(s, r(), 'u-pr-mo')).toBe(true)
+    s = hold(s, id, 'u-pr-lo')
+    expect(unitDone(s, r(), 'u-pr-lo')).toBe(true)
+    expect(unitDone(s, r(), 'u-gl')).toBe(false)
+    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
+    for (const u of ['u-vk-in', 'u-vk-out']) s = hold(s, id, u)
+    s = hold(s, id, 'u-vk')
+    expect(unitDone(s, r(), 'u-gl')).toBe(true)
+    // Verteilrunde: oben erledigt, unten offen, bis weitergegeben; noch nicht angekommen = offen
+    s = startDistribute(s, 'p-eva', 'Y', '2099-01-15', ['B'])
+    expect(unitDone(s, s.rounds[0], 'u-gl')).toBe(true)
+    expect(unitDone(s, s.rounds[0], 'u-pr')).toBe(false)
+    expect(unitDone(s, s.rounds[0], 'u-pr-mo')).toBe(false)
   })
 })
