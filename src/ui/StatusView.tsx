@@ -6,7 +6,7 @@ import { t } from '../i18n'
 import { deadlineOf, stationOf, today, unitChanges, unitDone, type InsightPoint } from '../lib/flow'
 import { childrenOf, membersOf, unitById, type Person, type Round, type State, type Unit } from '../lib/model'
 import { StateChip } from './bits'
-import { fmtShort, personName } from './format'
+import { fmtDue, fmtShort, personName } from './format'
 import { Md } from './Md'
 import { Marks } from './PointMarks'
 import { Questions } from './Questions'
@@ -69,7 +69,7 @@ function Row({ state, me, r, unit, depth }: RowProps) {
           {level !== unit.name && <span className="tree-level"> {level}</span>}
         </H>
         <StateChip state={state} round={r} unitId={unit.id} />
-        {due && <span className={'status-due' + (overdue ? ' late' : '')}>{t('deadline', { date: fmtShort(due) })}</span>}
+        {due && <span className={'status-due' + (overdue ? ' late' : '')}>{t('deadline', { date: unitDone(state, r, unit.id) ? fmtShort(due) : fmtDue(due) })}</span>}
         {summary && <span className="status-sum">{summary}</span>}
       </span>
       <span className="all-people">

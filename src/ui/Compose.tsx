@@ -5,7 +5,7 @@ import { DateField } from './DateField'
 import { addDays, defaultDeadlines, roundRootFor, startCollect, startDistribute, today } from '../lib/flow'
 import { canStartRounds, topUnit, unitById, type Direction, type Person, type State } from '../lib/model'
 import { store } from '../lib/store'
-import { fmtDate } from './format'
+import { fmtDue } from './format'
 
 export function Compose({ state, me, onDone }: { state: State; me: Person; onDone: (roundId?: string) => void }) {
   const [dir, setDir] = useState<Direction>('up')
@@ -77,7 +77,7 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
           {t('composeDeadlines', {
             list: state.org.levels
               .filter((l) => l.id in deadlines)
-              .map((l) => `${l.name} ${fmtDate(deadlines[l.id])}`)
+              .map((l) => `${l.name} ${fmtDue(deadlines[l.id])}`)
               .join(', '),
           })}
         </p>

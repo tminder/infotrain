@@ -13,7 +13,7 @@ import { Questions } from './Questions'
 import { Report } from './Report'
 import { DateField } from './DateField'
 import { StatusView } from './StatusView'
-import { fmtDate, fmtShort, nameList } from './format'
+import { fmtDate, fmtDue, nameList } from './format'
 
 /** Umschalter (D-030): Bericht (Standard) oder Stand (kompakte Liste der Einheiten ab der eigenen, nur Veränderungen) */
 export type View = 'team' | 'stand'
@@ -300,7 +300,8 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
       {canMarkDone(state, r, me) &&
         (isDone(r, me) ? (
           <div className="actions">
-            <p className="status">{t('youAreDone', { unit: unit?.name ?? '' })}</p>
+            {/* Kurz statt Satz (D-049); zurücknehmen geht, solange der Knopf da ist */}
+            <span className="done-mark">{t('youAreDone')}</span>
             <button onClick={() => store.set((s) => setDone(s, r.id, me.id, false))}>{t('undoDone')}</button>
           </div>
         ) : (
@@ -392,11 +393,10 @@ function CollectLine({ state, me, r, st, deadline, done }: { state: State; me: P
   const parts = [
     deadline && (
       <span key="own" className={late ? 'late' : ''}>
-        {t('deadline', { date: fmtShort(deadline) })}
-        {late && ` (${t('overdue')})`}
+        {t('deadline', { date: fmtDue(deadline) })}
       </span>
     ),
-    ...rows.map((x) => <span key={x.id}>{`${x.name} ${fmtShort(x.value)}`}</span>),
+    ...rows.map((x) => <span key={x.id}>{`${x.name} ${fmtDue(x.value)}`}</span>),
     done && (
       <span key="done" className="done-count" title={done.pending.length ? t('doneOpen', { names: done.pending.join(', ') }) : undefined}>
         {t('doneShort', { done: done.all - done.pending.length, all: done.all })}

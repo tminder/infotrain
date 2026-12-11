@@ -15,7 +15,6 @@
   "dirHelp_down": "The information goes down level by level, each drops what is confidential.",
   "meetingOn": "Date {date}",
   "deadline": "Due {date}",
-  "overdue": "overdue",
   "points": "{n, plural, one {# point} other {# points}}",
   "back": "Back",
   "notAtYourUnit": "This round has not reached your unit (yet).",
@@ -140,7 +139,7 @@
   "action_waiting": "Waiting for members",
   "imDone": "I'm done",
   "undoDone": "Not done after all",
-  "youAreDone": "You reported done. You can undo this until {unit} passes on.",
+  "youAreDone": "Marked as done ✓",
   "hintDone": "When your points are complete: “I'm done”.",
   "meetingInfo": "Information to pass on",
   "toInbox": "To inbox",
@@ -183,5 +182,7 @@
   "deadlineMembers": "Members",
   "deadlineReset": "Proposal",
   "doneShort": "{done} of {all} done",
-  "doneOpen": "Still open: {names}"
+  "doneOpen": "Still open: {names}",
+  "dueIn": "{n, plural, =0 {today} one {# day left} other {# days left}}",
+  "dueLate": "{n, plural, one {# day overdue} other {# days overdue}}"
 }

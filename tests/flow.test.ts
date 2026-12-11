@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone } from '../src/lib/flow'
+import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -55,6 +55,14 @@ describe('Sammelrunde (nach oben, vor der GL-Sitzung)', () => {
     expect(inbox(s, p(s, 'p-luca'))[0].deadline).toBe('2027-01-12')
     expect(inbox(s, p(s, 'p-elena'))[0].deadline).toBe('2027-01-11')
     expect(deadlineOf(s, s.rounds[0], 'u-gl')).toBeUndefined()
+  })
+
+  it('Tage bis zur Frist (D-050)', () => {
+    expect(daysUntil('2027-01-15', '2027-01-12')).toBe(3)
+    expect(daysUntil('2027-01-12', '2027-01-12')).toBe(0)
+    expect(daysUntil('2027-01-10', '2027-01-12')).toBe(-2)
+    // Über die Zeitumstellung hinweg
+    expect(daysUntil('2027-04-01', '2027-03-20')).toBe(12)
   })
 
   it('Arbeitstage: Wochenenden zählen nicht (D-046)', () => {

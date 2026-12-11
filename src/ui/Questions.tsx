@@ -48,6 +48,9 @@ export function Questions({ state, me, r, pointId }: { state: State; me: Person;
   // Nur für schmale Berichte: Fenster von unten offen
   const [open, setOpen] = useState(false)
   const [asking, setAsking] = useState(false)
+  // Nur erledigte Rückfragen, alle zugeklappt (D-049): Punkt nicht hinterlegt, keine Linie, nur ein kleines ✓
+  const [doneOpen, setDoneOpen] = useState<string[]>([])
+  const allDone = qs.length > 0 && !asking && !doneOpen.length && qs.every((q) => questionState(r, q) === 'done')
   // Punkt-Menü (D-032): Überfahren hinterlegt den Punkt nur, Klick oder Antippen öffnet die Optionen am Punkt
   const [menu, setMenu] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -90,7 +93,7 @@ export function Questions({ state, me, r, pointId }: { state: State; me: Person;
     setAsking(false)
   }
   return (
-    <div ref={ref} className={'q-margin' + (open ? ' open' : '') + (qs.length || asking ? ' has' : '') + (menu ? ' menu' : '')}>
+    <div ref={ref} className={'q-margin' + (open ? ' open' : '') + (qs.length || asking ? ' has' : '') + (menu ? ' menu' : '') + (allDone ? ' all-done' : '')}>
       {qs.length > 0 && (
         <button
           className={'q-toggle' + (todo ? ' todo' : '')}
@@ -129,7 +132,7 @@ export function Questions({ state, me, r, pointId }: { state: State; me: Person;
             </button>
           </div>
           {qs.map((q) => (
-            <Item key={q.id} state={state} me={me} r={r} pointId={pointId} q={q} />
+            <Item key={q.id} state={state} me={me} r={r} pointId={pointId} q={q} onDoneShown={(v) => setDoneOpen((o) => (v ? [...o, q.id] : o.filter((x) => x !== q.id)))} />
           ))}
           {asking && (
             <TextForm
@@ -162,7 +165,7 @@ function unitAddressee(state: State, unitId: string): string {
   return !unit?.parentId || !leads.length ? (unit?.name ?? '–') : leads.map((p) => p.name).join(', ')
 }
 
-function Item({ state, me, r, pointId, q }: { state: State; me: Person; r: Round; pointId: string; q: Question }) {
+function Item({ state, me, r, pointId, q, onDoneShown }: { state: State; me: Person; r: Round; pointId: string; q: Question; onDoneShown: (shown: boolean) => void }) {
   const name = (id: string) => personById(state.org, id)?.name ?? '–'
   const qs = questionState(r, q)
   const answerer = isAnswerer(state, r, me, pointId, q)
@@ -171,19 +174,24 @@ function Item({ state, me, r, pointId, q }: { state: State; me: Person; r: Round
   const parent = target?.parentId ? unitById(state.org, target.parentId) : undefined
   const ctx = { me, r, pointId, q }
   // Erledigte Rückfragen nur als eine Zeile, aufklappbar: sonst entsteht neben dem Bericht eine grosse Lücke
-  const [shown, setShown] = useState(false)
+  const [shown, setShownRaw] = useState(false)
+  const setShown = (v: boolean) => {
+    setShownRaw(v)
+    onDoneShown(v && qs === 'done')
+  }
   // Wird die Rückfrage erledigt, klappt die Karte zur einen Zeile zu
   const [lastState, setLastState] = useState(qs)
   if (lastState !== qs) {
     setLastState(qs)
-    if (qs === 'done') setShown(false)
+    if (qs === 'done') setShownRaw(false)
   }
   if (qs === 'done' && !shown)
     return (
-      <div className="question done">
-        <button className="link q-done-line" aria-expanded={false} onClick={() => setShown(true)}>
-          <Check size={13} aria-hidden="true" />
-          {t('questionDone')}
+      // Am Computer nur ein kleines ✓ neben dem Punkt, ohne Karte (D-049); ein Klick zeigt den Verlauf
+      <div className="question done q-done-only">
+        <button className="link q-done-line" aria-expanded={false} aria-label={t('questionDone')} title={t('questionDone')} onClick={() => setShown(true)}>
+          <Check size={14} aria-hidden="true" />
+          <span className="q-done-text">{t('questionDone')}</span>
         </button>
       </div>
     )

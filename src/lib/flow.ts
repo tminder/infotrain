@@ -56,6 +56,11 @@ export function workdaysBetween(from: string, to: string): number {
 
 const earlier = (a: string, b: string) => (a < b ? a : b)
 
+/** Tage von `day` bis `date` (Kalendertage, negativ = vorbei), für „noch 3 Tage“ bei Fristen (D-050) */
+export function daysUntil(date: string, day = today()): number {
+  return Math.round((Date.parse(`${date}T12:00:00Z`) - Date.parse(`${day}T12:00:00Z`)) / 86_400_000)
+}
+
 /** Heute als JJJJ-MM-TT in der Zeitzone des Geräts */
 export function today(): string {
   const d = new Date()

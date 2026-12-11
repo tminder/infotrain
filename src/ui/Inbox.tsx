@@ -3,7 +3,7 @@ import { t } from '../i18n'
 import { canManage, inbox, isTodo, today, waitingAt, type InboxEntry } from '../lib/flow'
 import { unitLabel, type Person, type Round, type State } from '../lib/model'
 import { ArrowDown, ArrowUp } from 'lucide-react'
-import { fmtShort } from './format'
+import { fmtDue, fmtShort } from './format'
 
 export function Inbox({ state, me, onOpen, openId }: { state: State; me: Person; onOpen: (id: string) => void; openId?: string | null }) {
   const entries = inbox(state, me)
@@ -59,8 +59,7 @@ function List({ entries, onOpen, openId, status }: ListProps) {
                   <>
                     {' · '}
                     <span className={deadline < now ? 'late' : ''}>
-                      {t('deadline', { date: fmtShort(deadline) })}
-                      {deadline < now && ` (${t('overdue')})`}
+                      {t('deadline', { date: fmtDue(deadline) })}
                     </span>
                   </>
                 )}

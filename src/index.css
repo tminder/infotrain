@@ -1187,6 +1187,14 @@ button.link.ask {
   .q-margin .question.answered {
     border-left-color: var(--accent);
   }
+  .q-margin .question.q-done-only {
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  .q-margin .q-done-text {
+    display: none;
+  }
 }
 @media print {
   .report-points {
@@ -1412,6 +1420,11 @@ button.icon.edit:focus-visible {
   padding: 0;
 }
 /* „Ich bin fertig“ (D-024) */
+.done-mark {
+  align-self: center;
+  color: #15803d;
+  font-weight: 600;
+}
 .actions .status {
   margin: 0;
   flex-basis: 100%;
@@ -1625,4 +1638,13 @@ button.icon.edit:focus-visible {
 .s-root {
   background: var(--accent-soft);
   color: var(--accent);
+}
+
+/* Nur erledigte Rückfragen (D-049): Punkt nicht hinterlegt, keine Linie zur Randspalte, nur ein kleines ✓ */
+.report-points li:has(> .q-margin.all-done) > span,
+.report-points li:has(> .q-margin.all-done) > label > span {
+  background: none;
+}
+.q-margin.has.all-done::before {
+  display: none;
 }

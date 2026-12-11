@@ -15,7 +15,6 @@
   "dirHelp_down": "Informationen gehen Stufe für Stufe nach unten, jede lässt Vertrauliches weg.",
   "meetingOn": "Termin {date}",
   "deadline": "Frist {date}",
-  "overdue": "überfällig",
   "points": "{n, plural, one {# Punkt} other {# Punkte}}",
   "back": "Zurück",
   "notAtYourUnit": "Diese Runde ist (noch) nicht bei deiner Einheit angekommen.",
@@ -140,7 +139,7 @@
   "action_waiting": "Wartet auf Mitglieder",
   "imDone": "Ich bin fertig",
   "undoDone": "Doch nicht fertig",
-  "youAreDone": "Du hast dich fertig gemeldet. Bis {unit} weitergibt, kannst du das zurücknehmen.",
+  "youAreDone": "Fertig gemeldet ✓",
   "hintDone": "Wenn deine Punkte vollständig sind: „Ich bin fertig“.",
   "meetingInfo": "Informationen zum Weitergeben",
   "toInbox": "Zum Eingang",
@@ -183,5 +182,7 @@
   "deadlineMembers": "Mitglieder",
   "deadlineReset": "Vorschlag",
   "doneShort": "{done} von {all} fertig",
-  "doneOpen": "Noch offen: {names}"
+  "doneOpen": "Noch offen: {names}",
+  "dueIn": "{n, plural, =0 {heute} one {noch # Tag} other {noch # Tage}}",
+  "dueLate": "{n, plural, one {# Tag überfällig} other {# Tage überfällig}}"
 }

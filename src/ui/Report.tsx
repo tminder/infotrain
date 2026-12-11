@@ -8,7 +8,7 @@ import { Marks, Original } from './PointMarks'
 import { Md } from './Md'
 import { unitById, type Person, type Round, type State } from '../lib/model'
 import { Questions } from './Questions'
-import { fmtDate } from './format'
+import { fmtDue } from './format'
 
 type Select = { keep: string[]; toggle: (stationPointId: string) => void }
 /** Eigene Punkte, die im Bericht als Editor erscheinen (D-020): an der Stelle des ersten eigenen Punkts, sonst am Ende */
@@ -47,7 +47,7 @@ function Section({ state, me, r, station, sec, depth, select, slot }: SectionPro
           {sec.state === 'held'
             ? t('reportHeld')
             : sec.deadline
-              ? t('reportMissingDue', { date: fmtDate(sec.deadline) }) + (sec.deadline < today() ? ` (${t('overdue')})` : '')
+              ? t('reportMissingDue', { date: fmtDue(sec.deadline) })
               : t('reportMissing')}
         </p>
       )}

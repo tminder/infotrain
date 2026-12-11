@@ -145,7 +145,8 @@ test('Sekretariat startet eine Sammelrunde, Teams sehen sie mit Frist', async ({
   await expect(card).toContainText('Termin Fr., 15.3.')
   await expect(card).toContainText('Punkte beitragen')
   // Mitglieder einen Arbeitstag vor der Teamfrist (Di., 12.3.), ohne Wochenende (D-046)
-  await expect(card).toContainText(/Frist .*11\.3\./)
+  // Mit verbleibenden Tagen (D-050)
+  await expect(card).toContainText(/Frist .*11\.3\. \(noch [\d.']+ Tage\)/)
 
   // Leitung ohne Punkte: nur „Nichts weitergeben“ (D-047)
   await viewAs(page, 'Jonas Weber (Leitung)')
@@ -181,7 +182,7 @@ test('Fristen: Leitung zieht die Frist eines Teams vor, Stand zeigt sie bei jede
   await field.press('Enter')
 
   await viewAs(page, 'Luca Baumann (Leitung)')
-  await expect(round(page, /Vor GL-Sitzung/)).toContainText(/Frist .*6\.1\. \(überfällig\)/)
+  await expect(round(page, /Vor GL-Sitzung/)).toContainText(/Frist .*6\.1\. \([\d.']+ Tage überfällig\)/)
   await round(page, /Vor GL-Sitzung/).click()
   // Die Teamleitung setzt die Frist der Mitglieder, nicht später als die Teamfrist
   await page.locator('details.deadlines summary').click()
@@ -489,7 +490,7 @@ test('Ich bin fertig: Mitglied meldet fertig, Leitung sieht den Stand und wird z
     await viewAs(page, name)
     await round(page, /Vor GL-Sitzung/).click()
     await page.getByRole('button', { name: 'Ich bin fertig' }).click()
-    await expect(page.getByText(/Du hast dich fertig gemeldet/)).toBeVisible()
+    await expect(page.getByText('Fertig gemeldet ✓')).toBeVisible()
     await expect(editor(page)).toHaveCount(0)
   }
   // Tim nimmt es zurück und meldet wieder fertig
