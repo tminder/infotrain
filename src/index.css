@@ -235,6 +235,32 @@ main section {
   align-items: center;
   gap: 8px;
 }
+.fresh {
+  margin-left: auto;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--down);
+  background: var(--down-soft);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+.closed-group > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.closed-group > summary::-webkit-details-marker {
+  display: none;
+}
+.closed-group > summary h2 {
+  display: inline;
+}
+.closed-group > summary h2::before {
+  content: '▸ ';
+  color: var(--muted);
+}
+.closed-group[open] > summary h2::before {
+  content: '▾ ';
+}
 .action.complete,
 .status.complete {
   color: #15803d;
@@ -691,10 +717,6 @@ button.tree-person.me {
   padding: 1px 7px;
   white-space: nowrap;
   align-self: center;
-}
-.fwd-true {
-  background: var(--accent-soft);
-  color: var(--accent);
 }
 .fwd-false {
   background: var(--line);

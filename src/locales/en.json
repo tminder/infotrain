@@ -5,7 +5,6 @@
   "personLead": "{name} (lead)",
   "personSecretary": "{name} (assistant)",
   "todo": "To do",
-  "seen": "Other rounds",
   "nothingTodo": "Nothing to do.",
   "action_contribute": "Add points",
   "action_decide": "Select and pass on",
@@ -78,7 +77,6 @@
   "demoResetConfirm": "All changes will be lost. Reset demo?",
   "pickMessage": "Select a round on the left to open it here.",
   "close": "Close",
-  "fwd_true": "passed on",
   "fwd_false": "dropped",
   "reportMeeting": "Information from {top}",
   "reportMeetingFor": "Information from {top} for {unit}",
@@ -190,5 +188,12 @@
   "state_rootDownDone": "distributed to all",
   "distributedAll": "Distributed to all: every unit has passed on.",
   "holdDownHint": "With “Pass on nothing”, {names} receive nothing.",
-  "yourMembers": "your members"
+  "yourMembers": "your members",
+  "action_report": "Report complete",
+  "roundOver": "The date has passed. Points no longer go up.",
+  "groupCurrent": "Current",
+  "groupClosed": "Closed ({n})",
+  "showOlder": "Show older",
+  "fresh": "New",
+  "passedToPeople": "{names} (lead of {unit})"
 }

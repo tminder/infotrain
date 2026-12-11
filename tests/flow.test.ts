@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, cutOff, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone } from '../src/lib/flow'
+import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, cutOff, inboxGroups, markSeen, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -826,3 +826,47 @@ describe('Stand pro Einheit: offen oder erledigt (D-045)', () => {
     expect(inbox(s, p(s, 'p-claudia')).find((e) => e.round.id === d().id)?.complete).toBe(true)
   })
 })
+
+describe('Eingang in Gruppen (D-054)', () => {
+  const groups = (s: State, who: string, day: string) => {
+    const g = inboxGroups(s, p(s, who), day)
+    return { todo: g.todo.map((e) => `${e.action}:${e.round.title}`), current: g.current.map((e) => e.round.title), closed: g.closed.map((e) => e.round.title) }
+  }
+  it('Sammelrunde: oben bis 7 Tage nach dem Termin aktuell, „Bericht vollständig“ als Aufgabe bis geöffnet', () => {
+    let s = startCollect(fresh(), 'p-eva', 'S', '2099-01-15')
+    const id = s.rounds[0].id
+    expect(groups(s, 'p-marco', '2099-01-10').current).toEqual(['S'])
+    s = addPoint(s, id, 'p-peter', 'P')
+    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
+    s = hold(s, id, 'u-vk')
+    expect(groups(s, 'p-marco', '2099-01-10').todo).toEqual(['report:S'])
+    s = markSeen(s, id, 'p-marco')
+    expect(groups(s, 'p-marco', '2099-01-10')).toEqual({ todo: [], current: ['S'], closed: [] })
+    expect(groups(s, 'p-marco', '2099-01-22').current).toEqual(['S'])
+    expect(groups(s, 'p-marco', '2099-01-23').closed).toEqual(['S'])
+    // Darunter: nach dem Weitergeben aktuell bis zum Termin
+    expect(groups(s, 'p-peter', '2099-01-15').current).toEqual(['S'])
+    expect(groups(s, 'p-peter', '2099-01-16').closed).toEqual(['S'])
+  })
+  it('Nach dem Termin: keine Aufgabe „beitragen“ mehr, im Bericht nicht rechtzeitig', () => {
+    const s = startCollect(fresh(), 'p-eva', 'S', addDays(today(), -1))
+    expect(actions(s, 'p-elena')).toEqual(['read:S'])
+    expect(cutOff(s, s.rounds[0], 'u-pr-mo')).toBe(true)
+    expect(waitingAt(s, s.rounds[0])).toEqual([])
+  })
+  it('Verteilrunde: darunter aktuell mit „Neu“ bis geöffnet, oben bis an alle verteilt; Zu erledigen nach Frist', () => {
+    let s = startDistribute(fresh(), 'p-eva', 'V', '2099-01-15', ['A'])
+    const id = s.rounds[0].id
+    s = passOn(s, id, 'u-pr', st(s, 'u-pr').points.map((x) => x.id))
+    s = passOn(s, id, 'u-pr-mo', st(s, 'u-pr-mo').points.map((x) => x.id))
+    expect(groups(s, 'p-elena', '2099-01-16').current).toEqual(['V'])
+    s = markSeen(s, id, 'p-elena')
+    expect(groups(s, 'p-elena', '2099-01-16').closed).toEqual(['V'])
+    expect(groups(s, 'p-marco', '2099-01-16').current).toEqual(['V'])
+    // Zwei Sammelrunden: die nähere Frist zuerst
+    s = startCollect(s, 'p-eva', 'Spät', '2099-03-15')
+    s = startCollect(s, 'p-eva', 'Früh', '2099-02-15')
+    expect(groups(s, 'p-elena', '2099-01-16').todo).toEqual(['contribute:Früh', 'contribute:Spät'])
+  })
+})
+

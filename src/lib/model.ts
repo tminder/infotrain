@@ -105,6 +105,10 @@ export type Round = {
   createdAt: string
   deadlines: Record<string, string>
   stations: Station[]
+  /** Personen, die die Runde geöffnet haben (D-054: „Neu“ bei Verteilrunden) */
+  seen?: string[]
+  /** Oberste Einheit: Personen, die den vollständigen Bericht geöffnet haben (D-054) */
+  reportSeen?: string[]
 }
 
 /** Rollen, die Runden starten dürfen (D-042): Sekretariat, Leitung oben, alle in der obersten Einheit, alle Leitungen */

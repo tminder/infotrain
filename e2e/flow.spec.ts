@@ -284,7 +284,10 @@ test('Sammelrunde: Leitung öffnet wieder und ergänzt, solange die Abteilung no
   // Mitglieder sehen nur, wohin es ging; wieder öffnen kann nur die Leitung
   await viewAs(page, 'Nico Frei')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.getByText('Weitergegeben an Verkauf.')).toBeVisible()
+  // Mit Namen statt nur der Einheit (D-054)
+  await expect(page.getByText('Weitergegeben an Lea Brunner (Leitung Innendienst).')).toBeVisible()
+  // Die eigene Frist bleibt sichtbar (D-054)
+  await expect(page.locator('.collect-line')).toContainText(/^Frist /)
   await expect(page.getByText(/wieder öffnen/)).toHaveCount(0)
   await viewAs(page, 'Lea Brunner (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
@@ -498,6 +501,7 @@ test('Ich bin fertig: Mitglied meldet fertig, Leitung sieht den Stand und wird z
     await round(page, /Vor GL-Sitzung/).click()
     await page.getByRole('button', { name: 'Ich bin fertig' }).click()
     await expect(page.getByText('Fertig gemeldet ✓')).toBeVisible()
+    await expect(page.locator('.collect-line')).toContainText(/^Frist /)
     await expect(editor(page)).toHaveCount(0)
   }
   // Tim nimmt es zurück und meldet wieder fertig

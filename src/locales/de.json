@@ -5,7 +5,6 @@
   "personLead": "{name} (Leitung)",
   "personSecretary": "{name} (Sekretariat)",
   "todo": "Zu erledigen",
-  "seen": "Weitere Runden",
   "nothingTodo": "Nichts zu tun.",
   "action_contribute": "Punkte beitragen",
   "action_decide": "Auswählen und weitergeben",
@@ -78,7 +77,6 @@
   "demoResetConfirm": "Alle Änderungen gehen verloren. Demo zurücksetzen?",
   "pickMessage": "Runde links auswählen, um sie hier zu öffnen.",
   "close": "Schliessen",
-  "fwd_true": "weitergegeben",
   "fwd_false": "weggelassen",
   "reportMeeting": "Information von {top}",
   "reportMeetingFor": "Information von {top} für {unit}",
@@ -190,5 +188,12 @@
   "state_rootDownDone": "an alle verteilt",
   "distributedAll": "An alle verteilt: Alle Einheiten haben weitergegeben.",
   "holdDownHint": "Mit „Nichts weitergeben“ erhalten {names} nichts.",
-  "yourMembers": "deine Mitglieder"
+  "yourMembers": "deine Mitglieder",
+  "action_report": "Bericht vollständig",
+  "roundOver": "Der Termin ist vorbei. Punkte kommen nicht mehr mit.",
+  "groupCurrent": "Aktuell",
+  "groupClosed": "Abgeschlossen ({n})",
+  "showOlder": "Ältere anzeigen",
+  "fresh": "Neu",
+  "passedToPeople": "{names} (Leitung {unit})"
 }

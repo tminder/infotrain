@@ -119,7 +119,8 @@ function List({ state, me, r, points, ask }: { state: State; me: Person; r: Roun
                 <>
                   {p.from && r.direction === 'up' && <span className="by">{'\u00a0· '}{p.from}</span>}
                   <Marks state={state} p={p} />
-                  {r.direction === 'up' && p.forwarded !== null && <span className={`fwd fwd-${p.forwarded}`}>{t(p.forwarded ? 'fwd_true' : 'fwd_false')}</span>}
+                  {/* Nur „weggelassen“ markieren; weitergegeben ist der Normalfall (D-054) */}
+                  {r.direction === 'up' && p.forwarded === false && <span className="fwd fwd-false">{t('fwd_false')}</span>}
                 </>
               }
             />

@@ -1,38 +1,57 @@
 // Eingang: Runden, bei denen die Person etwas tun muss, und Runden, die sie sehen darf (D-012).
 import { t } from '../i18n'
-import { canManage, inbox, isTodo, today, waitingAt, type InboxEntry } from '../lib/flow'
+import { canManage, inboxGroups, rootOf, today, waitingAt, type InboxEntry } from '../lib/flow'
 import { unitLabel, type Person, type Round, type State } from '../lib/model'
 import { ArrowDown, ArrowUp } from 'lucide-react'
+import { useState } from 'react'
 import { fmtDue, fmtShort } from './format'
 
 export function Inbox({ state, me, onOpen, openId }: { state: State; me: Person; onOpen: (id: string) => void; openId?: string | null }) {
-  const entries = inbox(state, me)
-  const todo = entries.filter((e) => isTodo(e.action))
-  const done = entries.filter((e) => !isTodo(e.action))
+  // Drei Gruppen (D-054): Zu erledigen, Aktuell, Abgeschlossen (zugeklappt, die neuesten 20)
+  const { todo, current, closed } = inboxGroups(state, me)
+  const [all, setAll] = useState(false)
   // Wer die Runde verwaltet, sieht ihren Stand (D-023, D-043)
   const status = (r: Round) => (canManage(state, r, me) ? statusOf(state, r) : '')
+  // Verteilrunde, noch nicht geöffnet: „Neu“ (D-054)
+  const fresh = (r: Round) => r.direction === 'down' && me.unitId !== rootOf(state, r) && !r.seen?.includes(me.id)
+  const props = { onOpen, openId, status, fresh }
   return (
     <section>
       <h2>{t('todo')}</h2>
-      {todo.length === 0 ? <p className="empty">{t('nothingTodo')}</p> : <List entries={todo} onOpen={onOpen} openId={openId} status={status} />}
-      {done.length > 0 && (
+      {todo.length === 0 ? <p className="empty">{t('nothingTodo')}</p> : <List entries={todo} {...props} />}
+      {current.length > 0 && (
         <>
-          <h2>{t('seen')}</h2>
-          <List entries={done} onOpen={onOpen} openId={openId} status={status} />
+          <h2>{t('groupCurrent')}</h2>
+          <List entries={current} {...props} />
         </>
+      )}
+      {closed.length > 0 && (
+        <details className="closed-group" open={closed.some((e) => e.round.id === openId) || undefined}>
+          <summary>
+            <h2>{t('groupClosed', { n: closed.length })}</h2>
+          </summary>
+          <List entries={all ? closed : closed.slice(0, OLDER)} {...props} />
+          {!all && closed.length > OLDER && (
+            <button className="link" onClick={() => setAll(true)}>
+              {t('showOlder')}
+            </button>
+          )}
+        </details>
       )}
     </section>
   )
 }
+
+const OLDER = 20
 
 function statusOf(state: State, r: Round): string {
   const at = waitingAt(state, r)
   return at.length ? t('waitingAt', { units: at.map((u) => unitLabel(state.org, u)).join(', ') }) : t('nothingWaiting')
 }
 
-type ListProps = { entries: InboxEntry[]; onOpen: (id: string) => void; openId?: string | null; status?: (r: Round) => string }
+type ListProps = { entries: InboxEntry[]; onOpen: (id: string) => void; openId?: string | null; status?: (r: Round) => string; fresh?: (r: Round) => boolean }
 
-function List({ entries, onOpen, openId, status }: ListProps) {
+function List({ entries, onOpen, openId, status, fresh }: ListProps) {
   const now = today()
   return (
     <ul className="cards">
@@ -52,6 +71,7 @@ function List({ entries, onOpen, openId, status }: ListProps) {
                   <Dir size={14} aria-label={t(`dir_${round.direction}`)} />
                 </span>
                 <strong>{round.title}</strong>
+                {fresh?.(round) && <span className="fresh">{t('fresh')}</span>}
               </span>
               <span className="meta">
                 {t('cardMeeting', { date: fmtShort(round.date) })}
@@ -66,7 +86,7 @@ function List({ entries, onOpen, openId, status }: ListProps) {
               </span>
               {todo.length > 0 && <span className="action">{todo.join(' · ')}</span>}
               {/* Für die oberste Einheit sichtbar, sobald alle weitergegeben haben (D-052) */}
-              {complete && <span className="action complete">{t(round.direction === 'up' ? 'state_rootComplete' : 'state_rootDownDone')}</span>}
+              {complete && action !== 'report' && <span className="action complete">{t(round.direction === 'up' ? 'state_rootComplete' : 'state_rootDownDone')}</span>}
               {!complete && status?.(round) && <span className="meta">{status(round)}</span>}
             </button>
           </li>

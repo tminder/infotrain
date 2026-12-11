@@ -20,7 +20,7 @@ Stand: 2026-12-11
 - D-020 · Eigene Punkte direkt im Bericht schreiben
 - D-021 · Schlanke Formatierung: fett, kursiv, Aufzählungen, Links
 - D-022 · Weitergeben in zwei Schritten
-- D-023 · Eingang mit „Weitere Runden“ statt Tab „Alle Runden“
+- D-023 · Eingang ohne Tab „Alle Runden“, Stand der Runde auf der Karte
 - D-024 · „Ich bin fertig“ für Mitglieder
 - D-025 · Verteilrunde wie Sammelrunde: im Bericht schreiben
 - D-026 · Aufgeräumte Oberfläche: keine Tabs, Rückfragen am Punkt, klare Zustände
@@ -50,6 +50,7 @@ Stand: 2026-12-11
 - D-051 · Knöpfe zum Weitergeben oben, beim Scrollen sichtbar
 - D-052 · Sammelrunde: „Keine Information“, „Bericht vollständig“, abgehängte Einheiten
 - D-053 · Verteilrunde: „an alle verteilt“, Hinweis bei „Nichts weitergeben“; leerer Eingang
+- D-054 · Eingang in drei Gruppen, Sammelrunde endet nach dem Termin
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -167,9 +168,9 @@ Stand: 2026-12-11
 - **Begründung:** Vorgabe des Inhabers: „Häcken erst zeigen wenn weitergabe gestartet wird (2 schritte zur weitergabe)“. Der Bericht liest sich ohne Häkchen wie ein Dokument.
 - **Folgen:** Während der Auswahl ist der Editor für eigene Punkte ausgeblendet. Die Knöpfe stehen oben, damit neu gespeicherte Punkte sie nicht unter dem Mauszeiger verschieben.
 
-### D-023 · Eingang mit „Weitere Runden“ statt Tab „Alle Runden“
+### D-023 · Eingang ohne Tab „Alle Runden“, Stand der Runde auf der Karte
 
-- **Entscheidung:** Den Tab „Alle Runden“ gibt es nicht mehr. Sekretariat und GL-Leitung sehen im Eingang bei jeder Runde den Stand („wartet bei …“); Runden ohne Aufgabe stehen für alle unter „Weitere Runden“. Die Einzelheiten zeigt die Ansicht „Stand“ jeder Runde (D-030).
+- **Entscheidung:** Den Tab „Alle Runden“ gibt es nicht mehr. Sekretariat und GL-Leitung sehen im Eingang bei jeder Runde den Stand („wartet bei …“); Runden ohne Aufgabe stehen unter „Aktuell“ oder „Abgeschlossen“ (D-054). Die Einzelheiten zeigt die Ansicht „Stand“ jeder Runde (D-030).
 - **Begründung:** Vorschlag, vom Inhaber bestätigt („Ja“): Zwei Listen mit fast denselben Runden verwirren; „Alle Runden“ war vor allem eine Demo-Hilfe.
 - **Folgen:** Ein Klick auf eine Runde wechselt die Sicht nicht mehr automatisch zur wartenden Person; das geht weiterhin über „Ansehen als“.
 
@@ -189,7 +190,7 @@ Stand: 2026-12-11
 
 - **Entscheidung:** Ergebnis der UX-Prüfung der ganzen App, Punkte 1 bis 7:
   1. Rückfragen zu eigenen Punkten stehen am Punkt selbst, der Punkttext wird nicht mehr wiederholt (D-020, Darstellung D-027).
-  2. Mitglieder sehen nach dem Weitergeben „Weitergegeben an …“; „Wieder öffnen“ und der Hinweis dazu erscheinen nur bei der Leitung.
+  2. Mitglieder sehen nach dem Weitergeben „Weitergegeben an Lea Brunner (Leitung Innendienst).“, die Leitung „Weitergegeben an Sandra Meier (Leitung Verkauf).“ (D-054); „Wieder öffnen“ und der Hinweis dazu erscheinen nur bei der Leitung.
   3. Eigene Punkte im Bericht haben links einen farbigen Balken; am Ende steht eine leere Zeile „Neuer Punkt …“.
   4. „Rückfrage“ erscheint erst, wenn man den Punkt anklickt oder antippt (D-032).
   5. Bei Personen steht, was zu tun ist, statt „zu tun“ (D-016, heute in der Ansicht „Stand“, D-030); die oberste Einheit der Sammelrunde heisst „erhält den Bericht“ statt „Input“.
@@ -224,7 +225,7 @@ Stand: 2026-12-11
 
 ### D-030 · Umschalter „Bericht | Stand“ statt Tabs Bericht und Hierarchie
 
-- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Umschalter **„Bericht | Stand“**, in Sammel- und Verteilrunde gleich. **„Bericht“** (Standard) ist, was an die eigene Einheit weitergegeben wurde, plus die eigenen Punkte mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Stand“** ist eine kompakte Liste ab der eigenen Einheit: jede Einheit eine Zeile mit ihrem Stand („offen“ oder „erledigt“, D-045), einer kurzen Zusammenfassung und ihren Personen mit dem, was sie noch tun müssen. Aufklappen zeigt nur, was die Einheit selbst verändert hat, nie den ganzen Inhalt noch einmal: in der Sammelrunde ihre eigenen Punkte mit „weitergegeben“ oder „weggelassen“ und Rückfragen (aufgeklappt), in der Verteilrunde „Ergänzt“ und „Weggelassen“ gegenüber der Stufe darüber, bei der obersten Einheit die Punkte mit Rückfragen (zugeklappt; ohne Veränderung steht „unverändert“). Die Zeilen sind nicht verschachtelt, Zuklappen einer Einheit versteckt die Einheiten darunter nicht. „Wartet auf: …“ mit allen Personen darunter, die noch schreiben oder weitergeben müssen, steht unter dem Umschalter, also auch im Bericht. Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht.
+- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Umschalter **„Bericht | Stand“**, in Sammel- und Verteilrunde gleich. **„Bericht“** (Standard) ist, was an die eigene Einheit weitergegeben wurde, plus die eigenen Punkte mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Stand“** ist eine kompakte Liste ab der eigenen Einheit: jede Einheit eine Zeile mit ihrem Stand („offen“ oder „erledigt“, D-045), einer kurzen Zusammenfassung und ihren Personen mit dem, was sie noch tun müssen. Aufklappen zeigt nur, was die Einheit selbst verändert hat, nie den ganzen Inhalt noch einmal: in der Sammelrunde ihre eigenen Punkte, weggelassene durchgestrichen mit „weggelassen“ (D-054), und Rückfragen (aufgeklappt), in der Verteilrunde „Ergänzt“ und „Weggelassen“ gegenüber der Stufe darüber, bei der obersten Einheit die Punkte mit Rückfragen (zugeklappt; ohne Veränderung steht „unverändert“). Die Zeilen sind nicht verschachtelt, Zuklappen einer Einheit versteckt die Einheiten darunter nicht. „Wartet auf: …“ mit allen Personen darunter, die noch schreiben oder weitergeben müssen, steht unter dem Umschalter, also auch im Bericht. Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht.
 - **Begründung:** Der Inhaber schlug „Mein Bericht“ und „Alle zeigen“ vor; Umschalter mit Stand hat er bestätigt („ja“). „Mein Team“, „Geschäftsleitung | Alles“ und „Mit Details“ passten nicht: In der Verteilrunde fliesst derselbe Inhalt nach unten, „Mit Details“ wiederholte ihn auf jeder Stufe („zu viel doppelt“). Er schlug vor, „generell immer ‚bericht‘ und ‚stand‘“ zu verwenden.
 - **Folgen:** Der Baum und der Einblick per Klick auf eine Person fallen weg (D-013, D-016). Beiträge einer einzelnen Person über alle Einheiten zeigt die App nicht mehr gesondert; sie stehen mit Namen im Bericht. Was eine Leitung in der Verteilrunde weggelassen hat, ergibt sich aus dem Vergleich mit der Stufe darüber (`unitChanges`), es wird nicht eigens gespeichert.
 
@@ -434,3 +435,17 @@ Stand: 2026-12-11
   3. **Leerer Eingang:** nur „Nichts zu tun.“, ohne Hinweis auf die Demo.
 - **Begründung:** Aus der Liste von Vorschlägen gewählt (11 bis 13). Die GL soll den Abschluss sehen wie in der Sammelrunde (D-052); wer nichts weitergibt, soll die Folgen kennen.
 - **Folgen:** `unitDone` der obersten Einheit gilt in der Verteilrunde erst, wenn es überall angekommen ist.
+
+### D-054 · Eingang in drei Gruppen, Sammelrunde endet nach dem Termin
+
+- **Entscheidung:**
+  1. **Drei Gruppen** im Eingang, nach der Rolle in der Runde (in einer eigenen Abteilungsrunde ist die Abteilung „oben“, D-043):
+     - **Zu erledigen:** beitragen, auswählen und weitergeben, Rückfragen beantworten, Antwort erhalten, und für die oberste Einheit „Bericht vollständig“, bis man den Bericht geöffnet hat. Die nächste Frist zuerst, Überfälliges zuoberst.
+     - **Aktuell:** Sammelrunde oben vom Start bis 7 Tage nach dem Termin (fest), darunter bis zum Termin (z. B. nach dem Weitergeben oder beim Warten auf Mitglieder). Verteilrunde oben bis „an alle verteilt“ (D-053), darunter bis man sie geöffnet hat, mit „Neu“ markiert. Nach Termin sortiert.
+     - **Abgeschlossen:** zugeklappt mit Anzahl, neueste zuerst, die neuesten 20 und „Ältere anzeigen“. Eine offene Rückfrage holt eine Runde nach „Zu erledigen“.
+  2. **Sammelrunde endet nach dem Termin:** Ab dem Tag nach dem Termin kann darunter niemand mehr schreiben, fertig melden oder weitergeben; es gibt keine Aufgaben „Punkte beitragen“ oder „Auswählen und weitergeben“ mehr und kein „Wartet auf …“. Im Bericht steht bei offenen Einheiten „Nicht rechtzeitig weitergegeben.“ (D-052), in der Runde „Der Termin ist vorbei. Punkte kommen nicht mehr mit.“
+  3. **Weitergegeben an wen:** Mitglieder sehen „Weitergegeben an Lea Brunner (Leitung Innendienst).“, Leitungen „Weitergegeben an Sandra Meier (Leitung Verkauf).“; ohne Leitung nur der Name der Einheit.
+  4. **Eigene Frist bleibt sichtbar**, auch nach „Fertig gemeldet“ und nach dem Weitergeben, dann ohne verbleibende Tage.
+  5. **„Stand“:** Bei Punkten steht nur noch „weggelassen“; das blaue „weitergegeben“ entfällt.
+- **Begründung:** Vorgaben des Inhabers: Verteilrunden gehören nach dem Lesen zu „Abgeschlossen“, der fertige Sammelbericht soll „noch gut sichtbar bleiben, z.b bis datum einige tage überschritten“; Konzept bestätigt („passt“) mit 7 Tagen fest, Runde „nicht unbegrenzt“ offen, „Bericht vollständig“ als Aufgabe, Archiv mit Suche später. Weiter: „teammitglieder geben an teamleitung weiter“, „teammitglieder sollen ihre deadline auch sehen“, „blaue weitergegeben tags braucht es nicht“.
+- **Folgen:** Die Runde merkt sich, wer sie geöffnet hat (`seen`) und wer den vollständigen Bericht gesehen hat (`reportSeen`). Logik in `inboxGroups`, `markSeen` und `cutOff` (`src/lib/flow.ts`). „Wieder öffnen“ geht nach dem Termin nicht mehr. Ein Archiv mit Suche folgt später (F-033).

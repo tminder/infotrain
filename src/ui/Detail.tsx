@@ -3,7 +3,7 @@ import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, unitDone, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, waitingFor } from '../lib/flow'
+import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, markSeen, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, unitDone, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, waitingFor } from '../lib/flow'
 import { childrenOf, membersOf, isBottom, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
@@ -13,7 +13,7 @@ import { Questions } from './Questions'
 import { Report } from './Report'
 import { DateField } from './DateField'
 import { StatusView } from './StatusView'
-import { fmtDate, fmtDue, nameList } from './format'
+import { fmtDate, fmtDue, fmtShort, nameList } from './format'
 
 /** Umschalter (D-030): Bericht (Standard) oder Stand (kompakte Liste der Einheiten ab der eigenen, nur Veränderungen) */
 export type View = 'team' | 'stand'
@@ -27,6 +27,11 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
   useEffect(() => {
     if (unseen) store.set((s) => markAnswersSeen(s, roundId, me.id))
   }, [unseen, roundId, me.id])
+  // Geöffnet (D-054): „Neu“ weg, vollständiger Bericht gelesen; auch wenn er erst während des Lesens vollständig wird
+  const complete = !!r && unitDone(state, r, me.unitId)
+  useEffect(() => {
+    store.set((s) => markSeen(s, roundId, me.id))
+  }, [roundId, me.id, complete])
   if (!r) return null
   const st = stationOf(r, me.unitId)
   const sub = childrenOf(state.org, me.unitId).length > 0
@@ -246,6 +251,18 @@ function AutoEditor({ state, me, r, points, save, label }: { state: State; me: P
   )
 }
 
+/**
+ * Sammelrunde weitergegeben (D-054), aus Sicht der Person: Mitglieder geben an ihre Leitung weiter, die Leitung an die
+ * Leitung darüber, jeweils mit Namen („Weitergegeben an Lea Brunner (Leitung Innendienst)“).
+ */
+function passedText(state: State, me: Person, unitId: string, parent: { id: string; name: string }): string {
+  const to = (id: string, name: string) => {
+    const leads = nameList(membersOf(state.org, id).filter((p) => p.lead).map((p) => p.name))
+    return leads ? t('passedToPeople', { names: leads, unit: name }) : name
+  }
+  return t('statePassedTo', { unit: me.lead ? to(parent.id, parent.name) : to(unitId, unitById(state.org, unitId)?.name ?? '') })
+}
+
 /** Sammelrunde: Punkte beitragen; Leitung wählt aus und gibt an die übergeordnete Einheit weiter */
 function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st: Station }) {
   const [keep, toggle] = useKeep(st)
@@ -254,7 +271,9 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
   const parentSt = unit?.parentId ? stationOf(r, unit.parentId) : undefined
   const parent = parentSt ? unitById(state.org, parentSt.unitId) : undefined
   const open = st.state === 'open'
-  const deciding = open && me.lead && !!parent && parentSt?.state === 'open'
+  // Nach dem Termin ist die Sammelrunde vorbei (D-054): nichts mehr schreiben oder weitergeben
+  const over = !!parent && r.date < today()
+  const deciding = open && me.lead && !!parent && parentSt?.state === 'open' && !over
   const [choosing, setChoosing] = useState(false)
   // Mitglieder sehen ihre eigene Frist, die Leitung die der Einheit (D-046)
   const deadline = me.lead ? deadlineOf(state, r, st.unitId) : memberDeadlineOf(state, r, st.unitId)
@@ -282,7 +301,7 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
 
   return (
     <>
-      <CollectLine state={state} me={me} r={r} st={st} deadline={open ? deadline : undefined} done={me.lead && open && parent && members.length > 0 ? { all: members.length, pending: pending.map((p) => p.name) } : undefined} />
+      <CollectLine state={state} me={me} r={r} st={st} deadline={deadline} finished={!open || isDone(r, me)} done={me.lead && open && parent && members.length > 0 ? { all: members.length, pending: pending.map((p) => p.name) } : undefined} />
       {/* Oberste Einheit: sichtbar, sobald alle Einheiten darunter fertig sind (D-052) */}
       {!parent && unitDone(state, r, st.unitId) && childrenOf(state.org, st.unitId).length > 0 && <p className="status complete">{t('reportComplete')}</p>}
       {/* Nur beim Auswählen ein Hinweis; sonst erklären Titel, Platzhalter und Knöpfe genug (D-047, D-049) */}
@@ -296,13 +315,13 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
         unitId={st.unitId}
         select={deciding && choosing ? { keep, toggle } : undefined}
         slot={
-          canWrite(state, r, me) && !choosing
+          canWrite(state, r, me) && !choosing && !over
             ? { ids: new Set(myPoints(r, me).map((p) => p.id)), node: <AutoEditor key={me.id} label={t('myPoints')} state={state} me={me} r={r} points={myPoints(r, me)} save={(s, b) => savePoints(s, r.id, me.id, b)} /> }
             : undefined
         }
       />
       {/* „Ich bin fertig“ (D-024): Mitglieder melden, dass ihre Punkte vollständig sind */}
-      {canMarkDone(state, r, me) &&
+      {canMarkDone(state, r, me) && !over &&
         (isDone(r, me) ? (
           <div className="actions">
             {/* Kurz statt Satz (D-049); zurücknehmen geht, solange der Knopf da ist */}
@@ -317,14 +336,15 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
           </div>
         ))}
       {open && parent && parentSt?.state !== 'open' && <p className="status">{t('parentClosed', { unit: parent.name })}</p>}
+      {open && over && parentSt?.state === 'open' && <p className="status">{t('roundOver')}</p>}
       {st.state !== 'open' && (
         <p className="status">
-          {st.state === 'passed' && parent ? t('statePassedTo', { unit: parent.name }) : t(st.state === 'passed' ? 'statePassedUp' : 'stateHeld')}{' '}
+          {st.state === 'passed' && parent ? passedText(state, me, st.unitId, parent) : t(st.state === 'passed' ? 'statePassedUp' : 'stateHeld')}{' '}
           {/* Wieder öffnen kann nur die Leitung */}
-          {me.lead && parent && (canReopen(state, r, st.unitId) ? t('canReopen', { unit: parent.name }) : t('parentPassed', { unit: parent.name }))}
+          {me.lead && parent && !over && (canReopen(state, r, st.unitId) ? t('canReopen', { unit: parent.name }) : t('parentPassed', { unit: parent.name }))}
         </p>
       )}
-      {me.lead && canReopen(state, r, st.unitId) && (
+      {me.lead && canReopen(state, r, st.unitId) && !over && (
         <div className="actions">
           <button onClick={() => store.set((s) => reopen(s, r.id, st.unitId))}>{t('reopen')}</button>
         </div>
@@ -378,7 +398,7 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
  * Eine Zeile über dem Bericht (D-047): eigene Frist, Fristen darunter und „0 von 2 fertig“ (wer noch offen ist, beim
  * Darüberfahren). Darf die Person Fristen anpassen (D-046), klappt die Zeile auf.
  */
-function CollectLine({ state, me, r, st, deadline, done }: { state: State; me: Person; r: Round; st: Station; deadline?: string; done?: { all: number; pending: string[] } }) {
+function CollectLine({ state, me, r, st, deadline, finished, done }: { state: State; me: Person; r: Round; st: Station; deadline?: string; finished?: boolean; done?: { all: number; pending: string[] } }) {
   const editable = r.date >= today()
   const units = editable ? childrenOf(state.org, me.unitId).filter((c) => canSetDeadline(state, r, me, c.id)) : []
   const members = editable && me.unitId === st.unitId && canSetMemberDeadline(state, r, me, me.unitId) && membersOf(state.org, me.unitId).some((p) => !p.lead)
@@ -395,11 +415,12 @@ function CollectLine({ state, me, r, st, deadline, done }: { state: State; me: P
       set: (v: string | null) => store.set((s) => setUnitDeadline(s, r.id, me.id, u.id, v)),
     })),
   ].filter((x) => x.value)
-  const late = !!deadline && deadline < today()
+  // Die eigene Frist bleibt sichtbar, auch nach „Fertig gemeldet“ und dem Weitergeben; dann ohne Tage (D-054)
+  const late = !finished && !!deadline && deadline < today()
   const parts = [
     deadline && (
       <span key="own" className={late ? 'late' : ''}>
-        {t('deadline', { date: fmtDue(deadline) })}
+        {t('deadline', { date: finished ? fmtShort(deadline) : fmtDue(deadline) })}
       </span>
     ),
     ...rows.map((x) => <span key={x.id}>{`${x.name} ${fmtDue(x.value)}`}</span>),

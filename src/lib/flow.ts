@@ -214,11 +214,14 @@ export function addPoint(s: State, roundId: string, personId: string, text: stri
 
 /** Sammelrunde: untergeordnete Einheiten, die noch nicht weitergegeben haben */
 /**
- * Sammelrunde: Die Station ist noch offen, aber eine Einheit darüber hat schon weitergegeben oder nichts weitergegeben.
- * Ihre Punkte kommen nicht mehr mit (bis „Wieder öffnen“); sie steht in keinem „Wartet auf“ mehr (D-052).
+ * Sammelrunde: Die Station ist noch offen, aber eine Einheit darüber hat schon weitergegeben oder nichts weitergegeben,
+ * oder der Termin ist vorbei. Ihre Punkte kommen nicht mehr mit (bis „Wieder öffnen“ vor dem Termin); sie steht in keinem
+ * „Wartet auf“ mehr (D-052, D-054).
  */
-export function cutOff(s: State, r: Round, unitId: string): boolean {
+export function cutOff(s: State, r: Round, unitId: string, day = today()): boolean {
   if (r.direction !== 'up' || stationOf(r, unitId)?.state !== 'open') return false
+  // Nach dem Termin ist die Sammelrunde für alle vorbei (D-054)
+  if (r.date < day && unitId !== rootOf(s, r)) return true
   for (let u = unitById(s.org, unitId); u?.parentId; u = unitById(s.org, u.parentId)) {
     const pst = stationOf(r, u.parentId)
     if (!pst) return false
@@ -839,7 +842,8 @@ export function deleteQuestion(s: State, roundId: string, pointId: string, quest
  * contribute = Punkte beitragen · decide = auswählen und weitergeben · answer = Rückfrage beantworten
  * waiting = Leitung wartet noch auf Mitglieder (D-024) · answered = Antwort auf eigene Rückfrage erhalten · read = nur ansehen
  */
-export type Action = 'contribute' | 'decide' | 'waiting' | 'answer' | 'answered' | 'read'
+/** `report` = oberste Einheit: Bericht vollständig, noch nicht geöffnet (D-054) */
+export type Action = 'contribute' | 'decide' | 'waiting' | 'answer' | 'answered' | 'report' | 'read'
 /** `complete` = bei der obersten Einheit: Sammelrunde vollständig (D-052), Verteilrunde an alle verteilt (D-053) */
 export type InboxEntry = { round: Round; action: Action; deadline?: string; questions?: number; answers?: number; complete?: boolean }
 
@@ -861,6 +865,8 @@ export function inbox(s: State, person: Person): InboxEntry[] {
     const rest: Action = questions ? 'answer' : answers ? 'answered' : 'read'
     // Oberste Einheit: Bericht vollständig bzw. an alle verteilt (D-052, D-053)
     const complete = person.unitId === top.id && unitDone(s, r, top.id) ? { complete: true } : {}
+    // Vollständiger Bericht ist für die oberste Einheit eine Aufgabe, bis sie ihn geöffnet hat (D-054)
+    const report: Action | null = r.direction === 'up' && complete.complete && !r.reportSeen?.includes(person.id) && rest === 'read' ? 'report' : null
     if (r.direction === 'up') {
       // Mitglieder haben ihre eigene Frist (D-046)
       const members = memberDeadlineOf(s, r, person.unitId)
@@ -871,13 +877,53 @@ export function inbox(s: State, person: Person): InboxEntry[] {
         // Mitglied, das fertig gemeldet hat: nichts mehr zu tun, ausser Rückfragen
         const action: Action = person.lead ? (ready ? 'decide' : questions ? 'answer' : 'waiting') : st.done?.includes(person.id) ? rest : 'contribute'
         out.push({ round: r, action, deadline, questions, answers })
-      } else out.push({ round: r, action: rest, questions, answers, ...complete })
+      } else out.push({ round: r, action: report ?? rest, questions, answers, ...complete })
     } else if (st.state === 'open' && person.lead) {
       // Verteilrunde ohne Punkte (D-043): erscheint erst, wenn oben etwas steht
       if (st.points.some((p) => !p.withdrawn)) out.push({ round: r, action: 'decide', questions, answers })
     }
     else if (st.state === 'passed' || person.lead) out.push({ round: r, action: rest, questions, answers, ...complete })
   }
+  return out
+}
+
+/** Runde geöffnet (D-054): merkt „gesehen“ und bei vollständigem Bericht der obersten Einheit „Bericht gelesen“ */
+export function markSeen(s: State, roundId: string, personId: string): State {
+  const r = find(s, roundId)
+  const person = personById(s.org, personId)
+  if (!r || !person || !stationOf(r, person.unitId)) return s
+  const seen = r.seen?.includes(personId) ? r.seen : [...(r.seen ?? []), personId]
+  const report = r.direction === 'up' && person.unitId === rootOf(s, r) && unitDone(s, r, person.unitId) && !r.reportSeen?.includes(personId)
+  if (seen === r.seen && !report) return s
+  return replaceRound(s, { ...r, seen, ...(report ? { reportSeen: [...(r.reportSeen ?? []), personId] } : {}) })
+}
+
+export type InboxGroup = 'todo' | 'current' | 'closed'
+/** So lange bleibt ein Sammelbericht für die oberste Einheit nach dem Termin unter „Aktuell“ (D-054) */
+export const CURRENT_DAYS = 7
+
+/**
+ * Gruppe im Eingang (D-054), nach der Rolle in der Runde, nicht nach der Stufe:
+ * Zu erledigen = etwas tun (auch „Bericht vollständig“ bis geöffnet). Aktuell = Sammelrunde oben bis 7 Tage nach dem Termin,
+ * darunter bis zum Termin; Verteilrunde oben bis an alle verteilt, darunter bis geöffnet. Sonst abgeschlossen.
+ */
+export function inboxGroup(s: State, person: Person, e: InboxEntry, day = today()): InboxGroup {
+  if (isTodo(e.action)) return 'todo'
+  const r = e.round
+  const atRoot = person.unitId === rootOf(s, r)
+  if (r.direction === 'up') return daysUntil(r.date, day) >= (atRoot ? -CURRENT_DAYS : 0) ? 'current' : 'closed'
+  if (atRoot) return e.complete ? 'closed' : 'current'
+  return r.seen?.includes(person.id) ? 'closed' : 'current'
+}
+
+/** Eingang in Gruppen (D-054): Zu erledigen nach Frist (überfällig zuerst), Aktuell nach Termin, Abgeschlossen neueste zuerst */
+export function inboxGroups(s: State, person: Person, day = today()): Record<InboxGroup, InboxEntry[]> {
+  const out: Record<InboxGroup, InboxEntry[]> = { todo: [], current: [], closed: [] }
+  for (const e of inbox(s, person)) out[inboxGroup(s, person, e, day)].push(e)
+  const due = (e: InboxEntry) => e.deadline ?? e.round.date
+  out.todo.sort((a, b) => due(a).localeCompare(due(b)))
+  out.current.sort((a, b) => a.round.date.localeCompare(b.round.date))
+  out.closed.sort((a, b) => b.round.date.localeCompare(a.round.date))
   return out
 }
 
