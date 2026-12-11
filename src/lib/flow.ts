@@ -6,6 +6,7 @@ import {
   childrenOf,
   isBottom,
   isOrganizer,
+  canStartRounds,
   levelIndex,
   personById,
   subtree,
@@ -75,7 +76,7 @@ const station = (unitId: string, points: Point[], state: Station['state']): Stat
 
 function base(s: State, personId: string, direction: Direction, title: string, date: string, occasion?: string): Round | null {
   const p = personById(s.org, personId)
-  if (!p || !isOrganizer(s.org, p) || !title.trim() || !DATE.test(date)) return null
+  if (!p || !canStartRounds(s.org, p) || !title.trim() || !DATE.test(date)) return null
   // Anlass (D-041): frei, leer = kein Anlass
   const o = occasion?.trim()
   return { id: uid('r'), direction, title: title.trim(), date, ...(o ? { occasion: o } : {}), createdBy: personId, createdAt: now(), deadlines: {}, stations: [] }
@@ -97,7 +98,7 @@ export function startCollect(s: State, personId: string, title: string, date: st
 export function setDeadline(s: State, roundId: string, personId: string, levelId: string, date: string): State {
   const r = find(s, roundId)
   const p = personById(s.org, personId)
-  if (!r || r.direction !== 'up' || !p || !isOrganizer(s.org, p) || !DATE.test(date) || date > r.date || !(levelId in r.deadlines)) return s
+  if (!r || r.direction !== 'up' || !p || !canStartRounds(s.org, p) || !DATE.test(date) || date > r.date || !(levelId in r.deadlines)) return s
   return replaceRound(s, { ...r, deadlines: { ...r.deadlines, [levelId]: date } })
 }
 

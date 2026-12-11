@@ -544,3 +544,15 @@ test('Leitung bearbeitet einen Punkt von unten, die verfassende Person sieht ihr
   await mine.getByText('Deine ursprüngliche Fassung').click()
   await expect(mine.locator('.original-text')).toHaveText('Ferrum AG liefert weiterhin 5 bis 7 Tage zu spät')
 })
+
+test('Verwaltung: wer Runden startet, wird nach Rolle festgelegt (D-042)', async ({ page }) => {
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await expect(tab(page, 'Neue Runde')).toHaveCount(0)
+  await viewAs(page, 'Eva Roth (Sekretariat)')
+  await page.getByRole('button', { name: 'Verwaltung' }).click()
+  await page.getByLabel('Alle Leitungen (auch Abteilungen und Teams)').check()
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await expect(tab(page, 'Neue Runde')).toBeVisible()
+  // Die Verwaltung bleibt bei Sekretariat und Leitung oben
+  await expect(page.getByRole('button', { name: 'Verwaltung' })).toHaveCount(0)
+})

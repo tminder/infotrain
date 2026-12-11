@@ -4,7 +4,7 @@ import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
 import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, passWarning, reopen, setDeadline, stationOf, today, waitingFor } from '../lib/flow'
-import { childrenOf, membersOf, isBottom, isOrganizer, topUnit, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
+import { childrenOf, membersOf, isBottom, canStartRounds, topUnit, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
 import { Md } from './Md'
@@ -71,7 +71,7 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
         <StatusView state={state} me={me} r={r} />
       ) : (
         <>
-          {r.direction === 'up' && isOrganizer(state.org, me) && r.date >= today() && <Deadlines state={state} me={me} r={r} />}
+          {r.direction === 'up' && canStartRounds(state.org, me) && r.date >= today() && <Deadlines state={state} me={me} r={r} />}
           <MyStation state={state} me={me} r={r} st={st} />
         </>
       )}

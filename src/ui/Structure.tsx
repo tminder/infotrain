@@ -2,10 +2,10 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { t } from '../i18n'
-import { childrenOf, isBottom, membersOf, unitById, type Org, type Unit } from '../lib/model'
+import { DEFAULT_STARTERS, STARTER_ROLES, childrenOf, isBottom, membersOf, unitById, type Org, type Unit } from '../lib/model'
 import { store } from '../lib/store'
 import { prepDaysOf } from '../lib/flow'
-import { addLevel, addPerson, addUnit, problems, removeLevel, removePerson, removeUnit, renameLevel, setPrepDays, updatePerson } from '../lib/structure'
+import { addLevel, addPerson, addUnit, problems, setStarterRole, removeLevel, removePerson, removeUnit, renameLevel, setPrepDays, updatePerson } from '../lib/structure'
 
 const setOrg = (fn: (o: Org) => Org) => store.set((s) => ({ ...s, org: fn(s.org) }))
 
@@ -68,6 +68,22 @@ export function Structure({ state }: { state: { org: Org } }) {
         <AddInline label={t('addTopUnit')} onAdd={(name) => setOrg((o) => addUnit(o, name, null))} />
       )}
 
+      {/* Wer Runden starten darf, nach Rolle (D-042) */}
+      <h2>{t('startersTitle')}</h2>
+      <p className="hint">{t('startersHint')}</p>
+      <fieldset className="starters">
+        <legend className="sr-only">{t('startersTitle')}</legend>
+        {STARTER_ROLES.map((role) => {
+          const on = (org.starters ?? DEFAULT_STARTERS).includes(role)
+          return (
+            <label key={role} className="lead">
+              <input type="checkbox" checked={on} onChange={() => setOrg((o) => setStarterRole(o, role, !on))} />
+              {t(`starter_${role}`, { unit: top?.name ?? '' })}
+            </label>
+          )
+        })}
+      </fieldset>
+
       <h2>{t('demoTitle')}</h2>
       <p className="hint">{t('demoResetHint')}</p>
       <button
@@ -114,6 +130,7 @@ function UnitTree({ org, unit }: { org: Org; unit: Unit }) {
                 {t('secretary')}
               </label>
             )}
+
             <button className="icon" aria-label={t('remove')} onClick={() => setOrg((o) => removePerson(o, p.id))}>
               <Trash2 size={16} />
             </button>

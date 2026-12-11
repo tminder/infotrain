@@ -1,7 +1,7 @@
 // Eingang: Runden, bei denen die Person etwas tun muss, und Runden, die sie sehen darf (D-012).
 import { t } from '../i18n'
 import { inbox, isTodo, today, waitingAt, type InboxEntry } from '../lib/flow'
-import { isOrganizer, unitLabel, type Person, type Round, type State } from '../lib/model'
+import { canStartRounds, isOrganizer, unitLabel, type Person, type Round, type State } from '../lib/model'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { fmtShort } from './format'
 
@@ -10,7 +10,7 @@ export function Inbox({ state, me, onOpen, openId }: { state: State; me: Person;
   const todo = entries.filter((e) => isTodo(e.action))
   const done = entries.filter((e) => !isTodo(e.action))
   // Sekretariat und GL sehen bei jeder Runde den Stand (D-023, früher Tab „Alle Runden“)
-  const status = isOrganizer(state.org, me) ? (r: Round) => statusOf(state, r) : undefined
+  const status = isOrganizer(state.org, me) || canStartRounds(state.org, me) ? (r: Round) => statusOf(state, r) : undefined
   return (
     <section>
       <h2>{t('todo')}</h2>

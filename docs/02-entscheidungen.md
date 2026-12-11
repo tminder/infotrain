@@ -39,6 +39,7 @@ Stand: 2026-12-11
 - D-039 · Leitung bearbeitet fremde Punkte, sichtbar
 - D-040 · „Ansehen als“: Runde bleibt offen, Einheiten wie im Aufbau
 - D-041 · Allgemein statt nur GL-Sitzung, Anlass pro Runde
+- D-042 · Wer Runden startet, nach Rolle einstellbar
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -85,7 +86,7 @@ Stand: 2026-12-11
   - **Sammelrunde (bis zum Termin, nach oben):** Das Sekretariat startet sie. Jede Einheit bekommt eine offene Station. Mitglieder und Leitung tragen Punkte bei; die Leitung wählt aus und gibt gebündelt eine Stufe höher. Bei der obersten Einheit kommt der Input mit Herkunft an, dazu, welche Einheiten noch ausstehen. Hat eine übergeordnete Einheit schon weitergegeben, kommt nichts mehr mit. Eine Leitung kann ihre Station wieder öffnen (nach „Weitergeben“ oder „Nichts weitergeben“), solange die übergeordnete Einheit noch nicht weitergegeben hat: Das schon Weitergegebene verschwindet oben wieder, die Einheit kann ergänzen und neu weitergeben.
   - **Verteilrunde (nach unten):** Das Sekretariat startet sie, alle Mitglieder der obersten Einheit erfassen die Informationen, z. B. aus der Sitzung (D-034). Sie gehen Stufe für Stufe nach unten, jede Leitung lässt Vertrauliches weg, auf der untersten Stufe sehen sie die Mitglieder.
   - **Fristen:** Jede Stufe hat eine Standardfrist in Tagen vor dem Termin (in der Organisationsstruktur, ohne Angabe: Abteilung 2, Team 3, je tiefer desto früher). Beim Start werden daraus Daten; das Sekretariat kann sie pro Runde anpassen, höchstens bis zum Termin. Überfällige Fristen sind markiert.
-  - **Sekretariat:** eigene Rolle für eine Person der obersten Einheit. Es startet Sammel- und Verteilrunden und setzt Fristen. Ohne Sekretariat darf das die Leitung der obersten Einheit.
+  - **Sekretariat:** eigene Rolle für eine Person der obersten Einheit. Wer Sammel- und Verteilrunden startet und Fristen setzt, legt die Verwaltung nach Rolle fest; Standard sind Sekretariat und Leitung der obersten Einheit (D-042).
   - Anfragen als eigene Art gibt es nicht; Fragen der GL gehen über die Sammelrunde.
   - Nicht im MVP: einzelne Meldungen ohne Runde (etwa für Dringendes, später gewünscht) und eigene Sitzungen von Abteilungen und Teams, die sich zur Kette bis zur GL verbinden (vielleicht später).
 - **Begründung:** Vorgaben des Inhabers: In Firmen fliessen Informationen vor allem rund um die GL-Sitzungen; nach oben und nach unten sind getrennte Anlässe; Weitergegebenes soll sich wieder öffnen lassen, solange die nächste Stufe noch sammelt. Ein festes Datum gibt allen Stufen einen Takt. Standardfristen sparen Arbeit, anpassbare Fristen erlauben Ausnahmen.
@@ -183,7 +184,7 @@ Stand: 2026-12-11
   4. „Rückfrage“ erscheint erst, wenn man den Punkt anklickt oder antippt (D-032).
   5. Bei Personen steht, was zu tun ist, statt „zu tun“ (D-016, heute in der Ansicht „Stand“, D-030); die oberste Einheit der Sammelrunde heisst „erhält den Bericht“ statt „Input“.
   6. Kopf einer Runde: Art und Datum der Sitzung in einer Zeile, ohne „Gestartet von“. „Zurück“ nur am Handy, am Computer steht die Liste daneben.
-  7. Keine Tab-Leiste mehr: Der Eingang ist die Startseite, „+ Neue Runde“ ist ein Knopf im Kopf (nur Sekretariat und GL-Leitung, D-011), daneben das Zahnrad für die Verwaltung. Von „Neue Runde“ und Verwaltung führt „Zum Eingang“ zurück, ebenso ein Klick auf „Infotrain“.
+  7. Keine Tab-Leiste mehr: Der Eingang ist die Startseite, „+ Neue Runde“ ist ein Knopf im Kopf (nur wer Runden starten darf, D-042), daneben das Zahnrad für die Verwaltung. Von „Neue Runde“ und Verwaltung führt „Zum Eingang“ zurück, ebenso ein Klick auf „Infotrain“.
   8. Rundenkarten im Eingang: Titel mit kleinem Richtungssymbol zuerst, darunter eine kurze Zeile „Sitzung Do., 17.12. · Frist Mo., 14.12.“ und in einer Zeile, was zu tun ist („Punkte beitragen · 1 Rückfrage“).
 - **Begründung:** Auftrag des Inhabers „Prüfe die ganze app auf ux“; er hat die empfohlenen Punkte 1 bis 7 bestätigt („ja“); die Karten hat er danach als „etwas wirr und unaufgeräumt“ bemängelt. Die übrigen Vorschläge stehen als F-017 bis F-019 offen oder sind in D-035 entschieden.
 - **Folgen:** Rückfragen im Editor sind ProseMirror-Widgets, die React per Portal füllt; Tastatur und Screenreader dort sind wie der übrige Editor nicht geprüft (S-006).
@@ -237,7 +238,7 @@ Stand: 2026-12-11
 
 ### D-034 · Verteilrunde: alle GL-Mitglieder wirken mit
 
-- **Entscheidung:** In der Verteilrunde schreiben und ergänzen alle GL-Mitglieder die Informationen aus der Sitzung, nicht nur Sekretariat und GL-Leitung (gleiche Regeln wie D-025: bis die erste Einheit weitergibt). Rückfragen an die GL beantworten ebenfalls alle GL-Mitglieder (D-033). Runden starten und Fristen setzen bleibt beim Sekretariat bzw. der GL-Leitung.
+- **Entscheidung:** In der Verteilrunde schreiben und ergänzen alle GL-Mitglieder die Informationen aus der Sitzung, nicht nur Sekretariat und GL-Leitung (gleiche Regeln wie D-025: bis die erste Einheit weitergibt). Rückfragen an die GL beantworten ebenfalls alle GL-Mitglieder (D-033). Wer Runden startet und Fristen setzt, regelt D-042.
 - **Begründung:** Vorgabe des Inhabers: „bei der verteilrunde sollten alle gl mitglieder mitwirken können“, auf Nachfrage auch für das Schreiben der Punkte bestätigt („ja“).
 - **Folgen:** Mehrere Personen können gleichzeitig dieselben Punkte bearbeiten; es gilt die zuletzt gespeicherte Fassung (heute ohnehin nur auf einem Gerät, D-007).
 
@@ -341,4 +342,10 @@ Stand: 2026-12-11
 
 - **Entscheidung:** Infotrain ist nicht mehr auf GL-Sitzungen festgelegt. Eine Runde hat einen **Termin** und einen freien **Anlass** (freiwillig, mit Vorschlägen wie „GL-Sitzung“, „Abteilungssitzung“, „Monatsbericht“, „Quartalsbericht“, „Stichtag“, „Ankündigung“). Der Anlass erscheint im Titelvorschlag („Monatsbericht 15.3.2030“), im Kopf der Runde („GL-Sitzung am Fr., 18. Dez. 2026“) und auf den Karten („GL-Sitzung 18.12.“). Ohne Anlass steht „Termin …“ und der Titel heisst „Sammelrunde …“ bzw. „Verteilrunde …“. Die übrigen Texte nennen keine „GL-Sitzung“ mehr; wo die oberste Einheit gemeint ist, steht ihr Name aus dem Aufbau („Trage bei, was Geschäftsleitung wissen sollte“, „Information von Geschäftsleitung für Produktion“). Ablauf, Rollen und Rechte bleiben gleich (D-012). Die Demo-Firma bleibt beim Beispiel GL-Sitzung.
 - **Begründung:** Vorgabe des Inhabers: „nicht nur gl sitzung. genericsher“. Aus drei Varianten (nur Texte, Runden ab jeder Einheit, Anlass pro Runde) hat er den Anlass pro Runde gewählt.
-- **Folgen:** Runden starten weiterhin nur das Sekretariat und die Leitung der obersten Einheit; Runden ab einer Abteilung gibt es nicht. Der Anlass ist reiner Text und ändert am Ablauf nichts.
+- **Folgen:** Wer Runden startet, regelt D-042; Runden nur für eine Abteilung und darunter gibt es nicht. Der Anlass ist reiner Text und ändert am Ablauf nichts.
+
+### D-042 · Wer Runden startet, nach Rolle einstellbar
+
+- **Entscheidung:** In der Verwaltung gibt es den Abschnitt „Wer startet Runden“ mit vier Rollen zum Ankreuzen: Sekretariat, Leitung der obersten Einheit, alle in der obersten Einheit, alle Leitungen (auch Abteilungen und Teams). Standard sind Sekretariat und Leitung der obersten Einheit. Mindestens eine Rolle bleibt angekreuzt. Wer starten darf, sieht „+ Neue Runde“, setzt die Fristen und sieht im Eingang den Stand jeder Runde. Runden gehen immer durch die ganze Firma.
+- **Begründung:** Vorgabe des Inhabers: „wer runde erstell kann soll in einstellungen definiert werden“, präzisiert: „welche rolle, nicht welcher name“. Rollen bleiben richtig, wenn Personen wechseln.
+- **Folgen:** Die Verwaltung selbst bleibt bei Sekretariat und Leitung der obersten Einheit, damit sich niemand aussperrt. Eine Abteilungsleitung, die starten darf, startet eine Runde für die ganze Firma, nicht nur für ihre Abteilung. Die Einstellung liegt beim Aufbau (`Org.starters`) und gehört später in die Datenbank (S-001).

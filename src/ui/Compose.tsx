@@ -4,7 +4,7 @@ import { t } from '../i18n'
 import { DateField } from './DateField'
 import { addDays, defaultDeadlines, startCollect, startDistribute, today } from '../lib/flow'
 import { shortDate } from '../lib/demo'
-import { isOrganizer, type Direction, type Person, type State } from '../lib/model'
+import { canStartRounds, type Direction, type Person, type State } from '../lib/model'
 import { store } from '../lib/store'
 import { fmtDate } from './format'
 import { LazyEditor as PointsEditor } from './LazyEditor'
@@ -15,7 +15,7 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
   const [title, setTitle] = useState<string | null>(null)
   const [occasion, setOccasion] = useState('')
   const [points, setPoints] = useState<string[]>([''])
-  if (!isOrganizer(state.org, me)) return <p className="empty">{t('cannotCompose')}</p>
+  if (!canStartRounds(state.org, me)) return <p className="empty">{t('cannotCompose')}</p>
 
   // Titelvorschlag: Anlass und Datum, ohne Anlass die Art der Runde
   const shown = title ?? (date ? (occasion.trim() ? `${occasion.trim()} ${shortDate(date)}` : t(dir === 'up' ? 'titleUp' : 'titleDown', { date: shortDate(date) })) : '')

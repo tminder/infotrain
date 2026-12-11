@@ -12,7 +12,7 @@ export type Unit = { id: string; name: string; levelId: string; parentId: string
 
 /**
  * Person in genau einer Einheit. `lead` = leitet die Einheit und entscheidet, was weitergeht.
- * `secretary` = Sekretariat der GL (nur in der obersten Einheit): startet Sammel- und Verteilrunden und setzt Fristen (D-012).
+ * `secretary` = Sekretariat der obersten Einheit (D-012).
  */
 export type Person = { id: string; name: string; unitId: string; lead: boolean; secretary?: boolean }
 
@@ -101,7 +101,13 @@ export type Round = {
   stations: Station[]
 }
 
-export type Org = { name: string; levels: Level[]; units: Unit[]; people: Person[] }
+/** Rollen, die Runden starten dürfen (D-042): Sekretariat, Leitung oben, alle in der obersten Einheit, alle Leitungen */
+export type StarterRole = 'secretary' | 'topLead' | 'topMember' | 'lead'
+export const STARTER_ROLES: StarterRole[] = ['secretary', 'topLead', 'topMember', 'lead']
+export const DEFAULT_STARTERS: StarterRole[] = ['secretary', 'topLead']
+
+/** `starters` = Rollen, die Runden starten (Einstellung in der Verwaltung, ohne Angabe DEFAULT_STARTERS) */
+export type Org = { name: string; levels: Level[]; units: Unit[]; people: Person[]; starters?: StarterRole[] }
 
 export type State = { org: Org; rounds: Round[] }
 
@@ -137,6 +143,19 @@ export function ancestors(org: Org, unitId: string): Unit[] {
   return out
 }
 /** Darf Runden starten und Fristen setzen: Sekretariat, ersatzweise Leitung der obersten Einheit */
+/** Runden starten und Fristen setzen (D-042): nach Rolle, in der Verwaltung festgelegt */
+export function canStartRounds(org: Org, person: Person): boolean {
+  const roles = org.starters ?? DEFAULT_STARTERS
+  const atTop = person.unitId === topUnit(org)?.id
+  return (
+    (roles.includes('secretary') && atTop && !!person.secretary) ||
+    (roles.includes('topLead') && atTop && person.lead) ||
+    (roles.includes('topMember') && atTop) ||
+    (roles.includes('lead') && person.lead)
+  )
+}
+
+/** Sekretariat und Leitung der obersten Einheit: Verwaltung und Überblick über alle Runden */
 export function isOrganizer(org: Org, person: Person): boolean {
   const top = topUnit(org)
   return !!top && person.unitId === top.id && (!!person.secretary || person.lead)

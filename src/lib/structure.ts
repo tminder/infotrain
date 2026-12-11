@@ -1,6 +1,6 @@
 // Aufbau der Firma bearbeiten (D-003): Anzahl und Namen der Stufen, Einheiten und Personen frei festlegbar.
 // Reine Funktionen: Org rein, neue Org raus. Ungültige Änderungen geben die Org unverändert zurück.
-import { childrenOf, levelIndex, membersOf, uid, unitById, type Org } from './model'
+import { childrenOf, levelIndex, membersOf, uid, unitById, type Org, DEFAULT_STARTERS, STARTER_ROLES, type StarterRole } from './model'
 
 export function renameLevel(org: Org, levelId: string, name: string): Org {
   if (!name.trim()) return org
@@ -84,4 +84,11 @@ export function problems(org: Org): Problem[] {
   for (const l of org.levels) if (!org.units.some((u) => u.levelId === l.id)) out.push({ kind: 'emptyLevel', id: l.id })
   for (const u of org.units) if (!membersOf(org, u.id).some((p) => p.lead)) out.push({ kind: 'noLead', id: u.id })
   return out
+}
+
+/** Rolle darf Runden starten oder nicht (D-042). Mindestens eine Rolle bleibt, sonst könnte niemand mehr starten. */
+export function setStarterRole(org: Org, role: StarterRole, on: boolean): Org {
+  const cur = org.starters ?? DEFAULT_STARTERS
+  const next = STARTER_ROLES.filter((r) => (r === role ? on : cur.includes(r)))
+  return next.length ? { ...org, starters: next } : org
 }

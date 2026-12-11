@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { demoOrg } from '../src/lib/demo'
-import { subtree } from '../src/lib/model'
-import { addLevel, addPerson, addUnit, problems, removeLevel, removeUnit, renameLevel, setPrepDays, updatePerson } from '../src/lib/structure'
+import { canStartRounds, personById, subtree } from '../src/lib/model'
+import { addLevel, addPerson, addUnit, problems, removeLevel, removeUnit, renameLevel, setPrepDays, updatePerson, setStarterRole } from '../src/lib/structure'
 
 describe('Aufbau', () => {
   it('Stufen umbenennen, unten anfügen und leere entfernen', () => {
@@ -54,5 +54,24 @@ describe('Sekretariat und Fristen', () => {
     expect(setPrepDays(o, 'l-team', 5).levels[2].prepDays).toBe(5)
     expect(setPrepDays(o, 'l-team', -1)).toBe(o)
     expect(setPrepDays(o, 'l-team', 1.5)).toBe(o)
+  })
+})
+
+describe('Wer startet Runden (D-042)', () => {
+  it('nach Rolle: Standard Sekretariat und Leitung oben, einstellbar, mindestens eine Rolle', () => {
+    let org = demoOrg()
+    const can = (id: string) => canStartRounds(org, personById(org, id)!)
+    expect([can('p-eva'), can('p-claudia'), can('p-marco'), can('p-peter'), can('p-elena')]).toEqual([true, true, false, false, false])
+    org = setStarterRole(org, 'topMember', true)
+    expect(can('p-marco')).toBe(true)
+    org = setStarterRole(org, 'lead', true)
+    expect([can('p-peter'), can('p-luca'), can('p-elena')]).toEqual([true, true, false])
+    org = setStarterRole(org, 'secretary', false)
+    org = setStarterRole(org, 'topLead', false)
+    org = setStarterRole(org, 'topMember', false)
+    // Leitungen dürfen weiterhin, auch die oberste
+    expect([can('p-eva'), can('p-claudia'), can('p-peter')]).toEqual([false, true, true])
+    // Die letzte Rolle bleibt
+    expect(setStarterRole(org, 'lead', false)).toBe(org)
   })
 })

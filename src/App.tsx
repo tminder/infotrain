@@ -2,7 +2,7 @@ import { ArrowLeft, Plus, Settings } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { t } from './i18n'
 import { inbox } from './lib/flow'
-import { isOrganizer, personById, unitById } from './lib/model'
+import { canStartRounds, isOrganizer, personById, unitById } from './lib/model'
 import { useStore, useViewAs } from './lib/store'
 import { Compose } from './ui/Compose'
 import { Detail, type View } from './ui/Detail'
@@ -58,7 +58,8 @@ export default function App() {
   const me = personById(s.org, viewAs) ?? s.org.people[0]
   const unit = me && unitById(s.org, me.unitId)
 
-  const allowed = tab === 'inbox' || (me && isOrganizer(s.org, me))
+  // Neue Runde: wer Runden starten darf (D-042) · Verwaltung: Sekretariat und Leitung oben
+  const allowed = tab === 'inbox' || (me && (tab === 'compose' ? canStartRounds(s.org, me) : isOrganizer(s.org, me)))
   if (!allowed) setTab('inbox')
 
   const go = (next: Tab) => {
@@ -93,23 +94,23 @@ export default function App() {
           </span>
           <span>Infotrain</span>
         </button>
+        {/* Neue Runde: wer Runden starten darf (D-042); Verwaltung: Sekretariat und Leitung oben (D-011). Keine Tabs, der Eingang ist die Startseite */}
+        {me && canStartRounds(s.org, me) && (
+          <button className={'new-round' + (tab === 'compose' ? ' on' : '')} aria-current={tab === 'compose' ? 'page' : undefined} onClick={() => go('compose')}>
+            <Plus size={16} aria-hidden="true" />
+            {t('tab_compose')}
+          </button>
+        )}
         {me && isOrganizer(s.org, me) && (
-          // Neue Runde und Verwaltung nur für Sekretariat und GL-Leitung (D-011); keine Tabs, der Eingang ist die Startseite
-          <>
-            <button className={'new-round' + (tab === 'compose' ? ' on' : '')} aria-current={tab === 'compose' ? 'page' : undefined} onClick={() => go('compose')}>
-              <Plus size={16} aria-hidden="true" />
-              {t('tab_compose')}
-            </button>
-            <button
-              className={'icon settings' + (tab === 'structure' ? ' on' : '')}
-              aria-label={t('settings')}
-              title={t('settings')}
-              aria-current={tab === 'structure' ? 'page' : undefined}
-              onClick={() => go('structure')}
-            >
-              <Settings size={22} />
-            </button>
-          </>
+          <button
+            className={'icon settings' + (tab === 'structure' ? ' on' : '')}
+            aria-label={t('settings')}
+            title={t('settings')}
+            aria-current={tab === 'structure' ? 'page' : undefined}
+            onClick={() => go('structure')}
+          >
+            <Settings size={22} />
+          </button>
         )}
         <ViewAs
           org={s.org}
