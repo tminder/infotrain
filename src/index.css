@@ -1278,11 +1278,12 @@ button.icon.edit:focus-visible {
   white-space: pre-wrap;
   cursor: text;
 }
-/* Bestätigen beim Weitergeben bleibt unten sichtbar, auch bei langen Berichten */
+/* Knöpfe zum Weitergeben bleiben oben sichtbar, auch bei langen Berichten (D-051) */
 .actions.sticky {
   position: sticky;
-  bottom: 0;
-  background: var(--bg, #fff);
+  top: 0;
+  z-index: 5;
+  background: var(--card);
   padding: 8px 0;
 }
 /* Eigene Punkte direkt im Bericht (D-020): gleiche Liste und Einrückung wie die übrigen Punkte, nur dezent markiert */

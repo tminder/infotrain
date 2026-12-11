@@ -47,6 +47,7 @@ Stand: 2026-12-11
 - D-048 · Im Editor: Enter = neue Zeile, zweimal Enter = neuer Punkt
 - D-049 · Weniger Hinweistexte in den Runden, „Fertig gemeldet ✓“, erledigte Rückfragen als ✓
 - D-050 · Fristen mit verbleibenden Tagen
+- D-051 · Knöpfe zum Weitergeben oben, beim Scrollen sichtbar
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -160,7 +161,7 @@ Stand: 2026-12-11
 
 ### D-022 · Weitergeben in zwei Schritten
 
-- **Entscheidung:** Die Häkchen zum Weglassen erscheinen erst nach „Weitergabe vorbereiten“. Danach bestätigt die Leitung mit „Weitergeben an …“ oder bricht ab. „Weitergabe vorbereiten“ (mit Punkten) bzw. „Nichts weitergeben“ (ohne Punkte) steht über dem Bericht, im Weitergabe-Schritt „Nichts weitergeben“ als Textlink (D-047); „Weitergeben an …“ bleibt beim Auswählen unten sichtbar. Gilt für Sammel- und Verteilrunde. „Nichts weitergeben“ (früher „Nicht weitergeben“) schliesst die ganze Station ab, ohne etwas weiterzugeben; der Name macht klar, dass es nicht um einen einzelnen Punkt geht.
+- **Entscheidung:** Die Häkchen zum Weglassen erscheinen erst nach „Weitergabe vorbereiten“. Danach bestätigt die Leitung mit „Weitergeben an …“ oder bricht ab. „Weitergabe vorbereiten“ (mit Punkten) bzw. „Nichts weitergeben“ (ohne Punkte) steht über dem Bericht, im Weitergabe-Schritt „Nichts weitergeben“ als Textlink (D-047); „Weitergeben an …“ erscheint beim Auswählen an derselben Stelle (D-051). Gilt für Sammel- und Verteilrunde. „Nichts weitergeben“ (früher „Nicht weitergeben“) schliesst die ganze Station ab, ohne etwas weiterzugeben; der Name macht klar, dass es nicht um einen einzelnen Punkt geht.
 - **Begründung:** Vorgabe des Inhabers: „Häcken erst zeigen wenn weitergabe gestartet wird (2 schritte zur weitergabe)“. Der Bericht liest sich ohne Häkchen wie ein Dokument.
 - **Folgen:** Während der Auswahl ist der Editor für eigene Punkte ausgeblendet. Die Knöpfe stehen oben, damit neu gespeicherte Punkte sie nicht unter dem Mauszeiger verschieben.
 
@@ -325,7 +326,7 @@ Stand: 2026-12-11
 
 ### D-038 · Sammel- und Verteilrunde mit gleichem Aufbau
 
-- **Entscheidung:** Beide Runden haben dieselbe Reihenfolge: Kopf, Umschalter „Bericht | Stand“ mit „Wartet auf …“, „Weitergabe vorbereiten“ bzw. „Nichts weitergeben“ über dem Bericht (D-047), der Bericht, beim Auswählen „Weitergeben an …“ unten, am Ende der Stand der eigenen Einheit. Dafür hat die Verteilrunde übernommen:
+- **Entscheidung:** Beide Runden haben dieselbe Reihenfolge: Kopf, Umschalter „Bericht | Stand“ mit „Wartet auf …“, „Weitergabe vorbereiten“ bzw. „Nichts weitergeben“ über dem Bericht (D-047), der Bericht, beim Auswählen „Weitergeben an …“ an derselben Stelle (D-051), am Ende der Stand der eigenen Einheit. Dafür hat die Verteilrunde übernommen:
   1. „Weitergabe vorbereiten“ steht über dem Bericht statt darunter.
   2. Nach dem Weitergeben steht bei der Leitung „Weitergegeben an Montage, Logistik.“ bzw. „An die Mitglieder weitergegeben.“
   4. Der Titel nennt wie in der Sammelrunde die Einheit: „Information aus der GL-Sitzung für Produktion“, bei der GL „Information aus der GL-Sitzung“. Das Datum steht nur noch im Kopf.
@@ -407,3 +408,9 @@ Stand: 2026-12-11
 - **Entscheidung:** Überall, wo eine Frist steht, folgen die verbleibenden Kalendertage: „Frist Di., 15.12. (noch 2 Tage)“, „(heute)“, „(3 Tage überfällig)“. Das gilt im Eingang, in der Fristenzeile der Runde (D-047), im Bericht bei fehlenden Rückmeldungen, in „Stand“ und bei „Neue Runde“. Bei Einheiten, die schon erledigt sind, steht in „Stand“ nur das Datum.
 - **Begründung:** Vorgabe des Inhabers: „bei fristen jeweils zusätzlich die tage anzeigen“. Kalendertage statt Arbeitstagen, weil man sie ohne Nachrechnen versteht; die Fristen selbst sind in Arbeitstagen vorgeschlagen (D-046).
 - **Folgen:** Logik in `daysUntil` (`src/lib/flow.ts`), Anzeige mit `fmtDue` (`src/ui/format.ts`). Die Tage richten sich nach dem Datum des Geräts.
+
+### D-051 · Knöpfe zum Weitergeben oben, beim Scrollen sichtbar
+
+- **Entscheidung:** „Weitergabe vorbereiten“ (bzw. „Nichts weitergeben“) und danach „Weitergeben an …“ mit „Abbrechen“ und dem Textlink „Nichts weitergeben“ stehen an derselben Stelle über dem Bericht. Die Leiste bleibt beim Scrollen oben am Fenster sichtbar. Gilt für Sammel- und Verteilrunde.
+- **Begründung:** Der Inhaber fragte, warum „vorbereiten“ oben und „weitergeben“ unten steht; aus drei Möglichkeiten gewählt: „Beide oben, Leiste bleibt sichtbar“. Ein fester Ort für beide Schritte, ohne Springen.
+- **Folgen:** Die Warnung beim Weitergeben (D-037) steht ebenfalls in dieser Leiste oben.

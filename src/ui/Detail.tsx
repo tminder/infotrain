@@ -186,7 +186,7 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
       </button>
     </div>
   ) : (
-    <div className="actions">
+    <div className="actions sticky">
       {hasPoints ? (
         <button className="primary" onClick={() => setChoosing(true)}>
           {t('preparePass')}
@@ -282,8 +282,8 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
       <CollectLine state={state} me={me} r={r} st={st} deadline={open ? deadline : undefined} done={me.lead && open && parent && members.length > 0 ? { all: members.length, pending: pending.map((p) => p.name) } : undefined} />
       {/* Nur beim Auswählen ein Hinweis; sonst erklären Titel, Platzhalter und Knöpfe genug (D-047, D-049) */}
       {open && choosing && <p className="hint">{t('hintChoose')}</p>}
-      {/* Weitergabe vorbereiten steht oben: Neue Punkte verschieben den Bericht darunter, nicht die Knöpfe */}
-      {deciding && !choosing && passUp}
+      {/* Beide Schritte an derselben Stelle über dem Bericht, beim Scrollen oben sichtbar (D-051) */}
+      {deciding && passUp}
       <Report
         state={state}
         me={me}
@@ -312,7 +312,6 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
           </div>
         ))}
       {open && parent && parentSt?.state !== 'open' && <p className="status">{t('parentClosed', { unit: parent.name })}</p>}
-      {deciding && choosing && passUp}
       {st.state !== 'open' && (
         <p className="status">
           {st.state === 'passed' && parent ? t('statePassedTo', { unit: parent.name }) : t(st.state === 'passed' ? 'statePassedUp' : 'stateHeld')}{' '}
@@ -340,7 +339,7 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   const deciding = open && choosing
   if (!me.lead && st.state !== 'passed') return <p className="empty">{t('notAtYourUnit')}</p>
   const targets = unit && !isBottom(state.org, unit) ? childrenOf(state.org, unit.id).map((u) => u.name) : []
-  // Gleicher Aufbau wie die Sammelrunde (D-038): Hinweis, „Weitergabe vorbereiten“ über dem Bericht, Bestätigen unten, Stand am Ende
+  // Gleicher Aufbau wie die Sammelrunde (D-038): Hinweis, „Weitergabe vorbereiten“ über dem Bericht, Bestätigen an derselben Stelle (D-051), Stand am Ende
   const pass = open && (
     <PassActions
       hasPoints={st.points.some((p) => !p.withdrawn)}
@@ -355,12 +354,11 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   return (
     <>
       {open && choosing && <p className="hint">{t('hintDown')}</p>}
-      {!choosing && pass}
+      {pass}
       <article className="report">
         <h3 className="report-title">{!atRoot && unit ? t('reportMeetingFor', { top: root?.name ?? '', unit: unit.name }) : t('reportMeeting', { top: unit?.name ?? '' })}</h3>
         <Points state={state} me={me} r={r} st={st} deciding={deciding} keep={keep} toggle={toggle} />
       </article>
-      {choosing && pass}
       {me.lead && !atRoot && st.state !== 'open' && (
         <p className="status">{st.state === 'held' ? t('stateHeld') : targets.length ? t('statePassedTo', { unit: targets.join(', ') }) : t('statePassedMembers')}</p>
       )}
