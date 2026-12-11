@@ -45,6 +45,7 @@ Stand: 2026-12-11
 - D-046 · Fristen: vorgeschlagen ohne Wochenenden, von den Leitungen anpassbar, auch für Mitglieder
 - D-047 · Schlankere Ansicht der Leitung: eine Zeile für Fristen und Stand, nur der passende Knopf
 - D-048 · Im Editor: Enter = neue Zeile, zweimal Enter = neuer Punkt
+- D-049 · Weniger Hinweistexte in den Runden
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -170,7 +171,7 @@ Stand: 2026-12-11
 
 ### D-024 · „Ich bin fertig“ für Mitglieder
 
-- **Entscheidung:** In der Sammelrunde melden Mitglieder (nicht die Leitung) mit „Ich bin fertig“, dass ihre Punkte vollständig sind. Danach können sie keine Punkte mehr schreiben; mit „Doch nicht fertig“ nehmen sie es zurück, solange ihre Einheit nicht weitergegeben hat. Die Leitung sieht über dem Bericht „1 von 2 fertig“, wer noch offen ist, beim Darüberfahren (D-047), und in der Ansicht „Stand“ „fertig“ bei der Person. Im Eingang steht bei der Leitung „Wartet auf Mitglieder“ (nicht unter „Zu erledigen“), bis alle fertig sind oder die Frist der Mitglieder vorbei ist (D-046); dann „Auswählen und weitergeben“. Weitergeben kann sie jederzeit; solange Fristen laufen, warnt die App, wenn noch nicht alle fertig sind (D-037). Auf der obersten Stufe gibt es weder „Ich bin fertig“ noch „… fertig“, weil von dort niemand weitergibt; dort steht der Hinweis „Hier kommt an, was die Einheiten darunter weitergeben.“ (die GL schreibt in der Sammelrunde selbst keine Punkte)
+- **Entscheidung:** In der Sammelrunde melden Mitglieder (nicht die Leitung) mit „Ich bin fertig“, dass ihre Punkte vollständig sind. Danach können sie keine Punkte mehr schreiben; mit „Doch nicht fertig“ nehmen sie es zurück, solange ihre Einheit nicht weitergegeben hat. Die Leitung sieht über dem Bericht „1 von 2 fertig“, wer noch offen ist, beim Darüberfahren (D-047), und in der Ansicht „Stand“ „fertig“ bei der Person. Im Eingang steht bei der Leitung „Wartet auf Mitglieder“ (nicht unter „Zu erledigen“), bis alle fertig sind oder die Frist der Mitglieder vorbei ist (D-046); dann „Auswählen und weitergeben“. Weitergeben kann sie jederzeit; solange Fristen laufen, warnt die App, wenn noch nicht alle fertig sind (D-037). Auf der obersten Stufe gibt es weder „Ich bin fertig“ noch „… fertig“, weil von dort niemand weitergibt (die GL schreibt in der Sammelrunde selbst keine Punkte)
 - **Begründung:** Vorgabe des Inhabers: Auch die tiefste Stufe soll abschliessen können, „vielleicht besser ‚ich bin fertig‘“; Vorschlag mit Stand bei der Leitung bestätigt („Ja“). Mitglieder wählen nichts aus, sie melden nur Vollständigkeit.
 - **Folgen:** Abteilungsleitungen werden weiterhin sofort aufgefordert, auch wenn Teams darunter noch sammeln (fehlende Rückmeldungen zeigt der Bericht, D-014). Die Demo enthält eine Fertigmeldung im Aussendienst; die Montage wartet noch auf zwei Personen.
 
@@ -326,7 +327,6 @@ Stand: 2026-12-11
 - **Entscheidung:** Beide Runden haben dieselbe Reihenfolge: Kopf, Umschalter „Bericht | Stand“ mit „Wartet auf …“, „Weitergabe vorbereiten“ bzw. „Nichts weitergeben“ über dem Bericht (D-047), der Bericht, beim Auswählen „Weitergeben an …“ unten, am Ende der Stand der eigenen Einheit. Dafür hat die Verteilrunde übernommen:
   1. „Weitergabe vorbereiten“ steht über dem Bericht statt darunter.
   2. Nach dem Weitergeben steht bei der Leitung „Weitergegeben an Montage, Logistik.“ bzw. „An die Mitglieder weitergegeben.“
-  3. Die GL hat beim Schreiben einen Hinweis wie in der Sammelrunde: „Halte fest, was aus der Sitzung weitergeht. Ergänzen und korrigieren geht, bis die erste Einheit weitergibt.“
   4. Der Titel nennt wie in der Sammelrunde die Einheit: „Information aus der GL-Sitzung für Produktion“, bei der GL „Information aus der GL-Sitzung“. Das Datum steht nur noch im Kopf.
 - **Begründung:** Auftrag des Inhabers: „layout von sammel- und verteilrunde vereinheitlichen wo sinnvoll. kritisch prüfen“. Bewusst verschieden bleiben, weil die Abläufe verschieden sind: Fristen, Warnung (D-037), „Ich bin fertig“ (D-024) und die Gliederung nach Einheiten mit Namen gibt es nur in der Sammelrunde, wo Punkte von vielen Personen zusammenkommen. In der Verteilrunde fliesst eine Liste der GL nach unten, ohne Absender pro Punkt.
 - **Folgen:** Nach dem Weitergeben kann eine Leitung in der Verteilrunde nicht wieder öffnen, in der Sammelrunde schon (F-032). Die Verteilrunde zeigt ihre Punkte weiterhin mit eigenem Code (`Points` in `Detail.tsx`), nicht mit dem Bericht der Sammelrunde.
@@ -345,7 +345,7 @@ Stand: 2026-12-11
 
 ### D-041 · Allgemein statt nur GL-Sitzung, ein Feld „Titel“
 
-- **Entscheidung:** Infotrain ist nicht mehr auf GL-Sitzungen festgelegt. Eine Runde hat einen **Titel** und einen **Termin**. Beim Start gibt es ein Feld „Titel“ mit Vorschlägen (GL-Sitzung, Abteilungssitzung, Monatsbericht, Quartalsbericht, Stichtag, Ankündigung) und frei überschreibbar; ohne Titel lässt sich nicht starten. Das Datum steht nicht im Titel, sondern im Kopf der Runde („Termin Fr., 18. Dez. 2026“) und auf den Karten („Termin Fr., 18.12.“). Die übrigen Texte nennen keine „GL-Sitzung“ mehr; wo die oberste Einheit gemeint ist, steht ihr Name aus dem Aufbau („Trage bei, was Geschäftsleitung wissen sollte“, „Information von Geschäftsleitung für Produktion“). Ablauf, Rollen und Rechte bleiben gleich (D-012). Die Demo-Firma bleibt beim Beispiel GL-Sitzung („Vor GL-Sitzung“, „Nach GL-Sitzung“).
+- **Entscheidung:** Infotrain ist nicht mehr auf GL-Sitzungen festgelegt. Eine Runde hat einen **Titel** und einen **Termin**. Beim Start gibt es ein Feld „Titel“ mit Vorschlägen (GL-Sitzung, Abteilungssitzung, Monatsbericht, Quartalsbericht, Stichtag, Ankündigung) und frei überschreibbar; ohne Titel lässt sich nicht starten. Das Datum steht nicht im Titel, sondern im Kopf der Runde („Termin Fr., 18. Dez. 2026“) und auf den Karten („Termin Fr., 18.12.“). Die übrigen Texte nennen keine „GL-Sitzung“ mehr; wo die oberste Einheit gemeint ist, steht ihr Name aus dem Aufbau („Information von Geschäftsleitung für Produktion“). Ablauf, Rollen und Rechte bleiben gleich (D-012). Die Demo-Firma bleibt beim Beispiel GL-Sitzung („Vor GL-Sitzung“, „Nach GL-Sitzung“).
 - **Begründung:** Vorgabe des Inhabers: „nicht nur gl sitzung. genericsher“. Er wählte zuerst einen Anlass pro Runde; Anlass und Titel nebeneinander waren aber doppelt („braucht es anlass und titel?“), darum ein Feld mit den Anlässen als Vorschlag („ja“).
 - **Folgen:** Wer Runden startet und wie weit sie reichen, regelt D-042.
 ### D-042 · Wer Runden startet, nach Rolle einstellbar
@@ -394,3 +394,9 @@ Stand: 2026-12-11
 - **Entscheidung:** Beim Schreiben der eigenen Punkte (D-020) macht Enter eine neue Zeile im selben Punkt. Ein zweites Enter direkt danach entfernt die leere Zeile und beginnt ab dort einen neuen Punkt, am Ende wie mitten im Text. Enter am Anfang eines Punkts fügt wie bisher einen leeren Punkt davor ein; in Unterpunkten gilt das übliche Verhalten von Aufzählungen. Die leere Zeile „Neuer Punkt …“ am Ende bleibt anklickbar. Hinweis im Editor: „Enter = neue Zeile · zweimal Enter = neuer Punkt“.
 - **Begründung:** Vorgabe des Inhabers: „besser wäre enter=neue zeile“; von drei Vorschlägen gewählt: zweimal Enter für einen neuen Punkt, wie in vielen Notiz- und Chat-Apps, ohne Tastenkürzel oder zusätzlichen Knopf.
 - **Folgen:** Steht der Cursor am Anfang einer Zeile direkt nach einem Zeilenumbruch, teilt Enter dort den Punkt, statt eine weitere Zeile einzufügen.
+
+### D-049 · Weniger Hinweistexte in den Runden
+
+- **Entscheidung:** In den Runden stehen keine erklärenden Hinweise mehr, ausser beim Auswählen nach „Weitergabe vorbereiten“ (D-047). Gestrichen sind: bei der obersten Einheit in der Sammelrunde „Hier kommt an, was die Einheiten darunter weitergeben.“, bei Mitgliedern „Trage bei, was … wissen sollte. Deine Leitung wählt aus und gibt weiter.“, bei der GL in der Verteilrunde „Halte fest, was weitergehen soll. Ergänzen und korrigieren geht, bis die erste Einheit weitergibt.“ und bei Leitungen „Alle Einheiten haben weitergegeben.“
+- **Begründung:** Auftrag des Inhabers, weiter zu entschlanken; aus einer Liste von Vorschlägen gewählt. Titel des Berichts, Platzhalter im Editor, „Ich bin fertig“, „Wartet auf …“ und „Stand“ zeigen dasselbe.
+- **Folgen:** Neue Personen erfahren den Ablauf nicht mehr aus der Runde selbst; eine Einführung bleibt Sache der Firma oder einer späteren Hilfe.

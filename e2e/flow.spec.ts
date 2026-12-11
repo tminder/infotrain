@@ -106,7 +106,6 @@ test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input m
 
   await viewAs(page, 'Peter Huber (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.getByText('Alle Einheiten haben weitergegeben.')).toBeVisible()
   await expect(page.getByText(/Kaffeemaschine/)).toHaveCount(0)
   await prepare(page)
   await page.getByRole('button', { name: 'Weitergeben an Geschäftsleitung' }).click()
@@ -122,10 +121,10 @@ test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input m
   await expect(page.getByRole('heading', { name: 'Information von Abteilung Verkauf' })).toBeVisible()
   await expect(page.getByText(/Rückmeldung fehlt noch, Frist/).first()).toBeVisible()
 
-  // Oberste Stufe: eigener Hinweis, kein „0 von 2 fertig“, weil niemand weitergibt
+  // Oberste Stufe: kein Hinweistext (D-049), kein „0 von 2 fertig“, weil niemand weitergibt
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.getByText('Hier kommt an, was die Einheiten darunter weitergeben.')).toBeVisible()
+  await expect(page.locator('.detail .hint')).toHaveCount(0)
   await expect(page.locator('.done-count')).toHaveCount(0)
 })
 

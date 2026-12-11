@@ -3,7 +3,7 @@ import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, waitingFor } from '../lib/flow'
+import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, waitingFor } from '../lib/flow'
 import { childrenOf, membersOf, isBottom, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
@@ -255,7 +255,6 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
   const [choosing, setChoosing] = useState(false)
   // Mitglieder sehen ihre eigene Frist, die Leitung die der Einheit (D-046)
   const deadline = me.lead ? deadlineOf(state, r, st.unitId) : memberDeadlineOf(state, r, st.unitId)
-  const late = missing(state, r, st.unitId)
   const members = membersOf(state.org, st.unitId).filter((p) => !p.lead)
   const pending = notDone(state, r, st.unitId)
   const warn = passWarning(state, r, st.unitId)
@@ -281,10 +280,8 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
   return (
     <>
       <CollectLine state={state} me={me} r={r} st={st} deadline={open ? deadline : undefined} done={me.lead && open && parent && members.length > 0 ? { all: members.length, pending: pending.map((p) => p.name) } : undefined} />
-      {childrenOf(state.org, st.unitId).length > 0 && open && !late.length && <p className="meta">{t('allIn')}</p>}
-      {/* Kein „Trage bei …“ mehr, wenn man nicht mehr schreiben kann (z. B. nach „Ich bin fertig“); die Leitung bekommt
-          den Hinweis erst beim Auswählen (D-047) */}
-      {open && (!parent || choosing || (!me.lead && canWrite(state, r, me))) && <p className="hint">{t(!parent ? 'hintTop' : choosing ? 'hintChoose' : 'hintContribute', { unit: unitById(state.org, rootOf(state, r) ?? null)?.name ?? '' })}</p>}
+      {/* Nur beim Auswählen ein Hinweis; sonst erklären Titel, Platzhalter und Knöpfe genug (D-047, D-049) */}
+      {open && choosing && <p className="hint">{t('hintChoose')}</p>}
       {/* Weitergabe vorbereiten steht oben: Neue Punkte verschieben den Bericht darunter, nicht die Knöpfe */}
       {deciding && !choosing && passUp}
       <Report
@@ -342,8 +339,6 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   const deciding = open && choosing
   if (!me.lead && st.state !== 'passed') return <p className="empty">{t('notAtYourUnit')}</p>
   const targets = unit && !isBottom(state.org, unit) ? childrenOf(state.org, unit.id).map((u) => u.name) : []
-  // GL schreibt die Informationen aus der Sitzung, bis die erste Einheit weitergibt (D-025, D-034)
-  const writing = !choosing && canEditDistribute(state, r, me)
   // Gleicher Aufbau wie die Sammelrunde (D-038): Hinweis, „Weitergabe vorbereiten“ über dem Bericht, Bestätigen unten, Stand am Ende
   const pass = open && (
     <PassActions
@@ -358,7 +353,6 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   )
   return (
     <>
-      {writing && <p className="hint">{t('hintMeeting')}</p>}
       {open && choosing && <p className="hint">{t('hintDown')}</p>}
       {!choosing && pass}
       <article className="report">
