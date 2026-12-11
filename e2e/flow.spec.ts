@@ -155,11 +155,9 @@ test('Sekretariat startet eine Sammelrunde, Teams sehen sie mit Frist', async ({
   await expect(page.getByRole('button', { name: 'Weitergabe vorbereiten' })).toHaveCount(0)
 })
 
-test('Stand auf einen Blick: Stufen und Statuszeile in festen Farben (D-055)', async ({ page }) => {
+test('Stand auf einen Blick: Statuszeile in festen Farben (D-055)', async ({ page }) => {
   await viewAs(page, 'Tim Moser')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.locator('.progress')).toHaveText(/Montage.*Produktion.*Geschäftsleitung/)
-  await expect(page.locator('.progress .step.me')).toHaveText('Montage')
   await expect(page.locator('.round-status.k-todo')).toHaveText('Du bist dran: Punkte beitragen')
   await viewAs(page, 'Luca Baumann (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
@@ -167,10 +165,8 @@ test('Stand auf einen Blick: Stufen und Statuszeile in festen Farben (D-055)', a
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
   await expect(page.locator('.round-status.k-wait')).toHaveText('Bericht entsteht: 0 von 2 Einheiten haben sich gemeldet.')
-  await expect(page.locator('.progress .step.me')).toHaveText('Geschäftsleitung')
   await viewAs(page, 'Anna Steiner (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.locator('.progress .step.done')).toHaveText('Logistik')
 })
 
 test('Verteilrunde: bei „Nichts weitergeben“ steht, wer dann nichts erhält (D-053)', async ({ page }) => {

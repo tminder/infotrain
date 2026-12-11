@@ -1,6 +1,5 @@
-// Stand einer Runde auf einen Blick (D-055): Fortschrittsleiste der Stufen und eine Statuszeile in festen Farben,
-// immer direkt unter dem Titel. Gelb = du bist dran, blau = es läuft, grün = erledigt, grau = vorbei.
-import { ArrowRight, Check } from 'lucide-react'
+// Stand einer Runde auf einen Blick (D-055): eine Statuszeile in festen Farben, immer direkt unter dem Titel. Gelb = du bist dran, blau = es läuft, grün = erledigt, grau = vorbei.
+import { Check } from 'lucide-react'
 import { t } from '../i18n'
 import { cutOff, inbox, isDone, rootOf, stationOf, today, unitDone } from '../lib/flow'
 import { childrenOf, membersOf, unitById, type Person, type Round, type State, type Unit } from '../lib/model'
@@ -13,37 +12,6 @@ function passedText(state: State, me: Person, unitId: string, parent: Unit): str
     return leads ? t('passedToPeople', { names: leads, unit: name }) : name
   }
   return t('statePassedTo', { unit: me.lead ? to(parent.id, parent.name) : to(unitId, unitById(state.org, unitId)?.name ?? '') })
-}
-
-/**
- * Stufen der Runde aus Sicht der Person: Sammelrunde von der eigenen Einheit bis oben, Verteilrunde von oben bis zur
- * eigenen Einheit. Wer oben ist, sieht stattdessen die Einheiten direkt darunter.
- */
-export function Progress({ state, me, r }: { state: State; me: Person; r: Round }) {
-  const root = unitById(state.org, rootOf(state, r) ?? null)
-  if (!root || !stationOf(r, me.unitId)) return null
-  const path: Unit[] = []
-  for (let u = unitById(state.org, me.unitId); u && stationOf(r, u.id); u = u.id === root.id ? undefined : unitById(state.org, u.parentId ?? null)) path.push(u)
-  const below = childrenOf(state.org, root.id).filter((u) => stationOf(r, u.id))
-  const node = (u: Unit) => {
-    // Verteilrunde: oben erledigt, sobald dort etwas steht
-    const done = r.direction === 'down' && u.id === root.id ? !!stationOf(r, u.id)?.points.some((p) => !p.withdrawn) : unitDone(state, r, u.id)
-    return (
-      <span key={u.id} className={'step' + (done ? ' done' : '') + (u.id === me.unitId ? ' me' : '')}>
-        {done && <Check size={12} aria-hidden="true" />}
-        {u.name}
-      </span>
-    )
-  }
-  const arrow = (k: string) => <ArrowRight key={k} size={12} className="step-arrow" aria-hidden="true" />
-  // Oben: die Einheiten darunter als Gruppe, dann die eigene
-  const up = me.unitId === root.id ? [<span key="below" className="step-group">{below.map(node)}</span>, arrow('a'), node(root)] : path.flatMap((u, i) => (i ? [arrow(`a${i}`), node(u)] : [node(u)]))
-  const down = me.unitId === root.id ? [node(root), arrow('a'), <span key="below" className="step-group">{below.map(node)}</span>] : [...path].reverse().flatMap((u, i) => (i ? [arrow(`a${i}`), node(u)] : [node(u)]))
-  return (
-    <p className="progress no-print" aria-label={t('progress')}>
-      {r.direction === 'up' ? up : down}
-    </p>
-  )
 }
 
 type Kind = 'todo' | 'wait' | 'done' | 'over'

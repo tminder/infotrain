@@ -51,7 +51,7 @@ Stand: 2026-12-11
 - D-052 · Sammelrunde: „Keine Information“, „Bericht vollständig“, abgehängte Einheiten
 - D-053 · Verteilrunde: „an alle verteilt“, Hinweis bei „Nichts weitergeben“; leerer Eingang
 - D-054 · Eingang in drei Gruppen, Sammelrunde endet nach dem Termin
-- D-055 · Stand auf einen Blick: Stufen und Statuszeile
+- D-055 · Stand auf einen Blick: Statuszeile
 - D-056 · Fristen und „Fertig“ als kleine Blöcke
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
@@ -452,13 +452,11 @@ Stand: 2026-12-11
 - **Begründung:** Vorgaben des Inhabers: Verteilrunden gehören nach dem Lesen zu „Abgeschlossen“, der fertige Sammelbericht soll „noch gut sichtbar bleiben, z.b bis datum einige tage überschritten“; Konzept bestätigt („passt“) mit 7 Tagen fest, Runde „nicht unbegrenzt“ offen, „Bericht vollständig“ als Aufgabe, Archiv mit Suche später. Weiter: „teammitglieder geben an teamleitung weiter“, „teammitglieder sollen ihre deadline auch sehen“, „blaue weitergegeben tags braucht es nicht“.
 - **Folgen:** Die Runde merkt sich, wer sie geöffnet hat (`seen`) und wer den vollständigen Bericht gesehen hat (`reportSeen`). Logik in `inboxGroups`, `markSeen` und `cutOff` (`src/lib/flow.ts`). „Wieder öffnen“ geht nach dem Termin nicht mehr. Ein Archiv mit Suche folgt später (F-033).
 
-### D-055 · Stand auf einen Blick: Stufen und Statuszeile
+### D-055 · Stand auf einen Blick: Statuszeile
 
-- **Entscheidung:** Direkt unter dem Titel jeder Runde stehen zwei Zeilen:
-  1. **Stufen:** die Kette der Einheiten aus Sicht der Person, in der Sammelrunde nach oben („Montage → Produktion → Geschäftsleitung“), in der Verteilrunde nach unten. Die eigene Einheit ist umrandet, erledigte haben einen grünen Haken. Wer oben ist, sieht die Einheiten direkt darunter als Gruppe und dann die eigene.
-  2. **Statuszeile in festen Farben:** gelb „Du bist dran: Punkte beitragen“ (bzw. „Auswählen und weitergeben“, „Rückfrage beantworten“); blau, wenn es läuft („Wartet auf Mitglieder“, „Bericht entsteht: 1 von 2 Einheiten haben sich gemeldet.“, „Wird verteilt: …“); grün mit Haken, wenn die eigene Arbeit erledigt ist („Fertig gemeldet“, „Weitergegeben an Lea Brunner (Leitung Innendienst).“, „Nichts weitergegeben.“, „Information erhalten.“, „Bericht vollständig …“, „An alle verteilt …“); grau, wenn es vorbei ist („Der Termin ist vorbei …“, „Produktion hat schon weitergegeben …“). Eine offene Rückfrage geht vor.
+- **Entscheidung:** Direkt unter dem Titel jeder Runde steht eine Statuszeile in festen Farben: gelb „Du bist dran: Punkte beitragen“ (bzw. „Auswählen und weitergeben“, „Rückfrage beantworten“); blau, wenn es läuft („Wartet auf Mitglieder“, „Bericht entsteht: 1 von 2 Einheiten haben sich gemeldet.“, „Wird verteilt: …“); grün mit Haken, wenn die eigene Arbeit erledigt ist („Fertig gemeldet“, „Weitergegeben an Lea Brunner (Leitung Innendienst).“, „Nichts weitergegeben.“, „Information erhalten.“, „Bericht vollständig …“, „An alle verteilt …“); grau, wenn es vorbei ist („Der Termin ist vorbei …“, „Produktion hat schon weitergegeben …“). Eine offene Rückfrage geht vor.
   Die gleichen Angaben stehen nicht noch einmal weiter unten; die Frist steht in der Fristenzeile (D-047).
-- **Begründung:** Vorgabe des Inhabers: Haken bei „Weitergegeben an …“ und „überlege generell wie der aktuelle stand sichtbarer werden könnte“; aus vier Vorschlägen die Fortschrittsleiste und die Statuszeile gewählt („ja“).
+- **Begründung:** Vorgabe des Inhabers: Haken bei „Weitergegeben an …“ und „überlege generell wie der aktuelle stand sichtbarer werden könnte“; aus vier Vorschlägen die Statuszeile gewählt. Eine Kette der Stufen darüber hat der Inhaber wieder entfernen lassen („kette wieder entfernen“).
 - **Folgen:** Umsetzung in `src/ui/RoundStatus.tsx`. Ein Mini-Fortschritt auf den Karten im Eingang und das Verfolgen der eigenen Punkte nach oben sind noch offen (nicht gewählt).
 
 ### D-056 · Fristen und „Fertig“ als kleine Blöcke

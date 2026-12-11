@@ -193,7 +193,6 @@
   "showOlder": "Show older",
   "fresh": "New",
   "passedToPeople": "{names} (lead of {unit})",
-  "progress": "Levels of the round",
   "statusYou": "Your turn: {what}",
   "statusComplete": "Report complete: all units have responded.",
   "statusDistributed": "Distributed to all: every unit has passed on.",

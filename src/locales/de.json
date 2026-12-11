@@ -193,7 +193,6 @@
   "showOlder": "Ältere anzeigen",
   "fresh": "Neu",
   "passedToPeople": "{names} (Leitung {unit})",
-  "progress": "Stufen der Runde",
   "statusYou": "Du bist dran: {what}",
   "statusComplete": "Bericht vollständig: Alle Einheiten haben sich gemeldet.",
   "statusDistributed": "An alle verteilt: Alle Einheiten haben weitergegeben.",

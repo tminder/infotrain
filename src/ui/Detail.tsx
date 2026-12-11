@@ -13,7 +13,7 @@ import { Questions } from './Questions'
 import { Report } from './Report'
 import { DateField } from './DateField'
 import { StatusView } from './StatusView'
-import { Progress, StatusLine } from './RoundStatus'
+import { StatusLine } from './RoundStatus'
 import { fmtDate, fmtDue, nameList } from './format'
 
 /** Umschalter (D-030): Bericht (Standard) oder Stand (kompakte Liste der Einheiten ab der eigenen, nur Veränderungen) */
@@ -51,8 +51,7 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
         <Export title={r.title} source={() => document.querySelector<HTMLElement>('.detail')} />
       </div>
       <h2 className="title">{r.title}</h2>
-      {/* Stand auf einen Blick (D-055): Stufen und eine Statuszeile in festen Farben */}
-      <Progress state={state} me={me} r={r} />
+      {/* Stand auf einen Blick (D-055): Statuszeile in festen Farben */}
       <StatusLine state={state} me={me} r={r} />
       {/* Umschalter „Bericht | Stand“ (D-030), nur wer Einheiten unter sich hat; darunter immer, wer noch etwas tun muss */}
       {sub && (

@@ -285,37 +285,6 @@ main section {
   color: var(--req);
 }
 /* Stand auf einen Blick (D-055) */
-.progress {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-.progress .step {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 1px 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-}
-.progress .step.done {
-  color: #15803d;
-  border-color: #bbf7d0;
-  background: #f0fdf4;
-}
-.progress .step.me {
-  font-weight: 700;
-  border-color: var(--accent);
-}
-.progress .step-group {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
 .round-status {
   display: flex;
   align-items: center;
