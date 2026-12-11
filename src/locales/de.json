@@ -6,7 +6,7 @@
   "personSecretary": "{name} (Sekretariat)",
   "todo": "Zu erledigen",
   "seen": "Weitere Runden",
-  "nothingTodo": "Nichts zu tun. Wähle links oder oben eine andere Person, um eine andere Rolle zu sehen.",
+  "nothingTodo": "Nichts zu tun.",
   "action_contribute": "Punkte beitragen",
   "action_decide": "Auswählen und weitergeben",
   "dir_up": "Sammelrunde",
@@ -186,5 +186,9 @@
   "dueIn": "{n, plural, =0 {heute} one {noch # Tag} other {noch # Tage}}",
   "dueLate": "{n, plural, one {# Tag überfällig} other {# Tage überfällig}}",
   "reportComplete": "Bericht vollständig: Alle Einheiten haben sich gemeldet.",
-  "reportCutOff": "Nicht rechtzeitig weitergegeben."
+  "reportCutOff": "Nicht rechtzeitig weitergegeben.",
+  "state_rootDownDone": "an alle verteilt",
+  "distributedAll": "An alle verteilt: Alle Einheiten haben weitergegeben.",
+  "holdDownHint": "Mit „Nichts weitergeben“ erhalten {names} nichts.",
+  "yourMembers": "deine Mitglieder"
 }

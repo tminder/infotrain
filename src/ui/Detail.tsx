@@ -158,8 +158,10 @@ function useKeep(st: Station) {
  * Weitergeben in zwei Schritten: „Weitergabe vorbereiten“ zeigt die Häkchen, danach bestätigen.
  * Vorher liest sich der Bericht ohne Häkchen.
  */
-function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHold, warning, hasPoints }: {
+function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHold, warning, hasPoints, holdHint }: {
   warning?: string
+  /** Verteilrunde: wer bei „Nichts weitergeben“ leer ausgeht (D-053) */
+  holdHint?: string
   /** Ohne Punkte gibt es nur „Nichts weitergeben“, mit Punkten nur „Weitergabe vorbereiten“ (D-047) */
   hasPoints: boolean
   choosing: boolean
@@ -184,6 +186,7 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
       <button className="link hold" onClick={onHold}>
         {t('hold')}
       </button>
+      {holdHint && <p className="hold-hint">{holdHint}</p>}
     </div>
   ) : (
     <div className="actions sticky">
@@ -349,6 +352,7 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
       setChoosing={setChoosing}
       disabled={!keep.length}
       passLabel={targets.length ? t('passTo', { names: targets.join(', ') }) : t('passMembers')}
+      holdHint={t('holdDownHint', { names: nameList([...targets, ...(membersOf(state.org, st.unitId).some((p) => !p.lead) ? [t('yourMembers')] : [])]) })}
       onPass={() => store.set((s) => passOn(s, r.id, st.unitId, keep))}
       onHold={() => store.set((s) => hold(s, r.id, st.unitId))}
     />
@@ -356,6 +360,8 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   return (
     <>
       {open && choosing && <p className="hint">{t('hintDown')}</p>}
+      {/* Oberste Einheit: sichtbar, sobald es überall angekommen ist (D-053) */}
+      {atRoot && unitDone(state, r, st.unitId) && <p className="status complete">{t('distributedAll')}</p>}
       {pass}
       <article className="report">
         <h3 className="report-title">{!atRoot && unit ? t('reportMeetingFor', { top: root?.name ?? '', unit: unit.name }) : t('reportMeeting', { top: unit?.name ?? '' })}</h3>

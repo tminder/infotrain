@@ -19,6 +19,6 @@ export function StateChip({ state, round, unitId }: { state: State; round: Round
   const done = unitDone(state, round, unitId)
   // Die Einheit, bei der die Runde beginnt, ist anders (D-045): sie erhält den Bericht bzw. verteilt, eigene Farbe
   if (unitId === rootOf(state, round))
-    return <span className="state s-root">{t(round.direction === 'down' ? 'state_rootDown' : done ? 'state_rootComplete' : 'state_rootUp')}</span>
+    return <span className="state s-root">{t(round.direction === 'down' ? (done ? 'state_rootDownDone' : 'state_rootDown') : done ? 'state_rootComplete' : 'state_rootUp')}</span>
   return <span className={`state ${done ? 's-done' : 's-open'}`}>{t(done ? 'state_done' : 'state_open')}</span>
 }

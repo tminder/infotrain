@@ -840,7 +840,7 @@ export function deleteQuestion(s: State, roundId: string, pointId: string, quest
  * waiting = Leitung wartet noch auf Mitglieder (D-024) · answered = Antwort auf eigene Rückfrage erhalten · read = nur ansehen
  */
 export type Action = 'contribute' | 'decide' | 'waiting' | 'answer' | 'answered' | 'read'
-/** `complete` = Sammelrunde bei der obersten Einheit: alle Einheiten darunter haben weitergegeben oder nichts weitergegeben (D-052) */
+/** `complete` = bei der obersten Einheit: Sammelrunde vollständig (D-052), Verteilrunde an alle verteilt (D-053) */
 export type InboxEntry = { round: Round; action: Action; deadline?: string; questions?: number; answers?: number; complete?: boolean }
 
 /**
@@ -859,6 +859,8 @@ export function inbox(s: State, person: Person): InboxEntry[] {
     const questions = openQuestions(s, r, person)
     const answers = newAnswers(r, person)
     const rest: Action = questions ? 'answer' : answers ? 'answered' : 'read'
+    // Oberste Einheit: Bericht vollständig bzw. an alle verteilt (D-052, D-053)
+    const complete = person.unitId === top.id && unitDone(s, r, top.id) ? { complete: true } : {}
     if (r.direction === 'up') {
       // Mitglieder haben ihre eigene Frist (D-046)
       const members = memberDeadlineOf(s, r, person.unitId)
@@ -869,12 +871,12 @@ export function inbox(s: State, person: Person): InboxEntry[] {
         // Mitglied, das fertig gemeldet hat: nichts mehr zu tun, ausser Rückfragen
         const action: Action = person.lead ? (ready ? 'decide' : questions ? 'answer' : 'waiting') : st.done?.includes(person.id) ? rest : 'contribute'
         out.push({ round: r, action, deadline, questions, answers })
-      } else out.push({ round: r, action: rest, questions, answers, ...(person.unitId === top.id && unitDone(s, r, top.id) ? { complete: true } : {}) })
+      } else out.push({ round: r, action: rest, questions, answers, ...complete })
     } else if (st.state === 'open' && person.lead) {
       // Verteilrunde ohne Punkte (D-043): erscheint erst, wenn oben etwas steht
       if (st.points.some((p) => !p.withdrawn)) out.push({ round: r, action: 'decide', questions, answers })
     }
-    else if (st.state === 'passed' || person.lead) out.push({ round: r, action: rest, questions, answers })
+    else if (st.state === 'passed' || person.lead) out.push({ round: r, action: rest, questions, answers, ...complete })
   }
   return out
 }
@@ -1043,12 +1045,14 @@ export function mergeQuestions(s: State): State {
 
 /**
  * Stand einer Einheit in „Stand“ (D-045): nur erledigt oder offen. Erledigt = die Leitung hat weitergegeben (oder bewusst
- * nichts); bei der Einheit, bei der die Runde beginnt: Sammelrunde, wenn alle Einheiten darunter erledigt sind, Verteilrunde immer.
+ * nichts); bei der Einheit, bei der die Runde beginnt: wenn alle Einheiten darunter erledigt sind, in der Verteilrunde erst, wenn
+ * oben etwas steht und es überall angekommen ist („an alle verteilt“, D-053).
  * Noch nicht angekommen zählt als offen.
  */
 export function unitDone(s: State, r: Round, unitId: string): boolean {
   const st = stationOf(r, unitId)
   if (!st) return false
-  if (unitId === rootOf(s, r)) return r.direction === 'down' || !missing(s, r, unitId).length
+  if (unitId === rootOf(s, r))
+    return !missing(s, r, unitId).length && (r.direction === 'up' || (st.points.some((p) => !p.withdrawn) && !waitingAt(s, r).length))
   return st.state !== 'open'
 }

@@ -811,10 +811,18 @@ describe('Stand pro Einheit: offen oder erledigt (D-045)', () => {
     for (const u of ['u-vk-in', 'u-vk-out']) s = hold(s, id, u)
     s = hold(s, id, 'u-vk')
     expect(unitDone(s, r(), 'u-gl')).toBe(true)
-    // Verteilrunde: oben erledigt, unten offen, bis weitergegeben; noch nicht angekommen = offen
+    // Verteilrunde: unten offen, bis weitergegeben; noch nicht angekommen = offen
     s = startDistribute(s, 'p-eva', 'Y', '2099-01-15', ['B'])
-    expect(unitDone(s, s.rounds[0], 'u-gl')).toBe(true)
-    expect(unitDone(s, s.rounds[0], 'u-pr')).toBe(false)
-    expect(unitDone(s, s.rounds[0], 'u-pr-mo')).toBe(false)
+    const d = () => s.rounds[0]
+    expect(unitDone(s, d(), 'u-pr')).toBe(false)
+    expect(unitDone(s, d(), 'u-pr-mo')).toBe(false)
+    // Oben erst „an alle verteilt“, wenn es überall angekommen ist (D-053)
+    expect(unitDone(s, d(), 'u-gl')).toBe(false)
+    expect(inbox(s, p(s, 'p-marco')).find((e) => e.round.id === d().id)?.complete).toBeUndefined()
+    s = passOn(s, d().id, 'u-pr', st(s, 'u-pr').points.map((x) => x.id))
+    for (const u of ['u-pr-mo', 'u-pr-lo']) s = passOn(s, d().id, u, st(s, u).points.map((x) => x.id))
+    s = hold(s, d().id, 'u-vk')
+    expect(unitDone(s, d(), 'u-gl')).toBe(true)
+    expect(inbox(s, p(s, 'p-claudia')).find((e) => e.round.id === d().id)?.complete).toBe(true)
   })
 })

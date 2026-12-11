@@ -66,7 +66,7 @@ function List({ entries, onOpen, openId, status }: ListProps) {
               </span>
               {todo.length > 0 && <span className="action">{todo.join(' · ')}</span>}
               {/* Für die oberste Einheit sichtbar, sobald alle weitergegeben haben (D-052) */}
-              {complete && <span className="action complete">{t('state_rootComplete')}</span>}
+              {complete && <span className="action complete">{t(round.direction === 'up' ? 'state_rootComplete' : 'state_rootDownDone')}</span>}
               {!complete && status?.(round) && <span className="meta">{status(round)}</span>}
             </button>
           </li>

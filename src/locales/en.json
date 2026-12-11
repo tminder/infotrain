@@ -6,7 +6,7 @@
   "personSecretary": "{name} (assistant)",
   "todo": "To do",
   "seen": "Other rounds",
-  "nothingTodo": "Nothing to do. Pick another person on the left or above to see another role.",
+  "nothingTodo": "Nothing to do.",
   "action_contribute": "Add points",
   "action_decide": "Select and pass on",
   "dir_up": "Collection round",
@@ -186,5 +186,9 @@
   "dueIn": "{n, plural, =0 {today} one {# day left} other {# days left}}",
   "dueLate": "{n, plural, one {# day overdue} other {# days overdue}}",
   "reportComplete": "Report complete: all units have responded.",
-  "reportCutOff": "Not passed on in time."
+  "reportCutOff": "Not passed on in time.",
+  "state_rootDownDone": "distributed to all",
+  "distributedAll": "Distributed to all: every unit has passed on.",
+  "holdDownHint": "With “Pass on nothing”, {names} receive nothing.",
+  "yourMembers": "your members"
 }

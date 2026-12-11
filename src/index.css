@@ -599,6 +599,13 @@ main.split {
 button.link.hold {
   margin-left: auto;
 }
+.hold-hint {
+  flex-basis: 100%;
+  margin: 0;
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
 .deadlines .field.inline > span:first-child {
   min-width: 8em;
 }

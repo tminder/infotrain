@@ -155,6 +155,13 @@ test('Sekretariat startet eine Sammelrunde, Teams sehen sie mit Frist', async ({
   await expect(page.getByRole('button', { name: 'Weitergabe vorbereiten' })).toHaveCount(0)
 })
 
+test('Verteilrunde: bei „Nichts weitergeben“ steht, wer dann nichts erhält (D-053)', async ({ page }) => {
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await round(page, /Nach GL-Sitzung/).click()
+  await page.getByRole('button', { name: 'Weitergabe vorbereiten' }).click()
+  await expect(page.locator('.hold-hint')).toHaveText('Mit „Nichts weitergeben“ erhalten Montage und Logistik nichts.')
+})
+
 test('Leitung mit Punkten: nur „Weitergabe vorbereiten“, „Nichts weitergeben“ erst im Weitergabe-Schritt (D-047)', async ({ page }) => {
   await viewAs(page, 'Luca Baumann (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()

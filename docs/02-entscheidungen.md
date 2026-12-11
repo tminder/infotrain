@@ -49,6 +49,7 @@ Stand: 2026-12-11
 - D-050 · Fristen mit verbleibenden Tagen
 - D-051 · Knöpfe zum Weitergeben oben, beim Scrollen sichtbar
 - D-052 · Sammelrunde: „Keine Information“, „Bericht vollständig“, abgehängte Einheiten
+- D-053 · Verteilrunde: „an alle verteilt“, Hinweis bei „Nichts weitergeben“; leerer Eingang
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -367,7 +368,7 @@ Stand: 2026-12-11
 
 ### D-045 · „Stand“: pro Einheit nur offen oder erledigt
 
-- **Entscheidung:** In der Ansicht „Stand“ hat nur jede Einheit einen Stand, die Personen haben keine Tags mehr. Es gibt zwei Zustände: **„offen“** (gelb) und **„erledigt“** (grün). Erledigt heisst, die Leitung hat weitergegeben oder bewusst nichts weitergegeben. Noch nicht angekommen zählt als offen. Die Einheit, bei der die Runde beginnt (D-043, meist die Geschäftsleitung), ist anders und hat eine eigene Farbe (violett): in der Sammelrunde „erhält den Bericht“, sobald alle Einheiten darunter erledigt sind „Bericht vollständig“; in der Verteilrunde „verteilt“. Wer noch etwas tun muss, steht wie bisher oben unter „Wartet auf: …“.
+- **Entscheidung:** In der Ansicht „Stand“ hat nur jede Einheit einen Stand, die Personen haben keine Tags mehr. Es gibt zwei Zustände: **„offen“** (gelb) und **„erledigt“** (grün). Erledigt heisst, die Leitung hat weitergegeben oder bewusst nichts weitergegeben. Noch nicht angekommen zählt als offen. Die Einheit, bei der die Runde beginnt (D-043, meist die Geschäftsleitung), ist anders und hat eine eigene Farbe (violett): in der Sammelrunde „erhält den Bericht“, sobald alle Einheiten darunter erledigt sind „Bericht vollständig“; in der Verteilrunde „verteilt“ und, sobald es überall angekommen ist, „an alle verteilt“ (D-053). Wer noch etwas tun muss, steht wie bisher oben unter „Wartet auf: …“.
 - **Begründung:** Der Inhaber fand die Tags verwirrend („sammelt noch“, „schreibt noch“, „muss weitergeben“, obwohl noch niemand geschrieben hatte) und wünschte „status nur pro einheit“ und „nur positiv oder negativ“. Vorschlag „offen“ / „erledigt“ bestätigt („ja“). Die Geschäftsleitung „soll anders sein“.
 - **Folgen:** Rückfragen, „fertig“ und Fristen sieht man in „Stand“ nicht mehr bei der Person; Rückfragen stehen bei den Punkten, „… von … fertig“ über dem Bericht. Die Frist steht bei jeder Einheit (D-046).
 
@@ -424,3 +425,12 @@ Stand: 2026-12-11
   3. **Abgehängte Einheiten:** Hat eine Einheit darüber schon weitergegeben, kommen Punkte einer noch offenen Einheit nicht mehr mit. Sie steht in keinem „Wartet auf …“ mehr, ihre Mitglieder werden nicht mehr zum Beitragen aufgefordert, und im Bericht steht „Nicht rechtzeitig weitergegeben.“ Mit „Wieder öffnen“ (D-012) ist sie wieder dabei.
 - **Begründung:** Vorgabe des Inhabers: „wenn z.b. abteilungsleitung nichts weitergibt soll im bericht stehen keine information oder sowas“ und „wenn alle abteilungsleiter weitergegeben haben soll das sichtbar werden für gl“. Punkt 3 ist bei der Umsetzung aufgefallen: Sonst stand „Bericht vollständig“ neben „Wartet auf …“ mit Personen, die nichts mehr beitragen können.
 - **Folgen:** Logik in `cutOff` und `unitDone` (`src/lib/flow.ts`), Kennzeichen `complete` im Eingang. In „Stand“ bleibt eine abgehängte Einheit „offen“.
+
+### D-053 · Verteilrunde: „an alle verteilt“, Hinweis bei „Nichts weitergeben“; leerer Eingang
+
+- **Entscheidung:**
+  1. **An alle verteilt:** Sobald oben etwas steht und alle Einheiten weitergegeben oder nichts weitergegeben haben, sieht die oberste Einheit über dem Bericht grün „An alle verteilt: Alle Einheiten haben weitergegeben.“, auf der Karte im Eingang „an alle verteilt“ und in „Stand“ denselben Stand. Vorher steht dort „verteilt“.
+  2. **Nichts weitergeben:** Im Weitergabe-Schritt der Verteilrunde steht unter dem Textlink, wer dann nichts erhält, z. B. „Mit „Nichts weitergeben“ erhalten Montage und Logistik nichts.“ (mit „deine Mitglieder“, falls es welche gibt). Die Mitglieder selbst sehen die Runde dann weiterhin nicht.
+  3. **Leerer Eingang:** nur „Nichts zu tun.“, ohne Hinweis auf die Demo.
+- **Begründung:** Aus der Liste von Vorschlägen gewählt (11 bis 13). Die GL soll den Abschluss sehen wie in der Sammelrunde (D-052); wer nichts weitergibt, soll die Folgen kennen.
+- **Folgen:** `unitDone` der obersten Einheit gilt in der Verteilrunde erst, wenn es überall angekommen ist.
