@@ -3,10 +3,10 @@
 // Sammelrunde = eigene Punkte (mit „weitergegeben“ / „weggelassen“ und Rückfragen), Verteilrunde = ergänzt / weggelassen.
 // Den ganzen Inhalt zeigt der Bericht. Ersetzt die frühere Ansicht „Hierarchie“ (D-016).
 import { t } from '../i18n'
-import { stationOf, unitChanges, type InsightPoint } from '../lib/flow'
+import { deadlineOf, stationOf, today, unitChanges, unitDone, type InsightPoint } from '../lib/flow'
 import { childrenOf, membersOf, unitById, type Person, type Round, type State, type Unit } from '../lib/model'
 import { StateChip } from './bits'
-import { personName } from './format'
+import { fmtShort, personName } from './format'
 import { Md } from './Md'
 import { Marks } from './PointMarks'
 import { Questions } from './Questions'
@@ -56,6 +56,9 @@ function Row({ state, me, r, unit, depth }: RowProps) {
         : st?.state === 'passed' && unit.parentId
           ? t('statusSame')
           : ''
+  // Frist bei jeder Einheit (D-046); rot, wenn sie vorbei ist und die Einheit noch sammelt
+  const due = deadlineOf(state, r, unit.id)
+  const overdue = !!due && due < today() && !unitDone(state, r, unit.id)
   const people = membersOf(state.org, unit.id).sort((a, b) => Number(b.lead) - Number(a.lead))
   const H = depth === 0 ? 'h3' : depth === 1 ? 'h4' : 'h5'
   const head = (
@@ -66,6 +69,7 @@ function Row({ state, me, r, unit, depth }: RowProps) {
           {level !== unit.name && <span className="tree-level"> {level}</span>}
         </H>
         <StateChip state={state} round={r} unitId={unit.id} />
+        {due && <span className={'status-due' + (overdue ? ' late' : '')}>{t('deadline', { date: fmtShort(due) })}</span>}
         {summary && <span className="status-sum">{summary}</span>}
       </span>
       <span className="all-people">

@@ -35,24 +35,45 @@ export function addDays(date: string, days: number): string {
   return d.toISOString().slice(0, 10)
 }
 
+const weekend = (date: string) => [0, 6].includes(new Date(`${date}T12:00:00Z`).getUTCDay())
+
+/** Datum plus/minus Arbeitstage, Samstag und Sonntag zählen nicht (D-046) */
+export function addWorkdays(date: string, days: number): string {
+  let d = date
+  for (let left = Math.abs(days); left > 0; ) {
+    d = addDays(d, Math.sign(days))
+    if (!weekend(d)) left--
+  }
+  return d
+}
+
+/** Arbeitstage von `from` (mitgezählt) bis vor `to` */
+export function workdaysBetween(from: string, to: string): number {
+  let n = 0
+  for (let d = from; d < to; d = addDays(d, 1)) if (!weekend(d)) n++
+  return n
+}
+
+const earlier = (a: string, b: string) => (a < b ? a : b)
+
 /** Heute als JJJJ-MM-TT in der Zeitzone des Geräts */
 export function today(): string {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
-/** Standardfrist einer Stufe in Tagen vor der Sitzung: eingestellt oder je tiefer, desto früher (Abteilung 2, Team 3 …) */
+/** Standardfrist einer Stufe in Arbeitstagen vor dem Termin: eingestellt oder je tiefer, desto früher (Abteilung 2, Team 3 …) */
 export function prepDaysOf(org: Org, levelId: string): number {
   const i = levelIndex(org, levelId)
   if (i <= 0) return 0
   return org.levels[i].prepDays ?? i + 1
 }
 
-/** Fristen pro Stufe aus dem Termin und den Standardfristen (D-012); nur Stufen unter der Einheit, bei der die Runde beginnt (D-043) */
+/** Vorgeschlagene Fristen pro Stufe aus dem Termin und den Standardfristen, ohne Wochenenden (D-046); nur Stufen unter der Einheit, bei der die Runde beginnt (D-043) */
 export function defaultDeadlines(org: Org, date: string, rootId?: string): Record<string, string> {
   const root = unitById(org, rootId ?? topUnit(org)?.id ?? null)
   const from = root ? levelIndex(org, root.levelId) + 1 : 1
-  return Object.fromEntries(org.levels.slice(from).map((l) => [l.id, addDays(date, -prepDaysOf(org, l.id))]))
+  return Object.fromEntries(org.levels.slice(from).map((l) => [l.id, addWorkdays(date, -prepDaysOf(org, l.id))]))
 }
 
 /**
@@ -76,10 +97,38 @@ export function stationOf(r: Round, unitId: string): Station | undefined {
   return r.stations.find((x) => x.unitId === unitId)
 }
 
-/** Frist der Einheit in einer Sammelrunde */
+/**
+ * Frist der Einheit in einer Sammelrunde (D-046). Ohne Anpassung gilt der Vorschlag der Stufe; hat eine Leitung darüber
+ * die Frist ihrer Einheit vorgezogen, rückt der Vorschlag mit (gleich viele Arbeitstage davor). Nie später als die Frist
+ * der übergeordneten Einheit bzw. der Termin. Die Einheit, bei der die Runde beginnt, hat keine Frist.
+ */
 export function deadlineOf(s: State, r: Round, unitId: string): string | undefined {
+  const root = rootOf(s, r)
   const u = unitById(s.org, unitId)
-  return u ? r.deadlines[u.levelId] : undefined
+  const st = stationOf(r, unitId)
+  if (r.direction !== 'up' || !u?.parentId || !st || unitId === root) return undefined
+  const atRoot = u.parentId === root
+  const parentDeadline = atRoot ? r.date : deadlineOf(s, r, u.parentId)
+  if (!parentDeadline) return undefined
+  if (st.deadline) return earlier(st.deadline, parentDeadline)
+  const proposal = r.deadlines[u.levelId]
+  const parentProposal = atRoot ? r.date : r.deadlines[unitById(s.org, u.parentId)?.levelId ?? '']
+  if (!proposal || !parentProposal) return parentDeadline
+  return earlier(addWorkdays(parentDeadline, -workdaysBetween(proposal, parentProposal)), parentDeadline)
+}
+
+/** Frist der Mitglieder (D-046): von der Leitung gesetzt oder einen Arbeitstag vor der Frist der Einheit */
+export function memberDeadlineOf(s: State, r: Round, unitId: string): string | undefined {
+  const deadline = deadlineOf(s, r, unitId)
+  if (!deadline) return undefined
+  return earlier(stationOf(r, unitId)?.memberDeadline ?? addWorkdays(deadline, -1), deadline)
+}
+
+/** Späteste Frist, die man für die Einheit setzen kann: die der übergeordneten Einheit bzw. der Termin */
+export function deadlineMax(s: State, r: Round, unitId: string): string | undefined {
+  const u = unitById(s.org, unitId)
+  if (!u?.parentId) return undefined
+  return u.parentId === rootOf(s, r) ? r.date : deadlineOf(s, r, u.parentId)
 }
 
 function setStation(r: Round, st: Station): Round {
@@ -113,12 +162,40 @@ export function startCollect(s: State, personId: string, title: string, date: st
   return { ...s, rounds: [r, ...s.rounds] }
 }
 
-/** Sekretariat passt in einer Sammelrunde die Frist einer Stufe an (spätestens am Sitzungstag) */
-export function setDeadline(s: State, roundId: string, personId: string, levelId: string, date: string): State {
+/**
+ * Frist einer Einheit anpassen (D-046): die Leitung der Einheit darüber, bei der obersten Einheit auch, wer die Runde
+ * verwaltet. Nur solange die Einheit sammelt und nie später als `deadlineMax`. `null` = wieder der Vorschlag.
+ */
+export function canSetDeadline(s: State, r: Round, person: Person, unitId: string): boolean {
+  const u = unitById(s.org, unitId)
+  const st = stationOf(r, unitId)
+  if (r.direction !== 'up' || !u?.parentId || st?.state !== 'open' || !stationOf(r, u.parentId)) return false
+  return person.unitId === u.parentId && (person.lead || canManage(s, r, person))
+}
+
+export function setUnitDeadline(s: State, roundId: string, personId: string, unitId: string, date: string | null): State {
   const r = find(s, roundId)
   const p = personById(s.org, personId)
-  if (!r || r.direction !== 'up' || !p || !canManage(s, r, p) || !DATE.test(date) || date > r.date || !(levelId in r.deadlines)) return s
-  return replaceRound(s, { ...r, deadlines: { ...r.deadlines, [levelId]: date } })
+  const st = r && stationOf(r, unitId)
+  if (!r || !p || !st || !canSetDeadline(s, r, p, unitId)) return s
+  if (date !== null && (!DATE.test(date) || date > (deadlineMax(s, r, unitId) ?? ''))) return s
+  const { deadline: _, ...rest } = st
+  return replaceRound(s, setStation(r, date === null ? rest : { ...rest, deadline: date }))
+}
+
+/** Frist der Mitglieder setzen (D-046): die Leitung der Einheit, solange sie sammelt, nie später als die Frist der Einheit */
+export function canSetMemberDeadline(s: State, r: Round, person: Person, unitId: string): boolean {
+  return r.direction === 'up' && person.lead && person.unitId === unitId && stationOf(r, unitId)?.state === 'open' && !!deadlineOf(s, r, unitId)
+}
+
+export function setMemberDeadline(s: State, roundId: string, personId: string, unitId: string, date: string | null): State {
+  const r = find(s, roundId)
+  const p = personById(s.org, personId)
+  const st = r && stationOf(r, unitId)
+  if (!r || !p || !st || !canSetMemberDeadline(s, r, p, unitId)) return s
+  if (date !== null && (!DATE.test(date) || date > deadlineOf(s, r, unitId)!)) return s
+  const { memberDeadline: _, ...rest } = st
+  return replaceRound(s, setStation(r, date === null ? rest : { ...rest, memberDeadline: date }))
 }
 
 /** Sammelrunde: Person trägt einen Punkt bei, solange die Station ihrer Einheit offen ist */
@@ -636,15 +713,14 @@ export function notDone(s: State, r: Round, unitId: string): Person[] {
 }
 
 /**
- * Warnung beim Weitergeben (D-037): Die Frist der Einheit läuft noch und es sind nicht alle fertig, also Mitglieder ohne
- * „Ich bin fertig“ oder Einheiten darunter, die noch sammeln. Ohne Frist oder nach Fristende gibt es keine Warnung.
+ * Warnung beim Weitergeben (D-037): Es sind nicht alle fertig, deren Frist noch läuft (D-046): Mitglieder ohne
+ * „Ich bin fertig“ vor Ablauf der Mitgliederfrist, Einheiten darunter, die vor Ablauf ihrer Frist noch sammeln.
  */
-export function passWarning(s: State, r: Round, unitId: string, day = today()): { deadline: string; people: Person[]; units: string[] } | null {
-  const deadline = deadlineOf(s, r, unitId)
-  if (!deadline || deadline < day) return null
-  const people = notDone(s, r, unitId)
-  const units = missing(s, r, unitId)
-  return people.length || units.length ? { deadline, people, units } : null
+export function passWarning(s: State, r: Round, unitId: string, day = today()): { people: Person[]; units: string[] } | null {
+  const members = memberDeadlineOf(s, r, unitId)
+  const people = members && members >= day ? notDone(s, r, unitId) : []
+  const units = missing(s, r, unitId).filter((c) => (deadlineOf(s, r, c) ?? '') >= day)
+  return people.length || units.length ? { people, units } : null
 }
 
 /** Eigene, nicht zurückgezogene Punkte der Person in ihrer Station, in der Reihenfolge des Felds */
@@ -764,10 +840,12 @@ export function inbox(s: State, person: Person): InboxEntry[] {
     const answers = newAnswers(r, person)
     const rest: Action = questions ? 'answer' : answers ? 'answered' : 'read'
     if (r.direction === 'up') {
-      const deadline = deadlineOf(s, r, person.unitId)
+      // Mitglieder haben ihre eigene Frist (D-046)
+      const members = memberDeadlineOf(s, r, person.unitId)
+      const deadline = person.lead ? deadlineOf(s, r, person.unitId) : members
       if (st.state === 'open' && person.unitId !== top?.id) {
-        // Leitung: zum Weitergeben auffordern, wenn alle Mitglieder fertig sind oder die Frist da ist (D-024)
-        const ready = !notDone(s, r, person.unitId).length || (!!deadline && deadline <= today())
+        // Leitung: zum Weitergeben auffordern, wenn alle Mitglieder fertig sind oder ihre Frist vorbei ist (D-024)
+        const ready = !notDone(s, r, person.unitId).length || (!!members && members < today())
         // Mitglied, das fertig gemeldet hat: nichts mehr zu tun, ausser Rückfragen
         const action: Action = person.lead ? (ready ? 'decide' : questions ? 'answer' : 'waiting') : st.done?.includes(person.id) ? rest : 'contribute'
         out.push({ round: r, action, deadline, questions, answers })

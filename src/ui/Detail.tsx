@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, passWarning, canManage, rootOf, reopen, setDeadline, stationOf, today, waitingFor } from '../lib/flow'
+import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, waitingFor } from '../lib/flow'
 import { childrenOf, membersOf, isBottom, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
@@ -13,7 +13,7 @@ import { Questions } from './Questions'
 import { Report } from './Report'
 import { DateField } from './DateField'
 import { StatusView } from './StatusView'
-import { fmtDate, nameList } from './format'
+import { fmtDate, fmtShort, nameList } from './format'
 
 /** Umschalter (D-030): Bericht (Standard) oder Stand (kompakte Liste der Einheiten ab der eigenen, nur Veränderungen) */
 export type View = 'team' | 'stand'
@@ -71,7 +71,7 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
         <StatusView state={state} me={me} r={r} />
       ) : (
         <>
-          {r.direction === 'up' && canManage(state, r, me) && r.date >= today() && <Deadlines state={state} me={me} r={r} />}
+          {r.direction === 'up' && r.date >= today() && <Deadlines state={state} me={me} r={r} />}
           <MyStation state={state} me={me} r={r} st={st} />
         </>
       )}
@@ -246,7 +246,8 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
   const open = st.state === 'open'
   const deciding = open && me.lead && !!parent && parentSt?.state === 'open'
   const [choosing, setChoosing] = useState(false)
-  const deadline = deadlineOf(state, r, st.unitId)
+  // Mitglieder sehen ihre eigene Frist, die Leitung die der Einheit (D-046)
+  const deadline = me.lead ? deadlineOf(state, r, st.unitId) : memberDeadlineOf(state, r, st.unitId)
   const late = missing(state, r, st.unitId)
   const members = membersOf(state.org, st.unitId).filter((p) => !p.lead)
   const pending = notDone(state, r, st.unitId)
@@ -256,7 +257,6 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
       warning={
         warn
           ? t('passWarning', {
-              date: fmtDate(warn.deadline),
               names: nameList([...warn.people.map((p) => p.name), ...warn.units.map((u) => unitById(state.org, u)?.name ?? u)]),
             })
           : undefined
@@ -376,24 +376,45 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   )
 }
 
-/** Sekretariat: Fristen dieser Sammelrunde pro Stufe anpassen (D-012) */
+/**
+ * Fristen anpassen (D-046): Die Leitung setzt die Frist ihrer Mitglieder und die der Einheiten direkt darunter, wer die
+ * Runde verwaltet die der Einheiten unter der obersten. Zugeklappt steht nur die Übersicht.
+ */
 function Deadlines({ state, me, r }: { state: State; me: Person; r: Round }) {
+  const units = childrenOf(state.org, me.unitId).filter((c) => canSetDeadline(state, r, me, c.id))
+  const members = canSetMemberDeadline(state, r, me, me.unitId) && membersOf(state.org, me.unitId).some((p) => !p.lead)
+  if (!units.length && !members) return null
+  const st = stationOf(r, me.unitId)
+  const rows = [
+    ...(members
+      ? [{ id: 'members', name: t('deadlineMembers'), value: memberDeadlineOf(state, r, me.unitId)!, max: deadlineOf(state, r, me.unitId)!, own: !!st?.memberDeadline, set: (v: string | null) => store.set((s) => setMemberDeadline(s, r.id, me.id, me.unitId, v)) }]
+      : []),
+    ...units.map((u) => ({
+      id: u.id,
+      name: u.name,
+      value: deadlineOf(state, r, u.id)!,
+      max: deadlineMax(state, r, u.id)!,
+      own: !!stationOf(r, u.id)?.deadline,
+      set: (v: string | null) => store.set((s) => setUnitDeadline(s, r.id, me.id, u.id, v)),
+    })),
+  ].filter((x) => x.value)
   return (
-    <div className="deadlines">
-      <h3>{t('deadlinesTitle')}</h3>
-      {state.org.levels
-        .filter((l) => l.id in r.deadlines)
-        .map((l) => (
-          <label key={l.id} className="field inline">
-            <span>{t('deadlineFor', { level: l.name })}</span>
-            <DateField
-              label={t('deadlineFor', { level: l.name })}
-              value={r.deadlines[l.id]}
-              max={r.date}
-              onChange={(v) => store.set((s) => setDeadline(s, r.id, me.id, l.id, v))}
-            />
-          </label>
-        ))}
-    </div>
+    <details className="deadlines">
+      <summary>
+        <strong>{t('deadlinesTitle')}</strong> {rows.map((x) => `${x.name} ${fmtShort(x.value)}`).join(' · ')}
+      </summary>
+      <p className="hint">{t('deadlinesHint', { date: fmtDate(rows[0].max) })}</p>
+      {rows.map((x) => (
+        <span key={x.id} className="field inline">
+          <span>{x.name}</span>
+          <DateField label={t('deadlineFor', { unit: x.name })} value={x.value} max={x.max} onChange={x.set} />
+          {x.own && (
+            <button type="button" className="link" onClick={() => x.set(null)}>
+              {t('deadlineReset')}
+            </button>
+          )}
+        </span>
+      ))}
+    </details>
   )
 }

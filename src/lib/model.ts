@@ -3,7 +3,7 @@
 
 /**
  * Hierarchiestufe. Reihenfolge im Array = oben nach unten (Index 0 = oberste Stufe, z. B. Geschäftsleitung).
- * `prepDays` = Standardfrist der Sammelrunde: so viele Tage vor der Sitzung gibt die Stufe weiter (D-012).
+ * `prepDays` = Standardfrist der Sammelrunde: so viele Arbeitstage vor dem Termin gibt die Stufe weiter (D-012, D-046).
  */
 export type Level = { id: string; name: string; prepDays?: number }
 
@@ -79,6 +79,10 @@ export type Station = {
   at: string
   /** Sammelrunde: Mitglieder, die „Ich bin fertig“ gemeldet haben (D-024) */
   done?: string[]
+  /** Sammelrunde: Frist der Einheit, von der Leitung darüber angepasst (D-046); ohne Angabe der Vorschlag */
+  deadline?: string
+  /** Sammelrunde: Frist der Mitglieder, von der eigenen Leitung gesetzt (D-046); ohne Angabe ein Arbeitstag vor `deadline` */
+  memberDeadline?: string
 }
 
 /** up = Sammelrunde (bis zum Termin nach oben) · down = Verteilrunde (nach unten) */
@@ -87,7 +91,8 @@ export type Direction = 'up' | 'down'
 /**
  * Runde (D-012): ein Anlass, zu dem Informationen in eine Richtung laufen. Sammel- und Verteilrunde sind unabhängig.
  * `date` = Termin (Sammelrunde: wofür gesammelt wird; Verteilrunde: woraus informiert wird).
- * `deadlines` = nur Sammelrunde: Frist pro Stufe (JJJJ-MM-TT), aus den Standardfristen berechnet, vom Sekretariat änderbar.
+ * `deadlines` = nur Sammelrunde: vorgeschlagene Frist pro Stufe (JJJJ-MM-TT), beim Start aus den Standardfristen ohne
+ * Wochenenden berechnet (D-046). Angepasste Fristen stehen bei der Station.
  */
 export type Round = {
   id: string

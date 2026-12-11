@@ -96,7 +96,7 @@ test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input m
   await round(page, /Vor GL-Sitzung/).click()
   await prepare(page)
   // Frist läuft noch, Tim hat nicht „fertig“ gemeldet: Warnung (D-037)
-  await expect(page.getByRole('alert')).toContainText(/Die Frist läuft noch bis .*Tim Moser/)
+  await expect(page.getByRole('alert')).toContainText(/Noch nicht fertig sind .*Tim Moser.*Frist läuft noch/)
   await page.getByLabel(/Kaffeemaschine/).uncheck()
   await page.getByRole('button', { name: 'Weitergeben an Produktion' }).click()
 
@@ -141,7 +141,48 @@ test('Sekretariat startet eine Sammelrunde, Teams sehen sie mit Frist', async ({
   const card = round(page, /Monatsbericht/)
   await expect(card).toContainText('Termin Fr., 15.3.')
   await expect(card).toContainText('Punkte beitragen')
-  await expect(card).toContainText(/Frist .*12\.3\./)
+  // Mitglieder einen Arbeitstag vor der Teamfrist (Di., 12.3.), ohne Wochenende (D-046)
+  await expect(card).toContainText(/Frist .*11\.3\./)
+})
+
+test('Fristen: Leitung zieht die Frist eines Teams vor, Stand zeigt sie bei jeder Einheit (D-046)', async ({ page }) => {
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  const box = page.locator('details.deadlines')
+  await box.locator('summary').click()
+  const field = page.getByLabel('Frist Montage', { exact: true })
+  await field.fill('06.01.2020')
+  await field.press('Enter')
+  await expect(box.locator('summary')).toContainText(/Montage .*6\.1\./)
+  // Nicht später als die eigene Frist: bleibt rot und ändert nichts
+  await field.fill('31.12.2099')
+  await expect(field).toHaveAttribute('aria-invalid', 'true')
+  await field.fill('06.01.2020')
+  await field.press('Enter')
+
+  await viewAs(page, 'Luca Baumann (Leitung)')
+  await expect(round(page, /Vor GL-Sitzung/)).toContainText(/Frist .*6\.1\. \(überfällig\)/)
+  await round(page, /Vor GL-Sitzung/).click()
+  // Die Teamleitung setzt die Frist der Mitglieder, nicht später als die Teamfrist
+  await page.locator('details.deadlines summary').click()
+  await expect(page.locator('details.deadlines summary')).toContainText(/Mitglieder .*3\.1\./)
+  await expect(page.getByLabel('Frist Montage', { exact: true })).toHaveCount(0)
+
+  await viewAs(page, 'Claudia Keller (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await page.getByRole('button', { name: 'Stand', exact: true }).click()
+  const row = (name: RegExp) => page.locator('.status-row').filter({ has: page.getByRole('heading', { name }) })
+  await expect(row(/^Montage/).locator('.status-due')).toHaveText(/Frist .*6\.1\./)
+  await expect(row(/^Montage/).locator('.status-due')).toHaveClass(/late/)
+  await expect(row(/^Produktion/).locator('.status-due')).toHaveText(/Frist /)
+  await expect(row(/^Geschäftsleitung/).locator('.status-due')).toHaveCount(0)
+
+  // Zurück zum Vorschlag
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await page.locator('details.deadlines summary').click()
+  await page.getByRole('button', { name: 'Vorschlag' }).click()
+  await expect(page.locator('details.deadlines summary')).not.toContainText(/6\.1\./)
 })
 
 test('Organisationsstruktur ändern bleibt nach dem Neuladen', async ({ page }) => {

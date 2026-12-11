@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setDeadline, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone } from '../src/lib/flow'
+import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -49,15 +49,66 @@ describe('Sammelrunde (nach oben, vor der GL-Sitzung)', () => {
     expect(passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))).toBe(s)
   })
 
-  it('Fristen pro Stufe aus den Standardfristen, Sekretariat kann sie anpassen', () => {
-    let s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
+  it('Fristen pro Stufe aus den Standardfristen, Mitglieder einen Arbeitstag früher (D-046)', () => {
+    const s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
     expect(s.rounds[0].deadlines).toEqual({ 'l-abt': '2027-01-13', 'l-team': '2027-01-12' })
-    expect(inbox(s, p(s, 'p-elena'))[0].deadline).toBe('2027-01-12')
-    s = setDeadline(s, s.rounds[0].id, 'p-eva', 'l-team', '2027-01-08')
-    expect(s.rounds[0].deadlines['l-team']).toBe('2027-01-08')
-    // Nicht nach der Sitzung, nicht durch andere
-    expect(setDeadline(s, s.rounds[0].id, 'p-eva', 'l-team', '2027-01-20')).toBe(s)
-    expect(setDeadline(s, s.rounds[0].id, 'p-sandra', 'l-team', '2027-01-09')).toBe(s)
+    expect(inbox(s, p(s, 'p-luca'))[0].deadline).toBe('2027-01-12')
+    expect(inbox(s, p(s, 'p-elena'))[0].deadline).toBe('2027-01-11')
+    expect(deadlineOf(s, s.rounds[0], 'u-gl')).toBeUndefined()
+  })
+
+  it('Arbeitstage: Wochenenden zählen nicht (D-046)', () => {
+    // 2027-01-18 ist ein Montag
+    expect(addWorkdays('2027-01-18', -1)).toBe('2027-01-15')
+    expect(addWorkdays('2027-01-18', -3)).toBe('2027-01-13')
+    expect(addWorkdays('2027-01-15', 1)).toBe('2027-01-18')
+    expect(addWorkdays('2027-01-16', 0)).toBe('2027-01-16')
+    expect(workdaysBetween('2027-01-13', '2027-01-18')).toBe(3)
+    const s = startCollect(fresh(), 'p-eva', 'X', '2027-01-18')
+    expect(s.rounds[0].deadlines).toEqual({ 'l-abt': '2027-01-14', 'l-team': '2027-01-13' })
+    expect(memberDeadlineOf(s, s.rounds[0], 'u-pr-mo')).toBe('2027-01-12')
+  })
+
+  it('Leitungen passen die Fristen darunter an, nie später als die eigene; Vorschläge rücken mit (D-046)', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
+    const id = s.rounds[0].id
+    const r = () => s.rounds[0]
+    // Abteilungen: wer die Runde verwaltet oder die GL leitet; nicht die Abteilungsleitung selbst
+    expect(canSetDeadline(s, r(), p(s, 'p-eva'), 'u-pr')).toBe(true)
+    expect(canSetDeadline(s, r(), p(s, 'p-claudia'), 'u-pr')).toBe(true)
+    expect(canSetDeadline(s, r(), p(s, 'p-marco'), 'u-pr')).toBe(false)
+    expect(canSetDeadline(s, r(), p(s, 'p-peter'), 'u-pr')).toBe(false)
+    expect(canSetDeadline(s, r(), p(s, 'p-eva'), 'u-pr-mo')).toBe(false)
+    expect(setUnitDeadline(s, id, 'p-eva', 'u-pr', '2027-01-18')).toBe(s)
+    s = setUnitDeadline(s, id, 'p-eva', 'u-pr', '2027-01-11')
+    expect(deadlineOf(s, r(), 'u-pr')).toBe('2027-01-11')
+    // Das Team rückt mit: einen Arbeitstag vor der Abteilung, über das Wochenende
+    expect(deadlineOf(s, r(), 'u-pr-mo')).toBe('2027-01-08')
+    expect(memberDeadlineOf(s, r(), 'u-pr-mo')).toBe('2027-01-07')
+    expect(deadlineOf(s, r(), 'u-vk-in')).toBe('2027-01-12')
+    // Die Abteilungsleitung passt ihre Teams an, nicht später als die eigene Frist
+    expect(setUnitDeadline(s, id, 'p-peter', 'u-pr-mo', '2027-01-12')).toBe(s)
+    expect(setUnitDeadline(s, id, 'p-luca', 'u-pr-mo', '2027-01-06')).toBe(s)
+    s = setUnitDeadline(s, id, 'p-peter', 'u-pr-mo', '2027-01-11')
+    expect(deadlineOf(s, r(), 'u-pr-mo')).toBe('2027-01-11')
+    // Zieht die GL die Abteilung später weiter vor, gilt trotzdem höchstens deren Frist
+    s = setUnitDeadline(s, id, 'p-eva', 'u-pr', '2027-01-07')
+    expect(deadlineOf(s, r(), 'u-pr-mo')).toBe('2027-01-07')
+    // Mitglieder: die Teamleitung, nicht später als die Teamfrist
+    expect(setMemberDeadline(s, id, 'p-luca', 'u-pr-mo', '2027-01-08')).toBe(s)
+    expect(setMemberDeadline(s, id, 'p-elena', 'u-pr-mo', '2027-01-05')).toBe(s)
+    s = setMemberDeadline(s, id, 'p-luca', 'u-pr-mo', '2027-01-05')
+    expect(inbox(s, p(s, 'p-elena'))[0].deadline).toBe('2027-01-05')
+    // Zurück zum Vorschlag
+    s = setUnitDeadline(s, id, 'p-eva', 'u-pr', null)
+    s = setUnitDeadline(s, id, 'p-peter', 'u-pr-mo', null)
+    s = setMemberDeadline(s, id, 'p-luca', 'u-pr-mo', null)
+    expect([deadlineOf(s, r(), 'u-pr'), deadlineOf(s, r(), 'u-pr-mo'), memberDeadlineOf(s, r(), 'u-pr-mo')]).toEqual(['2027-01-13', '2027-01-12', '2027-01-11'])
+    // Nach dem Weitergeben nicht mehr
+    s = addPoint(s, id, 'p-luca', 'A')
+    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    expect(setUnitDeadline(s, id, 'p-peter', 'u-pr-mo', '2027-01-11')).toBe(s)
+    expect(setMemberDeadline(s, id, 'p-luca', 'u-pr-mo', '2027-01-08')).toBe(s)
   })
 
   it('Ohne eingestellte Frist: je tiefer, desto früher', () => {
@@ -493,11 +544,11 @@ describe('„Ich bin fertig“ (D-024)', () => {
     expect(setDone(s, id, 'p-tim', true)).toBe(s)
   })
 
-  it('ab der Frist wird die Leitung aufgefordert, auch wenn nicht alle fertig sind', () => {
-    let s = startCollect(fresh(), 'p-eva', 'X', addDays(today(), 3))
-    expect(actions(s, 'p-luca')).toEqual(['decide:X'])
-    s = setDeadline(s, s.rounds[0].id, 'p-eva', 'l-team', addDays(today(), 1))
+  it('nach der Frist der Mitglieder wird die Leitung aufgefordert, auch wenn nicht alle fertig sind', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', addDays(today(), 20))
     expect(actions(s, 'p-luca')).toEqual(['waiting:X'])
+    s = setMemberDeadline(s, s.rounds[0].id, 'p-luca', 'u-pr-mo', addDays(today(), -1))
+    expect(actions(s, 'p-luca')).toEqual(['decide:X'])
   })
 })
 
@@ -575,27 +626,25 @@ describe('Stand (D-030): nur Veränderungen je Einheit', () => {
 })
 
 describe('Warnung beim Weitergeben (D-037)', () => {
-  it('warnt vor Fristende, solange nicht alle fertig sind; ohne Frist oder danach nicht', () => {
+  it('warnt, solange nicht alle fertig sind und ihre Frist noch läuft', () => {
     let s = startCollect(fresh(), 'p-eva', 'X', '2099-01-15')
     const id = s.rounds[0].id
     const r = () => s.rounds[0]
-    const deadline = deadlineOf(s, r(), 'u-pr-mo')!
-    expect(deadline).toBeTruthy()
+    // Mitglieder: Frist 2099-01-09 (Freitag), Team 2099-01-12
+    expect(memberDeadlineOf(s, r(), 'u-pr-mo')).toBe('2099-01-09')
     const w = passWarning(s, r(), 'u-pr-mo', '2099-01-01')!
-    expect(w.deadline).toBe(deadline)
     expect(w.people.map((x) => x.id)).toEqual(['p-elena', 'p-tim'])
     expect(w.units).toEqual([])
-    // Nach Fristende keine Warnung
-    expect(passWarning(s, r(), 'u-pr-mo', '2099-12-31')).toBeNull()
+    // Nach der Frist der Mitglieder keine Warnung, auch wenn die Teamfrist noch läuft
+    expect(passWarning(s, r(), 'u-pr-mo', '2099-01-10')).toBeNull()
     // Alle fertig: keine Warnung
     s = setDone(s, id, 'p-elena', true)
     s = setDone(s, id, 'p-tim', true)
     expect(passWarning(s, r(), 'u-pr-mo', '2099-01-01')).toBeNull()
     // Abteilung: Teams sammeln noch
     expect(passWarning(s, r(), 'u-pr', '2099-01-01')?.units).toEqual(['u-pr-mo', 'u-pr-lo'])
-    // Ohne Frist keine Warnung
-    s = { ...s, rounds: [{ ...r(), deadlines: {} }] }
-    expect(passWarning(s, r(), 'u-pr', '2099-01-01')).toBeNull()
+    // Nach der Frist der Teams keine Warnung mehr wegen der Teams
+    expect(passWarning(s, r(), 'u-pr', '2099-01-13')).toBeNull()
   })
 })
 
@@ -673,9 +722,12 @@ describe('Runden ab einer Abteilung (D-043)', () => {
     expect(passOn(s, r().id, 'u-pr', ids(s, 'u-pr'))).toBe(s)
     expect(hold(s, r().id, 'u-pr')).toBe(s)
     expect(waitingAt(s, r())).toEqual(['u-pr-lo'])
-    // Fristen setzt die Abteilungsleitung, nicht das Sekretariat
-    expect(setDeadline(s, r().id, 'p-eva', 'l-team', '2099-01-10')).toBe(s)
-    expect(setDeadline(s, r().id, 'p-peter', 'l-team', '2099-01-10').rounds[0].deadlines['l-team']).toBe('2099-01-10')
+    // Fristen setzt die Abteilungsleitung, nicht das Sekretariat; die Abteilung selbst hat keine (D-046)
+    expect(deadlineOf(s, r(), 'u-pr')).toBeUndefined()
+    expect(setUnitDeadline(s, r().id, 'p-eva', 'u-pr-lo', '2099-01-10')).toBe(s)
+    s = setUnitDeadline(s, r().id, 'p-peter', 'u-pr-lo', '2099-01-14')
+    expect(deadlineOf(s, r(), 'u-pr-lo')).toBe('2099-01-14')
+    expect(setUnitDeadline(s, r().id, 'p-peter', 'u-pr-lo', '2099-01-16')).toBe(s)
   })
   it('Verteilrunde: startet ohne Punkte, die Abteilung schreibt sie, Rückfragen enden bei der Abteilung', () => {
     let s = startDistribute(withLeads(), 'p-peter', 'Info Produktion', '2099-01-15')

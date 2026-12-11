@@ -2,7 +2,7 @@
 
 Priorität: **hoch**: vor dem Test mit echten Nutzern beheben · **mittel**: vor einem öffentlichen Start · **niedrig**: wenn es stört
 
-Stand: 2026-12-10 · Nur Schulden, die aktuell im Code bestehen.
+Stand: 2026-12-11 · Nur Schulden, die aktuell im Code bestehen.
 
 | ID | Schuld | Auswirkung | Lösungsidee | Prio |
 | --- | --- | --- | --- | --- |
@@ -15,3 +15,4 @@ Stand: 2026-12-10 · Nur Schulden, die aktuell im Code bestehen.
 | S-007 | `npm audit` meldet mittlere Lücken in `glob` und `minimatch`, über `vite-plugin-pwa` → `workbox-build`. Sie betreffen nur den Build, nicht die App im Browser. Behebbar nur mit einer älteren Version des Plugins. | Kein Risiko für Nutzer; der Audit-Bericht bleibt rot. | Bei R-001 prüfen, ob eine neue Version von `vite-plugin-pwa` die Lücken schliesst. | niedrig |
 | S-009 | Die Sichtbarkeit (jede Person nur ihre Stufe und darunter, D-011) gilt nur in der Oberfläche. Alle Daten liegen vollständig im Browser, und „Ansehen als“ zeigt alle Personen. | Für die Demo gewollt, für echte Firmen nicht sicher. | Mit Supabase (S-001): Zugriffsregeln pro Person, die nur die eigene Einheit und darunter freigeben. | hoch |
 | S-012 | Öffnet man ein zweites Eingabefeld (Antworten, Rückfrage, Bearbeiten), schliesst sich das erste ohne Nachfrage; ein nicht gesendeter Entwurf geht verloren (D-036). | Ärgerlich bei längeren Antworten. | Entwurf pro Rückfrage merken oder vor dem Schliessen nachfragen. | niedrig |
+| S-013 | Fristen zählen nur Samstag und Sonntag nicht, Feiertage kennt Infotrain nicht (D-046). | Eine vorgeschlagene Frist kann auf einen Feiertag fallen, etwa Ostermontag. | Feiertage pro Firma in der Verwaltung oder nach Kanton; bis dahin passen die Leitungen die Frist an. | niedrig |
