@@ -497,6 +497,6 @@ test('Punkt-Menü: Überfahren zeigt keinen Link, Klick auf den Punkt öffnet �
   await expect(li.getByRole('button', { name: 'Rückfrage', exact: true })).toHaveCount(0)
   // Klick daneben schliesst ebenfalls
   await text.click()
-  await page.getByRole('heading', { name: 'Vor GL-Sitzung 17.12.2026' }).click()
+  await page.getByRole('heading', { name: /^Vor GL-Sitzung / }).click()
   await expect(li.getByRole('button', { name: 'Rückfrage', exact: true })).toHaveCount(0)
 })
