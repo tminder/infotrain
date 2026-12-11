@@ -10,7 +10,7 @@ Stand: 2026-12-11
 - D-004 · Datenmodell: Stufe, Einheit, Person, Runde mit Stationen
 - D-005 · Gekürzt wird durch Weglassen von Punkten
 - D-006 · Testen mit Demo-Firma und „Ansehen als“
-- D-012 · Sammelrunde und Verteilrunde rund um die GL-Sitzung
+- D-012 · Sammelrunde und Verteilrunde rund um einen Termin
 - D-013 · Einblick: Vorgesetzte sehen alles darunter, auch Weggelassenes
 - D-014 · Sammelrunde als Bericht
 - D-016 · Jede Runde ist eine eigene Instanz
@@ -38,6 +38,7 @@ Stand: 2026-12-11
 - D-038 · Sammel- und Verteilrunde mit gleichem Aufbau
 - D-039 · Leitung bearbeitet fremde Punkte, sichtbar
 - D-040 · „Ansehen als“: Runde bleibt offen, Einheiten wie im Aufbau
+- D-041 · Allgemein statt nur GL-Sitzung, Anlass pro Runde
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -78,12 +79,12 @@ Stand: 2026-12-11
 - **Begründung:** Die App ist für viele Personen auf mehreren Stufen gedacht; ohne Rollenwechsel bräuchte jeder Test mehrere Konten und Geräte. Annahme von Claude, weil der Inhaber die Frage offen liess (Alternativen: mehrere Test-Logins oder beides). Lässt sich jederzeit ändern.
 - **Folgen:** Mit echter Anmeldung (F-001) bleibt „Ansehen als“ nur im Demo-Modus erhalten. Für einen Pilot mit Kollegen braucht es zusätzlich echte Logins.
 
-### D-012 · Sammelrunde und Verteilrunde rund um die GL-Sitzung
+### D-012 · Sammelrunde und Verteilrunde rund um einen Termin
 
-- **Entscheidung:** Informationen werden nicht einzeln weitergegeben, sondern in Runden. Eine Runde läuft in genau eine Richtung; Sammelrunde und Verteilrunde sind voneinander unabhängig. Im MVP gehört jede Runde zu einer Sitzung der Geschäftsleitung (Datum).
-  - **Sammelrunde (vor der GL-Sitzung, nach oben):** Das Sekretariat startet sie. Jede Einheit bekommt eine offene Station. Mitglieder und Leitung tragen Punkte bei; die Leitung wählt aus und gibt gebündelt eine Stufe höher. Bei der GL kommt der Input mit Herkunft an, dazu, welche Einheiten noch ausstehen. Hat eine übergeordnete Einheit schon weitergegeben, kommt nichts mehr mit. Eine Leitung kann ihre Station wieder öffnen (nach „Weitergeben“ oder „Nichts weitergeben“), solange die übergeordnete Einheit noch nicht weitergegeben hat: Das schon Weitergegebene verschwindet oben wieder, die Einheit kann ergänzen und neu weitergeben.
-  - **Verteilrunde (nach der GL-Sitzung, nach unten):** Das Sekretariat startet sie, alle GL-Mitglieder erfassen die Informationen aus der Sitzung (D-034). Sie gehen Stufe für Stufe nach unten, jede Leitung lässt Vertrauliches weg, auf der untersten Stufe sehen sie die Mitglieder.
-  - **Fristen:** Jede Stufe hat eine Standardfrist in Tagen vor der Sitzung (in der Organisationsstruktur, ohne Angabe: Abteilung 2, Team 3, je tiefer desto früher). Beim Start werden daraus Daten; das Sekretariat kann sie pro Runde anpassen, höchstens bis zum Sitzungstag. Überfällige Fristen sind markiert.
+- **Entscheidung:** Informationen werden nicht einzeln weitergegeben, sondern in Runden. Eine Runde läuft in genau eine Richtung; Sammelrunde und Verteilrunde sind voneinander unabhängig. Jede Runde hat einen Termin (Datum), z. B. eine Sitzung der Geschäftsleitung oder einen Stichtag (D-041).
+  - **Sammelrunde (bis zum Termin, nach oben):** Das Sekretariat startet sie. Jede Einheit bekommt eine offene Station. Mitglieder und Leitung tragen Punkte bei; die Leitung wählt aus und gibt gebündelt eine Stufe höher. Bei der obersten Einheit kommt der Input mit Herkunft an, dazu, welche Einheiten noch ausstehen. Hat eine übergeordnete Einheit schon weitergegeben, kommt nichts mehr mit. Eine Leitung kann ihre Station wieder öffnen (nach „Weitergeben“ oder „Nichts weitergeben“), solange die übergeordnete Einheit noch nicht weitergegeben hat: Das schon Weitergegebene verschwindet oben wieder, die Einheit kann ergänzen und neu weitergeben.
+  - **Verteilrunde (nach unten):** Das Sekretariat startet sie, alle Mitglieder der obersten Einheit erfassen die Informationen, z. B. aus der Sitzung (D-034). Sie gehen Stufe für Stufe nach unten, jede Leitung lässt Vertrauliches weg, auf der untersten Stufe sehen sie die Mitglieder.
+  - **Fristen:** Jede Stufe hat eine Standardfrist in Tagen vor dem Termin (in der Organisationsstruktur, ohne Angabe: Abteilung 2, Team 3, je tiefer desto früher). Beim Start werden daraus Daten; das Sekretariat kann sie pro Runde anpassen, höchstens bis zum Termin. Überfällige Fristen sind markiert.
   - **Sekretariat:** eigene Rolle für eine Person der obersten Einheit. Es startet Sammel- und Verteilrunden und setzt Fristen. Ohne Sekretariat darf das die Leitung der obersten Einheit.
   - Anfragen als eigene Art gibt es nicht; Fragen der GL gehen über die Sammelrunde.
   - Nicht im MVP: einzelne Meldungen ohne Runde (etwa für Dringendes, später gewünscht) und eigene Sitzungen von Abteilungen und Teams, die sich zur Kette bis zur GL verbinden (vielleicht später).
@@ -335,3 +336,9 @@ Stand: 2026-12-11
 - **Entscheidung:** Wechselt man bei „Ansehen als“ die Person, bleibt die geöffnete Runde offen, wenn die neue Person sie sieht (sonst Eingang). Die Liste ist wie der Aufbau geordnet: oberste Einheit, dann jede Abteilung mit ihren Teams direkt darunter, eingerückt nach Stufe.
 - **Begründung:** Vorgaben des Inhabers: „bei wechsel ansicht der entsprechenden runde behalten“ und „teams unter den jeweiligen abteilungen statt ordnung strikt nach hierarchie“.
 - **Folgen:** Wer die Person wechselt, während eine Runde offen ist, öffnet sie damit für die neue Person: Neue Antworten gelten dann als gesehen (D-018).
+
+### D-041 · Allgemein statt nur GL-Sitzung, Anlass pro Runde
+
+- **Entscheidung:** Infotrain ist nicht mehr auf GL-Sitzungen festgelegt. Eine Runde hat einen **Termin** und einen freien **Anlass** (freiwillig, mit Vorschlägen wie „GL-Sitzung“, „Abteilungssitzung“, „Monatsbericht“, „Quartalsbericht“, „Stichtag“, „Ankündigung“). Der Anlass erscheint im Titelvorschlag („Monatsbericht 15.3.2030“), im Kopf der Runde („GL-Sitzung am Fr., 18. Dez. 2026“) und auf den Karten („GL-Sitzung 18.12.“). Ohne Anlass steht „Termin …“ und der Titel heisst „Sammelrunde …“ bzw. „Verteilrunde …“. Die übrigen Texte nennen keine „GL-Sitzung“ mehr; wo die oberste Einheit gemeint ist, steht ihr Name aus dem Aufbau („Trage bei, was Geschäftsleitung wissen sollte“, „Information von Geschäftsleitung für Produktion“). Ablauf, Rollen und Rechte bleiben gleich (D-012). Die Demo-Firma bleibt beim Beispiel GL-Sitzung.
+- **Begründung:** Vorgabe des Inhabers: „nicht nur gl sitzung. genericsher“. Aus drei Varianten (nur Texte, Runden ab jeder Einheit, Anlass pro Runde) hat er den Anlass pro Runde gewählt.
+- **Folgen:** Runden starten weiterhin nur das Sekretariat und die Leitung der obersten Einheit; Runden ab einer Abteilung gibt es nicht. Der Anlass ist reiner Text und ändert am Ablauf nichts.

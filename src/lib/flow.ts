@@ -73,18 +73,20 @@ function replaceRound(s: State, r: Round): State {
 const find = (s: State, id: string) => s.rounds.find((r) => r.id === id)
 const station = (unitId: string, points: Point[], state: Station['state']): Station => ({ unitId, points, state, at: now() })
 
-function base(s: State, personId: string, direction: Direction, title: string, date: string): Round | null {
+function base(s: State, personId: string, direction: Direction, title: string, date: string, occasion?: string): Round | null {
   const p = personById(s.org, personId)
   if (!p || !isOrganizer(s.org, p) || !title.trim() || !DATE.test(date)) return null
-  return { id: uid('r'), direction, title: title.trim(), date, createdBy: personId, createdAt: now(), deadlines: {}, stations: [] }
+  // Anlass (D-041): frei, leer = kein Anlass
+  const o = occasion?.trim()
+  return { id: uid('r'), direction, title: title.trim(), date, ...(o ? { occasion: o } : {}), createdBy: personId, createdAt: now(), deadlines: {}, stations: [] }
 }
 
 /**
  * Sammelrunde starten (Sekretariat): Jede Einheit bekommt eine offene Station und eine Frist.
  * Die Teams beginnen, jede Stufe gibt gebündelt eine Stufe höher, oben kommt der Input für die Sitzung an.
  */
-export function startCollect(s: State, personId: string, title: string, date: string): State {
-  const r = base(s, personId, 'up', title, date)
+export function startCollect(s: State, personId: string, title: string, date: string, occasion?: string): State {
+  const r = base(s, personId, 'up', title, date, occasion)
   if (!r) return s
   r.deadlines = defaultDeadlines(s.org, date)
   r.stations = s.org.units.map((u) => station(u.id, [], 'open'))
@@ -127,8 +129,8 @@ function openChildren(s: State, r: Round, unitId: string, points: Point[]): Roun
 /**
  * Verteilrunde starten (Sekretariat): Die Informationen aus der GL-Sitzung gehen an alle Einheiten der nächsten Stufe.
  */
-export function startDistribute(s: State, personId: string, title: string, date: string, texts: string[]): State {
-  const r = base(s, personId, 'down', title, date)
+export function startDistribute(s: State, personId: string, title: string, date: string, texts: string[], occasion?: string): State {
+  const r = base(s, personId, 'down', title, date, occasion)
   const top = topUnit(s.org)
   if (!r || !top) return s
   const points = texts.map((x) => x.trim()).filter(Boolean).map((text) => ({ id: uid('p'), text, at: now() }))

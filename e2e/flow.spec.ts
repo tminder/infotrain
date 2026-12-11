@@ -131,12 +131,16 @@ test('Sekretariat startet eine Sammelrunde, Teams sehen sie mit Frist', async ({
 
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await tab(page, 'Neue Runde').click()
-  await page.getByLabel('Datum der GL-Sitzung').fill('15.03.2030')
-  await expect(page.getByLabel('Titel')).toHaveValue('Vor GL-Sitzung 15.3.2030')
+  await page.getByLabel('Termin', { exact: true }).fill('15.03.2030')
+  await expect(page.getByLabel('Titel')).toHaveValue('Sammelrunde 15.3.2030')
+  // Anlass frei (D-041): erscheint im Titelvorschlag und auf der Karte
+  await page.getByLabel('Anlass').fill('Monatsbericht')
+  await expect(page.getByLabel('Titel')).toHaveValue('Monatsbericht 15.3.2030')
   await page.getByRole('button', { name: 'Runde starten' }).click()
 
   await viewAs(page, 'Mia Schmid')
-  const card = round(page, /Vor GL-Sitzung 15.3.2030/)
+  const card = round(page, /Monatsbericht 15.3.2030/)
+  await expect(card).toContainText('Monatsbericht 15.3.')
   await expect(card).toContainText('Punkte beitragen')
   await expect(card).toContainText(/Frist .*12\.3\./)
 })
@@ -430,7 +434,7 @@ test('Ich bin fertig: Mitglied meldet fertig, Leitung sieht den Stand und wird z
 test('Verteilrunde: Sekretariat und GL ergänzen und korrigieren die Informationen direkt im Bericht, bis jemand weitergibt', async ({ page }) => {
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await round(page, /Nach GL-Sitzung/).click()
-  const ed = page.getByRole('textbox', { name: 'Informationen aus der Sitzung' })
+  const ed = page.getByRole('textbox', { name: 'Informationen zum Weitergeben' })
   await ed.click()
   await ed.press('Control+End')
   await ed.press('Enter')
@@ -439,7 +443,7 @@ test('Verteilrunde: Sekretariat und GL ergänzen und korrigieren die Information
   // Alle GL-Mitglieder schreiben mit (D-034)
   await viewAs(page, 'Marco Rossi')
   await round(page, /Nach GL-Sitzung/).click()
-  await expect(page.getByRole('textbox', { name: 'Informationen aus der Sitzung' })).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Informationen zum Weitergeben' })).toBeVisible()
 
   await viewAs(page, 'Sandra Meier (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
@@ -450,7 +454,7 @@ test('Verteilrunde: Sekretariat und GL ergänzen und korrigieren die Information
   // Nach der ersten Weitergabe ist nichts mehr zu ändern
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await round(page, /Nach GL-Sitzung/).click()
-  await expect(page.getByRole('textbox', { name: 'Informationen aus der Sitzung' })).toHaveCount(0)
+  await expect(page.getByRole('textbox', { name: 'Informationen zum Weitergeben' })).toHaveCount(0)
   await expect(page.getByText('Parkplätze werden ab März neu vergeben')).toBeVisible()
 })
 

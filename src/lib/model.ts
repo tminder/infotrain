@@ -81,12 +81,12 @@ export type Station = {
   done?: string[]
 }
 
-/** up = Sammelrunde (vor der GL-Sitzung nach oben) · down = Verteilrunde (nach der GL-Sitzung nach unten) */
+/** up = Sammelrunde (bis zum Termin nach oben) · down = Verteilrunde (nach unten) */
 export type Direction = 'up' | 'down'
 
 /**
  * Runde (D-012): ein Anlass, zu dem Informationen in eine Richtung laufen. Sammel- und Verteilrunde sind unabhängig.
- * `date` = Datum der GL-Sitzung (Sammelrunde: Sitzung, für die gesammelt wird; Verteilrunde: Sitzung, aus der informiert wird).
+ * `date` = Termin (Sammelrunde: wofür gesammelt wird; Verteilrunde: woraus informiert wird). `occasion` = Anlass, frei (D-041), z. B. „GL-Sitzung“.
  * `deadlines` = nur Sammelrunde: Frist pro Stufe (JJJJ-MM-TT), aus den Standardfristen berechnet, vom Sekretariat änderbar.
  */
 export type Round = {
@@ -94,6 +94,7 @@ export type Round = {
   direction: Direction
   title: string
   date: string
+  occasion?: string
   createdBy: string
   createdAt: string
   deadlines: Record<string, string>

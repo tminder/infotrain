@@ -54,7 +54,7 @@ function List({ entries, onOpen, openId, status }: ListProps) {
                 <strong>{round.title}</strong>
               </span>
               <span className="meta">
-                {t('cardMeeting', { date: fmtShort(round.date) })}
+                {round.occasion ? `${round.occasion} ${fmtShort(round.date)}` : t('cardMeeting', { date: fmtShort(round.date) })}
                 {deadline && (
                   <>
                     {' · '}

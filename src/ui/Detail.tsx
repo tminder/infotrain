@@ -4,7 +4,7 @@ import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
 import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, missing, newAnswers, passOn, passWarning, reopen, setDeadline, stationOf, today, waitingFor } from '../lib/flow'
-import { childrenOf, membersOf, isBottom, isOrganizer, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
+import { childrenOf, membersOf, isBottom, isOrganizer, topUnit, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
 import { Md } from './Md'
@@ -40,7 +40,7 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
       <div className="row spread">
         <span className="row">
           <DirBadge dir={r.direction} />
-          <span className="meta">{t('meetingOn', { date: fmtDate(r.date) })}</span>
+          <span className="meta">{r.occasion ? t('occasionOn', { occasion: r.occasion, date: fmtDate(r.date) }) : t('meetingOn', { date: fmtDate(r.date) })}</span>
         </span>
         <Export title={r.title} source={() => document.querySelector<HTMLElement>('.detail')} />
       </div>
@@ -287,7 +287,7 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
         </p>
       )}
       {/* Kein „Trage bei …“ mehr, wenn man nicht mehr schreiben kann (z. B. nach „Ich bin fertig“) */}
-      {open && (me.lead || !parent || canWrite(state, r, me)) && <p className="hint">{t(!parent ? 'hintTop' : choosing ? 'hintChoose' : me.lead ? 'hintUp' : 'hintContribute')}</p>}
+      {open && (me.lead || !parent || canWrite(state, r, me)) && <p className="hint">{t(!parent ? 'hintTop' : choosing ? 'hintChoose' : me.lead ? 'hintUp' : 'hintContribute', { unit: topUnit(state.org)?.name ?? '' })}</p>}
       {/* Weitergabe vorbereiten steht oben: Neue Punkte verschieben den Bericht darunter, nicht die Knöpfe */}
       {deciding && !choosing && passUp}
       <Report
@@ -362,7 +362,7 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
       {open && <p className="hint">{t(choosing ? 'hintChoose' : 'hintDown')}</p>}
       {!choosing && pass}
       <article className="report">
-        <h3 className="report-title">{unit?.parentId ? t('reportMeetingFor', { unit: unit.name }) : t('reportMeeting')}</h3>
+        <h3 className="report-title">{unit?.parentId ? t('reportMeetingFor', { top: topUnit(state.org)?.name ?? '', unit: unit.name }) : t('reportMeeting', { top: unit?.name ?? '' })}</h3>
         <Points state={state} me={me} r={r} st={st} deciding={deciding} keep={keep} toggle={toggle} />
       </article>
       {choosing && pass}

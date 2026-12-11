@@ -82,7 +82,7 @@ export function demoState(): State {
     'Vertraulich: Gespräche über Übernahme der Firma Beispiel GmbH laufen',
     'Neue Kantine öffnet am 1. Februar',
     'Weihnachtsessen am 19. Dezember im Restaurant Löwen',
-  ])
+  ], 'GL-Sitzung')
   s = named(s, 'demo-verteilrunde')
   // Rückfragen in der Verteilrunde (D-018): Die Abteilungsleitungen fragen die GL, das Sekretariat hat eine schon beantwortet
   const gl = s.rounds[0].stations[0].points
@@ -93,7 +93,7 @@ export function demoState(): State {
   s = closeQuestion(s, 'demo-verteilrunde', fair, fq, 'p-eva')
   s = askQuestion(s, 'demo-verteilrunde', gl.find((p) => p.text.startsWith('Neue Kantine'))!.id, 'p-peter', 'Gibt es auch warmes Essen für die Spätschicht?')
 
-  s = named(startCollect(s, 'p-eva', `Vor GL-Sitzung ${shortDate(next)}`, next), 'demo-sammelrunde')
+  s = named(startCollect(s, 'p-eva', `Vor GL-Sitzung ${shortDate(next)}`, next, 'GL-Sitzung'), 'demo-sammelrunde')
   const id = s.rounds[0].id
   s = collect(s, id, 'u-pr-lo', [
     ['p-ben', 'Ferrum AG liefert weiterhin 5 bis 7 Tage zu spät'],
