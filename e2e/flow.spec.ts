@@ -146,7 +146,7 @@ test('Sekretariat startet eine Sammelrunde, Teams sehen sie mit Frist', async ({
   await expect(card).toContainText('Punkte beitragen')
   // Mitglieder einen Arbeitstag vor der Teamfrist (Di., 12.3.), ohne Wochenende (D-046)
   // Mit verbleibenden Tagen (D-050)
-  await expect(card).toContainText(/Frist .*11\.3\. \(noch [\d.']+ Tage\)/)
+  await expect(card).toContainText(/Frist .*11\.3\. · noch [\d.']+ Tage/)
 
   // Leitung ohne Punkte: nur „Nichts weitergeben“ (D-047)
   await viewAs(page, 'Jonas Weber (Leitung)')
@@ -185,7 +185,7 @@ test('Leitung mit Punkten: nur „Weitergabe vorbereiten“, „Nichts weitergeb
   await round(page, /Vor GL-Sitzung/).click()
   await expect(page.getByRole('button', { name: 'Nichts weitergeben' })).toHaveCount(0)
   await expect(page.getByText(/Wähle, was die nächste Stufe/)).toHaveCount(0)
-  await expect(page.locator('details.deadlines summary')).toContainText(/^Frist .* · Mitglieder .* · 0 von 2 fertig/)
+  await expect(page.locator('details.deadlines summary')).toContainText(/^Deine Frist.*Mitglieder.*Fertig0 von 2/)
   await page.getByRole('button', { name: 'Weitergabe vorbereiten' }).click()
   await expect(page.getByText('Häkchen entfernen, was nicht weitergehen soll, dann bestätigen.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Nichts weitergeben' })).toBeVisible()
@@ -199,7 +199,7 @@ test('Fristen: Leitung zieht die Frist eines Teams vor, Stand zeigt sie bei jede
   const field = page.getByLabel('Frist Montage', { exact: true })
   await field.fill('06.01.2020')
   await field.press('Enter')
-  await expect(box.locator('summary')).toContainText(/Montage .*6\.1\./)
+  await expect(box.locator('summary')).toContainText(/Montage.*6\.1\./)
   // Nicht später als die eigene Frist: bleibt rot und ändert nichts
   await field.fill('31.12.2099')
   await expect(field).toHaveAttribute('aria-invalid', 'true')
@@ -207,11 +207,11 @@ test('Fristen: Leitung zieht die Frist eines Teams vor, Stand zeigt sie bei jede
   await field.press('Enter')
 
   await viewAs(page, 'Luca Baumann (Leitung)')
-  await expect(round(page, /Vor GL-Sitzung/)).toContainText(/Frist .*6\.1\. \([\d.']+ Tage überfällig\)/)
+  await expect(round(page, /Vor GL-Sitzung/)).toContainText(/Frist .*6\.1\. · [\d.']+ Tage überfällig/)
   await round(page, /Vor GL-Sitzung/).click()
   // Die Teamleitung setzt die Frist der Mitglieder, nicht später als die Teamfrist
   await page.locator('details.deadlines summary').click()
-  await expect(page.locator('details.deadlines summary')).toContainText(/Mitglieder .*3\.1\./)
+  await expect(page.locator('details.deadlines summary')).toContainText(/Mitglieder.*3\.1\./)
   await expect(page.getByLabel('Frist Montage', { exact: true })).toHaveCount(0)
 
   await viewAs(page, 'Claudia Keller (Leitung)')
@@ -305,7 +305,7 @@ test('Sammelrunde: Leitung öffnet wieder und ergänzt, solange die Abteilung no
   // Mit Namen statt nur der Einheit (D-054)
   await expect(page.locator('.round-status.k-done')).toHaveText('Weitergegeben an Lea Brunner (Leitung Innendienst).')
   // Die eigene Frist bleibt sichtbar (D-054)
-  await expect(page.locator('.collect-line')).toContainText(/^Frist /)
+  await expect(page.locator('.collect-line')).toContainText(/^Deine Frist/)
   await expect(page.getByText(/wieder öffnen/)).toHaveCount(0)
   await viewAs(page, 'Lea Brunner (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
@@ -511,7 +511,7 @@ test('Ich bin fertig: Mitglied meldet fertig, Leitung sieht den Stand und wird z
   await expect(round(page, /Vor GL-Sitzung/)).toContainText('Wartet auf Mitglieder')
   await round(page, /Vor GL-Sitzung/).click()
   // Eine Zeile mit Frist und Stand, wer noch offen ist, beim Darüberfahren (D-047)
-  await expect(page.locator('.done-count')).toHaveText('0 von 2 fertig')
+  await expect(page.locator('.done-count .fact-value')).toHaveText('0 von 2')
   await expect(page.locator('.done-count')).toHaveAttribute('title', 'Noch offen: Elena Fischer, Tim Moser')
 
   for (const name of ['Elena Fischer', 'Tim Moser']) {
@@ -520,7 +520,7 @@ test('Ich bin fertig: Mitglied meldet fertig, Leitung sieht den Stand und wird z
     await page.getByRole('button', { name: 'Ich bin fertig' }).click()
     // Statuszeile grün mit Haken (D-055); eine offene Rückfrage an Tim hat Vorrang
     await expect(page.locator('.round-status')).toHaveText(name === 'Tim Moser' ? 'Du bist dran: Rückfrage beantworten' : 'Fertig gemeldet')
-    await expect(page.locator('.collect-line')).toContainText(/^Frist /)
+    await expect(page.locator('.collect-line')).toContainText(/^Deine Frist/)
     await expect(editor(page)).toHaveCount(0)
   }
   // Tim nimmt es zurück und meldet wieder fertig
@@ -531,7 +531,7 @@ test('Ich bin fertig: Mitglied meldet fertig, Leitung sieht den Stand und wird z
   await viewAs(page, 'Luca Baumann (Leitung)')
   await expect(round(page, /Vor GL-Sitzung/)).toContainText('Auswählen und weitergeben')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.locator('.done-count')).toHaveText('2 von 2 fertig')
+  await expect(page.locator('.done-count .fact-value')).toHaveText('2 von 2 ✓')
 })
 
 test('Verteilrunde: Sekretariat und GL ergänzen und korrigieren die Informationen direkt im Bericht, bis jemand weitergibt', async ({ page }) => {

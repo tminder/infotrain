@@ -52,6 +52,7 @@ Stand: 2026-12-11
 - D-053 · Verteilrunde: „an alle verteilt“, Hinweis bei „Nichts weitergeben“; leerer Eingang
 - D-054 · Eingang in drei Gruppen, Sammelrunde endet nach dem Termin
 - D-055 · Stand auf einen Blick: Stufen und Statuszeile
+- D-056 · Fristen und „Fertig“ als kleine Blöcke
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -112,7 +113,7 @@ Stand: 2026-12-11
 
 ### D-014 · Sammelrunde als Bericht
 
-- **Entscheidung:** Was in einer Sammelrunde bei einer Einheit liegt, erscheint als zusammenhängendes Dokument: Titel „Information für Geschäftsleitung“ (bzw. „Information von Produktion für Geschäftsleitung“), darunter Abschnitte „Information von Abteilung …“ und darin „Information von Team …“ (überall „von … für …“, damit der Titel bei jedem Namen der obersten Einheit stimmt), jeweils mit den Punkten und dem Namen der Person. Einheiten, die noch nicht geliefert haben, stehen mit „Rückmeldung fehlt noch, Frist Di., 15.12. (noch 2 Tage)“ (überfällig rot, D-050) oder „Keine Information weitergegeben“ bzw. „Nicht rechtzeitig weitergegeben.“ (D-052) direkt im Bericht. Die Leitung wählt die Punkte direkt im Bericht ab. Die Verteilrunde erscheint ebenso als Dokument („Information aus der GL-Sitzung vom …“). Der Bericht lässt sich exportieren (D-031); dabei fallen Navigation und Bedienelemente weg.
+- **Entscheidung:** Was in einer Sammelrunde bei einer Einheit liegt, erscheint als zusammenhängendes Dokument: Titel „Information für Geschäftsleitung“ (bzw. „Information von Produktion für Geschäftsleitung“), darunter Abschnitte „Information von Abteilung …“ und darin „Information von Team …“ (überall „von … für …“, damit der Titel bei jedem Namen der obersten Einheit stimmt), jeweils mit den Punkten und dem Namen der Person. Einheiten, die noch nicht geliefert haben, stehen mit „Rückmeldung fehlt noch, Frist Di., 15.12. · noch 2 Tage“ (überfällig rot, D-050) oder „Keine Information weitergegeben“ bzw. „Nicht rechtzeitig weitergegeben.“ (D-052) direkt im Bericht. Die Leitung wählt die Punkte direkt im Bericht ab. Die Verteilrunde erscheint ebenso als Dokument („Information aus der GL-Sitzung vom …“). Der Bericht lässt sich exportieren (D-031); dabei fallen Navigation und Bedienelemente weg.
 - **Begründung:** Vorgaben des Inhabers: Die Informationen sollen wie ein Bericht daherkommen, nicht als Liste einzelner Meldungen, und fehlende Rückmeldungen direkt im Bericht zeigen. Die Gliederung zeigt die Herkunft, ohne sie in jedem Punkt zu wiederholen.
 - **Folgen:** Die Herkunft wird über die weitergegebenen Punkte (`src`) bis zur Einheit zurückverfolgt.
 
@@ -177,7 +178,7 @@ Stand: 2026-12-11
 
 ### D-024 · „Ich bin fertig“ für Mitglieder
 
-- **Entscheidung:** In der Sammelrunde melden Mitglieder (nicht die Leitung) mit „Ich bin fertig“, dass ihre Punkte vollständig sind. Danach können sie keine Punkte mehr schreiben; mit „Doch nicht fertig“ nehmen sie es zurück, solange ihre Einheit nicht weitergegeben hat. Die Leitung sieht über dem Bericht „1 von 2 fertig“, wer noch offen ist, beim Darüberfahren (D-047), und in der Ansicht „Stand“ „fertig“ bei der Person. Im Eingang steht bei der Leitung „Wartet auf Mitglieder“ (nicht unter „Zu erledigen“), bis alle fertig sind oder die Frist der Mitglieder vorbei ist (D-046); dann „Auswählen und weitergeben“. Weitergeben kann sie jederzeit; solange Fristen laufen, warnt die App, wenn noch nicht alle fertig sind (D-037). Auf der obersten Stufe gibt es weder „Ich bin fertig“ noch „… fertig“, weil von dort niemand weitergibt (die GL schreibt in der Sammelrunde selbst keine Punkte)
+- **Entscheidung:** In der Sammelrunde melden Mitglieder (nicht die Leitung) mit „Ich bin fertig“, dass ihre Punkte vollständig sind. Danach können sie keine Punkte mehr schreiben; mit „Doch nicht fertig“ nehmen sie es zurück, solange ihre Einheit nicht weitergegeben hat. Die Leitung sieht über dem Bericht den Block „Fertig 1 von 2“, wer noch offen ist, beim Darüberfahren (D-047, D-056), und in der Ansicht „Stand“ „fertig“ bei der Person. Im Eingang steht bei der Leitung „Wartet auf Mitglieder“ (nicht unter „Zu erledigen“), bis alle fertig sind oder die Frist der Mitglieder vorbei ist (D-046); dann „Auswählen und weitergeben“. Weitergeben kann sie jederzeit; solange Fristen laufen, warnt die App, wenn noch nicht alle fertig sind (D-037). Auf der obersten Stufe gibt es weder „Ich bin fertig“ noch „… fertig“, weil von dort niemand weitergibt (die GL schreibt in der Sammelrunde selbst keine Punkte)
 - **Begründung:** Vorgabe des Inhabers: Auch die tiefste Stufe soll abschliessen können, „vielleicht besser ‚ich bin fertig‘“; Vorschlag mit Stand bei der Leitung bestätigt („Ja“). Mitglieder wählen nichts aus, sie melden nur Vollständigkeit.
 - **Folgen:** Abteilungsleitungen werden weiterhin sofort aufgefordert, auch wenn Teams darunter noch sammeln (fehlende Rückmeldungen zeigt der Bericht, D-014). Die Demo enthält eine Fertigmeldung im Aussendienst; die Montage wartet noch auf zwei Personen.
 
@@ -381,14 +382,14 @@ Stand: 2026-12-11
   2. **Mitglieder:** Auch Mitglieder einer Einheit haben eine Frist, vorgeschlagen einen Arbeitstag vor der Frist ihrer Einheit. Im Eingang und in der Runde sehen Mitglieder ihre eigene Frist, Leitungen die der Einheit.
   3. **Anpassen:** Jede Leitung passt die Fristen ihrer Mitglieder und der Einheiten direkt darunter an, solange diese sammeln. Bei der Einheit, wo die Runde beginnt, darf das auch, wer die Runde verwaltet (z. B. das Sekretariat). Eine Frist liegt nie später als die Frist der Einheit darüber bzw. der Termin; ein späteres Datum wird nicht übernommen. „Vorschlag“ setzt eine angepasste Frist zurück.
   4. **Ohne Anpassung gilt der Vorschlag** und rückt mit: Zieht eine Leitung die Frist ihrer Einheit vor, liegen die vorgeschlagenen Fristen darunter gleich viele Arbeitstage davor. Wird eine Frist darüber später früher als eine angepasste, gilt die frühere.
-  5. **Oberfläche:** In der Runde steht über dem Bericht eine Zeile mit den Fristen („Frist Di., 15.12. · Mitglieder Mo., 14.12. · 0 von 2 fertig ›“, D-047); wer anpassen darf, klappt sie auf und ändert die Daten dort, ohne erklärenden Text. Ein zu spätes Datum wird rot markiert und nicht übernommen. In „Stand“ steht bei jeder Einheit „Frist …“, rot, wenn sie vorbei ist und die Einheit noch sammelt.
+  5. **Oberfläche:** In der Runde steht über dem Bericht eine Zeile mit den Fristen (Blöcke „Deine Frist“, „Mitglieder“, „Fertig“, D-047, D-056); wer anpassen darf, klappt sie auf und ändert die Daten dort, ohne erklärenden Text. Ein zu spätes Datum wird rot markiert und nicht übernommen. In „Stand“ steht bei jeder Einheit „Frist …“, rot, wenn sie vorbei ist und die Einheit noch sammelt.
 - **Begründung:** Vorgaben des Inhabers: „fristen werden vorgeschlagen, können aber von den leitern angepasst werden“, „wochenenden werden abgezogen“, „auch teammitglieder haben eine frist“. Wer eine Einheit leitet, kennt ihren Takt besser als das Sekretariat; die Obergrenze sorgt dafür, dass der Input rechtzeitig oben ankommt.
 - **Folgen:** Logik in `deadlineOf`, `memberDeadlineOf`, `setUnitDeadline`, `setMemberDeadline` (`src/lib/flow.ts`); die Runde speichert die Vorschläge pro Stufe, die Station angepasste Fristen (`deadline`, `memberDeadline`). Die Leitung wird im Eingang zum Weitergeben aufgefordert, wenn alle Mitglieder fertig sind oder ihre Frist vorbei ist (D-024). Feiertage fehlen (S-013). Was bei verpasster Frist passiert, bleibt offen (F-006).
 
 ### D-047 · Schlankere Ansicht der Leitung: eine Zeile für Fristen und Stand, nur der passende Knopf
 
 - **Entscheidung:**
-  1. **Eine Zeile:** Über dem Bericht steht in der Sammelrunde eine einzige Zeile: eigene Frist, Fristen darunter (D-046) und „0 von 2 fertig“, z. B. „Frist Di., 15.12. · Mitglieder Mo., 14.12. · 0 von 2 fertig ›“. Wer Fristen anpassen darf, klappt die Zeile auf. Wer noch nicht fertig ist, steht beim Darüberfahren über „0 von 2 fertig“ und in der aufgeklappten Zeile (für das Handy). Bei der obersten Einheit: „Fristen: Verkauf Mi., 16.12. · Produktion Mi., 16.12. ›“.
+  1. **Eine Zeile:** Über dem Bericht steht in der Sammelrunde eine einzige Zeile: eigene Frist, Fristen darunter (D-046) und „0 von 2 fertig“, als kleine Blöcke nebeneinander (D-056). Wer Fristen anpassen darf, klappt die Zeile auf. Wer noch nicht fertig ist, steht beim Darüberfahren über „0 von 2 fertig“ und in der aufgeklappten Zeile (für das Handy). Bei der obersten Einheit je ein Block pro Einheit darunter.
   2. **Hinweis erst beim Auswählen:** Der Hinweis für die Leitung erscheint erst nach „Weitergabe vorbereiten“: in der Sammelrunde „Häkchen entfernen, was nicht weitergehen soll, dann bestätigen.“, in der Verteilrunde „Wähle, was weitergehen darf. Vertrauliches abwählen.“ Der frühere Hinweis „Wähle, was die nächste Stufe wissen muss …“ fällt weg.
   3. **Nur der passende Knopf:** Ohne Punkte steht nur „Nichts weitergeben“, mit Punkten nur „Weitergabe vorbereiten“. Im Weitergabe-Schritt steht „Nichts weitergeben“ als Textlink rechts neben „Weitergeben an …“ und „Abbrechen“.
   Gilt für Sammel- und Verteilrunde, soweit es dort Fristen und Hinweise gibt (D-038).
@@ -409,7 +410,7 @@ Stand: 2026-12-11
 
 ### D-050 · Fristen mit verbleibenden Tagen
 
-- **Entscheidung:** Überall, wo eine Frist steht, folgen die verbleibenden Kalendertage: „Frist Di., 15.12. (noch 2 Tage)“, „(heute)“, „(3 Tage überfällig)“. Das gilt im Eingang, in der Fristenzeile der Runde (D-047), im Bericht bei fehlenden Rückmeldungen, in „Stand“ und bei „Neue Runde“.
+- **Entscheidung:** Überall, wo eine Frist steht, folgen die verbleibenden Kalendertage: „Frist Di., 15.12. · noch 2 Tage“, „· heute“, „· 3 Tage überfällig“. Das gilt im Eingang, in der Fristenzeile der Runde (D-047), im Bericht bei fehlenden Rückmeldungen, in „Stand“ und bei „Neue Runde“.
 - **Begründung:** Vorgabe des Inhabers: „bei fristen jeweils zusätzlich die tage anzeigen“. Kalendertage statt Arbeitstagen, weil man sie ohne Nachrechnen versteht; die Fristen selbst sind in Arbeitstagen vorgeschlagen (D-046).
 - **Folgen:** Logik in `daysUntil` (`src/lib/flow.ts`), Anzeige mit `fmtDue` (`src/ui/format.ts`). Die Tage richten sich nach dem Datum des Geräts.
 
@@ -459,3 +460,9 @@ Stand: 2026-12-11
   Die gleichen Angaben stehen nicht noch einmal weiter unten; die Frist steht in der Fristenzeile (D-047).
 - **Begründung:** Vorgabe des Inhabers: Haken bei „Weitergegeben an …“ und „überlege generell wie der aktuelle stand sichtbarer werden könnte“; aus vier Vorschlägen die Fortschrittsleiste und die Statuszeile gewählt („ja“).
 - **Folgen:** Umsetzung in `src/ui/RoundStatus.tsx`. Ein Mini-Fortschritt auf den Karten im Eingang und das Verfolgen der eigenen Punkte nach oben sind noch offen (nicht gewählt).
+
+### D-056 · Fristen und „Fertig“ als kleine Blöcke
+
+- **Entscheidung:** Statt einer Zeile mit Punkten dazwischen stehen über dem Bericht kleine Blöcke nebeneinander, je mit grauem Label und fettem Wert: „Deine Frist“ (Di., 15.12. · noch 4 Tage), bei Leitungen „Mitglieder“ und die Einheiten darunter mit ihrer Frist, und „Fertig“ (1 von 2, alle fertig mit ✓). Mitglieder sehen nur „Deine Frist“. Wer Fristen anpassen darf, klappt die Blöcke auf (D-046). Die Tage stehen überall im Format „· noch 4 Tage“ statt in Klammern.
+- **Begründung:** Dem Inhaber war die Zeile „Frist Di., 15.12. (noch 4 Tage) · Mitglieder Mo., 14.12. (noch 3 Tage) · 1 von 1 fertig“ „zu viel information“; aus zwei Varianten die Blöcke gewählt.
+- **Folgen:** Überfällige Fristen sind im Block rot.

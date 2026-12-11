@@ -27,7 +27,6 @@
   "noPointsYet": "Noch keine Punkte.",
   "yourPoint": "Dein Punkt",
   "addPointBtn": "Hinzufügen",
-  "deadlinesTitle": "Fristen",
   "deadlineFor": "Frist {unit}",
   "state_open": "offen",
   "state_rootUp": "erhält den Bericht",
@@ -179,7 +178,7 @@
   "collapse": "Zuklappen",
   "deadlineMembers": "Mitglieder",
   "deadlineReset": "Vorschlag",
-  "doneShort": "{done} von {all} fertig",
+  "doneShort": "{done} von {all}",
   "doneOpen": "Noch offen: {names}",
   "dueIn": "{n, plural, =0 {heute} one {noch # Tag} other {noch # Tage}}",
   "dueLate": "{n, plural, one {# Tag überfällig} other {# Tage überfällig}}",
@@ -202,5 +201,7 @@
   "statusCollecting": "Bericht entsteht: {done} von {all} Einheiten haben sich gemeldet.",
   "statusDistributing": "Wird verteilt: {done} von {all} Einheiten haben weitergegeben.",
   "statusReceived": "Information erhalten.",
-  "statusNothingYet": "Noch nichts angekommen."
+  "statusNothingYet": "Noch nichts angekommen.",
+  "yourDeadline": "Deine Frist",
+  "doneLabel": "Fertig"
 }

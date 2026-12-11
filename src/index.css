@@ -261,6 +261,29 @@ main section {
 .closed-group[open] > summary h2::before {
   content: '▾ ';
 }
+/* Fristen und „Fertig“ als kleine Blöcke nebeneinander (D-056) */
+.collect-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px 20px;
+}
+.fact {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.fact-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.fact-value {
+  font-weight: 600;
+  color: var(--text);
+}
+.fact.late .fact-value {
+  color: var(--req);
+}
 /* Stand auf einen Blick (D-055) */
 .progress {
   display: flex;
@@ -676,7 +699,7 @@ main.split {
   gap: 8px;
   padding-bottom: 8px;
 }
-.done-count[title] {
+.done-count[title] .fact-value {
   text-decoration: underline dotted;
   cursor: help;
 }

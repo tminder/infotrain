@@ -396,31 +396,27 @@ function CollectLine({ state, me, r, st, deadline, finished, done }: { state: St
   ].filter((x) => x.value)
   // Die eigene Frist bleibt sichtbar, auch nach „Fertig gemeldet“ und dem Weitergeben, immer mit Tagen (D-054, D-050)
   const late = !finished && !!deadline && deadline < today()
+  // Kleine Blöcke nebeneinander (D-056): graues Label, darunter fett der Wert
+  const block = (key: string, label: string, value: string, cls = '', title?: string) => (
+    <span key={key} className={'fact ' + cls} title={title}>
+      <span className="fact-label">{label}</span>
+      <span className="fact-value">{value}</span>
+    </span>
+  )
   const parts = [
-    deadline && (
-      <span key="own" className={late ? 'late' : ''}>
-        {t('deadline', { date: fmtDue(deadline) })}
-      </span>
-    ),
-    ...rows.map((x) => <span key={x.id}>{`${x.name} ${fmtDue(x.value)}`}</span>),
-    done && (
-      <span key="done" className="done-count" title={done.pending.length ? t('doneOpen', { names: done.pending.join(', ') }) : undefined}>
-        {t('doneShort', { done: done.all - done.pending.length, all: done.all })}
-      </span>
-    ),
+    deadline && block('own', t('yourDeadline'), fmtDue(deadline), late ? 'late' : ''),
+    ...rows.map((x) => block(x.id, x.name, fmtDue(x.value), !finished && x.value < today() ? 'late' : '')),
+    done &&
+      block(
+        'done',
+        t('doneLabel'),
+        t('doneShort', { done: done.all - done.pending.length, all: done.all }) + (done.pending.length ? '' : ' ✓'),
+        'done-count',
+        done.pending.length ? t('doneOpen', { names: done.pending.join(', ') }) : undefined,
+      ),
   ].filter(Boolean)
   if (!parts.length) return null
-  const line = (
-    <>
-      {!deadline && rows.length > 0 && <span>{t('deadlinesTitle')}: </span>}
-      {parts.map((x, i) => (
-        <span key={i}>
-          {i > 0 && ' · '}
-          {x}
-        </span>
-      ))}
-    </>
-  )
+  const line = <>{parts}</>
   if (!rows.length) return <p className="meta collect-line">{line}</p>
   return (
     <details className="deadlines meta">

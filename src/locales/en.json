@@ -27,7 +27,6 @@
   "noPointsYet": "No points yet.",
   "yourPoint": "Your point",
   "addPointBtn": "Add",
-  "deadlinesTitle": "Deadlines",
   "deadlineFor": "Deadline {unit}",
   "state_open": "open",
   "state_rootUp": "receives the report",
@@ -179,7 +178,7 @@
   "collapse": "Collapse",
   "deadlineMembers": "Members",
   "deadlineReset": "Proposal",
-  "doneShort": "{done} of {all} done",
+  "doneShort": "{done} of {all}",
   "doneOpen": "Still open: {names}",
   "dueIn": "{n, plural, =0 {today} one {# day left} other {# days left}}",
   "dueLate": "{n, plural, one {# day overdue} other {# days overdue}}",
@@ -202,5 +201,7 @@
   "statusCollecting": "Report in progress: {done} of {all} units have responded.",
   "statusDistributing": "Distributing: {done} of {all} units have passed on.",
   "statusReceived": "Information received.",
-  "statusNothingYet": "Nothing has arrived yet."
+  "statusNothingYet": "Nothing has arrived yet.",
+  "yourDeadline": "Your deadline",
+  "doneLabel": "Done"
 }

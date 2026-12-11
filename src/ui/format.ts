@@ -15,10 +15,10 @@ export function fmtShort(date: string): string {
   return d.toLocaleDateString(document.documentElement.lang || 'de', { weekday: 'short', day: 'numeric', month: 'numeric' })
 }
 
-/** Frist mit verbleibenden Tagen (D-050), z. B. „Di., 15.12. (noch 2 Tage)“ oder „Mo., 7.12. (2 Tage überfällig)“ */
+/** Frist mit verbleibenden Tagen (D-050), z. B. „Di., 15.12. · noch 2 Tage“ oder „Mo., 7.12. · 2 Tage überfällig“ */
 export function fmtDue(date: string): string {
   const n = daysUntil(date)
-  return `${fmtShort(date)} (${n < 0 ? t('dueLate', { n: -n }) : t('dueIn', { n })})`
+  return `${fmtShort(date)} · ${n < 0 ? t('dueLate', { n: -n }) : t('dueIn', { n })}`
 }
 
 export function personName(p: Person): string {
