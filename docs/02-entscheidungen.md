@@ -38,7 +38,7 @@ Stand: 2026-12-11
 - D-038 · Sammel- und Verteilrunde mit gleichem Aufbau
 - D-039 · Leitung bearbeitet fremde Punkte, sichtbar
 - D-040 · „Ansehen als“: Runde bleibt offen, Einheiten wie im Aufbau
-- D-041 · Allgemein statt nur GL-Sitzung, Anlass pro Runde
+- D-041 · Allgemein statt nur GL-Sitzung, ein Feld „Titel“
 - D-042 · Wer Runden startet, nach Rolle einstellbar
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
@@ -338,12 +338,11 @@ Stand: 2026-12-11
 - **Begründung:** Vorgaben des Inhabers: „bei wechsel ansicht der entsprechenden runde behalten“ und „teams unter den jeweiligen abteilungen statt ordnung strikt nach hierarchie“.
 - **Folgen:** Wer die Person wechselt, während eine Runde offen ist, öffnet sie damit für die neue Person: Neue Antworten gelten dann als gesehen (D-018).
 
-### D-041 · Allgemein statt nur GL-Sitzung, Anlass pro Runde
+### D-041 · Allgemein statt nur GL-Sitzung, ein Feld „Titel“
 
-- **Entscheidung:** Infotrain ist nicht mehr auf GL-Sitzungen festgelegt. Eine Runde hat einen **Termin** und einen freien **Anlass** (freiwillig, mit Vorschlägen wie „GL-Sitzung“, „Abteilungssitzung“, „Monatsbericht“, „Quartalsbericht“, „Stichtag“, „Ankündigung“). Der Anlass erscheint im Titelvorschlag („Monatsbericht 15.3.2030“), im Kopf der Runde („GL-Sitzung am Fr., 18. Dez. 2026“) und auf den Karten („GL-Sitzung 18.12.“). Ohne Anlass steht „Termin …“ und der Titel heisst „Sammelrunde …“ bzw. „Verteilrunde …“. Die übrigen Texte nennen keine „GL-Sitzung“ mehr; wo die oberste Einheit gemeint ist, steht ihr Name aus dem Aufbau („Trage bei, was Geschäftsleitung wissen sollte“, „Information von Geschäftsleitung für Produktion“). Ablauf, Rollen und Rechte bleiben gleich (D-012). Die Demo-Firma bleibt beim Beispiel GL-Sitzung.
-- **Begründung:** Vorgabe des Inhabers: „nicht nur gl sitzung. genericsher“. Aus drei Varianten (nur Texte, Runden ab jeder Einheit, Anlass pro Runde) hat er den Anlass pro Runde gewählt.
-- **Folgen:** Wer Runden startet, regelt D-042; Runden nur für eine Abteilung und darunter gibt es nicht. Der Anlass ist reiner Text und ändert am Ablauf nichts.
-
+- **Entscheidung:** Infotrain ist nicht mehr auf GL-Sitzungen festgelegt. Eine Runde hat einen **Titel** und einen **Termin**. Beim Start gibt es ein Feld „Titel“ mit Vorschlägen (GL-Sitzung, Abteilungssitzung, Monatsbericht, Quartalsbericht, Stichtag, Ankündigung) und frei überschreibbar; ohne Titel lässt sich nicht starten. Das Datum steht nicht im Titel, sondern im Kopf der Runde („Termin Fr., 18. Dez. 2026“) und auf den Karten („Termin Fr., 18.12.“). Die übrigen Texte nennen keine „GL-Sitzung“ mehr; wo die oberste Einheit gemeint ist, steht ihr Name aus dem Aufbau („Trage bei, was Geschäftsleitung wissen sollte“, „Information von Geschäftsleitung für Produktion“). Ablauf, Rollen und Rechte bleiben gleich (D-012). Die Demo-Firma bleibt beim Beispiel GL-Sitzung („Vor GL-Sitzung“, „Nach GL-Sitzung“).
+- **Begründung:** Vorgabe des Inhabers: „nicht nur gl sitzung. genericsher“. Er wählte zuerst einen Anlass pro Runde; Anlass und Titel nebeneinander waren aber doppelt („braucht es anlass und titel?“), darum ein Feld mit den Anlässen als Vorschlag („ja“).
+- **Folgen:** Wer Runden startet und wie weit sie reichen, regelt D-042.
 ### D-042 · Wer Runden startet, nach Rolle einstellbar
 
 - **Entscheidung:** In der Verwaltung gibt es den Abschnitt „Wer startet Runden“ mit vier Rollen zum Ankreuzen: Sekretariat, Leitung der obersten Einheit, alle in der obersten Einheit, alle Leitungen (auch Abteilungen und Teams). Standard sind Sekretariat und Leitung der obersten Einheit. Mindestens eine Rolle bleibt angekreuzt. Wer starten darf, sieht „+ Neue Runde“, setzt die Fristen und sieht im Eingang den Stand jeder Runde. Runden gehen immer durch die ganze Firma.

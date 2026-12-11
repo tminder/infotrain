@@ -39,12 +39,6 @@ export function demoOrg(): Org {
   }
 }
 
-/** Datum als „16.12.2026“ für Titel */
-export function shortDate(date: string): string {
-  const [y, m, d] = date.split('-')
-  return `${Number(d)}.${Number(m)}.${y}`
-}
-
 type Contrib = [personId: string, text: string]
 
 /** Feste IDs für die Demo-Runden, damit Links (#/runde/…) in jedem Browser dieselbe Runde öffnen */
@@ -73,7 +67,7 @@ export function demoState(): State {
   const next = addDays(today(), 7)
   const last = addDays(today(), -2)
 
-  s = startDistribute(s, 'p-eva', `Nach GL-Sitzung ${shortDate(last)}`, last, [
+  s = startDistribute(s, 'p-eva', 'Nach GL-Sitzung', last, [
     'Umsatz bis Ende November 4 % über Vorjahr – danke allen für den Einsatz',
     'Samstagsschichten im Dezember werden mit 25 % Zuschlag vergütet',
     'Lieferprobleme bei Ferrum AG: Der Einkauf holt Offerten für einen zweiten Stahllieferanten ein',
@@ -82,7 +76,7 @@ export function demoState(): State {
     'Vertraulich: Gespräche über Übernahme der Firma Beispiel GmbH laufen',
     'Neue Kantine öffnet am 1. Februar',
     'Weihnachtsessen am 19. Dezember im Restaurant Löwen',
-  ], 'GL-Sitzung')
+  ])
   s = named(s, 'demo-verteilrunde')
   // Rückfragen in der Verteilrunde (D-018): Die Abteilungsleitungen fragen die GL, das Sekretariat hat eine schon beantwortet
   const gl = s.rounds[0].stations[0].points
@@ -93,7 +87,7 @@ export function demoState(): State {
   s = closeQuestion(s, 'demo-verteilrunde', fair, fq, 'p-eva')
   s = askQuestion(s, 'demo-verteilrunde', gl.find((p) => p.text.startsWith('Neue Kantine'))!.id, 'p-peter', 'Gibt es auch warmes Essen für die Spätschicht?')
 
-  s = named(startCollect(s, 'p-eva', `Vor GL-Sitzung ${shortDate(next)}`, next, 'GL-Sitzung'), 'demo-sammelrunde')
+  s = named(startCollect(s, 'p-eva', 'Vor GL-Sitzung', next), 'demo-sammelrunde')
   const id = s.rounds[0].id
   s = collect(s, id, 'u-pr-lo', [
     ['p-ben', 'Ferrum AG liefert weiterhin 5 bis 7 Tage zu spät'],

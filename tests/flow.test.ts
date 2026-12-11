@@ -650,13 +650,3 @@ describe('Leitung bearbeitet fremde Punkte (D-039)', () => {
     expect(pt.original).toBeUndefined()
   })
 })
-
-describe('Anlass pro Runde (D-041)', () => {
-  it('wird gespeichert, wenn angegeben; leer gibt es keinen', () => {
-    let s = startCollect(fresh(), 'p-eva', 'Monatsbericht Januar', '2099-01-31', '  Monatsbericht ')
-    expect(s.rounds[0].occasion).toBe('Monatsbericht')
-    s = startDistribute(s, 'p-eva', 'Info', '2099-01-10', ['A'], ' ')
-    expect(s.rounds[0].occasion).toBeUndefined()
-    expect('occasion' in s.rounds[0]).toBe(false)
-  })
-})

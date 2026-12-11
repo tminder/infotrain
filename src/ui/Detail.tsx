@@ -40,7 +40,7 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
       <div className="row spread">
         <span className="row">
           <DirBadge dir={r.direction} />
-          <span className="meta">{r.occasion ? t('occasionOn', { occasion: r.occasion, date: fmtDate(r.date) }) : t('meetingOn', { date: fmtDate(r.date) })}</span>
+          <span className="meta">{t('meetingOn', { date: fmtDate(r.date) })}</span>
         </span>
         <Export title={r.title} source={() => document.querySelector<HTMLElement>('.detail')} />
       </div>

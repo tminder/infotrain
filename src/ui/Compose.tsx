@@ -1,9 +1,8 @@
-// Neue Runde (D-012, D-041): Sekretariat oder Leitung der obersten Einheit startet eine Sammel- oder Verteilrunde mit Termin und Anlass.
+// Neue Runde (D-012, D-041, D-042): eine Sammel- oder Verteilrunde mit Titel (Vorschläge wie „GL-Sitzung“) und Termin.
 import { useState } from 'react'
 import { t } from '../i18n'
 import { DateField } from './DateField'
 import { addDays, defaultDeadlines, startCollect, startDistribute, today } from '../lib/flow'
-import { shortDate } from '../lib/demo'
 import { canStartRounds, type Direction, type Person, type State } from '../lib/model'
 import { store } from '../lib/store'
 import { fmtDate } from './format'
@@ -12,13 +11,12 @@ import { LazyEditor as PointsEditor } from './LazyEditor'
 export function Compose({ state, me, onDone }: { state: State; me: Person; onDone: () => void }) {
   const [dir, setDir] = useState<Direction>('up')
   const [date, setDate] = useState(addDays(today(), 7))
-  const [title, setTitle] = useState<string | null>(null)
-  const [occasion, setOccasion] = useState('')
+  const [title, setTitle] = useState('')
   const [points, setPoints] = useState<string[]>([''])
   if (!canStartRounds(state.org, me)) return <p className="empty">{t('cannotCompose')}</p>
 
-  // Titelvorschlag: Anlass und Datum, ohne Anlass die Art der Runde
-  const shown = title ?? (date ? (occasion.trim() ? `${occasion.trim()} ${shortDate(date)}` : t(dir === 'up' ? 'titleUp' : 'titleDown', { date: shortDate(date) })) : '')
+  // Ein Feld für den Titel (D-041); das Datum steht im Kopf der Runde
+  const shown = title
   const valid = !!date && shown.trim() && (dir === 'up' || points.some((p) => p.trim()))
   const deadlines = date ? defaultDeadlines(state.org, date) : {}
 
@@ -28,7 +26,7 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
       onSubmit={(e) => {
         e.preventDefault()
         if (!valid) return
-        store.set((s) => (dir === 'up' ? startCollect(s, me.id, shown, date, occasion) : startDistribute(s, me.id, shown, date, points, occasion)))
+        store.set((s) => (dir === 'up' ? startCollect(s, me.id, shown, date) : startDistribute(s, me.id, shown, date, points)))
         onDone()
       }}
     >
@@ -53,10 +51,10 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
         ))}
       </fieldset>
       <label className="field">
-        <span>{t('composeOccasion')}</span>
-        <input value={occasion} list="occasions" placeholder={t('composeOccasionHint')} onChange={(e) => setOccasion(e.target.value)} />
-        <datalist id="occasions">
-          {t('occasionSuggestions')
+        <span>{t('composeTitle')}</span>
+        <input value={title} list="titles" placeholder={t('composeTitleHint')} onChange={(e) => setTitle(e.target.value)} />
+        <datalist id="titles">
+          {t('titleSuggestions')
             .split('|')
             .map((o) => (
               <option key={o} value={o} />
@@ -66,10 +64,6 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
       <label className="field">
         <span>{t('composeDate')}</span>
         <DateField label={t('composeDate')} value={date} onChange={setDate} />
-      </label>
-      <label className="field">
-        <span>{t('composeTitle')}</span>
-        <input value={shown} onChange={(e) => setTitle(e.target.value)} />
       </label>
       {dir === 'up' ? (
         <p className="hint">

@@ -131,16 +131,15 @@ test('Sekretariat startet eine Sammelrunde, Teams sehen sie mit Frist', async ({
 
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await tab(page, 'Neue Runde').click()
+  // Ein Feld für den Titel mit Vorschlägen (D-041), das Datum steht im Kopf und auf der Karte
+  await expect(page.getByRole('button', { name: 'Runde starten' })).toBeDisabled()
+  await page.getByLabel('Titel').fill('Monatsbericht')
   await page.getByLabel('Termin', { exact: true }).fill('15.03.2030')
-  await expect(page.getByLabel('Titel')).toHaveValue('Sammelrunde 15.3.2030')
-  // Anlass frei (D-041): erscheint im Titelvorschlag und auf der Karte
-  await page.getByLabel('Anlass').fill('Monatsbericht')
-  await expect(page.getByLabel('Titel')).toHaveValue('Monatsbericht 15.3.2030')
   await page.getByRole('button', { name: 'Runde starten' }).click()
 
   await viewAs(page, 'Mia Schmid')
-  const card = round(page, /Monatsbericht 15.3.2030/)
-  await expect(card).toContainText('Monatsbericht 15.3.')
+  const card = round(page, /Monatsbericht/)
+  await expect(card).toContainText('Termin Fr., 15.3.')
   await expect(card).toContainText('Punkte beitragen')
   await expect(card).toContainText(/Frist .*12\.3\./)
 })
@@ -481,7 +480,7 @@ test('Exportieren als Word und Text: der Bericht mit Punkten und Rückfragen, oh
   for (const [item, ext] of [['Word (.doc)', 'doc'], ['Text (.txt)', 'txt']]) {
     await page.getByRole('button', { name: 'Exportieren' }).click()
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: item }).click()])
-    expect(file.suggestedFilename()).toBe(`Vor-GL-Sitzung-17.12.2026.${ext}`.replace('17.12.2026', file.suggestedFilename().match(/\d+\.\d+\.\d+/)![0]))
+    expect(file.suggestedFilename()).toBe(`Vor-GL-Sitzung.${ext}`)
     const content = await (await file.createReadStream()).toArray().then((c) => Buffer.concat(c).toString('utf8'))
     expect(content).toContain('Lager zu 95 % ausgelastet')
     expect(content).toContain('Ist die Qualität vergleichbar mit Ferrum?')
@@ -504,7 +503,7 @@ test('Punkt-Menü: Überfahren zeigt keinen Link, Klick auf den Punkt öffnet �
   await expect(li.getByRole('button', { name: 'Rückfrage', exact: true })).toHaveCount(0)
   // Klick daneben schliesst ebenfalls
   await text.click()
-  await page.getByRole('heading', { name: /^Vor GL-Sitzung / }).click()
+  await page.getByRole('heading', { name: /^Vor GL-Sitzung/ }).click()
   await expect(li.getByRole('button', { name: 'Rückfrage', exact: true })).toHaveCount(0)
 })
 
