@@ -1343,13 +1343,29 @@ button.icon.edit:focus-visible {
 .points-editor > p::marker {
   color: var(--accent);
 }
-.points-editor:focus > p {
+.points-editor:focus > p,
+.points-editor:focus > ul {
   background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
 }
+/* Unterpunkte gehören zum Punkt davor: gleicher Hintergrund ohne Lücke, blaue Aufzählungszeichen */
+.points-editor > p:has(+ ul) {
+  margin-bottom: 0;
+  border-radius: 4px 4px 0 0;
+}
+.points-editor > ul {
+  margin: 0 0 2px;
+  padding-left: 1.2em;
+  border-radius: 0 0 4px 4px;
+}
 .points-editor ul {
-  margin: 0 0 2px 1.2em;
-  padding: 0;
   list-style: circle;
+}
+.points-editor ul ul {
+  margin: 0 0 0 1.2em;
+  padding: 0;
+}
+.points-editor li::marker {
+  color: var(--accent);
 }
 .points-editor ul p {
   margin: 0;
