@@ -1582,3 +1582,8 @@ button.icon.edit:focus-visible {
     color: #86efac;
   }
 }
+/* Oberste Einheit der Runde: eigener Stand, nicht offen / erledigt (D-045) */
+.s-root {
+  background: var(--accent-soft);
+  color: var(--accent);
+}

@@ -183,6 +183,7 @@ test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur
   await page.goto('/#/runde/demo-verteilrunde/stand')
   await expect(row(/^Geschäftsleitung/)).toContainText('2 Rückfragen')
   await expect(row(/^Innendienst/).locator('.status-head .state')).toHaveText('offen')
+  await expect(row(/^Geschäftsleitung/).locator('.status-head .state')).toHaveText('verteilt')
   await expect(page.getByText('Weihnachtsessen am 19. Dezember')).toHaveCount(0)
 
   // Verkauf sieht nichts darüber und nichts daneben
@@ -584,12 +585,12 @@ test('Abteilungsleitung startet eine Verteilrunde ohne Punkte, schreibt sie in d
   await expect(round(page, /Info Produktion/)).toHaveCount(0)
 })
 
-test('Stand am Anfang: alle Einheiten offen, keine Tags bei Personen (D-045)', async ({ page }) => {
+test('Stand am Anfang: Geschäftsleitung erhält den Bericht, alle anderen offen, keine Tags bei Personen (D-045)', async ({ page }) => {
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await tab(page, 'Neue Runde').click()
   await page.getByLabel('Titel').fill('Nachhaltigkeitsbericht')
   await page.getByRole('button', { name: 'Runde starten' }).click()
   await page.getByRole('button', { name: 'Stand', exact: true }).click()
-  await expect(page.locator('.status-head .state')).toHaveText(Array(7).fill('offen'))
+  await expect(page.locator('.status-head .state')).toHaveText(['erhält den Bericht', ...Array(6).fill('offen')])
   await expect(page.locator('.status-row').filter({ has: page.getByRole('heading', { name: /^Montage/ }) }).locator('.all-people')).toHaveText('Luca Baumann (Leitung) · Elena Fischer · Tim Moser')
 })
