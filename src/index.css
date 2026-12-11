@@ -616,7 +616,8 @@ input.days {
 .levels input:not(.days) {
   width: calc(100% - 130px);
 }
-.s-open {
+.s-open,
+.s-late {
   background: var(--req-soft);
   color: var(--req);
 }

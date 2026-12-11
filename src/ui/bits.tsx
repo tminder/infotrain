@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { t } from '../i18n'
-import { stationOf } from '../lib/flow'
-import { unitById, type Direction, type Round, type State } from '../lib/model'
+import { deadlineOf, rootOf, stationOf, today } from '../lib/flow'
+import { type Direction, type Round, type State } from '../lib/model'
 
 /** Sammelrunde (nach oben) oder Verteilrunde (nach unten), D-012 */
 export function DirBadge({ dir }: { dir: Direction }) {
@@ -18,6 +18,11 @@ export function DirBadge({ dir }: { dir: Direction }) {
 export function StateChip({ state, round, unitId }: { state: State; round: Round; unitId: string }) {
   const st = stationOf(round, unitId)
   if (!st) return null
-  if (round.direction === 'up' && !unitById(state.org, unitId)?.parentId) return <span className="state s-passed">{t('state_input')}</span>
-  return <span className={`state s-${st.state}`}>{t(st.state === 'open' ? `state_open_${round.direction}` : `state_${st.state}`)}</span>
+  if (round.direction === 'up' && unitId === rootOf(state, round)) return <span className="state s-passed">{t('state_input')}</span>
+  if (st.state !== 'open') return <span className={`state s-${st.state}`}>{t(`state_${st.state}`)}</span>
+  // Klare Bezeichnungen (D-044): noch nichts eingegangen, sammelt, Frist überschritten
+  const deadline = round.direction === 'up' ? deadlineOf(state, round, unitId) : undefined
+  if (deadline && deadline < today()) return <span className="state s-late">{t('state_late')}</span>
+  const empty = !st.points.some((p) => !p.withdrawn)
+  return <span className="state s-open">{t(empty ? 'state_empty' : `state_open_${round.direction}`)}</span>
 }

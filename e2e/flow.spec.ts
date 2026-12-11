@@ -166,7 +166,7 @@ test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur
   await expect(page.getByText(/^Wartet auf: .*Sandra Meier/)).toBeVisible()
   // Stand und offene Aufgaben in der Zeile der Einheit
   await expect(row(/^Logistik/).locator('.status-head')).toContainText('weitergegeben')
-  await expect(row(/^Verkauf/).locator('.all-people')).toContainText('Sandra Meier (Leitung)muss weitergeben')
+  await expect(row(/^Verkauf/).locator('.all-people')).toContainText('Sandra Meier (Leitung)wartet auf Einheiten darunter')
   await expect(row(/^Logistik/).locator('.all-people')).toContainText('Ben WyssRückfrage offen')
   // Sammelrunde: eigene Beiträge jeder Einheit, auch weggelassene; Weitergegebenes von unten nicht noch einmal
   await expect(row(/^Montage/)).toContainText('Kaffeemaschine im Pausenraum defekt')
@@ -581,4 +581,16 @@ test('Abteilungsleitung startet eine Verteilrunde ohne Punkte, schreibt sie in d
   await expect(round(page, /Info Produktion/)).toContainText('Auswählen und weitergeben')
   await viewAs(page, 'Claudia Keller (Leitung)')
   await expect(round(page, /Info Produktion/)).toHaveCount(0)
+})
+
+test('Stand am Anfang: noch nichts eingegangen, noch nicht fertig (D-044)', async ({ page }) => {
+  await viewAs(page, 'Eva Roth (Sekretariat)')
+  await tab(page, 'Neue Runde').click()
+  await page.getByLabel('Titel').fill('Nachhaltigkeitsbericht')
+  await page.getByRole('button', { name: 'Runde starten' }).click()
+  await page.getByRole('button', { name: 'Stand', exact: true }).click()
+  const row = (name: RegExp) => page.locator('.status-row').filter({ has: page.getByRole('heading', { name }) })
+  await expect(row(/^Montage/).locator('.status-head')).toContainText('noch nichts eingegangen')
+  await expect(row(/^Montage/).locator('.all-people')).toContainText('Elena Fischernoch nicht fertig')
+  await expect(row(/^Produktion/).locator('.all-people')).toContainText('Peter Huber (Leitung)wartet auf Einheiten darunter')
 })
