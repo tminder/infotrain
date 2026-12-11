@@ -1,7 +1,10 @@
 // Sammelrunde als Bericht (D-014): Input gegliedert nach Abteilungen und Teams, wie ein Dokument.
 import type { ReactNode } from 'react'
 import { t } from '../i18n'
-import { report, stationPointFor, today, type ReportSection } from '../lib/flow'
+import { canLeadEdit, leadEditPoint, report, stationPointFor, today, type ReportSection } from '../lib/flow'
+import { store } from '../lib/store'
+import { Editable } from './Editable'
+import { Marks, Original } from './PointMarks'
 import { Md } from './Md'
 import { unitById, type Person, type Round, type State } from '../lib/model'
 import { Questions } from './Questions'
@@ -58,20 +61,32 @@ function Section({ state, me, r, station, sec, depth, select, slot }: SectionPro
               )
             const sp = select ? stationPointFor(r, station, p.id) : undefined
             const on = sp ? select!.keep.includes(sp) : true
+            const md = (
+              <Md
+                text={p.text}
+                tail={
+                  <>
+                    {p.from && <span className="by">{'\u00a0· '}{p.from}</span>}
+                    {p.withdrawn && <span className="by">{'\u00a0· '}{t('withdrawn')}</span>}
+                    <Marks state={state} p={p} />
+                  </>
+                }
+              />
+            )
+            // Leitung bearbeitet fremde Punkte direkt im Text, bevor sie weitergibt (D-039)
+            const leadEdit = !select && canLeadEdit(state, r, me, p.id)
             const body = (
               <span>
                 <span className={p.withdrawn ? 'struck' : undefined}>
-                  <Md
-                    text={p.text}
-                    tail={
-                      <>
-                        {p.from && <span className="by">{'\u00a0· '}{p.from}</span>}
-                        {p.withdrawn && <span className="by">{'\u00a0· '}{t('withdrawn')}</span>}
-                        {p.revised ? <span className="edited"> {t('revised')}</span> : p.edited && <span className="edited"> {t('edited')}</span>}
-                      </>
-                    }
-                  />
+                  {leadEdit ? (
+                    <Editable text={p.text} canEdit onSave={(v) => store.set((s) => leadEditPoint(s, r.id, p.id, me.id, v))}>
+                      {md}
+                    </Editable>
+                  ) : (
+                    md
+                  )}
                 </span>
+                <Original p={p} meId={me.id} />
               </span>
             )
             return (

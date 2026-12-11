@@ -1,6 +1,6 @@
 # Ziele
 
-Stand: 2026-12-10
+Stand: 2026-12-11
 
 **Kurz:** Eine Web-App für Firmen (SaaS, am Computer zuerst, D-011), mit der Informationen rund um die Sitzungen der Geschäftsleitung Stufe für Stufe weitergegeben werden, in zwei unabhängigen Runden (D-012). **Sammelrunde vor der Sitzung:** Das Sekretariat der GL startet sie, die Teams liefern Punkte, jede Stufe lässt weg, was für die nächste unwichtig ist, und gibt gebündelt nach oben. **Verteilrunde nach der Sitzung:** Die Informationen der GL gehen Stufe für Stufe nach unten, jede Stufe lässt Vertrauliches weg. Alle Runden richten sich nach einer Organisationsstruktur (D-003).
 
@@ -28,4 +28,4 @@ Stand: 2026-12-10
 
 ## Ziel des MVP
 
-Lernen, ob Leitungspersonen Sammel- und Verteilrunden rund um GL-Sitzungen lieber über die App stufenweise erledigen als über Protokolle und Mails, und ob die Kürzung durch Weglassen von Punkten (D-005) reicht.
+Lernen, ob Leitungspersonen Sammel- und Verteilrunden rund um GL-Sitzungen lieber über die App stufenweise erledigen als über Protokolle und Mails, und ob die Kürzung durch Weglassen und Bearbeiten von Punkten (D-005, D-039) reicht.

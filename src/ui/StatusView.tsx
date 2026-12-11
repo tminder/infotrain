@@ -8,6 +8,7 @@ import { childrenOf, membersOf, unitById, type Person, type Round, type State, t
 import { StateChip } from './bits'
 import { personName } from './format'
 import { Md } from './Md'
+import { Marks } from './PointMarks'
 import { Questions } from './Questions'
 
 export function StatusView({ state, me, r }: { state: State; me: Person; r: Round }) {
@@ -122,7 +123,7 @@ function List({ state, me, r, points, ask }: { state: State; me: Person; r: Roun
               tail={
                 <>
                   {p.from && r.direction === 'up' && <span className="by">{'\u00a0· '}{p.from}</span>}
-                  {p.revised ? <span className="edited"> {t('revised')}</span> : p.edited && <span className="edited"> {t('edited')}</span>}
+                  <Marks state={state} p={p} />
                   {r.direction === 'up' && p.forwarded !== null && <span className={`fwd fwd-${p.forwarded}`}>{t(p.forwarded ? 'fwd_true' : 'fwd_false')}</span>}
                 </>
               }

@@ -1157,6 +1157,7 @@ button.link.ask {
   }
   .q-margin .q-toggle,
   .q-margin .q-backdrop,
+  .q-margin.open .q-backdrop,
   .q-margin .q-sheet-head {
     display: none;
   }
@@ -1564,4 +1565,23 @@ button.icon.edit:focus-visible {
   border-radius: 8px;
   padding: 6px 10px;
   font-weight: 500;
+}
+/* Leitung bearbeitet fremde Punkte (D-039): Stift beim Überfahren; die verfassende Person sieht ihre ursprüngliche Fassung */
+.report-points li:hover > span button.icon.edit,
+.report-points li:hover > label > span button.icon.edit {
+  opacity: 1;
+}
+.original {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.original summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.original-text {
+  border-left: 2px solid var(--line);
+  padding-left: 8px;
+  margin-top: 2px;
 }

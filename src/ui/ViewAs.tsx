@@ -1,12 +1,12 @@
 // „Ansehen als“ (D-006): Eine Person spielt alle Rollen der Demo-Firma durch, ohne Anmeldung.
 import { t } from '../i18n'
-import { levelIndex, type Org } from '../lib/model'
+import { levelIndex, type Org, type Unit } from '../lib/model'
 import { store } from '../lib/store'
 import { personName } from './format'
 
-export function ViewAs({ org, value, onChange }: { org: Org; value: string; onChange: () => void }) {
-  // Einheiten von oben nach unten, innerhalb der Stufe in der Reihenfolge des Aufbaus
-  const units = [...org.units].sort((a, b) => levelIndex(org, a.levelId) - levelIndex(org, b.levelId))
+export function ViewAs({ org, value, onChange }: { org: Org; value: string; onChange: (personId: string) => void }) {
+  // Einheiten wie im Aufbau (D-040): jede Einheit, direkt darunter ihre Einheiten (Teams unter ihrer Abteilung)
+  const units = tree(org)
   return (
     <label className="viewas">
       <span>{t('viewAs')}</span>
@@ -14,7 +14,7 @@ export function ViewAs({ org, value, onChange }: { org: Org; value: string; onCh
         value={value}
         onChange={(e) => {
           store.setViewAs(e.target.value)
-          onChange()
+          onChange(e.target.value)
         }}
       >
         {units.map((u) => {
@@ -25,7 +25,8 @@ export function ViewAs({ org, value, onChange }: { org: Org; value: string; onCh
           const i = levelIndex(org, u.levelId)
           const badge = '①②③④⑤⑥⑦⑧⑨'[i] ?? `${i + 1}.`
           return (
-            <optgroup key={u.id} label={`${u.name} · ${level}`}>
+            // Einrückung nach Stufe, damit die Zugehörigkeit sichtbar ist
+            <optgroup key={u.id} label={`${'\u00a0\u00a0\u00a0'.repeat(i)}${u.name} · ${level}`}>
               {people.map((p) => (
                 <option key={p.id} value={p.id}>
                   {badge} {personName(p)}
@@ -37,4 +38,19 @@ export function ViewAs({ org, value, onChange }: { org: Org; value: string; onCh
       </select>
     </label>
   )
+}
+
+/** Einheiten in Baumreihenfolge: oberste Einheit, dann jede Einheit gefolgt von ihren untergeordneten */
+function tree(org: Org): Unit[] {
+  const out: Unit[] = []
+  const add = (parentId: string | null) => {
+    for (const u of org.units.filter((x) => x.parentId === parentId)) {
+      out.push(u)
+      add(u.id)
+    }
+  }
+  add(null)
+  // Einheiten ohne gültige übergeordnete Einheit nicht verlieren
+  const rest = org.units.filter((u) => !out.includes(u)).sort((a, b) => levelIndex(org, a.levelId) - levelIndex(org, b.levelId))
+  return [...out, ...rest]
 }

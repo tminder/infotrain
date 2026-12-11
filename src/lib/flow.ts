@@ -453,7 +453,7 @@ export function markAnswersSeen(s: State, roundId: string, personId: string): St
 
 // ---------------------------------------------------------------------------------------------
 // Bearbeiten (D-019): Wer etwas geschrieben hat, kann es korrigieren, solange noch niemand darauf aufbaut.
-// Bearbeitetes ist als „bearbeitet“ markiert. Leitungen ändern fremde Punkte weiterhin nicht (D-005).
+// Bearbeitetes ist als „bearbeitet“ markiert. Leitungen bearbeiten fremde Punkte sichtbar (D-039).
 // ---------------------------------------------------------------------------------------------
 
 /**
@@ -486,6 +486,49 @@ export function editPoint(s: State, roundId: string, pointId: string, personId: 
   return replaceRound(s, {
     ...r,
     stations: r.stations.map((st) => ({ ...st, points: st.points.map((x) => (x.id === pointId ? edited({ ...x, text: text.trim() }, at) : x)) })),
+  })
+}
+
+/**
+ * Leitung bearbeitet einen fremden Punkt (D-039), bevor sie weitergibt: Punkte von Mitgliedern der eigenen Einheit,
+ * sobald diese „Ich bin fertig“ gemeldet haben, und Punkte, die Einheiten darunter schon weitergegeben haben.
+ * Nur Sammelrunde, nur solange die eigene Station und die darüber offen sind; nicht die oberste Einheit (sie gibt nichts weiter).
+ */
+export function canLeadEdit(s: State, r: Round, person: Person, pointId: string): boolean {
+  if (r.direction !== 'up' || !person.lead) return false
+  const o = originOf(r, pointId)
+  if (!o || o.point.withdrawn || !o.point.by || o.point.by === person.id) return false
+  const unit = unitById(s.org, person.unitId)
+  const st = stationOf(r, person.unitId)
+  const parent = unit?.parentId ? stationOf(r, unit.parentId) : undefined
+  if (st?.state !== 'open' || parent?.state !== 'open') return false
+  // Eigene Einheit: erst nach „Ich bin fertig“, damit niemand in einen Entwurf schreibt
+  if (o.station.unitId === person.unitId) return !!st.done?.includes(o.point.by)
+  // Von unten: nur, was bei der eigenen Station angekommen ist (die Einheit darunter hat weitergegeben)
+  return stationPointFor(r, person.unitId, pointId) !== undefined
+}
+
+/** Fremden Punkt bearbeiten: Text des Punkts und seiner Kopien weiter oben, mit „bearbeitet von …“ und der ursprünglichen Fassung */
+export function leadEditPoint(s: State, roundId: string, pointId: string, personId: string, text: string): State {
+  const r = find(s, roundId)
+  const p = personById(s.org, personId)
+  const value = text.trim()
+  if (!r || !p || !value || !canLeadEdit(s, r, p, pointId)) return s
+  const o = originOf(r, pointId)!
+  if (o.point.text === value) return s
+  const at = now()
+  const original = o.point.original ?? o.point.text
+  const byId = new Map(r.stations.flatMap((x) => x.points.map((q) => [q.id, q] as const)))
+  const derived = (q: Point): boolean => {
+    for (let cur: Point | undefined = q; cur; cur = cur.src ? byId.get(cur.src) : undefined) if (cur.id === pointId) return true
+    return false
+  }
+  return replaceRound(s, {
+    ...r,
+    stations: r.stations.map((st) => ({
+      ...st,
+      points: st.points.map((q) => (q.id === pointId ? { ...q, text: value, editedBy: p.id, original, edited: at } : derived(q) ? { ...q, text: value } : q)),
+    })),
   })
 }
 
@@ -610,7 +653,8 @@ export function savePoints(s: State, roundId: string, personId: string, blocks: 
     const text = b.text.trim()
     if (!text || wanted.some((w) => w.id === b.id)) continue
     const old = mine.get(b.id)
-    if (old) wanted.push(old.text === text ? old : edited({ ...old, text }, at))
+    // Ändert die verfassende Person den Text wieder, gilt ihre Fassung (D-039)
+    if (old) wanted.push(old.text === text ? old : edited({ ...old, text, editedBy: undefined, original: undefined }, at))
     else if (!taken.has(b.id)) wanted.push({ id: b.id, text, from: person.name, by: person.id, at })
   }
   const keep = new Set(wanted.map((p) => p.id))

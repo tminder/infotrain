@@ -114,6 +114,8 @@
   "save": "Save",
   "cancel": "Cancel",
   "edit": "Edit",
+  "editedBy": "(edited by {name})",
+  "originalVersion": "Your original version",
   "edited": "(edited)",
   "withdrawn": "withdrawn",
   "mergeBlocked": "This point has questions and cannot be merged with another one.",

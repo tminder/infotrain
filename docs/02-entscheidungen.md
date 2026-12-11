@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Stand: 2026-12-10
+Stand: 2026-12-11
 
 ## Übersicht
 
@@ -36,6 +36,8 @@ Stand: 2026-12-10
 - D-036 · Beiträge direkt im Text bearbeiten
 - D-037 · Warnung beim Weitergeben vor Fristende
 - D-038 · Sammel- und Verteilrunde mit gleichem Aufbau
+- D-039 · Leitung bearbeitet fremde Punkte, sichtbar
+- D-040 · „Ansehen als“: Runde bleibt offen, Einheiten wie im Aufbau
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -64,11 +66,11 @@ Stand: 2026-12-10
 
 ### D-005 · Gekürzt wird durch Weglassen von Punkten
 
-- **Entscheidung:** Informationen bestehen aus einzelnen Punkten. Wer weitergibt, wählt Punkte ab, formuliert aber nichts um. Mindestens ein Punkt muss weitergehen, sonst „Nichts weitergeben“.
+- **Entscheidung:** Informationen bestehen aus einzelnen Punkten. Wer weitergibt, wählt Punkte ab. In der Sammelrunde kann die Leitung fremde Punkte vorher sichtbar bearbeiten (D-039). Mindestens ein Punkt muss weitergehen, sonst „Nichts weitergeben“.
   - **Sammelrunde:** Die Leitung wählt ab, was für die nächste Stufe unwichtig ist. Die eigene Station behält alle Punkte; oben erscheinen die weitergegebenen mit Herkunft („Produktion · Montage · Elena Fischer“).
   - **Verteilrunde:** Die Leitung wählt Vertrauliches ab. Ihre Mitglieder und die Einheiten darunter sehen nur die weitergegebene Fassung.
 - **Begründung:** Weglassen ist schnell, nachvollziehbar und verfälscht nichts. Einzelne Punkte statt Fliesstext machen das Weglassen erst möglich.
-- **Folgen:** Ob Leitungen Punkte zusammenfassen oder ergänzen dürfen, ist offen (F-003). Was passiert, wenn eine Leitung ihre Frist verpasst, ebenfalls (F-006).
+- **Folgen:** Ob Leitungen in der Verteilrunde umformulieren oder ergänzen dürfen, ist offen (F-003). Was passiert, wenn eine Leitung ihre Frist verpasst, ebenfalls (F-006).
 
 ### D-006 · Testen mit Demo-Firma und „Ansehen als“
 
@@ -122,7 +124,7 @@ Stand: 2026-12-10
 
 - **Entscheidung:** Wer etwas geschrieben hat, kann es korrigieren, solange noch niemand darauf aufbaut. Punkte in der Sammelrunde: die Person, die ihn beigetragen hat, solange ihre Einheit noch nicht weitergegeben hat (nach „Wieder öffnen“ wieder). Punkte der Verteilrunde: alle GL-Mitglieder (D-034), solange noch keine Einheit weitergegeben hat. Rückfragen und Beiträge im Verlauf: bis „erledigt“ und bis zur Frist, Löschen nur ohne Reaktion (D-029). Punkte tragen nach einer Bearbeitung den Vermerk „(bearbeitet)“; eine geänderte Antwort erscheint wieder als „Antwort erhalten“. Punkte bearbeitet man direkt im Bericht (D-020, D-025), Rückfragen und Antworten mit einem Stift, der erst beim Überfahren mit der Maus erscheint; danach direkt im Text (D-036).
 - **Begründung:** Vorgabe des Inhabers: „Punkte sowie fragen und antworten sollen bearbeitbar werden“. Die Grenzen verhindern, dass sich etwas ändert, das andere schon gelesen, weitergegeben oder beantwortet haben.
-- **Folgen:** Leitungen ändern fremde Punkte weiterhin nicht (D-005, F-003). Frühere Fassungen werden nicht gespeichert, nur der Zeitpunkt der letzten Änderung.
+- **Folgen:** Leitungen bearbeiten fremde Punkte in der Sammelrunde nur sichtbar und erst nach „Ich bin fertig“ (D-039). Frühere Fassungen werden nicht gespeichert, nur der Zeitpunkt der letzten Änderung.
 
 ### D-020 · Eigene Punkte direkt im Bericht schreiben
 
@@ -130,7 +132,7 @@ Stand: 2026-12-10
   1. **Feste Identität:** Jeder Absatz auf oberster Ebene ist ein Punkt mit eigener ID. Neue, geteilte oder eingefügte Absätze bekommen automatisch eine neue ID.
   2. **Teilen (Enter):** Der erste Teil behält ID und Rückfragen, der zweite wird ein neuer Punkt; Enter am Anfang fügt einen leeren Punkt davor ein. **Zusammenführen (Rücktaste am Anfang, Entf am Ende):** gesperrt, wenn der untere Punkt Rückfragen hat, mit Hinweis.
   3. **Unterpunkte:** Aufzählungen direkt unter einem Absatz gehören zu diesem Punkt und gehen mit ihm weiter. Umschalt+Enter = neue Zeile im Punkt.
-  4. **Nur eigene Punkte** sind bearbeitbar (D-005, D-019), und nur, solange die eigene Einheit und die darüber offen sind. Nach „Wieder öffnen“ ist der Editor zurück.
+  4. **Nur eigene Punkte** stehen im Editor (D-019; fremde Punkte bearbeitet die Leitung direkt im Text, D-039), und nur, solange die eigene Einheit und die darüber offen sind. Nach „Wieder öffnen“ ist der Editor zurück.
   5. **Löschen:** Absatz entfernen. Punkte mit Rückfragen werden nur zurückgezogen: durchgestrichen mit „zurückgezogen“ im Bericht, Rückfragen und Antworten bleiben sichtbar, weitergegeben werden sie nie.
   6. **Rückfragen** zu eigenen Punkten: Die Rückfragen stehen am Punkt wie überall im Bericht (D-027), nicht noch einmal separat.
   7. **Einfügen aus Word, Outlook, Webseiten:** Nur fett, kursiv, Aufzählungen und Links bleiben; Überschriften werden Absätze, Tabellenzeilen je ein Absatz („Zelle · Zelle“), Word-Aufzählungszeichen fallen weg. Ab 6 erkannten Punkten fragt die App, ob sie einzeln oder als ein Punkt übernommen werden.
@@ -193,7 +195,7 @@ Stand: 2026-12-10
 
 ### D-028 · Rückfrage öffnet den betroffenen Punkt
 
-- **Entscheidung:** Bei einer offenen Rückfrage kann die Person, die den Punkt beigetragen hat, neben „Antworten“ auch „Punkt anpassen“ wählen, selbst wenn ihre Einheit schon weitergegeben hat. Geöffnet wird nur dieser Punkt, nicht die ganze Station; die Weitergabe bleibt bestehen. Die neue Fassung ersetzt den Punkt überall, wo er schon steht (auch in den Kopien weiter oben), trägt den Vermerk „(geändert nach Rückfrage)“ und gilt als Antwort („Punkt angepasst von …“). Wer gefragt hat, erhält sie wie eine Antwort und kann nachfassen; „Erledigt“ setzt, wer antworten darf (D-033); die Person, die den Punkt beigetragen hat, kann bis „erledigt“ jederzeit erneut anpassen. Leitungen, die antworten dürfen, ändern fremde Punkte weiterhin nicht (D-005).
+- **Entscheidung:** Bei einer offenen Rückfrage kann die Person, die den Punkt beigetragen hat, neben „Antworten“ auch „Punkt anpassen“ wählen, selbst wenn ihre Einheit schon weitergegeben hat. Geöffnet wird nur dieser Punkt, nicht die ganze Station; die Weitergabe bleibt bestehen. Die neue Fassung ersetzt den Punkt überall, wo er schon steht (auch in den Kopien weiter oben), trägt den Vermerk „(geändert nach Rückfrage)“ und gilt als Antwort („Punkt angepasst von …“). Wer gefragt hat, erhält sie wie eine Antwort und kann nachfassen; „Erledigt“ setzt, wer antworten darf (D-033); die Person, die den Punkt beigetragen hat, kann bis „erledigt“ jederzeit erneut anpassen. Leitungen ändern fremde Punkte nur über D-039, nicht über die Rückfrage.
 - **Begründung:** Der Inhaber wollte, dass eine Rückfrage wieder öffnet („rückfrage sollte wieder öffnen“). Nach Pro und Contra hat er den Mittelweg bestätigt („ja“): Die Antwort fliesst in den Punkt und der Bericht bleibt sauber, ohne dass die Weitergabe-Kette ins Stocken gerät.
 - **Folgen:** Ein Punkt kann sich ändern, nachdem Vorgesetzte ihn gelesen haben; der Vermerk macht das sichtbar, die frühere Fassung wird nicht gespeichert (D-019). Nach der Frist für Rückfragen (D-018) und nach „erledigt“ ist der Punkt wieder zu. Die neue Fassung als Antwort lässt sich nicht separat bearbeiten.
 
@@ -321,3 +323,15 @@ Stand: 2026-12-10
   4. Der Titel nennt wie in der Sammelrunde die Einheit: „Information aus der GL-Sitzung für Produktion“, bei der GL „Information aus der GL-Sitzung“. Das Datum steht nur noch im Kopf.
 - **Begründung:** Auftrag des Inhabers: „layout von sammel- und verteilrunde vereinheitlichen wo sinnvoll. kritisch prüfen“. Bewusst verschieden bleiben, weil die Abläufe verschieden sind: Fristen, Warnung (D-037), „Ich bin fertig“ (D-024) und die Gliederung nach Einheiten mit Namen gibt es nur in der Sammelrunde, wo Punkte von vielen Personen zusammenkommen. In der Verteilrunde fliesst eine Liste der GL nach unten, ohne Absender pro Punkt.
 - **Folgen:** Nach dem Weitergeben kann eine Leitung in der Verteilrunde nicht wieder öffnen, in der Sammelrunde schon (F-032). Die Verteilrunde zeigt ihre Punkte weiterhin mit eigenem Code (`Points` in `Detail.tsx`), nicht mit dem Bericht der Sammelrunde.
+
+### D-039 · Leitung bearbeitet fremde Punkte, sichtbar
+
+- **Entscheidung:** In der Sammelrunde kann eine Leitung Punkte bearbeiten, die nicht von ihr kommen, bevor sie weitergibt: direkt im Text wie bei Rückfragen (Stift, D-036). Erlaubt sind Punkte von Mitgliedern der eigenen Einheit, sobald diese „Ich bin fertig“ gemeldet haben (D-024), und Punkte, die Einheiten darunter schon weitergegeben haben. Nur solange die eigene Station und die darüber offen sind; die oberste Einheit gibt nichts weiter und bearbeitet nicht. Der Punkt zeigt „(bearbeitet von Peter Huber)“ für alle. Die verfassende Person sieht darunter „Deine ursprüngliche Fassung“ zum Aufklappen. Ändert sie den Punkt später selbst (nach „Doch nicht fertig“), gilt wieder ihre Fassung und der Vermerk fällt weg.
+- **Begründung:** Wunsch des Inhabers („leiter sollen punkte direkt bearbeiten können, auch wenn sie nicht von ihnen kommen“). Nach Pro und Contra hat er den Vorschlag bestätigt („ja“): erlauben, aber sichtbar machen, und erst nach „Ich bin fertig“, damit niemand in einen Entwurf hineinschreibt. Die Leitung trägt die Verantwortung für das, was weitergeht; Tippfehler und unklare Formulierungen lassen sich ohne Rückfrage korrigieren.
+- **Folgen:** Es gibt nur einen Punkt, keine Fassung pro Stufe: Bearbeitet die Abteilungsleitung einen Punkt aus einem Team, sieht auch das Team die neue Fassung. Gespeichert wird nur die ursprüngliche Fassung der verfassenden Person, keine Zwischenstände. Zusammenfassen mehrerer Punkte zu einem geht nicht direkt (bearbeiten und die übrigen abwählen). Verteilrunde unverändert (F-003).
+
+### D-040 · „Ansehen als“: Runde bleibt offen, Einheiten wie im Aufbau
+
+- **Entscheidung:** Wechselt man bei „Ansehen als“ die Person, bleibt die geöffnete Runde offen, wenn die neue Person sie sieht (sonst Eingang). Die Liste ist wie der Aufbau geordnet: oberste Einheit, dann jede Abteilung mit ihren Teams direkt darunter, eingerückt nach Stufe.
+- **Begründung:** Vorgaben des Inhabers: „bei wechsel ansicht der entsprechenden runde behalten“ und „teams unter den jeweiligen abteilungen statt ordnung strikt nach hierarchie“.
+- **Folgen:** Wer die Person wechselt, während eine Runde offen ist, öffnet sie damit für die neue Person: Neue Antworten gelten dann als gesehen (D-018).

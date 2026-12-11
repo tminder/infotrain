@@ -1,6 +1,7 @@
 import { ArrowLeft, Plus, Settings } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { t } from './i18n'
+import { inbox } from './lib/flow'
 import { isOrganizer, personById, unitById } from './lib/model'
 import { useStore, useViewAs } from './lib/store'
 import { Compose } from './ui/Compose'
@@ -113,7 +114,11 @@ export default function App() {
         <ViewAs
           org={s.org}
           value={me?.id ?? ''}
-          onChange={() => setOpen(null)}
+          // Geöffnete Runde bleiben, wenn die neue Person sie auch sieht (D-040)
+          onChange={(id) => {
+            const next = personById(s.org, id)
+            if (!route || !next || !inbox(s, next).some((e) => e.round.id === route.id)) setOpen(null)
+          }}
         />
       </header>
       {tab !== 'inbox' && (

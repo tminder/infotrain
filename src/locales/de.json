@@ -114,6 +114,8 @@
   "save": "Speichern",
   "cancel": "Abbrechen",
   "edit": "Bearbeiten",
+  "editedBy": "(bearbeitet von {name})",
+  "originalVersion": "Deine ursprüngliche Fassung",
   "edited": "(bearbeitet)",
   "withdrawn": "zurückgezogen",
   "mergeBlocked": "Dieser Punkt hat Rückfragen und lässt sich nicht mit einem anderen zusammenführen.",

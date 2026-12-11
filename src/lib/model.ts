@@ -17,7 +17,7 @@ export type Unit = { id: string; name: string; levelId: string; parentId: string
 export type Person = { id: string; name: string; unitId: string; lead: boolean; secretary?: boolean }
 
 /**
- * Ein Punkt. Punkte werden beim Weitergeben weggelassen, aber nicht verändert (D-005).
+ * Ein Punkt. Punkte werden beim Weitergeben weggelassen; die Leitung kann sie vorher bearbeiten (D-005, D-039).
  * `from` = Herkunft, z. B. „Produktion · Montage · Elena Fischer“ (nur Sammelrunde).
  * `by` = Person, die den Punkt beigetragen hat. `questions` = Rückfragen dazu (D-017).
  * `text` = eingeschränktes Markdown (D-021). `at` = erstellt · `edited` = zuletzt bearbeitet (D-019).
@@ -36,6 +36,9 @@ export type Point = {
   /** Nach einer Rückfrage angepasst (D-028): Zeitpunkt; ersetzt den Vermerk „(bearbeitet)“ */
   revised?: string
   withdrawn?: boolean
+  /** Von einer Leitung bearbeitet (D-039): Person, die zuletzt geändert hat; `original` = Fassung der verfassenden Person */
+  editedBy?: string
+  original?: string
 }
 
 /**

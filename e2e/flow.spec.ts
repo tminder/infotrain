@@ -4,6 +4,9 @@ import { expect, test, type Page } from '@playwright/test'
 async function viewAs(page: Page, name: string) {
   const select = page.getByLabel('Ansehen als')
   const value = await select.locator('option').filter({ hasText: name }).first().getAttribute('value')
+  // Die geöffnete Runde bliebe offen (D-040) und gälte als gelesen; die Tests beginnen beim Eingang
+  await close(page)
+  await page.getByRole('button', { name: 'Infotrain' }).click()
   await select.selectOption(value!)
 }
 const tab = (page: Page, name: string) => page.getByRole('banner').getByRole('button', { name })
@@ -145,7 +148,7 @@ test('Organisationsstruktur ändern bleibt nach dem Neuladen', async ({ page }) 
   await page.getByLabel('Name der Stufe').nth(1).blur()
   await expect(page.locator('main').getByText('Bereich', { exact: true }).first()).toBeVisible()
   await page.reload()
-  await expect(page.getByLabel('Ansehen als').locator('optgroup[label="Verkauf · Bereich"]')).toHaveCount(1)
+  await expect(page.getByLabel('Ansehen als').locator('optgroup[label$="Verkauf · Bereich"]')).toHaveCount(1)
 })
 
 test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur Veränderungen, nur ab der eigenen Einheit (D-030)', async ({ page }) => {
@@ -499,4 +502,41 @@ test('Punkt-Menü: Überfahren zeigt keinen Link, Klick auf den Punkt öffnet �
   await text.click()
   await page.getByRole('heading', { name: /^Vor GL-Sitzung / }).click()
   await expect(li.getByRole('button', { name: 'Rückfrage', exact: true })).toHaveCount(0)
+})
+
+test('Ansehen als: Runde bleibt offen, wenn die Person sie sieht; Teams stehen unter ihrer Abteilung (D-040)', async ({ page }) => {
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  const select = page.getByLabel('Ansehen als')
+  const pick = async (name: string) => select.selectOption((await select.locator('option').filter({ hasText: name }).first().getAttribute('value'))!)
+  await pick('Ben Wyss')
+  await expect(page.getByRole('heading', { name: /^Vor GL-Sitzung/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Information von Logistik für Produktion' })).toBeVisible()
+  // Verteilrunde ist bei Ben noch nicht angekommen: zurück zum Eingang
+  await page.getByRole('button', { name: 'Infotrain' }).click()
+  await pick('Peter Huber')
+  await round(page, /Nach GL-Sitzung/).click()
+  await pick('Ben Wyss')
+  await expect(page.getByRole('heading', { name: /^Nach GL-Sitzung/ })).toHaveCount(0)
+  // Reihenfolge: Abteilung, dann ihre Teams, dann die nächste Abteilung
+  const groups = (await select.locator('optgroup').evaluateAll((els) => els.map((e) => (e.getAttribute('label') ?? '').trim()))).map((l) => l.split(' · ')[0])
+  expect(groups).toEqual(['Geschäftsleitung', 'Verkauf', 'Innendienst', 'Aussendienst', 'Produktion', 'Montage', 'Logistik'])
+})
+
+test('Leitung bearbeitet einen Punkt von unten, die verfassende Person sieht ihre ursprüngliche Fassung (D-039)', async ({ page }) => {
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  const li = page.getByRole('listitem').filter({ hasText: /Ferrum AG liefert/ }).last()
+  await li.hover()
+  await li.getByRole('button', { name: 'Bearbeiten' }).click()
+  await page.getByLabel('Text bearbeiten').fill('Ferrum AG liefert weiterhin 5 bis 7 Tage zu spät, laut Einkauf')
+  await page.getByLabel('Text bearbeiten').press('Enter')
+  await expect(li).toContainText('(bearbeitet von Peter Huber)')
+
+  await viewAs(page, 'Ben Wyss')
+  await round(page, /Vor GL-Sitzung/).click()
+  const mine = page.getByRole('listitem').filter({ hasText: /Ferrum AG liefert/ }).last()
+  await expect(mine).toContainText('laut Einkauf')
+  await mine.getByText('Deine ursprüngliche Fassung').click()
+  await expect(mine.locator('.original-text')).toHaveText('Ferrum AG liefert weiterhin 5 bis 7 Tage zu spät')
 })

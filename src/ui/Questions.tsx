@@ -56,7 +56,7 @@ export function Questions({ state, me, r, pointId }: { state: State; me: Person;
     if (!mayAsk || li?.tagName !== 'LI') return
     const onClick = (e: MouseEvent) => {
       const el = e.target as HTMLElement
-      if (el.closest('a, button, input, textarea, label, .q-margin')) return
+      if (el.closest('a, button, input, textarea, label, summary, .original, .inline-edit, .q-margin')) return
       setMenu((m) => !m)
     }
     const onKey = (e: KeyboardEvent) => {

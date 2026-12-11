@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setDeadline, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning } from '../src/lib/flow'
+import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setDeadline, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -596,5 +596,57 @@ describe('Warnung beim Weitergeben (D-037)', () => {
     // Ohne Frist keine Warnung
     s = { ...s, rounds: [{ ...r(), deadlines: {} }] }
     expect(passWarning(s, r(), 'u-pr', '2099-01-01')).toBeNull()
+  })
+})
+
+describe('Leitung bearbeitet fremde Punkte (D-039)', () => {
+  it('erst nach „Ich bin fertig“, sichtbar mit ursprünglicher Fassung, auch Punkte von unten, nur vor dem Weitergeben', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2099-01-15')
+    const id = s.rounds[0].id
+    const r = () => s.rounds[0]
+    s = addPoint(s, id, 'p-elena', 'Kaffe kaputt')
+    const pid = st(s, 'u-pr-mo').points[0].id
+    const luca = () => p(s, 'p-luca')
+    // Entwurf: noch nicht fertig gemeldet
+    expect(canLeadEdit(s, r(), luca(), pid)).toBe(false)
+    expect(leadEditPoint(s, id, pid, 'p-luca', 'Kaffeemaschine defekt')).toBe(s)
+    s = setDone(s, id, 'p-elena', true)
+    expect(canLeadEdit(s, r(), luca(), pid)).toBe(true)
+    // Kein Mitglied, keine andere Leitung ausserhalb des Wegs
+    expect(canLeadEdit(s, r(), p(s, 'p-tim'), pid)).toBe(false)
+    expect(canLeadEdit(s, r(), p(s, 'p-anna'), pid)).toBe(false)
+    s = leadEditPoint(s, id, pid, 'p-luca', 'Kaffeemaschine defekt')
+    let pt = st(s, 'u-pr-mo').points[0]
+    expect(pt).toMatchObject({ text: 'Kaffeemaschine defekt', editedBy: 'p-luca', original: 'Kaffe kaputt' })
+    // Zweite Änderung behält die ursprüngliche Fassung
+    s = leadEditPoint(s, id, pid, 'p-luca', 'Kaffeemaschine im Pausenraum defekt')
+    expect(st(s, 'u-pr-mo').points[0].original).toBe('Kaffe kaputt')
+    // Nach dem Weitergeben: Montage nicht mehr, die Abteilung schon; Kopie oben bekommt den Text
+    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    expect(canLeadEdit(s, r(), luca(), pid)).toBe(false)
+    expect(canLeadEdit(s, r(), p(s, 'p-peter'), pid)).toBe(true)
+    s = leadEditPoint(s, id, pid, 'p-peter', 'Pausenraum: Kaffeemaschine defekt')
+    pt = st(s, 'u-pr-mo').points[0]
+    expect(pt).toMatchObject({ editedBy: 'p-peter', original: 'Kaffe kaputt' })
+    expect(st(s, 'u-pr').points.find((x) => x.src === pid)?.text).toBe('Pausenraum: Kaffeemaschine defekt')
+    // Oberste Einheit gibt nichts weiter und bearbeitet nicht
+    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
+    expect(canLeadEdit(s, r(), p(s, 'p-claudia'), pid)).toBe(false)
+    expect(canLeadEdit(s, r(), p(s, 'p-peter'), pid)).toBe(false)
+  })
+
+  it('ändert die verfassende Person den Text wieder, gilt ihre Fassung', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2099-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-elena', 'A')
+    const pid = st(s, 'u-pr-mo').points[0].id
+    s = setDone(s, id, 'p-elena', true)
+    s = leadEditPoint(s, id, pid, 'p-luca', 'B')
+    s = setDone(s, id, 'p-elena', false)
+    s = savePoints(s, id, 'p-elena', [{ id: pid, text: 'C' }])
+    const pt = st(s, 'u-pr-mo').points[0]
+    expect(pt.text).toBe('C')
+    expect(pt.editedBy).toBeUndefined()
+    expect(pt.original).toBeUndefined()
   })
 })
