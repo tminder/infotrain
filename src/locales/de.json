@@ -19,7 +19,6 @@
   "points": "{n, plural, one {# Punkt} other {# Punkte}}",
   "back": "Zurück",
   "notAtYourUnit": "Diese Runde ist (noch) nicht bei deiner Einheit angekommen.",
-  "hintUp": "Wähle, was die nächste Stufe wissen muss. Abgewählte Punkte gehen nicht weiter.",
   "hintDown": "Wähle, was weitergehen darf. Vertrauliches abwählen.",
   "hintContribute": "Trage bei, was {unit} wissen sollte. Deine Leitung wählt aus und gibt weiter.",
   "hintTop": "Hier kommt an, was die Einheiten darunter weitergeben.",
@@ -146,8 +145,6 @@
   "imDone": "Ich bin fertig",
   "undoDone": "Doch nicht fertig",
   "youAreDone": "Du hast dich fertig gemeldet. Bis {unit} weitergibt, kannst du das zurücknehmen.",
-  "doneCount": "Fertig gemeldet: {done} von {all}",
-  "doneWaiting": "Fertig gemeldet: {done} von {all} · noch offen: {names}",
   "hintDone": "Wenn deine Punkte vollständig sind: „Ich bin fertig“.",
   "meetingInfo": "Informationen zum Weitergeben",
   "toInbox": "Zum Eingang",
@@ -189,5 +186,7 @@
   "collapse": "Zuklappen",
   "deadlineMembers": "Mitglieder",
   "deadlineReset": "Vorschlag",
-  "deadlinesHint": "Vorgeschlagen ohne Wochenenden. Du kannst sie verschieben, aber nicht später als {date}."
+  "deadlinesHint": "Vorgeschlagen ohne Wochenenden. Du kannst sie verschieben, aber nicht später als {date}.",
+  "doneShort": "{done} von {all} fertig",
+  "doneOpen": "Noch offen: {names}"
 }

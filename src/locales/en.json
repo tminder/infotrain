@@ -19,7 +19,6 @@
   "points": "{n, plural, one {# point} other {# points}}",
   "back": "Back",
   "notAtYourUnit": "This round has not reached your unit (yet).",
-  "hintUp": "Choose what the next level needs to know. Unselected points do not go further.",
   "hintDown": "Choose what may go further. Unselect anything confidential.",
   "hintContribute": "Add what {unit} should know. Your lead selects and passes it on.",
   "hintTop": "This is where everything passed on from below arrives.",
@@ -146,8 +145,6 @@
   "imDone": "I'm done",
   "undoDone": "Not done after all",
   "youAreDone": "You reported done. You can undo this until {unit} passes on.",
-  "doneCount": "Reported done: {done} of {all}",
-  "doneWaiting": "Reported done: {done} of {all} · still open: {names}",
   "hintDone": "When your points are complete: “I'm done”.",
   "meetingInfo": "Information to pass on",
   "toInbox": "To inbox",
@@ -189,5 +186,7 @@
   "collapse": "Collapse",
   "deadlineMembers": "Members",
   "deadlineReset": "Proposal",
-  "deadlinesHint": "Proposed without weekends. You can move them, but not later than {date}."
+  "deadlinesHint": "Proposed without weekends. You can move them, but not later than {date}.",
+  "doneShort": "{done} of {all} done",
+  "doneOpen": "Still open: {names}"
 }

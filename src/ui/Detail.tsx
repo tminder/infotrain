@@ -1,5 +1,5 @@
 // Eine Runde aus Sicht der gewählten Person (D-012): beitragen, auswählen, weitergeben, Fristen.
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
@@ -71,7 +71,6 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
         <StatusView state={state} me={me} r={r} />
       ) : (
         <>
-          {r.direction === 'up' && r.date >= today() && <Deadlines state={state} me={me} r={r} />}
           <MyStation state={state} me={me} r={r} st={st} />
         </>
       )}
@@ -159,8 +158,10 @@ function useKeep(st: Station) {
  * Weitergeben in zwei Schritten: „Weitergabe vorbereiten“ zeigt die Häkchen, danach bestätigen.
  * Vorher liest sich der Bericht ohne Häkchen.
  */
-function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHold, warning }: {
+function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHold, warning, hasPoints }: {
   warning?: string
+  /** Ohne Punkte gibt es nur „Nichts weitergeben“, mit Punkten nur „Weitergabe vorbereiten“ (D-047) */
+  hasPoints: boolean
   choosing: boolean
   setChoosing: (v: boolean) => void
   disabled: boolean
@@ -180,13 +181,19 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
         {passLabel}
       </button>
       <button onClick={() => setChoosing(false)}>{t('cancel')}</button>
+      <button className="link hold" onClick={onHold}>
+        {t('hold')}
+      </button>
     </div>
   ) : (
     <div className="actions">
-      <button className="primary" onClick={() => setChoosing(true)}>
-        {t('preparePass')}
-      </button>
-      <button onClick={onHold}>{t('hold')}</button>
+      {hasPoints ? (
+        <button className="primary" onClick={() => setChoosing(true)}>
+          {t('preparePass')}
+        </button>
+      ) : (
+        <button onClick={onHold}>{t('hold')}</button>
+      )}
     </div>
   )
 }
@@ -254,6 +261,7 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
   const warn = passWarning(state, r, st.unitId)
   const passUp = deciding && (
     <PassActions
+      hasPoints={st.points.some((p) => !p.withdrawn)}
       warning={
         warn
           ? t('passWarning', {
@@ -272,23 +280,11 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
 
   return (
     <>
-      {deadline && open && (
-        <p className={'meta' + (deadline < today() ? ' late' : '')}>
-          {t('deadline', { date: fmtDate(deadline) })}
-          {deadline < today() && ` (${t('overdue')})`}
-        </p>
-      )}
+      <CollectLine state={state} me={me} r={r} st={st} deadline={open ? deadline : undefined} done={me.lead && open && parent && members.length > 0 ? { all: members.length, pending: pending.map((p) => p.name) } : undefined} />
       {childrenOf(state.org, st.unitId).length > 0 && open && !late.length && <p className="meta">{t('allIn')}</p>}
-      {/* Auf der obersten Stufe gibt niemand weiter: kein „Fertig gemeldet“ */}
-      {me.lead && open && parent && members.length > 0 && (
-        <p className="meta">
-          {pending.length
-            ? t('doneWaiting', { done: members.length - pending.length, all: members.length, names: pending.map((p) => p.name).join(', ') })
-            : t('doneCount', { done: members.length, all: members.length })}
-        </p>
-      )}
-      {/* Kein „Trage bei …“ mehr, wenn man nicht mehr schreiben kann (z. B. nach „Ich bin fertig“) */}
-      {open && (me.lead || !parent || canWrite(state, r, me)) && <p className="hint">{t(!parent ? 'hintTop' : choosing ? 'hintChoose' : me.lead ? 'hintUp' : 'hintContribute', { unit: unitById(state.org, rootOf(state, r) ?? null)?.name ?? '' })}</p>}
+      {/* Kein „Trage bei …“ mehr, wenn man nicht mehr schreiben kann (z. B. nach „Ich bin fertig“); die Leitung bekommt
+          den Hinweis erst beim Auswählen (D-047) */}
+      {open && (!parent || choosing || (!me.lead && canWrite(state, r, me))) && <p className="hint">{t(!parent ? 'hintTop' : choosing ? 'hintChoose' : 'hintContribute', { unit: unitById(state.org, rootOf(state, r) ?? null)?.name ?? '' })}</p>}
       {/* Weitergabe vorbereiten steht oben: Neue Punkte verschieben den Bericht darunter, nicht die Knöpfe */}
       {deciding && !choosing && passUp}
       <Report
@@ -351,6 +347,7 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   // Gleicher Aufbau wie die Sammelrunde (D-038): Hinweis, „Weitergabe vorbereiten“ über dem Bericht, Bestätigen unten, Stand am Ende
   const pass = open && (
     <PassActions
+      hasPoints={st.points.some((p) => !p.withdrawn)}
       choosing={choosing}
       setChoosing={setChoosing}
       disabled={!keep.length}
@@ -362,7 +359,7 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   return (
     <>
       {writing && <p className="hint">{t('hintMeeting')}</p>}
-      {open && <p className="hint">{t(choosing ? 'hintChoose' : 'hintDown')}</p>}
+      {open && choosing && <p className="hint">{t('hintDown')}</p>}
       {!choosing && pass}
       <article className="report">
         <h3 className="report-title">{!atRoot && unit ? t('reportMeetingFor', { top: root?.name ?? '', unit: unit.name }) : t('reportMeeting', { top: unit?.name ?? '' })}</h3>
@@ -377,17 +374,16 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
 }
 
 /**
- * Fristen anpassen (D-046): Die Leitung setzt die Frist ihrer Mitglieder und die der Einheiten direkt darunter, wer die
- * Runde verwaltet die der Einheiten unter der obersten. Zugeklappt steht nur die Übersicht.
+ * Eine Zeile über dem Bericht (D-047): eigene Frist, Fristen darunter und „0 von 2 fertig“ (wer noch offen ist, beim
+ * Darüberfahren). Darf die Person Fristen anpassen (D-046), klappt die Zeile auf.
  */
-function Deadlines({ state, me, r }: { state: State; me: Person; r: Round }) {
-  const units = childrenOf(state.org, me.unitId).filter((c) => canSetDeadline(state, r, me, c.id))
-  const members = canSetMemberDeadline(state, r, me, me.unitId) && membersOf(state.org, me.unitId).some((p) => !p.lead)
-  if (!units.length && !members) return null
-  const st = stationOf(r, me.unitId)
+function CollectLine({ state, me, r, st, deadline, done }: { state: State; me: Person; r: Round; st: Station; deadline?: string; done?: { all: number; pending: string[] } }) {
+  const editable = r.date >= today()
+  const units = editable ? childrenOf(state.org, me.unitId).filter((c) => canSetDeadline(state, r, me, c.id)) : []
+  const members = editable && me.unitId === st.unitId && canSetMemberDeadline(state, r, me, me.unitId) && membersOf(state.org, me.unitId).some((p) => !p.lead)
   const rows = [
     ...(members
-      ? [{ id: 'members', name: t('deadlineMembers'), value: memberDeadlineOf(state, r, me.unitId)!, max: deadlineOf(state, r, me.unitId)!, own: !!st?.memberDeadline, set: (v: string | null) => store.set((s) => setMemberDeadline(s, r.id, me.id, me.unitId, v)) }]
+      ? [{ id: 'members', name: t('deadlineMembers'), value: memberDeadlineOf(state, r, me.unitId)!, max: deadlineOf(state, r, me.unitId)!, own: !!st.memberDeadline, set: (v: string | null) => store.set((s) => setMemberDeadline(s, r.id, me.id, me.unitId, v)) }]
       : []),
     ...units.map((u) => ({
       id: u.id,
@@ -398,11 +394,42 @@ function Deadlines({ state, me, r }: { state: State; me: Person; r: Round }) {
       set: (v: string | null) => store.set((s) => setUnitDeadline(s, r.id, me.id, u.id, v)),
     })),
   ].filter((x) => x.value)
+  const late = !!deadline && deadline < today()
+  const parts = [
+    deadline && (
+      <span key="own" className={late ? 'late' : ''}>
+        {t('deadline', { date: fmtShort(deadline) })}
+        {late && ` (${t('overdue')})`}
+      </span>
+    ),
+    ...rows.map((x) => <span key={x.id}>{`${x.name} ${fmtShort(x.value)}`}</span>),
+    done && (
+      <span key="done" className="done-count" title={done.pending.length ? t('doneOpen', { names: done.pending.join(', ') }) : undefined}>
+        {t('doneShort', { done: done.all - done.pending.length, all: done.all })}
+      </span>
+    ),
+  ].filter(Boolean)
+  if (!parts.length) return null
+  const line = (
+    <>
+      {!deadline && rows.length > 0 && <span>{t('deadlinesTitle')}: </span>}
+      {parts.map((x, i) => (
+        <span key={i}>
+          {i > 0 && ' · '}
+          {x}
+        </span>
+      ))}
+    </>
+  )
+  if (!rows.length) return <p className="meta collect-line">{line}</p>
   return (
-    <details className="deadlines">
-      <summary>
-        <strong>{t('deadlinesTitle')}</strong> {rows.map((x) => `${x.name} ${fmtShort(x.value)}`).join(' · ')}
+    <details className="deadlines meta">
+      <summary className="collect-line">
+        {line}
+        <ChevronRight size={14} className="chev" aria-hidden="true" />
       </summary>
+      {/* Am Handy gibt es kein Darüberfahren: aufgeklappt steht, wer noch offen ist */}
+      {!!done?.pending.length && <p>{t('doneOpen', { names: done.pending.join(', ') })}</p>}
       <p className="hint">{t('deadlinesHint', { date: fmtDate(rows[0].max) })}</p>
       {rows.map((x) => (
         <span key={x.id} className="field inline">

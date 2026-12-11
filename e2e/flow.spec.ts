@@ -118,11 +118,11 @@ test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input m
   await expect(page.getByRole('heading', { name: 'Information von Abteilung Verkauf' })).toBeVisible()
   await expect(page.getByText(/Rückmeldung fehlt noch, Frist/).first()).toBeVisible()
 
-  // Oberste Stufe: eigener Hinweis, kein „Fertig gemeldet“, weil niemand weitergibt
+  // Oberste Stufe: eigener Hinweis, kein „0 von 2 fertig“, weil niemand weitergibt
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
   await expect(page.getByText('Hier kommt an, was die Einheiten darunter weitergeben.')).toBeVisible()
-  await expect(page.getByText(/Fertig gemeldet/)).toHaveCount(0)
+  await expect(page.locator('.done-count')).toHaveCount(0)
 })
 
 test('Sekretariat startet eine Sammelrunde, Teams sehen sie mit Frist', async ({ page }) => {
@@ -143,6 +143,23 @@ test('Sekretariat startet eine Sammelrunde, Teams sehen sie mit Frist', async ({
   await expect(card).toContainText('Punkte beitragen')
   // Mitglieder einen Arbeitstag vor der Teamfrist (Di., 12.3.), ohne Wochenende (D-046)
   await expect(card).toContainText(/Frist .*11\.3\./)
+
+  // Leitung ohne Punkte: nur „Nichts weitergeben“ (D-047)
+  await viewAs(page, 'Jonas Weber (Leitung)')
+  await round(page, /Monatsbericht/).click()
+  await expect(page.getByRole('button', { name: 'Nichts weitergeben' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Weitergabe vorbereiten' })).toHaveCount(0)
+})
+
+test('Leitung mit Punkten: nur „Weitergabe vorbereiten“, „Nichts weitergeben“ erst im Weitergabe-Schritt (D-047)', async ({ page }) => {
+  await viewAs(page, 'Luca Baumann (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByRole('button', { name: 'Nichts weitergeben' })).toHaveCount(0)
+  await expect(page.getByText(/Wähle, was die nächste Stufe/)).toHaveCount(0)
+  await expect(page.locator('details.deadlines summary')).toContainText(/^Frist .* · Mitglieder .* · 0 von 2 fertig/)
+  await page.getByRole('button', { name: 'Weitergabe vorbereiten' }).click()
+  await expect(page.getByText('Häkchen entfernen, was nicht weitergehen soll, dann bestätigen.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Nichts weitergeben' })).toBeVisible()
 })
 
 test('Fristen: Leitung zieht die Frist eines Teams vor, Stand zeigt sie bei jeder Einheit (D-046)', async ({ page }) => {
@@ -453,7 +470,9 @@ test('Ich bin fertig: Mitglied meldet fertig, Leitung sieht den Stand und wird z
   await viewAs(page, 'Luca Baumann (Leitung)')
   await expect(round(page, /Vor GL-Sitzung/)).toContainText('Wartet auf Mitglieder')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.getByText('Fertig gemeldet: 0 von 2 · noch offen: Elena Fischer, Tim Moser')).toBeVisible()
+  // Eine Zeile mit Frist und Stand, wer noch offen ist, beim Darüberfahren (D-047)
+  await expect(page.locator('.done-count')).toHaveText('0 von 2 fertig')
+  await expect(page.locator('.done-count')).toHaveAttribute('title', 'Noch offen: Elena Fischer, Tim Moser')
 
   for (const name of ['Elena Fischer', 'Tim Moser']) {
     await viewAs(page, name)
@@ -470,7 +489,7 @@ test('Ich bin fertig: Mitglied meldet fertig, Leitung sieht den Stand und wird z
   await viewAs(page, 'Luca Baumann (Leitung)')
   await expect(round(page, /Vor GL-Sitzung/)).toContainText('Auswählen und weitergeben')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.getByText('Fertig gemeldet: 2 von 2')).toBeVisible()
+  await expect(page.locator('.done-count')).toHaveText('2 von 2 fertig')
 })
 
 test('Verteilrunde: Sekretariat und GL ergänzen und korrigieren die Informationen direkt im Bericht, bis jemand weitergibt', async ({ page }) => {

@@ -566,24 +566,33 @@ main.split {
   color: var(--req);
   font-weight: 600;
 }
-.deadlines {
-  padding: 8px 12px;
-  border: 1px dashed var(--line);
-  border-radius: 10px;
-  font-size: 0.9rem;
-}
 .deadlines summary {
   cursor: pointer;
-  color: var(--muted);
+  list-style: none;
 }
-.deadlines summary strong {
-  color: var(--text);
-  margin-right: 4px;
+.deadlines summary::-webkit-details-marker {
+  display: none;
+}
+.deadlines .chev {
+  vertical-align: -2px;
+  margin-left: 4px;
+  transition: transform 0.15s;
+}
+.deadlines[open] .chev {
+  transform: rotate(90deg);
 }
 .deadlines[open] {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  padding-bottom: 8px;
+}
+.done-count[title] {
+  text-decoration: underline dotted;
+  cursor: help;
+}
+button.link.hold {
+  margin-left: auto;
 }
 .deadlines .field.inline > span:first-child {
   min-width: 8em;

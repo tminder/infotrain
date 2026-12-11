@@ -43,6 +43,7 @@ Stand: 2026-12-11
 - D-043 · Runden ab einer Abteilung, Verteilrunde startet ohne Punkte
 - D-045 · „Stand“: pro Einheit nur offen oder erledigt
 - D-046 · Fristen: vorgeschlagen ohne Wochenenden, von den Leitungen anpassbar, auch für Mitglieder
+- D-047 · Schlankere Ansicht der Leitung: eine Zeile für Fristen und Stand, nur der passende Knopf
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -156,7 +157,7 @@ Stand: 2026-12-11
 
 ### D-022 · Weitergeben in zwei Schritten
 
-- **Entscheidung:** Die Häkchen zum Weglassen erscheinen erst nach „Weitergabe vorbereiten“. Danach bestätigt die Leitung mit „Weitergeben an …“ oder bricht ab. „Weitergabe vorbereiten“ und „Nichts weitergeben“ stehen über dem Bericht, „Weitergeben an …“ bleibt beim Auswählen unten sichtbar. Gilt für Sammel- und Verteilrunde. „Nichts weitergeben“ (früher „Nicht weitergeben“) schliesst die ganze Station ab, ohne etwas weiterzugeben; der Name macht klar, dass es nicht um einen einzelnen Punkt geht.
+- **Entscheidung:** Die Häkchen zum Weglassen erscheinen erst nach „Weitergabe vorbereiten“. Danach bestätigt die Leitung mit „Weitergeben an …“ oder bricht ab. „Weitergabe vorbereiten“ (mit Punkten) bzw. „Nichts weitergeben“ (ohne Punkte) steht über dem Bericht, im Weitergabe-Schritt „Nichts weitergeben“ als Textlink (D-047); „Weitergeben an …“ bleibt beim Auswählen unten sichtbar. Gilt für Sammel- und Verteilrunde. „Nichts weitergeben“ (früher „Nicht weitergeben“) schliesst die ganze Station ab, ohne etwas weiterzugeben; der Name macht klar, dass es nicht um einen einzelnen Punkt geht.
 - **Begründung:** Vorgabe des Inhabers: „Häcken erst zeigen wenn weitergabe gestartet wird (2 schritte zur weitergabe)“. Der Bericht liest sich ohne Häkchen wie ein Dokument.
 - **Folgen:** Während der Auswahl ist der Editor für eigene Punkte ausgeblendet. Die Knöpfe stehen oben, damit neu gespeicherte Punkte sie nicht unter dem Mauszeiger verschieben.
 
@@ -168,7 +169,7 @@ Stand: 2026-12-11
 
 ### D-024 · „Ich bin fertig“ für Mitglieder
 
-- **Entscheidung:** In der Sammelrunde melden Mitglieder (nicht die Leitung) mit „Ich bin fertig“, dass ihre Punkte vollständig sind. Danach können sie keine Punkte mehr schreiben; mit „Doch nicht fertig“ nehmen sie es zurück, solange ihre Einheit nicht weitergegeben hat. Die Leitung sieht über dem Bericht „Fertig gemeldet: 1 von 2 · noch offen: …“ und in der Ansicht „Stand“ „fertig“ bei der Person. Im Eingang steht bei der Leitung „Wartet auf Mitglieder“ (nicht unter „Zu erledigen“), bis alle fertig sind oder die Frist der Mitglieder vorbei ist (D-046); dann „Auswählen und weitergeben“. Weitergeben kann sie jederzeit; solange Fristen laufen, warnt die App, wenn noch nicht alle fertig sind (D-037). Auf der obersten Stufe gibt es weder „Ich bin fertig“ noch „Fertig gemeldet“, weil von dort niemand weitergibt; dort steht der Hinweis „Hier kommt an, was die Einheiten darunter weitergeben.“ (die GL schreibt in der Sammelrunde selbst keine Punkte)
+- **Entscheidung:** In der Sammelrunde melden Mitglieder (nicht die Leitung) mit „Ich bin fertig“, dass ihre Punkte vollständig sind. Danach können sie keine Punkte mehr schreiben; mit „Doch nicht fertig“ nehmen sie es zurück, solange ihre Einheit nicht weitergegeben hat. Die Leitung sieht über dem Bericht „1 von 2 fertig“, wer noch offen ist, beim Darüberfahren (D-047), und in der Ansicht „Stand“ „fertig“ bei der Person. Im Eingang steht bei der Leitung „Wartet auf Mitglieder“ (nicht unter „Zu erledigen“), bis alle fertig sind oder die Frist der Mitglieder vorbei ist (D-046); dann „Auswählen und weitergeben“. Weitergeben kann sie jederzeit; solange Fristen laufen, warnt die App, wenn noch nicht alle fertig sind (D-037). Auf der obersten Stufe gibt es weder „Ich bin fertig“ noch „… fertig“, weil von dort niemand weitergibt; dort steht der Hinweis „Hier kommt an, was die Einheiten darunter weitergeben.“ (die GL schreibt in der Sammelrunde selbst keine Punkte)
 - **Begründung:** Vorgabe des Inhabers: Auch die tiefste Stufe soll abschliessen können, „vielleicht besser ‚ich bin fertig‘“; Vorschlag mit Stand bei der Leitung bestätigt („Ja“). Mitglieder wählen nichts aus, sie melden nur Vollständigkeit.
 - **Folgen:** Abteilungsleitungen werden weiterhin sofort aufgefordert, auch wenn Teams darunter noch sammeln (fehlende Rückmeldungen zeigt der Bericht, D-014). Die Demo enthält eine Fertigmeldung im Aussendienst; die Montage wartet noch auf zwei Personen.
 
@@ -321,7 +322,7 @@ Stand: 2026-12-11
 
 ### D-038 · Sammel- und Verteilrunde mit gleichem Aufbau
 
-- **Entscheidung:** Beide Runden haben dieselbe Reihenfolge: Kopf, Umschalter „Bericht | Stand“ mit „Wartet auf …“, Hinweis, „Weitergabe vorbereiten“ und „Nichts weitergeben“ über dem Bericht, der Bericht, beim Auswählen „Weitergeben an …“ unten, am Ende der Stand der eigenen Einheit. Dafür hat die Verteilrunde übernommen:
+- **Entscheidung:** Beide Runden haben dieselbe Reihenfolge: Kopf, Umschalter „Bericht | Stand“ mit „Wartet auf …“, „Weitergabe vorbereiten“ bzw. „Nichts weitergeben“ über dem Bericht (D-047), der Bericht, beim Auswählen „Weitergeben an …“ unten, am Ende der Stand der eigenen Einheit. Dafür hat die Verteilrunde übernommen:
   1. „Weitergabe vorbereiten“ steht über dem Bericht statt darunter.
   2. Nach dem Weitergeben steht bei der Leitung „Weitergegeben an Montage, Logistik.“ bzw. „An die Mitglieder weitergegeben.“
   3. Die GL hat beim Schreiben einen Hinweis wie in der Sammelrunde: „Halte fest, was aus der Sitzung weitergeht. Ergänzen und korrigieren geht, bis die erste Einheit weitergibt.“
@@ -364,7 +365,7 @@ Stand: 2026-12-11
 
 - **Entscheidung:** In der Ansicht „Stand“ hat nur jede Einheit einen Stand, die Personen haben keine Tags mehr. Es gibt zwei Zustände: **„offen“** (gelb) und **„erledigt“** (grün). Erledigt heisst, die Leitung hat weitergegeben oder bewusst nichts weitergegeben. Noch nicht angekommen zählt als offen. Die Einheit, bei der die Runde beginnt (D-043, meist die Geschäftsleitung), ist anders und hat eine eigene Farbe (violett): in der Sammelrunde „erhält den Bericht“, sobald alle Einheiten darunter erledigt sind „Bericht vollständig“; in der Verteilrunde „verteilt“. Wer noch etwas tun muss, steht wie bisher oben unter „Wartet auf: …“.
 - **Begründung:** Der Inhaber fand die Tags verwirrend („sammelt noch“, „schreibt noch“, „muss weitergeben“, obwohl noch niemand geschrieben hatte) und wünschte „status nur pro einheit“ und „nur positiv oder negativ“. Vorschlag „offen“ / „erledigt“ bestätigt („ja“). Die Geschäftsleitung „soll anders sein“.
-- **Folgen:** Rückfragen, „fertig“ und Fristen sieht man in „Stand“ nicht mehr bei der Person; Rückfragen stehen bei den Punkten, „Fertig gemeldet“ über dem Bericht. Die Frist steht bei jeder Einheit (D-046).
+- **Folgen:** Rückfragen, „fertig“ und Fristen sieht man in „Stand“ nicht mehr bei der Person; Rückfragen stehen bei den Punkten, „… von … fertig“ über dem Bericht. Die Frist steht bei jeder Einheit (D-046).
 
 ### D-046 · Fristen: vorgeschlagen ohne Wochenenden, von den Leitungen anpassbar, auch für Mitglieder
 
@@ -373,6 +374,16 @@ Stand: 2026-12-11
   2. **Mitglieder:** Auch Mitglieder einer Einheit haben eine Frist, vorgeschlagen einen Arbeitstag vor der Frist ihrer Einheit. Im Eingang und in der Runde sehen Mitglieder ihre eigene Frist, Leitungen die der Einheit.
   3. **Anpassen:** Jede Leitung passt die Fristen ihrer Mitglieder und der Einheiten direkt darunter an, solange diese sammeln. Bei der Einheit, wo die Runde beginnt, darf das auch, wer die Runde verwaltet (z. B. das Sekretariat). Eine Frist liegt nie später als die Frist der Einheit darüber bzw. der Termin; ein späteres Datum wird nicht übernommen. „Vorschlag“ setzt eine angepasste Frist zurück.
   4. **Ohne Anpassung gilt der Vorschlag** und rückt mit: Zieht eine Leitung die Frist ihrer Einheit vor, liegen die vorgeschlagenen Fristen darunter gleich viele Arbeitstage davor. Wird eine Frist darüber später früher als eine angepasste, gilt die frühere.
-  5. **Oberfläche:** In der Runde steht für Leitungen eine zugeklappte Zeile „Fristen“ mit der Übersicht („Mitglieder Mo., 14.12. · Montage Di., 15.12.“); aufgeklappt lassen sie sich ändern. In „Stand“ steht bei jeder Einheit „Frist …“, rot, wenn sie vorbei ist und die Einheit noch sammelt.
+  5. **Oberfläche:** In der Runde steht über dem Bericht eine Zeile mit den Fristen („Frist Di., 15.12. · Mitglieder Mo., 14.12. · 0 von 2 fertig ›“, D-047); wer anpassen darf, klappt sie auf und ändert die Daten dort. In „Stand“ steht bei jeder Einheit „Frist …“, rot, wenn sie vorbei ist und die Einheit noch sammelt.
 - **Begründung:** Vorgaben des Inhabers: „fristen werden vorgeschlagen, können aber von den leitern angepasst werden“, „wochenenden werden abgezogen“, „auch teammitglieder haben eine frist“. Wer eine Einheit leitet, kennt ihren Takt besser als das Sekretariat; die Obergrenze sorgt dafür, dass der Input rechtzeitig oben ankommt.
 - **Folgen:** Logik in `deadlineOf`, `memberDeadlineOf`, `setUnitDeadline`, `setMemberDeadline` (`src/lib/flow.ts`); die Runde speichert die Vorschläge pro Stufe, die Station angepasste Fristen (`deadline`, `memberDeadline`). Die Leitung wird im Eingang zum Weitergeben aufgefordert, wenn alle Mitglieder fertig sind oder ihre Frist vorbei ist (D-024). Feiertage fehlen (S-013). Was bei verpasster Frist passiert, bleibt offen (F-006).
+
+### D-047 · Schlankere Ansicht der Leitung: eine Zeile für Fristen und Stand, nur der passende Knopf
+
+- **Entscheidung:**
+  1. **Eine Zeile:** Über dem Bericht steht in der Sammelrunde eine einzige Zeile: eigene Frist, Fristen darunter (D-046) und „0 von 2 fertig“, z. B. „Frist Di., 15.12. · Mitglieder Mo., 14.12. · 0 von 2 fertig ›“. Wer Fristen anpassen darf, klappt die Zeile auf. Wer noch nicht fertig ist, steht beim Darüberfahren über „0 von 2 fertig“ und in der aufgeklappten Zeile (für das Handy). Bei der obersten Einheit: „Fristen: Verkauf Mi., 16.12. · Produktion Mi., 16.12. ›“.
+  2. **Hinweis erst beim Auswählen:** Der Hinweis für die Leitung erscheint erst nach „Weitergabe vorbereiten“: in der Sammelrunde „Häkchen entfernen, was nicht weitergehen soll, dann bestätigen.“, in der Verteilrunde „Wähle, was weitergehen darf. Vertrauliches abwählen.“ Der frühere Hinweis „Wähle, was die nächste Stufe wissen muss …“ fällt weg.
+  3. **Nur der passende Knopf:** Ohne Punkte steht nur „Nichts weitergeben“, mit Punkten nur „Weitergabe vorbereiten“. Im Weitergabe-Schritt steht „Nichts weitergeben“ als Textlink rechts neben „Weitergeben an …“ und „Abbrechen“.
+  Gilt für Sammel- und Verteilrunde, soweit es dort Fristen und Hinweise gibt (D-038).
+- **Begründung:** Wunsch des Inhabers, die Ansicht zu entschlanken („können wir hier etwas entschlanken?“); von sechs Vorschlägen gewählt: 1 bis 5. Eine einzige Platzhalterzeile im leeren Bericht (Vorschlag 6) hat er nicht gewählt.
+- **Folgen:** Ist der Termin vorbei, lässt sich die Zeile nicht mehr aufklappen; wer noch offen ist, zeigt dann nur das Darüberfahren und „Stand“.
