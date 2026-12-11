@@ -1,6 +1,7 @@
 // Eigene Punkte direkt im Bericht schreiben (D-020), mit sichtbarer Formatierung (D-021). Editor: Tiptap (MIT).
 // Jeder Absatz auf oberster Ebene ist ein Punkt mit fester ID (`pid`). Aufzählungen darunter sind Unterpunkte.
-// Enter = neuer Punkt (der erste Teil behält ID und Rückfragen) · Umschalt+Enter = neue Zeile im Punkt
+// Enter = neue Zeile im Punkt · zweimal Enter (Enter auf einer leeren Zeile) = neuer Punkt, der erste Teil behält ID und
+// Rückfragen (D-048)
 // Rücktaste am Anfang / Entf am Ende = zusammenführen, gesperrt für Punkte mit Rückfragen.
 import { Extension } from '@tiptap/core'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
@@ -58,12 +59,23 @@ const PointIds = Extension.create<Opts>({
   addKeyboardShortcuts() {
     const q = (pid: unknown) => typeof pid === 'string' && (qKey.getState(this.editor.state)?.get(pid) ?? 0) > 0
     return {
-      // Enter am Anfang eines Punkts: leerer Punkt davor, der Punkt behält ID und Rückfragen
       Enter: ({ editor }) => {
         const { $from, empty } = editor.state.selection
-        if (!empty || $from.depth !== 1 || $from.parent.type.name !== 'paragraph' || $from.parentOffset > 0 || !$from.parent.content.size) return false
-        editor.view.dispatch(editor.state.tr.insert($from.before(), editor.schema.nodes.paragraph.create()))
-        return true
+        // In Unterpunkten und bei Auswahl: wie gewohnt
+        if (!empty || $from.depth !== 1 || $from.parent.type.name !== 'paragraph') return false
+        // Leerer Punkt: noch ein leerer Punkt
+        if (!$from.parent.content.size) return false
+        // Enter am Anfang eines Punkts: leerer Punkt davor, der Punkt behält ID und Rückfragen
+        if ($from.parentOffset === 0) {
+          editor.view.dispatch(editor.state.tr.insert($from.before(), editor.schema.nodes.paragraph.create()))
+          return true
+        }
+        // Zweites Enter direkt nach einer neuen Zeile: Zeilenumbruch weg, ab hier ein neuer Punkt (D-048), auch mitten im Text
+        const br = (n: typeof $from.nodeBefore) => n?.type.name === 'hardBreak'
+        if (br($from.nodeBefore))
+          return editor.chain().deleteRange({ from: $from.pos - 1, to: $from.pos + (br($from.nodeAfter) ? 1 : 0) }).splitBlock().run()
+        // Sonst: neue Zeile im selben Punkt
+        return editor.commands.setHardBreak()
       },
       Backspace: ({ editor }) => {
         const { $from, empty } = editor.state.selection

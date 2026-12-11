@@ -17,7 +17,11 @@ async function write(page: Page, text: string) {
   const box = editor(page)
   await box.click()
   await box.press('Control+End')
-  if ((await box.innerText()).trim()) await box.press('Enter')
+  // Zweimal Enter = neuer Punkt (D-048); die leere Zeile „Neuer Punkt …“ am Ende braucht keins
+  if ((await box.locator(':scope > p').last().innerText()).trim()) {
+    await box.press('Enter')
+    await box.press('Enter')
+  }
   await page.keyboard.type(text)
   await expect(page.getByText('Gespeichert')).toBeVisible()
 }
@@ -420,10 +424,16 @@ test('Meine Punkte: direkt im Bericht schreiben, bearbeiten, teilen und formatie
   await page.keyboard.type('Kaffeemaschine im Pausenraum seit Montag defekt')
   await expect(page.getByText('Gespeichert')).toBeVisible()
   await expect(page.getByText('(bearbeitet)')).toHaveCount(0)
-  // Enter am Ende = neuer Punkt, Werkzeugleiste setzt fett
+  // Enter = neue Zeile im Punkt, zweimal Enter = neuer Punkt (D-048); Werkzeugleiste setzt fett
   await page.keyboard.press('End')
   await page.keyboard.press('Enter')
+  await expect(paras).toHaveCount(3)
+  await expect(paras.nth(1).locator('br')).not.toHaveCount(0)
+  await page.keyboard.press('Enter')
   await expect(paras).toHaveCount(4)
+  // Die leere Zeile ist weg
+  await expect(paras.nth(1).locator('br:not(.ProseMirror-trailingBreak)')).toHaveCount(0)
+  await expect(paras.nth(1)).toHaveText(/defekt$/)
   await page.getByRole('button', { name: 'Fett' }).click()
   await page.keyboard.type('Wichtig')
   await page.getByRole('button', { name: 'Fett' }).click()
@@ -434,6 +444,8 @@ test('Meine Punkte: direkt im Bericht schreiben, bearbeiten, teilen und formatie
   await page.keyboard.press('Home')
   await page.keyboard.press('Backspace')
   await expect(paras).toHaveCount(3)
+  // Zweimal Enter teilt auch mitten im Text
+  await page.keyboard.press('Enter')
   await page.keyboard.press('Enter')
   await expect(paras).toHaveCount(4)
   await expect(page.getByText('Gespeichert')).toBeVisible()

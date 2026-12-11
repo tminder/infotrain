@@ -44,6 +44,7 @@ Stand: 2026-12-11
 - D-045 · „Stand“: pro Einheit nur offen oder erledigt
 - D-046 · Fristen: vorgeschlagen ohne Wochenenden, von den Leitungen anpassbar, auch für Mitglieder
 - D-047 · Schlankere Ansicht der Leitung: eine Zeile für Fristen und Stand, nur der passende Knopf
+- D-048 · Im Editor: Enter = neue Zeile, zweimal Enter = neuer Punkt
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -136,8 +137,8 @@ Stand: 2026-12-11
 
 - **Entscheidung:** In der Sammelrunde schreibt jede Person ihre Punkte direkt im Bericht, an der Stelle ihrer eigenen Punkte (an der Stelle des ersten, sonst am Ende der eigenen Einheit), mit sichtbarer Formatierung (D-021). Es gibt kein separates Feld und keine Vorschau. Die Punkte der anderen stehen daneben wie gewohnt. Editor: Tiptap (Core, StarterKit mit Link; MIT-Lizenz, nichts Kostenpflichtiges), wird erst geladen, wenn jemand schreibt. Die GL schreibt die Informationen einer Verteilrunde im selben Editor (D-034). Regeln:
   1. **Feste Identität:** Jeder Absatz auf oberster Ebene ist ein Punkt mit eigener ID. Neue, geteilte oder eingefügte Absätze bekommen automatisch eine neue ID.
-  2. **Teilen (Enter):** Der erste Teil behält ID und Rückfragen, der zweite wird ein neuer Punkt; Enter am Anfang fügt einen leeren Punkt davor ein. **Zusammenführen (Rücktaste am Anfang, Entf am Ende):** gesperrt, wenn der untere Punkt Rückfragen hat, mit Hinweis.
-  3. **Unterpunkte:** Aufzählungen direkt unter einem Absatz gehören zu diesem Punkt und gehen mit ihm weiter. Umschalt+Enter = neue Zeile im Punkt.
+  2. **Teilen (zweimal Enter, D-048):** Der erste Teil behält ID und Rückfragen, der zweite wird ein neuer Punkt; Enter am Anfang fügt einen leeren Punkt davor ein. **Zusammenführen (Rücktaste am Anfang, Entf am Ende):** gesperrt, wenn der untere Punkt Rückfragen hat, mit Hinweis.
+  3. **Unterpunkte:** Aufzählungen direkt unter einem Absatz gehören zu diesem Punkt und gehen mit ihm weiter. Enter = neue Zeile im Punkt (D-048).
   4. **Nur eigene Punkte** stehen im Editor (D-019; fremde Punkte bearbeitet die Leitung direkt im Text, D-039), und nur, solange die eigene Einheit und die darüber offen sind. Nach „Wieder öffnen“ ist der Editor zurück.
   5. **Löschen:** Absatz entfernen. Punkte mit Rückfragen werden nur zurückgezogen: durchgestrichen mit „zurückgezogen“ im Bericht, Rückfragen und Antworten bleiben sichtbar, weitergegeben werden sie nie.
   6. **Rückfragen** zu eigenen Punkten: Die Rückfragen stehen am Punkt wie überall im Bericht (D-027), nicht noch einmal separat.
@@ -387,3 +388,9 @@ Stand: 2026-12-11
   Gilt für Sammel- und Verteilrunde, soweit es dort Fristen und Hinweise gibt (D-038).
 - **Begründung:** Wunsch des Inhabers, die Ansicht zu entschlanken („können wir hier etwas entschlanken?“); von sechs Vorschlägen gewählt: 1 bis 5. Eine einzige Platzhalterzeile im leeren Bericht (Vorschlag 6) hat er nicht gewählt.
 - **Folgen:** Ist der Termin vorbei, lässt sich die Zeile nicht mehr aufklappen; wer noch offen ist, zeigt dann nur das Darüberfahren und „Stand“.
+
+### D-048 · Im Editor: Enter = neue Zeile, zweimal Enter = neuer Punkt
+
+- **Entscheidung:** Beim Schreiben der eigenen Punkte (D-020) macht Enter eine neue Zeile im selben Punkt. Ein zweites Enter direkt danach entfernt die leere Zeile und beginnt ab dort einen neuen Punkt, am Ende wie mitten im Text. Enter am Anfang eines Punkts fügt wie bisher einen leeren Punkt davor ein; in Unterpunkten gilt das übliche Verhalten von Aufzählungen. Die leere Zeile „Neuer Punkt …“ am Ende bleibt anklickbar. Hinweis im Editor: „Enter = neue Zeile · zweimal Enter = neuer Punkt“.
+- **Begründung:** Vorgabe des Inhabers: „besser wäre enter=neue zeile“; von drei Vorschlägen gewählt: zweimal Enter für einen neuen Punkt, wie in vielen Notiz- und Chat-Apps, ohne Tastenkürzel oder zusätzlichen Knopf.
+- **Folgen:** Steht der Cursor am Anfang einer Zeile direkt nach einem Zeilenumbruch, teilt Enter dort den Punkt, statt eine weitere Zeile einzufügen.
