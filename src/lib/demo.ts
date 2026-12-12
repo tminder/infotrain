@@ -81,6 +81,8 @@ export function demoState(): State {
   // Vertraulich (D-058): nur die Abteilungsleitungen erfahren davon
   const deal = s.rounds[0].stations[0].points.find((p) => p.text.startsWith('Gespräche über Übernahme'))!.id
   s = setConfidential(s, 'demo-verteilrunde', 'p-eva', deal, true)
+  // Die GL gibt aktiv an die Abteilungen weiter (D-059)
+  s = passOn(s, 'demo-verteilrunde', 'u-gl', s.rounds[0].stations[0].points.map((p) => p.id))
   // Rückfragen in der Verteilrunde (D-018): Die Abteilungsleitungen fragen die GL, das Sekretariat hat eine schon beantwortet
   const gl = s.rounds[0].stations[0].points
   const fair = gl.find((p) => p.text.startsWith('Swissbau'))!.id

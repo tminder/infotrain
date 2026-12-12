@@ -204,5 +204,7 @@
   "confidential": "Vertraulich",
   "confidentialStays": "bleibt bei dir",
   "confidentialHelp": "Nur für die Leitungen der Stufe darunter. Wird nicht weiter nach unten gegeben.",
-  "confidentialPrefix": "Vertraulich:"
+  "confidentialPrefix": "Vertraulich:",
+  "canReopenDown": "Wieder öffnen und anpassen geht, solange keine Einheit weitergegeben hat.",
+  "statusWriting": "Wird geschrieben, noch nicht weitergegeben."
 }

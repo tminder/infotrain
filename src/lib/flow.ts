@@ -246,7 +246,8 @@ function openChildren(s: State, r: Round, unitId: string, points: Point[]): Roun
 }
 
 /**
- * Verteilrunde starten (Sekretariat): Die Informationen aus der GL-Sitzung gehen an alle Einheiten der nächsten Stufe.
+ * Verteilrunde starten (Sekretariat): Die oberste Einheit schreibt die Informationen aus der GL-Sitzung und gibt sie
+ * selbst aktiv an die Einheiten der nächsten Stufe weiter (D-059).
  */
 export function startDistribute(s: State, personId: string, title: string, date: string, texts: string[] = []): State {
   const r = base(s, personId, 'down', title, date)
@@ -254,8 +255,8 @@ export function startDistribute(s: State, personId: string, title: string, date:
   const root = rootOf(s, r)!
   // Ohne Punkte starten (D-043): die Verantwortlichen schreiben sie danach in der Runde (D-025)
   const points = texts.map((x) => x.trim()).filter(Boolean).map((text) => ({ id: uid('p'), text, at: now() }))
-  r.stations = [station(root, points, 'passed')]
-  return { ...s, rounds: [openChildren(s, r, root, points), ...s.rounds] }
+  r.stations = [station(root, points, 'open')]
+  return { ...s, rounds: [r, ...s.rounds] }
 }
 
 /**
@@ -270,9 +271,12 @@ export function passOn(s: State, roundId: string, unitId: string, keepIds: strin
   const unit = unitById(s.org, unitId)
   const st = r && stationOf(r, unitId)
   if (!r || !unit || !st || st.state !== 'open') return s
-  // Zurückgezogene Punkte (D-020) gehen nie weiter, vertrauliche (D-058) in der Verteilrunde auch nicht
-  const kept = st.points.filter((p) => keepIds.includes(p.id) && !p.withdrawn && !(r.direction === 'down' && p.confidential))
+  const top = unitId === rootOf(s, r)
+  // Zurückgezogene Punkte (D-020) gehen nie weiter, vertrauliche (D-058) in der Verteilrunde nur von der obersten Einheit eine Stufe
+  const kept = st.points.filter((p) => keepIds.includes(p.id) && !p.withdrawn && !(r.direction === 'down' && p.confidential && !top))
   if (!kept.length) return s
+  // Oberste Einheit der Verteilrunde (D-059): behält alles, was sie geschrieben hat (auch Zurückgezogenes mit Rückfragen)
+  if (r.direction === 'down' && top) return replaceRound(s, openChildren(s, setStation(r, { ...st, state: 'passed', at: now() }), unitId, kept))
   if (r.direction === 'down') {
     // Vertrauliches bleibt bei der Leitung sichtbar, die eigenen Mitglieder sehen es nicht (visiblePoints)
     const own = st.points.filter((p) => kept.includes(p) || (p.confidential && !p.withdrawn))
@@ -301,14 +305,24 @@ export function hold(s: State, roundId: string, unitId: string): State {
 export function canReopen(s: State, r: Round, unitId: string): boolean {
   const unit = unitById(s.org, unitId)
   const st = stationOf(r, unitId)
+  // Verteilrunde (D-059): die oberste Einheit, solange noch keine Einheit darunter weitergegeben hat
+  if (r.direction === 'down') return unitId === rootOf(s, r) && st?.state === 'passed' && r.stations.every((x) => x.unitId === unitId || x.state === 'open')
   const parent = unit?.parentId ? stationOf(r, unit.parentId) : undefined
   return r.direction === 'up' && !!st && st.state !== 'open' && parent?.state === 'open'
+}
+
+/** Wer in der obersten Einheit einer Verteilrunde weitergibt und wieder öffnet (D-059): Leitung und Sekretariat */
+export function canPassTop(s: State, r: Round, person: Person): boolean {
+  return r.direction === 'down' && person.unitId === rootOf(s, r) && (person.lead || !!person.secretary)
 }
 
 export function reopen(s: State, roundId: string, unitId: string): State {
   const r = find(s, roundId)
   const unit = unitById(s.org, unitId)
-  if (!r || !unit?.parentId || !canReopen(s, r, unitId)) return s
+  if (!r || !unit || !canReopen(s, r, unitId)) return s
+  // Verteilrunde (D-059): zurück an die oberste Einheit; die Einheiten darunter haben noch nichts getan
+  if (r.direction === 'down') return replaceRound(s, { ...r, stations: r.stations.filter((x) => x.unitId === unitId).map((x) => ({ ...x, state: 'open' as const, at: now() })) })
+  if (!unit.parentId) return s
   const st = stationOf(r, unitId)!
   const parent = stationOf(r, unit.parentId)!
   const mine = new Set(st.points.map((p) => p.id))
@@ -665,7 +679,8 @@ export function leadEditPoint(s: State, roundId: string, pointId: string, person
 export function canEditDistribute(s: State, r: Round, person: Person): boolean {
   const top = rootOf(s, r)
   // Alle Mitglieder der Einheit, bei der die Runde beginnt, schreiben und ergänzen die Informationen (D-034, D-043)
-  return r.direction === 'down' && person.unitId === top && r.stations.every((st) => st.unitId === top || st.state === 'open')
+  // … solange die oberste Einheit noch nicht weitergegeben hat (D-059)
+  return r.direction === 'down' && person.unitId === top && stationOf(r, top)?.state === 'open'
 }
 
 /**
@@ -913,6 +928,10 @@ export function inbox(s: State, person: Person): InboxEntry[] {
         const action: Action = person.lead ? (ready ? 'decide' : questions ? 'answer' : 'waiting') : st.done?.includes(person.id) ? rest : 'contribute'
         out.push({ round: r, action, deadline, questions, answers })
       } else out.push({ round: r, action: report ?? rest, questions, answers, ...complete })
+    } else if (person.unitId === top.id && st.state === 'open') {
+      // Oberste Einheit der Verteilrunde (D-059): Leitung und Sekretariat schreiben und geben weiter, die anderen lesen mit
+      const pass: Action = st.points.some((p) => !p.withdrawn) ? 'decide' : 'contribute'
+      out.push({ round: r, action: canPassTop(s, r, person) ? (questions ? 'answer' : pass) : rest, questions, answers })
     } else if (st.state === 'open' && person.lead) {
       // Verteilrunde ohne Punkte (D-043): erscheint erst, wenn oben etwas steht
       if (st.points.some((p) => !p.withdrawn)) out.push({ round: r, action: 'decide', questions, answers })
@@ -965,7 +984,9 @@ export function inboxGroups(s: State, person: Person, day = today()): Record<Inb
 /** Stand einer Runde (D-023): Einheiten, bei denen sie noch wartet (ohne die oberste Einheit) */
 export function waitingAt(s: State, r: Round): string[] {
   const top = rootOf(s, r)
-  return r.stations.filter((x) => x.state === 'open' && x.unitId !== top && (r.direction === 'up' || x.points.length) && !cutOff(s, r, x.unitId)).map((x) => x.unitId)
+  // Verteilrunde (D-059): auch die oberste Einheit, bis sie weitergegeben hat
+  const down = r.direction === 'down'
+  return r.stations.filter((x) => x.state === 'open' && (x.unitId !== top || down) && (!down || x.points.length || x.unitId === top) && !cutOff(s, r, x.unitId)).map((x) => x.unitId)
 }
 
 /** Anzahl offener Aufgaben einer Person, über alle Runden oder in einer Runde (D-016: der Baum zeigt sie pro Runde) */

@@ -99,6 +99,8 @@ test('Verteilrunde: GL → Abteilung → Team → Mitglied, Vertrauliches bleibt
 test('Verteilrunde: Sekretariat markiert einen Punkt als vertraulich (D-058)', async ({ page }) => {
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await round(page, /Nach GL-Sitzung/).click()
+  // Die GL hat schon weitergegeben: wieder öffnen (D-059)
+  await page.getByRole('button', { name: 'Wieder öffnen' }).click()
   const ed = page.locator('.points-editor')
   await expect(ed.locator('p.confidential')).toHaveText(/Übernahme/)
   await ed.locator('p', { hasText: 'Neue Kantine' }).click()
@@ -113,6 +115,8 @@ test('Verteilrunde: Sekretariat markiert einen Punkt als vertraulich (D-058)', a
   await expect(ed.locator('p.confidential')).toHaveCount(3)
   await expect(ed.locator('p.confidential').last()).toHaveText('Neue Preise ab März')
   await expect(page.getByText('Gespeichert')).toBeVisible()
+  await prepare(page)
+  await page.getByRole('button', { name: 'Weitergeben an Verkauf, Produktion' }).click()
   await viewAs(page, 'Peter Huber (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
   await expect(page.getByRole('listitem').filter({ hasText: 'Neue Kantine' })).toContainText(/Vertraulich: Neue Kantine/)
@@ -559,9 +563,13 @@ test('Ich bin fertig: Mitglied meldet fertig, Leitung sieht den Stand und wird z
   await expect(page.locator('.done-count .fact-value')).toHaveText('2 von 2 ✓')
 })
 
-test('Verteilrunde: Sekretariat und GL ergänzen und korrigieren die Informationen direkt im Bericht, bis jemand weitergibt', async ({ page }) => {
+test('Verteilrunde: GL gibt aktiv weiter und öffnet wieder, um zu ergänzen, bis eine Abteilung weitergibt (D-059)', async ({ page }) => {
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await round(page, /Nach GL-Sitzung/).click()
+  await expect(page.getByRole('textbox', { name: 'Informationen zum Weitergeben' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Wieder öffnen' }).click()
+  // Eva hat noch eine Rückfrage offen, die geht vor (D-055)
+  await expect(page.locator('.round-status')).toHaveText(/^Du bist dran/)
   const ed = page.getByRole('textbox', { name: 'Informationen zum Weitergeben' })
   await ed.click()
   await ed.press('Control+End')
@@ -572,6 +580,14 @@ test('Verteilrunde: Sekretariat und GL ergänzen und korrigieren die Information
   await viewAs(page, 'Marco Rossi')
   await round(page, /Nach GL-Sitzung/).click()
   await expect(page.getByRole('textbox', { name: 'Informationen zum Weitergeben' })).toBeVisible()
+  // Solange die GL nicht weitergegeben hat, sehen die Abteilungen die Runde nicht
+  await viewAs(page, 'Sandra Meier (Leitung)')
+  await expect(round(page, /Nach GL-Sitzung/)).toHaveCount(0)
+  await viewAs(page, 'Eva Roth (Sekretariat)')
+  await round(page, /Nach GL-Sitzung/).click()
+  await prepare(page)
+  await page.getByRole('button', { name: 'Weitergeben an Verkauf, Produktion' }).click()
+  await expect(page.getByRole('button', { name: 'Wieder öffnen' })).toBeVisible()
 
   await viewAs(page, 'Sandra Meier (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
@@ -579,10 +595,11 @@ test('Verteilrunde: Sekretariat und GL ergänzen und korrigieren die Information
   await prepare(page)
   await page.getByRole('button', { name: 'Weitergeben an Innendienst, Aussendienst' }).click()
 
-  // Nach der ersten Weitergabe ist nichts mehr zu ändern
+  // Nach der ersten Weitergabe darunter ist nichts mehr zu ändern
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await round(page, /Nach GL-Sitzung/).click()
   await expect(page.getByRole('textbox', { name: 'Informationen zum Weitergeben' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Wieder öffnen' })).toHaveCount(0)
   await expect(page.getByText('Parkplätze werden ab März neu vergeben')).toBeVisible()
 })
 
@@ -706,6 +723,13 @@ test('Abteilungsleitung startet eine Verteilrunde ohne Punkte, schreibt sie in d
   await box.click()
   await page.keyboard.type('Neue Maschine ab März')
   await expect(page.getByText('Gespeichert')).toBeVisible()
+  await viewAs(page, 'Luca Baumann (Leitung)')
+  await expect(round(page, /Info Produktion/)).toHaveCount(0)
+  // Erst nach dem aktiven Weitergeben (D-059)
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await round(page, /Info Produktion/).click()
+  await prepare(page)
+  await page.getByRole('button', { name: 'Weitergeben an Montage, Logistik' }).click()
   await viewAs(page, 'Luca Baumann (Leitung)')
   await expect(round(page, /Info Produktion/)).toContainText('Auswählen und weitergeben')
   await viewAs(page, 'Claudia Keller (Leitung)')

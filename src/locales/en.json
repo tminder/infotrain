@@ -204,5 +204,7 @@
   "confidential": "Confidential",
   "confidentialStays": "stays with you",
   "confidentialHelp": "Only for the leads one level down. Is not passed further down.",
-  "confidentialPrefix": "Confidential:"
+  "confidentialPrefix": "Confidential:",
+  "canReopenDown": "You can reopen and adjust as long as no unit has passed it on.",
+  "statusWriting": "Being written, not passed on yet."
 }

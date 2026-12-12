@@ -28,6 +28,11 @@ function statusOf(state: State, me: Person, r: Round, day = today()): { kind: Ki
   const count = { done: kids.filter((u) => unitDone(state, r, u.id)).length, all: kids.length }
   const answer = entry?.action === 'answer' ? { kind: 'todo' as const, text: t('statusYou', { what: t('action_answer') }) } : null
   if (me.unitId === root) {
+    // Verteilrunde, noch nicht weitergegeben (D-059): wer weitergibt, ist dran; die anderen warten
+    if (r.direction === 'down' && st.state === 'open') {
+      if (entry?.action === 'decide' || entry?.action === 'contribute') return answer ?? { kind: 'todo', text: t('statusYou', { what: t(`action_${entry.action}`) }) }
+      return answer ?? { kind: 'wait', text: t('statusWriting') }
+    }
     if (unitDone(state, r, root)) return answer ?? { kind: 'done', text: t(r.direction === 'up' ? 'statusComplete' : 'statusDistributed') }
     if (r.direction === 'up' && r.date < day) return { kind: 'over', text: t('statusOver') }
     return answer ?? { kind: 'wait', text: t(r.direction === 'up' ? 'statusCollecting' : 'statusDistributing', count) }

@@ -3,7 +3,7 @@ import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { canEditDistribute, canMarkDone, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, markSeen, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, unitDone, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, todoIn, visiblePoints, waitingFor } from '../lib/flow'
+import { canEditDistribute, canMarkDone, canPassTop, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, markSeen, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, unitDone, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, todoIn, visiblePoints, waitingFor } from '../lib/flow'
 import { childrenOf, membersOf, isBottom, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
@@ -151,9 +151,10 @@ function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
           </span>
         )
         return (
-          <li key={p.id} tabIndex={-1} className={deciding && !keep.includes(p.id) && !p.confidential ? 'dropped' : ''}>
+          <li key={p.id} tabIndex={-1} className={deciding && !keep.includes(p.id) && (atRoot || !p.confidential) ? 'dropped' : ''}>
             <Questions state={state} me={me} r={r} pointId={p.id} />
-            {deciding && !p.withdrawn && !p.confidential ? (
+            {/* Vertrauliches (D-058) geben nur die oberste Einheit eine Stufe weiter */}
+            {deciding && !p.withdrawn && (atRoot || !p.confidential) ? (
               <label>
                 <input type="checkbox" checked={keep.includes(p.id)} onChange={() => toggle(p.id)} />
                 {body}
@@ -190,7 +191,8 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
   disabled: boolean
   passLabel: string
   onPass: () => void
-  onHold: () => void
+  /** Fehlt bei der obersten Einheit der Verteilrunde: sie muss weitergeben (D-059) */
+  onHold?: () => void
 }) {
   return choosing ? (
     <div className="actions sticky">
@@ -204,9 +206,11 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
         {passLabel}
       </button>
       <button onClick={() => setChoosing(false)}>{t('cancel')}</button>
-      <button className="link hold" onClick={onHold}>
-        {t('hold')}
-      </button>
+      {onHold && (
+        <button className="link hold" onClick={onHold}>
+          {t('hold')}
+        </button>
+      )}
       {holdHint && <p className="hold-hint">{holdHint}</p>}
     </div>
   ) : (
@@ -216,7 +220,7 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
           {t('preparePass')}
         </button>
       ) : (
-        <button onClick={onHold}>{t('hold')}</button>
+        onHold && <button onClick={onHold}>{t('hold')}</button>
       )}
     </div>
   )
@@ -357,28 +361,38 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   const unit = unitById(state.org, st.unitId)
   const root = unitById(state.org, rootOf(state, r) ?? null)
   const atRoot = st.unitId === root?.id
-  const open = st.state === 'open' && me.lead
+  // Oberste Einheit (D-059): Leitung und Sekretariat geben aktiv weiter
+  const passer = atRoot ? canPassTop(state, r, me) : me.lead
+  const open = st.state === 'open' && passer
   const [choosing, setChoosing] = useState(false)
   const deciding = open && choosing
-  if (!me.lead && st.state !== 'passed') return <p className="empty">{t('notAtYourUnit')}</p>
+  if (!me.lead && !atRoot && st.state !== 'passed') return <p className="empty">{t('notAtYourUnit')}</p>
   const targets = unit && !isBottom(state.org, unit) ? childrenOf(state.org, unit.id).map((u) => u.name) : []
   // Gleicher Aufbau wie die Sammelrunde (D-038): Hinweis, „Weitergabe vorbereiten“ über dem Bericht, Bestätigen an derselben Stelle (D-051), Stand am Ende
   const pass = open && (
     <PassActions
-      hasPoints={st.points.some((p) => !p.withdrawn && !p.confidential)}
+      hasPoints={st.points.some((p) => !p.withdrawn && (atRoot || !p.confidential))}
       choosing={choosing}
       setChoosing={setChoosing}
       disabled={!keep.length}
       passLabel={targets.length ? t('passTo', { names: targets.join(', ') }) : t('passMembers')}
-      holdHint={t('holdDownHint', { names: nameList([...targets, ...(membersOf(state.org, st.unitId).some((p) => !p.lead) ? [t('yourMembers')] : [])]) })}
+      holdHint={atRoot ? undefined : t('holdDownHint', { names: nameList([...targets, ...(membersOf(state.org, st.unitId).some((p) => !p.lead) ? [t('yourMembers')] : [])]) })}
       onPass={() => store.set((s) => passOn(s, r.id, st.unitId, keep))}
-      onHold={() => store.set((s) => hold(s, r.id, st.unitId))}
+      onHold={atRoot ? undefined : () => store.set((s) => hold(s, r.id, st.unitId))}
     />
   )
+  const reopenable = atRoot && passer && canReopen(state, r, st.unitId)
   return (
     <>
       {open && choosing && <p className="hint">{t('hintDown')}</p>}
       {pass}
+      {/* Wieder öffnen (D-059), solange keine Einheit darunter weitergegeben hat */}
+      {reopenable && (
+        <div className="actions">
+          <button onClick={() => store.set((s) => reopen(s, r.id, st.unitId))}>{t('reopen')}</button>
+          <span className="meta">{t('canReopenDown')}</span>
+        </div>
+      )}
       <article className="report">
         <h3 className="report-title">{!atRoot && unit ? t('reportMeetingFor', { top: root?.name ?? '', unit: unit.name }) : t('reportMeeting', { top: unit?.name ?? '' })}</h3>
         <Points state={state} me={me} r={r} st={st} deciding={deciding} keep={keep} toggle={toggle} />

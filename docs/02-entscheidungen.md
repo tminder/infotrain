@@ -55,6 +55,7 @@ Stand: 2026-12-12
 - D-056 · Fristen und „Fertig“ als kleine Blöcke
 - D-057 · „Wartet auf“ nach Einheiten gruppiert
 - D-058 · Vertrauliche Punkte in der Verteilrunde
+- D-059 · Verteilrunde: Die GL gibt aktiv weiter und kann wieder öffnen
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -99,7 +100,7 @@ Stand: 2026-12-12
 
 - **Entscheidung:** Informationen werden nicht einzeln weitergegeben, sondern in Runden. Eine Runde läuft in genau eine Richtung; Sammelrunde und Verteilrunde sind voneinander unabhängig. Jede Runde hat einen Termin (Datum), z. B. eine Sitzung der Geschäftsleitung oder einen Stichtag (D-041).
   - **Sammelrunde (bis zum Termin, nach oben):** Das Sekretariat startet sie. Jede Einheit bekommt eine offene Station. Mitglieder und Leitung tragen Punkte bei; die Leitung wählt aus und gibt gebündelt eine Stufe höher. Bei der obersten Einheit kommt der Input mit Herkunft an, dazu, welche Einheiten noch ausstehen. Hat eine übergeordnete Einheit schon weitergegeben, kommt nichts mehr mit. Eine Leitung kann ihre Station wieder öffnen (nach „Weitergeben“ oder „Nichts weitergeben“), solange die übergeordnete Einheit noch nicht weitergegeben hat: Das schon Weitergegebene verschwindet oben wieder, die Einheit kann ergänzen und neu weitergeben.
-  - **Verteilrunde (nach unten):** Sie startet ohne Punkte; alle Mitglieder der Einheit, bei der sie beginnt, schreiben die Informationen danach in der Runde (D-034, D-043). Sie gehen Stufe für Stufe nach unten, jede Leitung lässt weg, was nicht weitergehen soll; vertrauliche Punkte erreichen nur die Leitungen der Stufe darunter (D-058). Auf der untersten Stufe sehen sie die Mitglieder.
+  - **Verteilrunde (nach unten):** Sie startet ohne Punkte; alle Mitglieder der Einheit, bei der sie beginnt, schreiben die Informationen danach in der Runde (D-034, D-043), Leitung oder Sekretariat geben sie aktiv weiter (D-059). Sie gehen Stufe für Stufe nach unten, jede Leitung lässt weg, was nicht weitergehen soll; vertrauliche Punkte erreichen nur die Leitungen der Stufe darunter (D-058). Auf der untersten Stufe sehen sie die Mitglieder.
   - **Fristen:** Jede Stufe hat eine Standardfrist in Arbeitstagen vor dem Termin (in der Organisationsstruktur, ohne Angabe: Abteilung 2, Team 3, je tiefer desto früher). Daraus schlägt Infotrain beim Start Fristen vor; die Leitungen passen sie an (D-046). Überfällige Fristen sind markiert.
   - **Sekretariat:** eigene Rolle für eine Person der obersten Einheit. Wer Sammel- und Verteilrunden startet, legt die Verwaltung nach Rolle fest; Standard sind Sekretariat und Leitung der obersten Einheit (D-042).
   - Anfragen als eigene Art gibt es nicht; Fragen der GL gehen über die Sammelrunde.
@@ -139,7 +140,7 @@ Stand: 2026-12-12
 
 ### D-019 · Eigene Punkte, Rückfragen und Antworten bearbeiten
 
-- **Entscheidung:** Wer etwas geschrieben hat, kann es korrigieren, solange noch niemand darauf aufbaut. Punkte in der Sammelrunde: die Person, die ihn beigetragen hat, solange ihre Einheit noch nicht weitergegeben hat (nach „Wieder öffnen“ wieder). Punkte der Verteilrunde: alle GL-Mitglieder (D-034), solange noch keine Einheit weitergegeben hat. Rückfragen und Beiträge im Verlauf: bis „erledigt“ und bis zur Frist, Löschen nur ohne Reaktion (D-029). Punkte tragen nach einer Bearbeitung den Vermerk „(bearbeitet)“; eine geänderte Antwort erscheint wieder als „Antwort erhalten“. Punkte bearbeitet man direkt im Bericht (D-020, D-025), Rückfragen und Antworten mit einem Stift, der erst beim Überfahren mit der Maus erscheint; danach direkt im Text (D-036).
+- **Entscheidung:** Wer etwas geschrieben hat, kann es korrigieren, solange noch niemand darauf aufbaut. Punkte in der Sammelrunde: die Person, die ihn beigetragen hat, solange ihre Einheit noch nicht weitergegeben hat (nach „Wieder öffnen“ wieder). Punkte der Verteilrunde: alle GL-Mitglieder (D-034), solange die GL noch nicht weitergegeben hat (nach „Wieder öffnen“ wieder, D-059). Rückfragen und Beiträge im Verlauf: bis „erledigt“ und bis zur Frist, Löschen nur ohne Reaktion (D-029). Punkte tragen nach einer Bearbeitung den Vermerk „(bearbeitet)“; eine geänderte Antwort erscheint wieder als „Antwort erhalten“. Punkte bearbeitet man direkt im Bericht (D-020, D-025), Rückfragen und Antworten mit einem Stift, der erst beim Überfahren mit der Maus erscheint; danach direkt im Text (D-036).
 - **Begründung:** Vorgabe des Inhabers: „Punkte sowie fragen und antworten sollen bearbeitbar werden“. Die Grenzen verhindern, dass sich etwas ändert, das andere schon gelesen, weitergegeben oder beantwortet haben.
 - **Folgen:** Leitungen bearbeiten fremde Punkte in der Sammelrunde nur sichtbar und erst nach „Ich bin fertig“ (D-039). Frühere Fassungen werden nicht gespeichert, nur der Zeitpunkt der letzten Änderung.
 
@@ -186,7 +187,7 @@ Stand: 2026-12-12
 
 ### D-025 · Verteilrunde wie Sammelrunde: im Bericht schreiben
 
-- **Entscheidung:** Die Verteilrunde sieht aus und funktioniert wie die Sammelrunde: gleiche Liste und Formatierung, Weitergeben in zwei Schritten (D-022), gleicher Aufbau der Seite (D-038). Alle GL-Mitglieder (D-034) ergänzen und korrigieren die Informationen aus der Sitzung direkt im Bericht, solange noch keine Einheit weitergegeben hat; Löschen von Punkten mit Rückfragen zieht nur zurück (D-020).
+- **Entscheidung:** Die Verteilrunde sieht aus und funktioniert wie die Sammelrunde: gleiche Liste und Formatierung, Weitergeben in zwei Schritten (D-022), gleicher Aufbau der Seite (D-038). Alle GL-Mitglieder (D-034) ergänzen und korrigieren die Informationen aus der Sitzung direkt im Bericht, solange die GL sie noch nicht weitergegeben hat (D-059); Löschen von Punkten mit Rückfragen zieht nur zurück (D-020).
 - **Begründung:** Vorgabe des Inhabers: „Verteilrunde ebenfalls anpassen“, auf Nachfrage „Nur Design und Bearbeiten“. Eine Lesebestätigung (Entsprechung zu „Ich bin fertig“) gibt es bewusst nicht.
 - **Folgen:** Ob Leitungen beim Weitergeben nach unten eigene Punkte ergänzen dürfen (z. B. was eine GL-Info fürs Team bedeutet), ist nicht umgesetzt; heute gilt weiterhin nur Weglassen (D-005, F-003).
 
@@ -253,7 +254,7 @@ Stand: 2026-12-12
 
 ### D-034 · Verteilrunde: alle GL-Mitglieder wirken mit
 
-- **Entscheidung:** In der Verteilrunde schreiben und ergänzen alle GL-Mitglieder die Informationen aus der Sitzung, nicht nur Sekretariat und GL-Leitung (gleiche Regeln wie D-025: bis die erste Einheit weitergibt). Rückfragen an die GL beantworten ebenfalls alle GL-Mitglieder (D-033). Wer Runden startet, regelt D-042; Fristen D-046.
+- **Entscheidung:** In der Verteilrunde schreiben und ergänzen alle GL-Mitglieder die Informationen aus der Sitzung, nicht nur Sekretariat und GL-Leitung (gleiche Regeln wie D-025: bis die GL weitergibt, D-059). Rückfragen an die GL beantworten ebenfalls alle GL-Mitglieder (D-033). Wer Runden startet, regelt D-042; Fristen D-046.
 - **Begründung:** Vorgabe des Inhabers: „bei der verteilrunde sollten alle gl mitglieder mitwirken können“, auf Nachfrage auch für das Schreiben der Punkte bestätigt („ja“).
 - **Folgen:** Mehrere Personen können gleichzeitig dieselben Punkte bearbeiten; es gilt die zuletzt gespeicherte Fassung (heute ohnehin nur auf einem Gerät, D-007).
 
@@ -367,7 +368,7 @@ Stand: 2026-12-12
 
 - **Entscheidung:**
   1. **Reichweite:** Startet eine Leitung unterhalb der obersten Einheit eine Runde (sofern sie darf, D-042), betrifft die Runde nur ihre Einheit und die Einheiten darunter. Die Einheiten darüber, auch die GL, sind nicht beteiligt und sehen die Runde nicht. Die startende Einheit hat die Rolle, die sonst die oberste Einheit hat: In der Sammelrunde erhält sie den Bericht und gibt nicht weiter, in der Verteilrunde schreibt sie die Informationen, und Rückfragen enden bei ihr. Fristen gibt es nur für die Einheiten darunter; die der Einheiten direkt darunter setzt die Leitung der startenden Einheit (D-046). Nur wer in dieser Einheit Runden starten darf, sieht im Eingang den Stand der Runde. Wer in der obersten Einheit startet, startet wie bisher für die ganze Firma. Beim Start steht dann „Die Runde betrifft nur Produktion und die Einheiten darunter.“
-  2. **Verteilrunde ohne Punkte:** Beim Start einer Verteilrunde gibt man keine Punkte mehr ein. Die Runde öffnet sich nach dem Start, und die Verantwortlichen schreiben die Informationen direkt im Bericht (D-025), bis die erste Einheit weitergibt. Die Leitungen darunter sehen die Runde erst, wenn dort etwas steht.
+  2. **Verteilrunde ohne Punkte:** Beim Start einer Verteilrunde gibt man keine Punkte mehr ein. Die Runde öffnet sich nach dem Start, und die Verantwortlichen schreiben die Informationen direkt im Bericht (D-025) und geben sie dann aktiv weiter (D-059). Die Leitungen darunter sehen die Runde erst danach.
 - **Begründung:** Vorgaben des Inhabers: „wenn abteilungsleitung eine runde startet soll gl nicht involviert sein. dann ist die kontrolle bei abteilungsleitung und runde geht nur runter bzw. hinauf bis abteilung“ und „bei neue verteilrunde starten sollen initial keine punkte eingegeben werden. erst wenn runde erstellt wird kann verantwortlicher punkte hinzufügen“.
 - **Folgen:** Eine Runde speichert ihre oberste Einheit (`Round.root`, ohne Angabe die oberste Einheit der Firma). Runden einer Abteilung verbinden sich nicht mit Runden der GL; eine Kette von Sitzungen gibt es weiterhin nicht. Ändert sich der Aufbau während einer Runde, gilt S-003 auch hier.
 
@@ -477,4 +478,10 @@ Stand: 2026-12-12
 
 - **Entscheidung:** Wer die Verteilrunde schreibt (D-034), markiert einen Punkt mit dem Schloss in der Werkzeugleiste als vertraulich oder beginnt ihn mit „Vertraulich: “; das Wort wird dann automatisch zur Markierung. Ein vertraulicher Punkt beginnt überall mit fettem „Vertraulich:“, ohne andere Farbe. Die Leitungen der Stufe direkt darunter erhalten ihn mit dem Zusatz „· bleibt bei dir“. Sie können ihn nicht weitergeben (kein Häkchen beim Auswählen), sehen ihn aber auch nach dem Weitergeben. Ihre Mitglieder und alle Stufen darunter sehen ihn nie; in der Ansicht „Stand“ gilt er nicht als „weggelassen“. Ein neuer Punkt, der durch Enter aus einem vertraulichen entsteht, ist nicht vertraulich. In der Demo ist die Übernahme der Beispiel GmbH vertraulich.
 - **Begründung:** Vorgabe des Inhabers: „Verteilrunden: elemente sollen als vertraulich markiert werden können. Diese können nicht weiter nach unten gegeben werden“; danach „vertrauliche punkte mit vertraulich: beginnen statt farbe anders“ und „text vertraulich: automatisch in vertraulich umwandeln“. Annahme von Claude: Die Stufe direkt darunter erhält den Punkt noch (sonst genügte das bisherige Abwählen), und zwar nur die Leitung.
-- **Folgen:** Markieren kann nur, wer die Verteilrunde schreibt, solange noch keine Einheit weitergegeben hat. Leitungen weiter unten können eigene Punkte nicht als vertraulich markieren; abwählen geht weiterhin.
+- **Folgen:** Markieren kann nur, wer die Verteilrunde schreibt, solange die GL noch nicht weitergegeben hat (D-059). Leitungen weiter unten können eigene Punkte nicht als vertraulich markieren; abwählen geht weiterhin.
+
+### D-059 · Verteilrunde: Die GL gibt aktiv weiter und kann wieder öffnen
+
+- **Entscheidung:** Eine Verteilrunde bleibt nach dem Start bei der obersten Einheit (meist der GL), bis deren Leitung oder das Sekretariat mit „Weitergabe vorbereiten“ und „Weitergeben an Verkauf, Produktion“ weitergibt, wie jede andere Stufe; „Nichts weitergeben“ gibt es dort nicht. Bis dahin schreiben alle Mitglieder der obersten Einheit (D-034); Leitung und Sekretariat haben die Runde unter „Zu erledigen“ („Punkte beitragen“, sobald Punkte da sind „Auswählen und weitergeben“), die anderen lesen mit („Wird geschrieben, noch nicht weitergegeben.“). Die Stufe darunter sieht die Runde erst danach; im Eingang steht „wartet bei Geschäftsleitung“. Solange keine Einheit darunter weitergegeben hat, können Leitung und Sekretariat mit „Wieder öffnen“ zurückholen, anpassen und neu weitergeben; die Runde verschwindet dann bei den Abteilungen, bis sie wieder weitergegeben ist. Rückfragen bleiben erhalten.
+- **Begründung:** Vorgabe des Inhabers: „GL soll verteilbericht ebenfalls aktiv heruntergeben müssen (und wieder eröffnen können um anpassungen zu machen)“. Annahme von Claude: Weitergeben und Wieder öffnen dürfen Leitung und Sekretariat der obersten Einheit, weil das Sekretariat die Runde meist schreibt.
+- **Folgen:** In der Demo hat die GL die Verteilrunde schon weitergegeben. Vertrauliche Punkte (D-058) gibt die oberste Einheit mit weiter, erst die Stufe darunter kann sie nicht weitergeben.
