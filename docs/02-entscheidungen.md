@@ -61,6 +61,7 @@ Stand: 2026-12-12
 - D-062 · Kopf einer Runde entschlackt: bereit oder was fehlt
 - D-063 · Am Handy kein Zoom beim Tippen in Felder
 - D-064 · Export ohne Rückfragen
+- D-065 · Keine festen Namen für Stufen in der App
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -360,12 +361,12 @@ Stand: 2026-12-12
 
 ### D-041 · Allgemein statt nur GL-Sitzung, ein Feld „Titel“
 
-- **Entscheidung:** Infotrain ist nicht mehr auf GL-Sitzungen festgelegt. Eine Runde hat einen **Titel** und einen **Termin**. Beim Start gibt es ein Feld „Titel“ mit Vorschlägen (GL-Sitzung, Abteilungssitzung, Monatsbericht, Quartalsbericht, Stichtag, Ankündigung) und frei überschreibbar; ohne Titel lässt sich nicht starten. Das Datum steht nicht im Titel, sondern im Kopf der Runde („Termin Fr., 18. Dez. 2026“) und auf den Karten („Termin Fr., 18.12.“). Die übrigen Texte nennen keine „GL-Sitzung“ mehr; wo die oberste Einheit gemeint ist, steht ihr Name aus dem Aufbau („Information von Geschäftsleitung für Produktion“). Ablauf, Rollen und Rechte bleiben gleich (D-012). Die Demo-Firma bleibt beim Beispiel GL-Sitzung („Vor GL-Sitzung“, „Nach GL-Sitzung“).
+- **Entscheidung:** Infotrain ist nicht mehr auf GL-Sitzungen festgelegt. Eine Runde hat einen **Titel** und einen **Termin**. Beim Start gibt es ein Feld „Titel“ mit Vorschlägen („Sitzung“ mit dem Namen der eigenen obersten Einheit, Monatsbericht, Quartalsbericht, Stichtag, Ankündigung; D-065) und frei überschreibbar; ohne Titel lässt sich nicht starten. Das Datum steht nicht im Titel, sondern im Kopf der Runde („Termin Fr., 18. Dez. 2026“) und auf den Karten („Termin Fr., 18.12.“). Die übrigen Texte nennen keine „GL-Sitzung“ mehr; wo die oberste Einheit gemeint ist, steht ihr Name aus dem Aufbau („Information von Geschäftsleitung für Produktion“). Ablauf, Rollen und Rechte bleiben gleich (D-012). Die Demo-Firma bleibt beim Beispiel GL-Sitzung („Vor GL-Sitzung“, „Nach GL-Sitzung“).
 - **Begründung:** Vorgabe des Inhabers: „nicht nur gl sitzung. genericsher“. Er wählte zuerst einen Anlass pro Runde; Anlass und Titel nebeneinander waren aber doppelt („braucht es anlass und titel?“), darum ein Feld mit den Anlässen als Vorschlag („ja“).
 - **Folgen:** Wer Runden startet und wie weit sie reichen, regelt D-042.
 ### D-042 · Wer Runden startet, nach Rolle einstellbar
 
-- **Entscheidung:** In der Verwaltung gibt es den Abschnitt „Wer startet Runden“ mit vier Rollen zum Ankreuzen: Sekretariat, Leitung der obersten Einheit, alle in der obersten Einheit, alle Leitungen (auch Abteilungen und Teams). Standard sind Sekretariat und Leitung der obersten Einheit. Mindestens eine Rolle bleibt angekreuzt. Wer starten darf, sieht „+ Neue Runde“. Wer in der obersten Einheit startet, startet für die ganze Firma; eine Leitung weiter unten nur für ihre Einheit (D-043).
+- **Entscheidung:** In der Verwaltung gibt es den Abschnitt „Wer startet Runden“ mit vier Rollen zum Ankreuzen: Sekretariat, Leitung der obersten Einheit, alle in der obersten Einheit, alle Leitungen (auf allen Stufen). Standard sind Sekretariat und Leitung der obersten Einheit. Mindestens eine Rolle bleibt angekreuzt. Wer starten darf, sieht „+ Neue Runde“. Wer in der obersten Einheit startet, startet für die ganze Firma; eine Leitung weiter unten nur für ihre Einheit (D-043).
 - **Begründung:** Vorgabe des Inhabers: „wer runde erstell kann soll in einstellungen definiert werden“, präzisiert: „welche rolle, nicht welcher name“. Rollen bleiben richtig, wenn Personen wechseln.
 - **Folgen:** Die Verwaltung selbst bleibt bei Sekretariat und Leitung der obersten Einheit, damit sich niemand aussperrt. Die Einstellung liegt beim Aufbau (`Org.starters`) und gehört später in die Datenbank (S-001).
 
@@ -520,3 +521,9 @@ Stand: 2026-12-12
 - **Entscheidung:** PDF, Word und Text enthalten nur den Bericht mit seinen Punkten, ohne Rückfragen, Antworten und das ✓ erledigter Rückfragen.
 - **Begründung:** Vorgabe des Inhabers: „Kommentare / rückfragen aus export streichen“.
 - **Folgen:** Rückfragen bleiben in der App sichtbar; wer sie festhalten will, passt den Punkt an (D-028).
+
+### D-065 · Keine festen Namen für Stufen in der App
+
+- **Entscheidung:** Die Oberfläche nennt Stufen und Einheiten nur mit den Namen aus der Organisationsstruktur (D-003). Fest sind nur die Rollen „Leitung“, „Mitglied“ und „Sekretariat“, weil der Ablauf auf ihnen beruht. Bei der Prüfung fanden sich drei feste Begriffe, die jetzt angepasst sind: „Alle Leitungen (auch Abteilungen und Teams)“ heisst „Alle Leitungen (auf allen Stufen)“; die Titelvorschläge „GL-Sitzung“ und „Abteilungssitzung“ sind ersetzt durch „Sitzung“ mit dem Namen der eigenen obersten Einheit (z. B. „Sitzung Geschäftsleitung“), ebenso das Beispiel im Titelfeld. Das Beispiel „z. B. Geschäftsleitung“ beim Anlegen der obersten Einheit bleibt als Beispiel.
+- **Begründung:** Auftrag des Inhabers: „Geschäftsleitung, abteilungsleitung etc sind bezeichnungen für hierarchiestufen die frei definierbar sind. Prüfe die ganze app ob diese flexibilität gegeben ist oder ob gewisse begriffe hardcoded sind“.
+- **Folgen:** Die Demo-Firma verwendet weiterhin „Geschäftsleitung“, „Abteilung“ und „Team“ und Titel wie „Vor GL-Sitzung“; das sind Beispieldaten, keine festen Begriffe. Kommentare im Code nennen sie ebenfalls als Beispiele.

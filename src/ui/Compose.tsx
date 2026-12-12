@@ -63,9 +63,10 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
       </fieldset>
       <label className="field">
         <span>{t('composeTitle')}</span>
-        <input value={title} list="titles" placeholder={t('composeTitleHint')} onChange={(e) => setTitle(e.target.value)} />
+        <input value={title} list="titles" placeholder={t('composeTitleHint', { unit: (scoped ?? topUnit(state.org))?.name ?? '' })} onChange={(e) => setTitle(e.target.value)} />
         <datalist id="titles">
-          {t('titleSuggestions')
+          {/* Vorschläge mit dem Namen der eigenen obersten Einheit, keine festen Stufennamen (D-065) */}
+          {t('titleSuggestions', { unit: (scoped ?? topUnit(state.org))?.name ?? '' })
             .split('|')
             .map((o) => (
               <option key={o} value={o} />

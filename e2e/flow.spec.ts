@@ -718,7 +718,7 @@ test('Verwaltung: wer Runden startet, wird nach Rolle festgelegt (D-042)', async
   await expect(tab(page, 'Neue Runde')).toHaveCount(0)
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await page.getByRole('button', { name: 'Verwaltung' }).click()
-  await page.getByLabel('Alle Leitungen (auch Abteilungen und Teams)').check()
+  await page.getByLabel('Alle Leitungen (auf allen Stufen)').check()
   await viewAs(page, 'Peter Huber (Leitung)')
   await expect(tab(page, 'Neue Runde')).toBeVisible()
   // Die Verwaltung bleibt bei Sekretariat und Leitung oben
@@ -728,7 +728,7 @@ test('Verwaltung: wer Runden startet, wird nach Rolle festgelegt (D-042)', async
 test('Abteilungsleitung startet eine Verteilrunde ohne Punkte, schreibt sie in der Runde; die GL ist nicht beteiligt (D-043)', async ({ page }) => {
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await page.getByRole('button', { name: 'Verwaltung' }).click()
-  await page.getByLabel('Alle Leitungen (auch Abteilungen und Teams)').check()
+  await page.getByLabel('Alle Leitungen (auf allen Stufen)').check()
   await viewAs(page, 'Peter Huber (Leitung)')
   await tab(page, 'Neue Runde').click()
   await page.getByText('Verteilrunde', { exact: true }).click()
