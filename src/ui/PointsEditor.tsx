@@ -343,7 +343,9 @@ export function PointsEditor({ label, initial, questioned, onChange, onBlur, ren
 
 /** Eigene Punkte vorhanden: leere Zeile am Ende für den nächsten Punkt (D-020) */
 function withEmptyLine(doc: JNode): JNode {
-  return doc.content?.length ? { ...doc, content: [...doc.content, { type: 'paragraph' }] } : doc
+  // Ohne Punkte besteht das Dokument schon aus einer leeren Zeile: keine zweite anhängen (sonst zweimal der Platzhalter)
+  const empty = !doc.content?.some((n) => n.type !== 'paragraph' || n.content?.length)
+  return empty ? doc : { ...doc, content: [...doc.content!, { type: 'paragraph' }] }
 }
 
 /** DOM-Knoten in den einfachen Baum für htmlToParagraphs umwandeln */

@@ -1489,6 +1489,11 @@ button.icon.edit:focus-visible {
   color: var(--muted);
   position: absolute;
   left: 0;
+  /* Eine Zeile, am Handy abgeschnitten: sonst überlappt der Platzhalter, was darunter steht */
+  right: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   pointer-events: none;
 }
 /* Rückfragen zu eigenen Punkten im Editor: Widget vor dem Punkt, fliesst rechts (D-027) */
