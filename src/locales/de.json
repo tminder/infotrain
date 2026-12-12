@@ -192,11 +192,11 @@
   "fresh": "Neu",
   "passedToPeople": "{names} (Leitung {unit})",
   "statusYou": "Du bist dran: {what}",
-  "statusComplete": "Bericht vollständig: Alle Einheiten haben sich gemeldet.",
-  "statusDistributed": "An alle verteilt: Alle Einheiten haben weitergegeben.",
+  "statusComplete": "Bericht bereit",
+  "statusDistributed": "An alle verteilt",
   "statusOver": "Termin vorbei, nicht alle Einheiten haben sich gemeldet.",
-  "statusCollecting": "Bericht entsteht: {done} von {all} Einheiten haben sich gemeldet.",
-  "statusDistributing": "Wird verteilt: {done} von {all} Einheiten haben weitergegeben.",
+  "statusCollecting": "Noch nicht bereit, es fehlt: {units}",
+  "statusDistributing": "Wird verteilt, offen: {units}",
   "statusReceived": "Information erhalten.",
   "statusNothingYet": "Noch nichts angekommen.",
   "yourDeadline": "Deine Frist",
@@ -214,5 +214,6 @@
   "composePrevNone": "Keine (neue Serie)",
   "composePrevHint": "Wer schreibt, kann Punkte aus dieser Runde übernehmen.",
   "state_waiting": "wartet",
-  "state_rootWriting": "noch nicht weitergegeben"
+  "state_rootWriting": "noch nicht weitergegeben",
+  "deadlinesAdjust": "Fristen anpassen"
 }

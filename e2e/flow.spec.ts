@@ -211,7 +211,7 @@ test('Stand auf einen Blick: Statuszeile in festen Farben (D-055)', async ({ pag
   await expect(page.locator('.round-status.k-wait')).toHaveText(/^Wartet auf Mitglieder/)
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.locator('.round-status.k-wait')).toHaveText('Bericht entsteht: 0 von 2 Einheiten haben sich gemeldet.')
+  await expect(page.locator('.round-status.k-wait')).toHaveText('Noch nicht bereit, es fehlt: Verkauf, Produktion')
   await viewAs(page, 'Anna Steiner (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
 })
@@ -228,7 +228,7 @@ test('Leitung mit Punkten: nur „Weitergabe vorbereiten“, „Nichts weitergeb
   await round(page, /Vor GL-Sitzung/).click()
   await expect(page.getByRole('button', { name: 'Nichts weitergeben' })).toHaveCount(0)
   await expect(page.getByText(/Wähle, was die nächste Stufe/)).toHaveCount(0)
-  await expect(page.locator('details.deadlines summary')).toContainText(/^Deine Frist.*Mitglieder.*Fertig0 von 2/)
+  await expect(page.locator('details.deadlines summary')).toContainText(/^Deine Frist.*Fertig0 von 2.*Fristen anpassen$/)
   await page.getByRole('button', { name: 'Weitergabe vorbereiten' }).click()
   await expect(page.getByText('Häkchen entfernen, was nicht weitergehen soll, dann bestätigen.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Nichts weitergeben' })).toBeVisible()
@@ -242,7 +242,7 @@ test('Fristen: Leitung zieht die Frist eines Teams vor, Stand zeigt sie bei jede
   const field = page.getByLabel('Frist Montage', { exact: true })
   await field.fill('06.01.2020')
   await field.press('Enter')
-  await expect(box.locator('summary')).toContainText(/Montage.*6\.1\./)
+  await expect(page.getByText(/Rückmeldung fehlt noch, Frist .*6\.1\./)).toBeVisible()
   // Nicht später als die eigene Frist: bleibt rot und ändert nichts
   await field.fill('31.12.2099')
   await expect(field).toHaveAttribute('aria-invalid', 'true')
@@ -254,7 +254,7 @@ test('Fristen: Leitung zieht die Frist eines Teams vor, Stand zeigt sie bei jede
   await round(page, /Vor GL-Sitzung/).click()
   // Die Teamleitung setzt die Frist der Mitglieder, nicht später als die Teamfrist
   await page.locator('details.deadlines summary').click()
-  await expect(page.locator('details.deadlines summary')).toContainText(/Mitglieder.*3\.1\./)
+  await expect(page.getByLabel('Frist Mitglieder', { exact: true })).toHaveValue(/03\.01\./)
   await expect(page.getByLabel('Frist Montage', { exact: true })).toHaveCount(0)
 
   await viewAs(page, 'Claudia Keller (Leitung)')
@@ -271,7 +271,7 @@ test('Fristen: Leitung zieht die Frist eines Teams vor, Stand zeigt sie bei jede
   await round(page, /Vor GL-Sitzung/).click()
   await page.locator('details.deadlines summary').click()
   await page.getByRole('button', { name: 'Vorschlag' }).click()
-  await expect(page.locator('details.deadlines summary')).not.toContainText(/6\.1\./)
+  await expect(page.getByLabel('Frist Montage', { exact: true })).not.toHaveValue(/06\.01\.2020/)
 })
 
 test('Organisationsstruktur ändern bleibt nach dem Neuladen', async ({ page }) => {
@@ -289,10 +289,10 @@ test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
   await expect(page.getByRole('button', { name: 'Bericht', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  // „Wartet auf“ steht auch im Bericht
-  // nach Einheiten gruppiert (D-057)
-  await expect(page.getByText(/^Wartet auf: Verkauf \(Sandra Meier\), Aussendienst \(Jonas Weber\), .*Montage \(Elena Fischer, Tim Moser\)/)).toBeVisible()
+  // „Wartet auf“ nur im Stand (D-062), nach Einheiten gruppiert (D-057)
+  await expect(page.getByText(/^Wartet auf:/)).toHaveCount(0)
   await page.getByRole('button', { name: 'Stand', exact: true }).click()
+  await expect(page.getByText(/^Wartet auf: Verkauf \(Sandra Meier\), Aussendienst \(Jonas Weber\), .*Montage \(Elena Fischer, Tim Moser\)/)).toBeVisible()
   await expect(page).toHaveURL(/#\/runde\/demo-sammelrunde\/stand$/)
   await expect(page.getByText(/^Wartet auf: .*Sandra Meier/)).toBeVisible()
   // Stand und offene Aufgaben in der Zeile der Einheit

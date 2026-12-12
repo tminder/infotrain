@@ -192,11 +192,11 @@
   "fresh": "New",
   "passedToPeople": "{names} (lead of {unit})",
   "statusYou": "Your turn: {what}",
-  "statusComplete": "Report complete: all units have responded.",
-  "statusDistributed": "Distributed to all: every unit has passed on.",
+  "statusComplete": "Report ready",
+  "statusDistributed": "Distributed to all",
   "statusOver": "Date has passed, not all units responded.",
-  "statusCollecting": "Report in progress: {done} of {all} units have responded.",
-  "statusDistributing": "Distributing: {done} of {all} units have passed on.",
+  "statusCollecting": "Not ready yet, missing: {units}",
+  "statusDistributing": "Distributing, open: {units}",
   "statusReceived": "Information received.",
   "statusNothingYet": "Nothing has arrived yet.",
   "yourDeadline": "Your deadline",
@@ -214,5 +214,6 @@
   "composePrevNone": "None (new series)",
   "composePrevHint": "Writers can take over points from this round.",
   "state_waiting": "waiting",
-  "state_rootWriting": "not passed on yet"
+  "state_rootWriting": "not passed on yet",
+  "deadlinesAdjust": "Adjust deadlines"
 }

@@ -25,7 +25,8 @@ function statusOf(state: State, me: Person, r: Round, day = today()): { kind: Ki
   const parent = unit?.parentId ? unitById(state.org, unit.parentId) : undefined
   const entry = inbox(state, me).find((e) => e.round.id === r.id)
   const kids = childrenOf(state.org, me.unitId).filter((u) => stationOf(r, u.id))
-  const count = { done: kids.filter((u) => unitDone(state, r, u.id)).length, all: kids.length }
+  // Oben nur: bereit oder nicht, und welche Einheit noch fehlt (D-062)
+  const open = kids.filter((u) => !unitDone(state, r, u.id)).map((u) => u.name)
   const answer = entry?.action === 'answer' ? { kind: 'todo' as const, text: t('statusYou', { what: t('action_answer') }) } : null
   if (me.unitId === root) {
     // Verteilrunde, noch nicht weitergegeben (D-059): wer weitergibt, ist dran; die anderen warten
@@ -35,7 +36,7 @@ function statusOf(state: State, me: Person, r: Round, day = today()): { kind: Ki
     }
     if (unitDone(state, r, root)) return answer ?? { kind: 'done', text: t(r.direction === 'up' ? 'statusComplete' : 'statusDistributed') }
     if (r.direction === 'up' && r.date < day) return { kind: 'over', text: t('statusOver') }
-    return answer ?? { kind: 'wait', text: t(r.direction === 'up' ? 'statusCollecting' : 'statusDistributing', count) }
+    return answer ?? { kind: 'wait', text: t(r.direction === 'up' ? 'statusCollecting' : 'statusDistributing', { units: open.join(', ') || '…' }) }
   }
   if (st.state === 'held') return answer ?? { kind: 'done', text: t('stateHeld') }
   if (r.direction === 'up') {

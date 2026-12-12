@@ -58,6 +58,8 @@ Stand: 2026-12-12
 - D-059 · Verteilrunde: Die GL gibt aktiv weiter und kann wieder öffnen
 - D-060 · Serien: Punkte vom letzten Mal übernehmen
 - D-061 · Verteilrunde: „wartet“, solange nichts angekommen ist
+- D-062 · Kopf einer Runde entschlackt: bereit oder was fehlt
+- D-063 · Am Handy kein Zoom beim Tippen in Felder
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -232,7 +234,7 @@ Stand: 2026-12-12
 
 ### D-030 · Umschalter „Bericht | Stand“ statt Tabs Bericht und Hierarchie
 
-- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Umschalter **„Bericht | Stand“**, in Sammel- und Verteilrunde gleich. **„Bericht“** (Standard) ist, was an die eigene Einheit weitergegeben wurde, plus die eigenen Punkte mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Stand“** ist eine kompakte Liste ab der eigenen Einheit: jede Einheit eine Zeile mit ihrem Stand („offen“ oder „erledigt“, D-045), einer kurzen Zusammenfassung und ihren Personen mit dem, was sie noch tun müssen. Aufklappen zeigt nur, was die Einheit selbst verändert hat, nie den ganzen Inhalt noch einmal: in der Sammelrunde ihre eigenen Punkte, weggelassene durchgestrichen mit „weggelassen“ (D-054), und Rückfragen (aufgeklappt), in der Verteilrunde „Ergänzt“ und „Weggelassen“ gegenüber der Stufe darüber, bei der obersten Einheit die Punkte mit Rückfragen (zugeklappt; ohne Veränderung steht „unverändert“). Die Zeilen sind nicht verschachtelt, Zuklappen einer Einheit versteckt die Einheiten darunter nicht. „Wartet auf: …“ mit den Personen darunter, die noch schreiben oder weitergeben müssen (nach Einheiten gruppiert, D-057), steht unter dem Umschalter, also auch im Bericht. Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht.
+- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Umschalter **„Bericht | Stand“**, in Sammel- und Verteilrunde gleich. **„Bericht“** (Standard) ist, was an die eigene Einheit weitergegeben wurde, plus die eigenen Punkte mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Stand“** ist eine kompakte Liste ab der eigenen Einheit: jede Einheit eine Zeile mit ihrem Stand („offen“ oder „erledigt“, D-045), einer kurzen Zusammenfassung und ihren Personen mit dem, was sie noch tun müssen. Aufklappen zeigt nur, was die Einheit selbst verändert hat, nie den ganzen Inhalt noch einmal: in der Sammelrunde ihre eigenen Punkte, weggelassene durchgestrichen mit „weggelassen“ (D-054), und Rückfragen (aufgeklappt), in der Verteilrunde „Ergänzt“ und „Weggelassen“ gegenüber der Stufe darüber, bei der obersten Einheit die Punkte mit Rückfragen (zugeklappt; ohne Veränderung steht „unverändert“). Die Zeilen sind nicht verschachtelt, Zuklappen einer Einheit versteckt die Einheiten darunter nicht. „Wartet auf: …“ mit den Personen darunter, die noch schreiben oder weitergeben müssen (nach Einheiten gruppiert, D-057), steht nur in der Ansicht „Stand“ unter dem Umschalter (D-062). Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht.
 - **Begründung:** Der Inhaber schlug „Mein Bericht“ und „Alle zeigen“ vor; Umschalter mit Stand hat er bestätigt („ja“). „Mein Team“, „Geschäftsleitung | Alles“ und „Mit Details“ passten nicht: In der Verteilrunde fliesst derselbe Inhalt nach unten, „Mit Details“ wiederholte ihn auf jeder Stufe („zu viel doppelt“). Er schlug vor, „generell immer ‚bericht‘ und ‚stand‘“ zu verwenden.
 - **Folgen:** Der Baum und der Einblick per Klick auf eine Person fallen weg (D-013, D-016). Beiträge einer einzelnen Person über alle Einheiten zeigt die App nicht mehr gesondert; sie stehen mit Namen im Bericht. Was eine Leitung in der Verteilrunde weggelassen hat, ergibt sich aus dem Vergleich mit der Stufe darüber (`unitChanges`), es wird nicht eigens gespeichert.
 
@@ -459,20 +461,20 @@ Stand: 2026-12-12
 
 ### D-055 · Stand auf einen Blick: Statuszeile
 
-- **Entscheidung:** Direkt unter dem Titel jeder Runde steht eine Statuszeile in festen Farben: gelb „Du bist dran: Punkte beitragen“ (bzw. „Auswählen und weitergeben“, „Rückfrage beantworten“); blau, wenn es läuft („Wartet auf Mitglieder“, „Bericht entsteht: 1 von 2 Einheiten haben sich gemeldet.“, „Wird verteilt: …“); grün mit Haken, wenn die eigene Arbeit erledigt ist („Fertig gemeldet“, „Weitergegeben an Lea Brunner (Leitung Innendienst).“, „Nichts weitergegeben.“, „Information erhalten.“, „Bericht vollständig …“, „An alle verteilt …“); grau, wenn es vorbei ist („Der Termin ist vorbei …“, „Produktion hat schon weitergegeben …“). Eine offene Rückfrage geht vor.
+- **Entscheidung:** Direkt unter dem Titel jeder Runde steht eine Statuszeile in festen Farben: gelb „Du bist dran: Punkte beitragen“ (bzw. „Auswählen und weitergeben“, „Rückfrage beantworten“); blau, wenn es läuft („Wartet auf Mitglieder“, bei der obersten Einheit „Noch nicht bereit, es fehlt: Verkauf, Produktion“ (D-062), „Wird verteilt, offen: …“); grün mit Haken, wenn die eigene Arbeit erledigt ist („Fertig gemeldet“, „Weitergegeben an Lea Brunner (Leitung Innendienst).“, „Nichts weitergegeben.“, „Information erhalten.“, „Bericht bereit“, „An alle verteilt“); grau, wenn es vorbei ist („Der Termin ist vorbei …“, „Produktion hat schon weitergegeben …“). Eine offene Rückfrage geht vor.
   Die gleichen Angaben stehen nicht noch einmal weiter unten; die Frist steht in der Fristenzeile (D-047).
 - **Begründung:** Vorgabe des Inhabers: Haken bei „Weitergegeben an …“ und „überlege generell wie der aktuelle stand sichtbarer werden könnte“; aus vier Vorschlägen die Statuszeile gewählt. Eine Kette der Stufen darüber hat der Inhaber wieder entfernen lassen („kette wieder entfernen“).
 - **Folgen:** Umsetzung in `src/ui/RoundStatus.tsx`. Ein Mini-Fortschritt auf den Karten im Eingang und das Verfolgen der eigenen Punkte nach oben sind noch offen (nicht gewählt).
 
 ### D-056 · Fristen und „Fertig“ als kleine Blöcke
 
-- **Entscheidung:** Statt einer Zeile mit Punkten dazwischen stehen über dem Bericht kleine Blöcke nebeneinander, je mit grauem Label und fettem Wert: „Deine Frist“ (Di., 15.12. · noch 4 Tage), bei Leitungen „Mitglieder“ und die Einheiten darunter mit ihrer Frist, und „Fertig“ (1 von 2, alle fertig mit ✓). Mitglieder sehen nur „Deine Frist“. Wer Fristen anpassen darf, klappt die Blöcke auf (D-046). Die Tage stehen überall im Format „· noch 4 Tage“ statt in Klammern.
+- **Entscheidung:** Statt einer Zeile mit Punkten dazwischen stehen über dem Bericht kleine Blöcke nebeneinander, je mit grauem Label und fettem Wert: „Deine Frist“ (Di., 15.12. · noch 4 Tage), und bei Leitungen „Fertig“ (1 von 2, alle fertig mit ✓). Mitglieder sehen nur „Deine Frist“. Die Fristen der Mitglieder und der Einheiten darunter stehen nicht als Blöcke da (D-062); wer sie anpassen darf, klappt „Fristen anpassen“ auf (D-046). Die Tage stehen überall im Format „· noch 4 Tage“ statt in Klammern.
 - **Begründung:** Dem Inhaber war die Zeile „Frist Di., 15.12. (noch 4 Tage) · Mitglieder Mo., 14.12. (noch 3 Tage) · 1 von 1 fertig“ „zu viel information“; aus zwei Varianten die Blöcke gewählt.
 - **Folgen:** Überfällige Fristen sind im Block rot.
 
 ### D-057 · „Wartet auf“ nach Einheiten gruppiert
 
-- **Entscheidung:** „Wartet auf:“ (D-030) nennt die Personen nach Einheit gruppiert, z. B. „Wartet auf: Verkauf (Sandra Meier), Aussendienst (Jonas Weber), Produktion (Peter Huber), Montage (Elena Fischer, Tim Moser)“. Die Person, die schaut, steht nicht drin; ihr Auftrag steht in der Statuszeile (D-055). Mitglieder fehlen, sobald ihre Frist vorbei ist, weil die Leitung dann weitergeben darf (D-046). „Niemand muss mehr schreiben oder weitergeben.“ erscheint in der Ansicht „Stand“ nur, wenn auch die eigene Person nichts mehr tun muss.
+- **Entscheidung:** „Wartet auf:“ (D-030, nur in der Ansicht „Stand“, D-062) nennt die Personen nach Einheit gruppiert, z. B. „Wartet auf: Verkauf (Sandra Meier), Aussendienst (Jonas Weber), Produktion (Peter Huber), Montage (Elena Fischer, Tim Moser)“. Die Person, die schaut, steht nicht drin; ihr Auftrag steht in der Statuszeile (D-055). Mitglieder fehlen, sobald ihre Frist vorbei ist, weil die Leitung dann weitergeben darf (D-046). „Niemand muss mehr schreiben oder weitergeben.“ erscheint in der Ansicht „Stand“ nur, wenn auch die eigene Person nichts mehr tun muss.
 - **Begründung:** Auftrag des Inhabers „Prüfe ob Wartet auf: immer sinnmacht und unmissverständlich ist“. Bisher standen Namen verschiedener Stufen ohne Einheit nebeneinander, die eigene Person doppelt zur Statuszeile und Mitglieder auch nach ihrer Frist. Aus drei Varianten hat er die Gruppierung nach Einheiten gewählt.
 - **Folgen:** Eine Teamleitung, die selbst noch auf ihre Mitglieder wartet, erscheint nicht; ihre Einheit steht mit den Mitgliedern da.
 
@@ -499,3 +501,15 @@ Stand: 2026-12-12
 - **Entscheidung:** In der Ansicht „Stand“ einer Verteilrunde haben Einheiten, bei denen noch nichts angekommen ist, weil darüber noch niemand weitergegeben hat, den Stand „wartet“ (grau) statt „offen“. Die oberste Einheit heisst bis zum Weitergeben „noch nicht weitergegeben“ (D-059).
 - **Begründung:** Vorgabe des Inhabers: „Wenn bericht noch nicht weitergegeben wurde (verteilrunde) sollte status bei nachgelagerten ‚wartet‘ oder ähnlich sein“.
 - **Folgen:** In der Sammelrunde bleibt es bei „offen“, weil dort alle Einheiten von Anfang an sammeln.
+
+### D-062 · Kopf einer Runde entschlackt: bereit oder was fehlt
+
+- **Entscheidung:** Über dem Bericht steht nur noch das Nötigste. Die Statuszeile der obersten Einheit sagt, ob der Bericht bereit ist und welche Einheit noch fehlt: „Noch nicht bereit, es fehlt: Verkauf, Produktion“ bzw. „Bericht bereit“; in der Verteilrunde „Wird verteilt, offen: …“ bzw. „An alle verteilt“. „Wartet auf: …“ steht nur noch in der Ansicht „Stand“. Von den Fristen bleiben „Deine Frist“ und bei Leitungen „Fertig“ als Blöcke (D-056); die Fristen der Mitglieder und der Einheiten darunter stehen im Bericht bei jeder Einheit („Rückmeldung fehlt noch, Frist …“) und lassen sich über den kleinen Link „Fristen anpassen“ ändern.
+- **Begründung:** Vorgabe des Inhabers: Statuszeile, „Wartet auf“ und Fristenblöcke im Kopf der GL-Sicht sind „zu viel infos“; „Gl muss nur wissen dass bereit oder nicht bereit und ggf welche abteilung noch fehlt“.
+- **Folgen:** Wer im Bericht wissen will, welche Person noch fehlt, wechselt zu „Stand“.
+
+### D-063 · Am Handy kein Zoom beim Tippen in Felder
+
+- **Entscheidung:** Auf Geräten mit Touch haben alle Eingabefelder und Editoren mindestens 16 px Schrift. Damit zoomt das iPhone beim Antippen nicht mehr hinein. Zoomen mit zwei Fingern bleibt möglich.
+- **Begründung:** Vorgabe des Inhabers: „Generell nicht zoomen wenn in textfelder geklickt wird“. Safari zoomt automatisch bei Feldern unter 16 px; das Sperren des Zooms im Viewport würde auch das bewusste Zoomen verhindern (Barrierefreiheit).
+- **Folgen:** Texte in Feldern sind am Handy etwas grösser als der übrige Text.

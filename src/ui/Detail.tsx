@@ -67,7 +67,8 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
               </button>
             ))}
           </div>
-          {(waiting.length > 0 || (view === 'stand' && !meToo)) && (
+          {/* Nur im Stand (D-062): im Bericht steht bei jeder Einheit, was fehlt */}
+          {view === 'stand' && (waiting.length > 0 || !meToo) && (
             <p className={'status waiting' + (waiting.length ? '' : ' ok')}>
               {waiting.length
                 ? // Nach Einheiten gruppiert, ohne die eigene Person (D-057)
@@ -472,9 +473,9 @@ function CollectLine({ state, me, r, st, deadline, finished, done }: { state: St
       <span className="fact-value">{value}</span>
     </span>
   )
+  // Nur die eigene Frist und „Fertig“ (D-062): die Fristen darunter stehen im Bericht bei jeder Einheit, anpassen hinter „Fristen anpassen“
   const parts = [
     deadline && block('own', t('yourDeadline'), fmtDue(deadline), late ? 'late' : ''),
-    ...rows.map((x) => block(x.id, x.name, fmtDue(x.value), !finished && x.value < today() ? 'late' : '')),
     done &&
       block(
         'done',
@@ -484,14 +485,17 @@ function CollectLine({ state, me, r, st, deadline, finished, done }: { state: St
         done.pending.length ? t('doneOpen', { names: done.pending.join(', ') }) : undefined,
       ),
   ].filter(Boolean)
-  if (!parts.length) return null
+  if (!parts.length && !rows.length) return null
   const line = <>{parts}</>
   if (!rows.length) return <p className="meta collect-line">{line}</p>
   return (
     <details className="deadlines meta">
       <summary className="collect-line">
         {line}
-        <ChevronRight size={14} className="chev" aria-hidden="true" />
+        <span className="adjust">
+          {t('deadlinesAdjust')}
+          <ChevronRight size={14} className="chev" aria-hidden="true" />
+        </span>
       </summary>
       {/* Am Handy gibt es kein Darüberfahren: aufgeklappt steht, wer noch offen ist */}
       {!!done?.pending.length && <p>{t('doneOpen', { names: done.pending.join(', ') })}</p>}

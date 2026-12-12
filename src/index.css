@@ -662,6 +662,12 @@ main.split {
 .deadlines[open] .chev {
   transform: rotate(90deg);
 }
+/* „Fristen anpassen“ als kleiner Link in der Zeile (D-062) */
+.deadlines .adjust {
+  color: var(--accent);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
 .deadlines[open] {
   display: flex;
   flex-direction: column;
@@ -1775,4 +1781,14 @@ button.icon.edit:focus-visible {
 }
 .last-time li button {
   flex: none;
+}
+
+/* iPhone zoomt beim Tippen in Felder unter 16 px hinein (D-063): auf Touch-Geräten mindestens 16 px */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea,
+  [contenteditable='true'] {
+    font-size: max(16px, 1em) !important;
+  }
 }
