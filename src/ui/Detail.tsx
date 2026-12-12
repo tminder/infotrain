@@ -1,5 +1,5 @@
 // Eine Runde aus Sicht der gewählten Person (D-012): beitragen, auswählen, weitergeben, Fristen.
-import { ArrowLeft, ChevronRight, Lock } from 'lucide-react'
+import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
@@ -129,19 +129,21 @@ function Points({ state, me, r, st, deciding, keep, toggle }: PointsProps) {
         </li>
       )}
       {shown.map((p) => {
+        const secret = p.confidential && !p.withdrawn
         const body = (
           <span className={p.withdrawn ? 'struck' : undefined}>
+            {/* Vertraulich (D-058): „Vertraulich:“ vor dem Text, ohne andere Farbe */}
+            {secret && (
+              <strong className="confidential-label" title={t('confidentialHelp')}>
+                {t('confidentialPrefix')}{' '}
+              </strong>
+            )}
             <Md
               text={p.text}
               tail={
                 <>
                   {p.withdrawn && <span className="by">{'\u00a0· '}{t('withdrawn')}</span>}
-                  {p.confidential && !p.withdrawn && (
-                    <span className="tag confidential" title={t('confidentialHelp')}>
-                      <Lock size={11} aria-hidden="true" />
-                      {t(atRoot ? 'confidential' : 'confidentialStays')}
-                    </span>
-                  )}
+                  {secret && !atRoot && <span className="by">{'\u00a0· '}{t('confidentialStays')}</span>}
                   {p.revised ? <span className="edited"> {t('revised')}</span> : p.edited && <span className="edited"> {t('edited')}</span>}
                 </>
               }

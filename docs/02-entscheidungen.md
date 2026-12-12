@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Stand: 2026-12-11
+Stand: 2026-12-12
 
 ## Übersicht
 
@@ -475,6 +475,6 @@ Stand: 2026-12-11
 
 ### D-058 · Vertrauliche Punkte in der Verteilrunde
 
-- **Entscheidung:** Wer die Verteilrunde schreibt (D-034), markiert einen Punkt mit dem Schloss in der Werkzeugleiste als vertraulich; im Editor ist er gelb hinterlegt mit einem Schloss statt des Aufzählungszeichens. Die Leitungen der Stufe direkt darunter erhalten ihn mit dem Etikett „Vertraulich · bleibt bei dir“. Sie können ihn nicht weitergeben (kein Häkchen beim Auswählen), sehen ihn aber auch nach dem Weitergeben. Ihre Mitglieder und alle Stufen darunter sehen ihn nie; in der Ansicht „Stand“ gilt er nicht als „weggelassen“. Ein neuer Punkt, der durch Enter aus einem vertraulichen entsteht, ist nicht vertraulich. In der Demo ist die Übernahme der Beispiel GmbH vertraulich.
-- **Begründung:** Vorgabe des Inhabers: „Verteilrunden: elemente sollen als vertraulich markiert werden können. Diese können nicht weiter nach unten gegeben werden“. Annahme von Claude: Die Stufe direkt darunter erhält den Punkt noch (sonst genügte das bisherige Abwählen), und zwar nur die Leitung.
+- **Entscheidung:** Wer die Verteilrunde schreibt (D-034), markiert einen Punkt mit dem Schloss in der Werkzeugleiste als vertraulich oder beginnt ihn mit „Vertraulich: “; das Wort wird dann automatisch zur Markierung. Ein vertraulicher Punkt beginnt überall mit fettem „Vertraulich:“, ohne andere Farbe. Die Leitungen der Stufe direkt darunter erhalten ihn mit dem Zusatz „· bleibt bei dir“. Sie können ihn nicht weitergeben (kein Häkchen beim Auswählen), sehen ihn aber auch nach dem Weitergeben. Ihre Mitglieder und alle Stufen darunter sehen ihn nie; in der Ansicht „Stand“ gilt er nicht als „weggelassen“. Ein neuer Punkt, der durch Enter aus einem vertraulichen entsteht, ist nicht vertraulich. In der Demo ist die Übernahme der Beispiel GmbH vertraulich.
+- **Begründung:** Vorgabe des Inhabers: „Verteilrunden: elemente sollen als vertraulich markiert werden können. Diese können nicht weiter nach unten gegeben werden“; danach „vertrauliche punkte mit vertraulich: beginnen statt farbe anders“ und „text vertraulich: automatisch in vertraulich umwandeln“. Annahme von Claude: Die Stufe direkt darunter erhält den Punkt noch (sonst genügte das bisherige Abwählen), und zwar nur die Leitung.
 - **Folgen:** Markieren kann nur, wer die Verteilrunde schreibt, solange noch keine Einheit weitergegeben hat. Leitungen weiter unten können eigene Punkte nicht als vertraulich markieren; abwählen geht weiterhin.

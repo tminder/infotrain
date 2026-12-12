@@ -71,7 +71,7 @@ test('Verteilrunde: GL → Abteilung → Team → Mitglied, Vertrauliches bleibt
   await viewAs(page, 'Sandra Meier (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
   const deal = page.getByRole('listitem').filter({ hasText: /Übernahme/ })
-  await expect(deal.locator('.tag.confidential')).toHaveText('Vertraulich · bleibt bei dir')
+  await expect(deal).toContainText(/^Vertraulich: Gespräche über Übernahme.*· bleibt bei dir/)
   await prepare(page)
   // Vertrauliches lässt sich nicht weitergeben, anderes abwählen geht weiterhin
   await expect(deal.getByRole('checkbox')).toHaveCount(0)
@@ -107,10 +107,16 @@ test('Verteilrunde: Sekretariat markiert einen Punkt als vertraulich (D-058)', a
   await tool.click()
   await expect(tool).toHaveAttribute('aria-pressed', 'true')
   await expect(ed.locator('p.confidential')).toHaveCount(2)
+  // „Vertraulich: “ am Anfang eines neuen Punkts wird automatisch zur Markierung
+  await ed.locator('p.is-empty').last().click()
+  await page.keyboard.type('vertraulich: Neue Preise ab März')
+  await expect(ed.locator('p.confidential')).toHaveCount(3)
+  await expect(ed.locator('p.confidential').last()).toHaveText('Neue Preise ab März')
   await expect(page.getByText('Gespeichert')).toBeVisible()
   await viewAs(page, 'Peter Huber (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
-  await expect(page.getByRole('listitem').filter({ hasText: 'Neue Kantine' }).locator('.tag.confidential')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Neue Kantine' })).toContainText(/Vertraulich: Neue Kantine/)
+  await expect(page.getByRole('listitem').filter({ hasText: 'Neue Preise ab März' })).toContainText(/Vertraulich: Neue Preise ab März/)
 })
 
 test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input mit Herkunft', async ({ page }) => {

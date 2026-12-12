@@ -682,7 +682,9 @@ export function saveDistributePoints(s: State, roundId: string, personId: string
   const old = new Map(st.points.filter((p) => !p.withdrawn).map((p) => [p.id, p]))
   const at = now()
   const wanted: Point[] = []
-  for (const b of blocks) {
+  for (const raw of blocks) {
+    // „Vertraulich:“ am Anfang wird zur Markierung (D-058)
+    const b = confidentialPrefix(raw)
     const text = b.text.trim()
     if (!text || wanted.some((w) => w.id === b.id)) continue
     const o = old.get(b.id)
@@ -710,6 +712,14 @@ export function setConfidential(s: State, roundId: string, personId: string, poi
   const top = stationOf(r, rootOf(s, r) ?? '')
   const blocks = (top?.points ?? []).filter((p) => !p.withdrawn).map((p) => ({ id: p.id, text: p.text, confidential: p.id === pointId ? on : p.confidential }))
   return saveDistributePoints(s, roundId, personId, blocks)
+}
+
+/** Text, der mit „Vertraulich:“ (oder „Confidential:“) beginnt, wird zu einem vertraulichen Punkt ohne dieses Wort (D-058) */
+export const CONFIDENTIAL_PREFIX = /^\s*(?:\*\*|\*)?(?:vertraulich|confidential)\s*:(?:\*\*|\*)?\s*/i
+export function confidentialPrefix(b: Block): Block {
+  const m = b.text.match(CONFIDENTIAL_PREFIX)
+  // Nur das Wort allein (noch am Tippen) bleibt Text
+  return m && b.text.slice(m[0].length).trim() ? { ...b, text: b.text.slice(m[0].length), confidential: true } : b
 }
 
 /** Punkte einer Station, wie eine Person sie sieht: Mitglieder unterhalb der obersten Einheit sehen nichts Vertrauliches (D-058) */

@@ -202,6 +202,7 @@
   "yourDeadline": "Deine Frist",
   "doneLabel": "Fertig",
   "confidential": "Vertraulich",
-  "confidentialStays": "Vertraulich · bleibt bei dir",
-  "confidentialHelp": "Nur für die Leitungen der Stufe darunter. Wird nicht weiter nach unten gegeben."
+  "confidentialStays": "bleibt bei dir",
+  "confidentialHelp": "Nur für die Leitungen der Stufe darunter. Wird nicht weiter nach unten gegeben.",
+  "confidentialPrefix": "Vertraulich:"
 }

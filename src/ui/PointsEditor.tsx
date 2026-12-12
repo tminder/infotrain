@@ -39,14 +39,14 @@ class Hosts {
   }
 }
 
-type Opts = { onBlocked: () => void; hosts: Hosts | null }
+type Opts = { onBlocked: () => void; hosts: Hosts | null; confidential: boolean }
 /** Rückfragen pro Punkt, als Zustand des Plugins (aktualisiert per Transaktion) */
 const qKey = new PluginKey<Map<string, number>>('pointIds')
 
 /** Feste ID pro Punkt, Regeln für Teilen und Zusammenführen, Hinweis auf Rückfragen */
 const PointIds = Extension.create<Opts>({
   name: 'pointIds',
-  addOptions: () => ({ onBlocked: () => {}, hosts: null }),
+  addOptions: () => ({ onBlocked: () => {}, hosts: null, confidential: false }),
   addGlobalAttributes: () => [
     {
       types: ['paragraph'],
@@ -57,7 +57,7 @@ const PointIds = Extension.create<Opts>({
         confidential: {
           default: false,
           keepOnSplit: false,
-          renderHTML: (a: { confidential?: boolean }) => (a.confidential ? { class: 'confidential', 'data-label': t('confidential') } : {}),
+          renderHTML: (a: { confidential?: boolean }) => (a.confidential ? { class: 'confidential', 'data-label': t('confidentialPrefix') } : {}),
           parseHTML: () => false,
         },
       },
@@ -124,6 +124,17 @@ const PointIds = Extension.create<Opts>({
             seen.add(id)
             tr = (tr ?? state.tr).setNodeMarkup(pos, undefined, { ...node.attrs, pid: id })
           })
+          // „Vertraulich: “ (mit Leerzeichen) am Anfang eines Punkts wird zur Markierung (D-058); von hinten, damit die Positionen stimmen
+          if (this.options.confidential) {
+            const hits: { pos: number; len: number; attrs: Record<string, unknown> }[] = []
+            state.doc.forEach((node, pos) => {
+              const m = node.type.name === 'paragraph' ? node.textContent.match(/^\s*(?:vertraulich|confidential)\s*:\s+/i) : null
+              if (m) hits.push({ pos, len: m[0].length, attrs: node.attrs })
+            })
+            for (const h of hits.reverse()) {
+              tr = (tr ?? state.tr).setNodeMarkup(h.pos, undefined, { ...(tr ?? state.tr).doc.nodeAt(h.pos)!.attrs, confidential: true }).delete(h.pos + 1, h.pos + 1 + h.len)
+            }
+          }
           return tr
         },
         props: {
@@ -200,7 +211,7 @@ export function PointsEditor({ label, initial, questioned, onChange, onBlur, ren
       }),
       // Leere Zeile am Ende zeigt, wo ein neuer Punkt hinkommt
       Placeholder.configure({ placeholder: ({ editor: ed }) => t(ed.isEmpty ? 'editorPlaceholder' : 'newPoint'), showOnlyCurrent: false }),
-      PointIds.configure({ onBlocked: () => setHint(t('mergeBlocked')), hosts: renderQuestions ? hosts : null }),
+      PointIds.configure({ onBlocked: () => setHint(t('mergeBlocked')), hosts: renderQuestions ? hosts : null, confidential: !!confidential }),
     ],
     content: withEmptyLine(pointsToDoc(initial)),
     editorProps: {

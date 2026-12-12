@@ -202,6 +202,7 @@
   "yourDeadline": "Your deadline",
   "doneLabel": "Done",
   "confidential": "Confidential",
-  "confidentialStays": "Confidential · stays with you",
-  "confidentialHelp": "Only for the leads one level down. Is not passed further down."
+  "confidentialStays": "stays with you",
+  "confidentialHelp": "Only for the leads one level down. Is not passed further down.",
+  "confidentialPrefix": "Confidential:"
 }

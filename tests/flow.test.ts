@@ -210,6 +210,9 @@ describe('Verteilrunde (nach unten, nach der GL-Sitzung)', () => {
     // Speichern aus dem Editor übernimmt die Markierung
     t = saveDistributePoints(t, t.rounds[0].id, 'p-eva', [{ id: st(t, 'u-gl').points[0].id, text: 'Geheim' }])
     expect(st(t, 'u-gl').points[0].confidential).toBeUndefined()
+    // „Vertraulich:“ am Anfang wird zur Markierung, das Wort fällt weg; allein bleibt es Text
+    t = saveDistributePoints(t, t.rounds[0].id, 'p-eva', [{ id: st(t, 'u-gl').points[0].id, text: 'Geheim' }, { id: 'n1', text: 'Vertraulich: **Neu**' }, { id: 'n2', text: 'vertraulich:' }])
+    expect(st(t, 'u-gl').points.map((x) => `${x.text}:${!!x.confidential}`)).toEqual(['Geheim:false', '**Neu**:true', 'vertraulich::false'])
   })
 
   it('Leitung kann anhalten, dann sehen die Mitglieder nichts', () => {
