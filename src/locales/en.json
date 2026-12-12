@@ -206,5 +206,13 @@
   "confidentialHelp": "Only for the leads one level down. Is not passed further down.",
   "confidentialPrefix": "Confidential:",
   "canReopenDown": "You can reopen and adjust as long as no unit has passed it on.",
-  "statusWriting": "Being written, not passed on yet."
+  "statusWriting": "Being written, not passed on yet.",
+  "lastTime": "Last time: {title}, {date} ({n, plural, one {# point} other {# points}})",
+  "takeAll": "Take all",
+  "take": "Take over",
+  "composePrev": "Continues",
+  "composePrevNone": "None (new series)",
+  "composePrevHint": "Writers can take over points from this round.",
+  "state_waiting": "waiting",
+  "state_rootWriting": "not passed on yet"
 }

@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { t } from '../i18n'
-import { rootOf, unitDone } from '../lib/flow'
+import { rootOf, stationOf, unitDone } from '../lib/flow'
 import { type Direction, type Round, type State } from '../lib/model'
 
 /** Sammelrunde (nach oben) oder Verteilrunde (nach unten), D-012 */
@@ -18,7 +18,13 @@ export function DirBadge({ dir }: { dir: Direction }) {
 export function StateChip({ state, round, unitId }: { state: State; round: Round; unitId: string }) {
   const done = unitDone(state, round, unitId)
   // Die Einheit, bei der die Runde beginnt, ist anders (D-045): sie erhält den Bericht bzw. verteilt, eigene Farbe
-  if (unitId === rootOf(state, round))
-    return <span className="state s-root">{t(round.direction === 'down' ? (done ? 'state_rootDownDone' : 'state_rootDown') : done ? 'state_rootComplete' : 'state_rootUp')}</span>
+  const st = stationOf(round, unitId)
+  if (unitId === rootOf(state, round)) {
+    // Verteilrunde noch nicht weitergegeben (D-059): die oberste Einheit schreibt noch
+    const key = round.direction === 'down' ? (st?.state === 'open' ? 'state_rootWriting' : done ? 'state_rootDownDone' : 'state_rootDown') : done ? 'state_rootComplete' : 'state_rootUp'
+    return <span className="state s-root">{t(key)}</span>
+  }
+  // Verteilrunde: noch nicht angekommen, weil darüber noch niemand weitergegeben hat (D-061)
+  if (round.direction === 'down' && !st) return <span className="state s-wait">{t('state_waiting')}</span>
   return <span className={`state ${done ? 's-done' : 's-open'}`}>{t(done ? 'state_done' : 'state_open')}</span>
 }

@@ -3,12 +3,13 @@ import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { canEditDistribute, canMarkDone, canPassTop, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, markSeen, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, unitDone, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, todoIn, visiblePoints, waitingFor } from '../lib/flow'
+import { canEditDistribute, canMarkDone, canPassTop, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, markSeen, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, unitDone, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, todoIn, visiblePoints, waitingFor, lastTime } from '../lib/flow'
 import { childrenOf, membersOf, isBottom, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
 import { Md } from './Md'
 import { LazyEditor as PointsEditor } from './LazyEditor'
+import type { EditorApi } from './PointsEditor'
 import { Questions } from './Questions'
 import { Report } from './Report'
 import { DateField } from './DateField'
@@ -232,6 +233,9 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
  */
 /** `confidential`: Werkzeug „Vertraulich“ (nur Verteilrunde, D-058) */
 function AutoEditor({ state, me, r, points, save, label, confidential }: { state: State; me: Person; r: Round; points: Point[]; save: (s: State, b: Block[]) => State; label: string; confidential?: boolean }) {
+  // „Letztes Mal“ erst, wenn der Editor geladen ist (D-060)
+  const [api, setApi] = useState<EditorApi | null>(null)
+  const last = lastTime(state, r, me)
   const pending = useRef<Block[] | null>(null)
   const timer = useRef<number | undefined>(undefined)
   const saveRef = useRef(save)
@@ -261,6 +265,7 @@ function AutoEditor({ state, me, r, points, save, label, confidential }: { state
         renderQuestions={(pid) => <Questions state={state} me={me} r={r} pointId={pid} />}
         onBlur={flush}
         confidential={confidential}
+        onApi={setApi}
         status={t(saved ? 'saved' : 'saving')}
         onChange={(b) => {
           pending.current = b.map((x) => ({ id: x.id!, text: x.text, ...(x.confidential ? { confidential: true } : {}) }))
@@ -269,7 +274,43 @@ function AutoEditor({ state, me, r, points, save, label, confidential }: { state
           timer.current = window.setTimeout(flush, 600)
         }}
       />
+      {/* Vom letzten Mal übernehmen (D-060): einzeln oder alle; danach sofort speichern */}
+      {last && api && (
+        <LastTime
+          last={last}
+          take={(ps) => {
+            api.append(ps.map((p) => ({ text: p.text, confidential: confidential && p.confidential })))
+            flush()
+          }}
+        />
+      )}
     </div>
+  )
+}
+
+function LastTime({ last, take }: { last: { round: Round; points: Point[] }; take: (ps: Point[]) => void }) {
+  return (
+    <details className="last-time no-print">
+      <summary>{t('lastTime', { title: last.round.title, date: fmtDate(last.round.date), n: last.points.length })}</summary>
+      <div className="actions">
+        <button type="button" onClick={() => take(last.points)}>
+          {t('takeAll')}
+        </button>
+      </div>
+      <ul>
+        {last.points.map((p) => (
+          <li key={p.id}>
+            <span className="last-text">
+              {p.confidential && <strong>{t('confidentialPrefix')} </strong>}
+              <Md text={p.text} />
+            </span>
+            <button type="button" className="link" onClick={() => take([p])}>
+              {t('take')}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
   )
 }
 

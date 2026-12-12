@@ -2,15 +2,17 @@
 import { useState } from 'react'
 import { t } from '../i18n'
 import { DateField } from './DateField'
-import { addDays, defaultDeadlines, roundRootFor, startCollect, startDistribute, today } from '../lib/flow'
+import { addDays, defaultDeadlines, previousCandidates, roundRootFor, startCollect, startDistribute, suggestPrevious, today } from '../lib/flow'
 import { canStartRounds, topUnit, unitById, type Direction, type Person, type State } from '../lib/model'
 import { store } from '../lib/store'
-import { fmtDue } from './format'
+import { fmtDate, fmtDue } from './format'
 
 export function Compose({ state, me, onDone }: { state: State; me: Person; onDone: (roundId?: string) => void }) {
   const [dir, setDir] = useState<Direction>('up')
   const [date, setDate] = useState(addDays(today(), 7))
   const [title, setTitle] = useState('')
+  // Serie (D-060): null = Vorschlag (gleicher Titel, sonst die neueste), '' = keine
+  const [prevSel, setPrevSel] = useState<string | null>(null)
   if (!canStartRounds(state.org, me)) return <p className="empty">{t('cannotCompose')}</p>
 
   // Ein Feld für den Titel (D-041); das Datum steht im Kopf der Runde
@@ -20,6 +22,8 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
   const root = roundRootFor(state.org, me)
   const scoped = root !== topUnit(state.org)?.id ? unitById(state.org, root ?? null) : undefined
   const deadlines = date ? defaultDeadlines(state.org, date, root) : {}
+  const candidates = previousCandidates(state, me, dir)
+  const prev = prevSel ?? suggestPrevious(state, me, dir, shown)?.id ?? ''
 
   return (
     <form
@@ -29,7 +33,7 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
         if (!valid) return
         let id: string | undefined
         store.set((s) => {
-          const next = dir === 'up' ? startCollect(s, me.id, shown, date) : startDistribute(s, me.id, shown, date)
+          const next = dir === 'up' ? startCollect(s, me.id, shown, date, prev || undefined) : startDistribute(s, me.id, shown, date, [], prev || undefined)
           id = next !== s ? next.rounds[0].id : undefined
           return next
         })
@@ -46,6 +50,7 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
               checked={dir === k}
               onChange={() => {
                 setDir(k)
+                setPrevSel(null)
                 setDate(addDays(today(), k === 'up' ? 7 : 0))
               }}
             />
@@ -71,6 +76,20 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
         <span>{t('composeDate')}</span>
         <DateField label={t('composeDate')} value={date} onChange={setDate} />
       </label>
+      {candidates.length > 0 && (
+        <label className="field">
+          <span>{t('composePrev')}</span>
+          <select value={prev} onChange={(e) => setPrevSel(e.target.value)}>
+            <option value="">{t('composePrevNone')}</option>
+            {candidates.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.title} · {fmtDate(c.date)}
+              </option>
+            ))}
+          </select>
+          <small className="meta">{t('composePrevHint')}</small>
+        </label>
+      )}
       {scoped && <p className="hint">{t('composeScope', { unit: scoped.name })}</p>}
       {dir === 'up' ? (
         <p className="hint">

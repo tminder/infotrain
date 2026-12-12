@@ -147,20 +147,61 @@ function replaceRound(s: State, r: Round): State {
 const find = (s: State, id: string) => s.rounds.find((r) => r.id === id)
 const station = (unitId: string, points: Point[], state: Station['state']): Station => ({ unitId, points, state, at: now() })
 
-function base(s: State, personId: string, direction: Direction, title: string, date: string): Round | null {
+function base(s: State, personId: string, direction: Direction, title: string, date: string, prev?: string): Round | null {
   const p = personById(s.org, personId)
   if (!p || !canStartRounds(s.org, p) || !title.trim() || !DATE.test(date)) return null
   const root = roundRootFor(s.org, p)
   if (!root) return null
-  return { id: uid('r'), direction, title: title.trim(), date, ...(root !== topUnit(s.org)?.id ? { root } : {}), createdBy: personId, createdAt: now(), deadlines: {}, stations: [] }
+  // Serie (D-060): nur eine Runde in derselben Richtung und ab derselben Einheit
+  const before = prev ? previousCandidates(s, p, direction).find((x) => x.id === prev) : undefined
+  return { id: uid('r'), direction, title: title.trim(), date, ...(root !== topUnit(s.org)?.id ? { root } : {}), createdBy: personId, createdAt: now(), deadlines: {}, stations: [], ...(before ? { prev: before.id } : {}) }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Serien (D-060): Eine Runde kann die Fortsetzung einer früheren sein (z. B. jede GL-Sitzung). Wer schreibt, übernimmt
+// daraus Punkte: in der Sammelrunde die eigenen, in der Verteilrunde die der obersten Einheit.
+// ---------------------------------------------------------------------------------------------
+
+/** Runden, die eine neue Runde dieser Person fortsetzen kann: gleiche Richtung, ab derselben Einheit, neueste zuerst */
+export function previousCandidates(s: State, person: Person, direction: Direction): Round[] {
+  const root = roundRootFor(s.org, person)
+  return s.rounds.filter((r) => r.direction === direction && rootOf(s, r) === root).sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
+}
+
+/** Vorschlag beim Starten: die neueste Runde mit gleichem Titel, sonst die neueste überhaupt */
+export function suggestPrevious(s: State, person: Person, direction: Direction, title: string): Round | undefined {
+  const all = previousCandidates(s, person, direction)
+  const same = (x: Round) => x.title.trim().toLowerCase() === title.trim().toLowerCase()
+  return all.find(same) ?? all[0]
+}
+
+/**
+ * Punkte vom letzten Mal (D-060), die die Person in diese Runde übernehmen kann: Sammelrunde die eigenen Punkte,
+ * Verteilrunde (oberste Einheit, solange sie schreibt) deren Punkte. Was schon mit gleichem Text dasteht, fehlt.
+ */
+export function lastTime(s: State, r: Round, person: Person): { round: Round; points: Point[] } | undefined {
+  const before = r.prev ? find(s, r.prev) : undefined
+  if (!before) return undefined
+  let from: Point[] = []
+  let current: Point[] = []
+  if (r.direction === 'up' && canWrite(s, r, person)) {
+    from = myPoints(before, person)
+    current = myPoints(r, person)
+  } else if (r.direction === 'down' && canEditDistribute(s, r, person) && person.unitId === rootOf(s, before)) {
+    from = (stationOf(before, person.unitId)?.points ?? []).filter((p) => !p.withdrawn)
+    current = stationOf(r, person.unitId)?.points.filter((p) => !p.withdrawn) ?? []
+  }
+  const have = new Set(current.map((p) => p.text.trim()))
+  const points = from.filter((p) => !have.has(p.text.trim()))
+  return points.length ? { round: before, points } : undefined
 }
 
 /**
  * Sammelrunde starten (Sekretariat): Jede Einheit bekommt eine offene Station und eine Frist.
  * Die Teams beginnen, jede Stufe gibt gebündelt eine Stufe höher, oben kommt der Input für die Sitzung an.
  */
-export function startCollect(s: State, personId: string, title: string, date: string): State {
-  const r = base(s, personId, 'up', title, date)
+export function startCollect(s: State, personId: string, title: string, date: string, prev?: string): State {
+  const r = base(s, personId, 'up', title, date, prev)
   if (!r) return s
   r.deadlines = defaultDeadlines(s.org, date, r.root)
   r.stations = subtree(s.org, rootOf(s, r)!).map((u) => station(u.id, [], 'open'))
@@ -249,8 +290,8 @@ function openChildren(s: State, r: Round, unitId: string, points: Point[]): Roun
  * Verteilrunde starten (Sekretariat): Die oberste Einheit schreibt die Informationen aus der GL-Sitzung und gibt sie
  * selbst aktiv an die Einheiten der nächsten Stufe weiter (D-059).
  */
-export function startDistribute(s: State, personId: string, title: string, date: string, texts: string[] = []): State {
-  const r = base(s, personId, 'down', title, date)
+export function startDistribute(s: State, personId: string, title: string, date: string, texts: string[] = [], prev?: string): State {
+  const r = base(s, personId, 'down', title, date, prev)
   if (!r) return s
   const root = rootOf(s, r)!
   // Ohne Punkte starten (D-043): die Verantwortlichen schreiben sie danach in der Runde (D-025)

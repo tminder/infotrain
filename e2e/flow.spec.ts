@@ -123,6 +123,21 @@ test('Verteilrunde: Sekretariat markiert einen Punkt als vertraulich (D-058)', a
   await expect(page.getByRole('listitem').filter({ hasText: 'Neue Preise ab März' })).toContainText(/Vertraulich: Neue Preise ab März/)
 })
 
+test('Serie: Tim übernimmt einen Punkt vom letzten Mal (D-060)', async ({ page }) => {
+  await viewAs(page, 'Tim Moser')
+  await round(page, /Vor GL-Sitzung/).click()
+  const last = page.locator('.last-time')
+  await expect(last.locator('summary')).toHaveText(/^Letztes Mal: Vor GL-Sitzung, .*\(1 Punkt\)$/)
+  await last.locator('summary').click()
+  await last.getByRole('button', { name: 'Übernehmen', exact: true }).click()
+  await expect(page.locator('.points-editor p', { hasText: 'Werkzeugwagen in Halle B' })).toBeVisible()
+  // Sofort gespeichert: die Liste ist leer, die Leitung sieht den Punkt
+  await expect(last).toHaveCount(0)
+  await viewAs(page, 'Luca Baumann (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Werkzeugwagen in Halle B' })).toContainText('Tim Moser')
+})
+
 test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input mit Herkunft', async ({ page }) => {
   await viewAs(page, 'Tim Moser')
   await round(page, /Vor GL-Sitzung/).click()
@@ -298,7 +313,8 @@ test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur
   // Verteilrunde: zugeklappt, „unverändert“ oder was ergänzt / weggelassen wurde
   await page.goto('/#/runde/demo-verteilrunde/stand')
   await expect(row(/^Geschäftsleitung/)).toContainText('2 Rückfragen')
-  await expect(row(/^Innendienst/).locator('.status-head .state')).toHaveText('offen')
+  // Noch nicht angekommen: wartet (D-061)
+  await expect(row(/^Innendienst/).locator('.status-head .state')).toHaveText('wartet')
   await expect(row(/^Geschäftsleitung/).locator('.status-head .state')).toHaveText('verteilt')
   await expect(page.getByText('Weihnachtsessen am 19. Dezember')).toHaveCount(0)
 
@@ -570,6 +586,13 @@ test('Verteilrunde: GL gibt aktiv weiter und öffnet wieder, um zu ergänzen, bi
   await page.getByRole('button', { name: 'Wieder öffnen' }).click()
   // Eva hat noch eine Rückfrage offen, die geht vor (D-055)
   await expect(page.locator('.round-status')).toHaveText(/^Du bist dran/)
+  // Im Stand: die GL hat noch nicht weitergegeben, die Abteilungen warten (D-061)
+  await page.getByRole('button', { name: 'Stand', exact: true }).click()
+  const row = (name: RegExp) => page.locator('.status-row').filter({ has: page.getByRole('heading', { name }) })
+  await expect(row(/^Geschäftsleitung/).locator('.status-head .state')).toHaveText('noch nicht weitergegeben')
+  await expect(row(/^Verkauf/).locator('.status-head .state')).toHaveText('wartet')
+  await expect(row(/^Montage/).locator('.status-head .state')).toHaveText('wartet')
+  await page.getByRole('button', { name: 'Bericht', exact: true }).click()
   const ed = page.getByRole('textbox', { name: 'Informationen zum Weitergeben' })
   await ed.click()
   await ed.press('Control+End')

@@ -206,5 +206,13 @@
   "confidentialHelp": "Nur für die Leitungen der Stufe darunter. Wird nicht weiter nach unten gegeben.",
   "confidentialPrefix": "Vertraulich:",
   "canReopenDown": "Wieder öffnen und anpassen geht, solange keine Einheit weitergegeben hat.",
-  "statusWriting": "Wird geschrieben, noch nicht weitergegeben."
+  "statusWriting": "Wird geschrieben, noch nicht weitergegeben.",
+  "lastTime": "Letztes Mal: {title}, {date} ({n, plural, one {# Punkt} other {# Punkte}})",
+  "takeAll": "Alle übernehmen",
+  "take": "Übernehmen",
+  "composePrev": "Fortsetzung von",
+  "composePrevNone": "Keine (neue Serie)",
+  "composePrevHint": "Wer schreibt, kann Punkte aus dieser Runde übernehmen.",
+  "state_waiting": "wartet",
+  "state_rootWriting": "noch nicht weitergegeben"
 }

@@ -112,6 +112,8 @@ export type Round = {
   seen?: string[]
   /** Oberste Einheit: Personen, die den vollständigen Bericht geöffnet haben (D-054) */
   reportSeen?: string[]
+  /** Serie (D-060): die Runde davor, aus der man Punkte übernehmen kann */
+  prev?: string
 }
 
 /** Rollen, die Runden starten dürfen (D-042): Sekretariat, Leitung oben, alle in der obersten Einheit, alle Leitungen */

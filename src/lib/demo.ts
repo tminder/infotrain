@@ -1,5 +1,5 @@
 // Demo-Firma (D-006): Damit eine Person allein alle Rollen durchspielen kann, ist eine Beispielfirma vorgefüllt.
-import { addDays, addPoint, answerQuestion, askQuestion, closeQuestion, passOn, setConfidential, setDone, startCollect, startDistribute, today } from './flow'
+import { addDays, addPoint, answerQuestion, askQuestion, closeQuestion, hold, passOn, setConfidential, setDone, startCollect, startDistribute, today } from './flow'
 import type { Org, State } from './model'
 
 export function demoOrg(): Org {
@@ -67,6 +67,27 @@ export function demoState(): State {
   const next = addDays(today(), 7)
   const last = addDays(today(), -2)
 
+  // 0. Sammelrunde vor der GL-Sitzung vor zwei Wochen (D-060): die laufende Sammelrunde setzt sie fort
+  s = named(startCollect(s, 'p-eva', 'Vor GL-Sitzung', addDays(today(), -14)), 'demo-sammelrunde-alt')
+  const old = 'demo-sammelrunde-alt'
+  s = collect(s, old, 'u-pr-mo', [
+    ['p-tim', 'Für die zusätzliche Schicht ab Februar fehlen noch drei Personen'],
+    ['p-tim', 'Werkzeugwagen in Halle B fehlen seit dem Umbau'],
+    ['p-elena', 'Neue Schraubstation: Inbetriebnahme verzögert sich um eine Woche'],
+    ['p-luca', 'Ausschussquote im Oktober bei 1,4 % (Ziel 1,5 %)'],
+  ])
+  s = collect(s, old, 'u-pr-lo', [['p-ben', 'Ferrum AG liefert 3 bis 5 Tage zu spät']])
+  s = collect(s, old, 'u-pr', [])
+  s = collect(s, old, 'u-vk-in', [
+    ['p-nico', 'Alpina Bau fragt nach einem Rahmenvertrag 2027'],
+    ['p-sara', 'Reklamationen im Oktober: 24'],
+  ])
+  s = hold(s, old, 'u-vk-out')
+  s = collect(s, old, 'u-vk', [])
+  // Den Bericht hat die GL damals gelesen (D-054), alle haben die Runde gesehen
+  const everyone = demoOrg().people.map((p) => p.id)
+  s = { ...s, rounds: s.rounds.map((r) => (r.id === old ? { ...r, seen: everyone, reportSeen: ['p-claudia', 'p-marco', 'p-eva'] } : r)) }
+
   s = startDistribute(s, 'p-eva', 'Nach GL-Sitzung', last, [
     'Umsatz bis Ende November 4 % über Vorjahr – danke allen für den Einsatz',
     'Samstagsschichten im Dezember werden mit 25 % Zuschlag vergütet',
@@ -92,7 +113,7 @@ export function demoState(): State {
   s = closeQuestion(s, 'demo-verteilrunde', fair, fq, 'p-eva')
   s = askQuestion(s, 'demo-verteilrunde', gl.find((p) => p.text.startsWith('Neue Kantine'))!.id, 'p-peter', 'Gibt es auch warmes Essen für die Spätschicht?')
 
-  s = named(startCollect(s, 'p-eva', 'Vor GL-Sitzung', next), 'demo-sammelrunde')
+  s = named(startCollect(s, 'p-eva', 'Vor GL-Sitzung', next, old), 'demo-sammelrunde')
   const id = s.rounds[0].id
   s = collect(s, id, 'u-pr-lo', [
     ['p-ben', 'Ferrum AG liefert weiterhin 5 bis 7 Tage zu spät'],

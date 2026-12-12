@@ -712,6 +712,11 @@ input.days {
   background: var(--req-soft);
   color: var(--req);
 }
+/* Verteilrunde: noch nicht angekommen (D-061), grau */
+.s-wait {
+  background: var(--line);
+  color: var(--muted);
+}
 
 /* Einblick (D-013) */
 button.tree-unit {
@@ -1733,4 +1738,36 @@ button.icon.edit:focus-visible {
 .points-editor > p.confidential::before {
   content: attr(data-label) '\00a0';
   font-weight: 700;
+}
+
+/* Vom letzten Mal übernehmen (D-060): zugeklappt eine Zeile unter dem eigenen Feld */
+.last-time {
+  margin-top: 8px;
+  font-size: 0.92em;
+}
+.last-time summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.last-time .actions {
+  margin: 6px 0;
+}
+.last-time ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.last-time li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.last-time li .last-text {
+  color: var(--muted);
+}
+.last-time li button {
+  flex: none;
 }

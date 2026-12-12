@@ -174,9 +174,13 @@ type Props = {
   status?: string
   /** Werkzeug „Vertraulich“ für den Punkt beim Cursor (Verteilrunde, D-058) */
   confidential?: boolean
+  /** Punkte von aussen anhängen, z. B. vom letzten Mal (D-060) */
+  onApi?: (api: EditorApi | null) => void
 }
 
-export function PointsEditor({ label, initial, questioned, onChange, onBlur, renderQuestions, status, confidential }: Props) {
+export type EditorApi = { append: (points: { text: string; confidential?: boolean }[]) => void }
+
+export function PointsEditor({ label, initial, questioned, onChange, onBlur, renderQuestions, status, confidential, onApi }: Props) {
   const [hint, setHint] = useState('')
   const [hosts] = useState(() => new Hosts())
   const change = useRef(onChange)
@@ -238,6 +242,23 @@ export function PointsEditor({ label, initial, questioned, onChange, onBlur, ren
   useEffect(() => {
     editorRef.current = editor
   }, [editor])
+  // Neue Punkte am Ende, vor der leeren Zeile; jeder bekommt eine neue ID (D-060)
+  useEffect(() => {
+    if (!onApi || !editor) return
+    onApi({
+      append: (points) => {
+        if (!editor || editor.isDestroyed || !points.length) return
+        const content = pointsToDoc(points.map((p) => ({ id: '', text: p.text, confidential: p.confidential }))).content!.map((n) =>
+          n.type === 'paragraph' ? { ...n, attrs: { ...n.attrs, pid: null } } : n,
+        )
+        const doc = editor.state.doc
+        const last = doc.lastChild
+        const at = last && last.type.name === 'paragraph' && !last.textContent ? doc.content.size - last.nodeSize : doc.content.size
+        editor.chain().insertContentAt(at, content as never).run()
+      },
+    })
+    return () => onApi(null)
+  }, [onApi, editor])
 
   const qList = [...(questioned ?? new Map<string, number>())]
   const qSig = qList.map(([k, v]) => `${k}:${v}`).join(',')

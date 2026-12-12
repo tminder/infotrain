@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, cutOff, inboxGroups, markSeen, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone, setConfidential, visiblePoints, canReopen } from '../src/lib/flow'
+import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, cutOff, inboxGroups, markSeen, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone, setConfidential, visiblePoints, canReopen, lastTime, previousCandidates, suggestPrevious } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { personById, type State } from '../src/lib/model'
@@ -231,11 +231,14 @@ describe('Verteilrunde (nach unten, nach der GL-Sitzung)', () => {
 describe('Demo-Firma', () => {
   it('hat eine Sammelrunde und eine Verteilrunde unterwegs, beide mit genug Inhalt', () => {
     const s = demoState()
-    expect(s.rounds.map((r) => `${r.direction}:${r.id}`)).toEqual(['up:demo-sammelrunde', 'down:demo-verteilrunde'])
-    expect(actions(s, 'p-peter').map((a) => a.split(':')[0])).toEqual(['decide', 'decide'])
+    expect(s.rounds.map((r) => `${r.direction}:${r.id}`)).toEqual(['up:demo-sammelrunde', 'down:demo-verteilrunde', 'up:demo-sammelrunde-alt'])
+    // Serie (D-060): Tim kann einen Punkt vom letzten Mal übernehmen, der andere steht schon da
+    expect(s.rounds[0].prev).toBe('demo-sammelrunde-alt')
+    expect(lastTime(s, s.rounds[0], p(s, 'p-tim'))!.points.map((x) => x.text)).toEqual(['Werkzeugwagen in Halle B fehlen seit dem Umbau'])
+    expect(actions(s, 'p-peter').map((a) => a.split(':')[0])).toEqual(['decide', 'decide', 'read'])
     // Anna (Leitung Logistik) und Ben können die offene Rückfrage der GL beantworten
-    expect(actions(s, 'p-anna').map((a) => a.split(':')[0])).toEqual(['answer'])
-    expect(actions(s, 'p-ben').map((a) => a.split(':')[0])).toEqual(['answer'])
+    expect(actions(s, 'p-anna').map((a) => a.split(':')[0])).toEqual(['answer', 'read'])
+    expect(actions(s, 'p-ben').map((a) => a.split(':')[0])).toEqual(['answer', 'read'])
     expect(s.rounds[0].stations.reduce((n, x) => n + x.points.length, 0)).toBeGreaterThan(15)
     expect(stationOf(s.rounds[1], 'u-gl')!.points.length).toBeGreaterThanOrEqual(6)
     // Weggelassenes bleibt im Team, geht nicht nach oben
@@ -254,13 +257,13 @@ describe('Demo-Firma', () => {
     // Ist die Frist der Mitglieder vorbei, wartet niemand mehr auf sie (D-057)
     const late = addDays(memberDeadlineOf(s, s.rounds[0], 'u-pr-mo')!, 1)
     expect(waitingFor(s, s.rounds[0], 'u-pr', 'p-peter', late)).toEqual([])
-    expect(actions(s, 'p-jonas').map((a) => a.split(':')[0])).toEqual(['decide'])
-    expect(actions(s, 'p-luca').map((a) => a.split(':')[0])).toEqual(['waiting'])
+    expect(actions(s, 'p-jonas').map((a) => a.split(':')[0])).toEqual(['decide', 'read'])
+    expect(actions(s, 'p-luca').map((a) => a.split(':')[0])).toEqual(['waiting', 'read'])
     // Stand für Sekretariat und GL im Eingang (D-023)
     expect(waitingAt(s, s.rounds[1])).toEqual(['u-vk', 'u-pr'])
     // Rückfragen (D-018): Peter hat eine neue Antwort, das Sekretariat eine offene Rückfrage aus der Verteilrunde
     expect(newAnswers(s.rounds[0], p(s, 'p-peter'))).toBe(1)
-    expect(actions(s, 'p-eva').map((a) => a.split(':')[0])).toEqual(['read', 'answer'])
+    expect(actions(s, 'p-eva').map((a) => a.split(':')[0])).toEqual(['read', 'answer', 'read'])
     expect(openCount(s, p(s, 'p-eva'))).toBe(1)
   })
 })
@@ -930,6 +933,42 @@ describe('Eingang in Gruppen (D-054)', () => {
     s = startCollect(s, 'p-eva', 'Spät', '2099-03-15')
     s = startCollect(s, 'p-eva', 'Früh', '2099-02-15')
     expect(groups(s, 'p-elena', '2099-01-16').todo).toEqual(['contribute:Früh', 'contribute:Spät'])
+  })
+})
+
+describe('Serien: vom letzten Mal übernehmen (D-060)', () => {
+  it('Sammelrunde: eigene Punkte der Runde davor, ohne schon vorhandene; nur solange man schreiben kann', () => {
+    let s = startCollect(fresh(), 'p-eva', 'GL-Sitzung', '2099-01-08')
+    const old = s.rounds[0].id
+    s = addPoint(s, old, 'p-tim', 'Ferien')
+    s = addPoint(s, old, 'p-tim', 'Werkzeug')
+    s = addPoint(s, old, 'p-elena', 'Station')
+    expect(suggestPrevious(s, p(s, 'p-eva'), 'up', 'gl-sitzung ')?.id).toBe(old)
+    expect(previousCandidates(s, p(s, 'p-eva'), 'down')).toEqual([])
+    s = startCollect(s, 'p-eva', 'GL-Sitzung', '2099-01-15', old)
+    const r = () => s.rounds[0]
+    expect(r().prev).toBe(old)
+    s = addPoint(s, r().id, 'p-tim', 'Ferien')
+    expect(lastTime(s, r(), p(s, 'p-tim'))!.points.map((x) => x.text)).toEqual(['Werkzeug'])
+    expect(lastTime(s, r(), p(s, 'p-elena'))!.round.id).toBe(old)
+    // Wer nicht (mehr) schreiben kann, bekommt nichts angeboten
+    s = setDone(s, r().id, 'p-tim', true)
+    expect(lastTime(s, r(), p(s, 'p-tim'))).toBeUndefined()
+    // Ohne Serie nichts; eine Verteilrunde lässt sich nicht als Vorgänger einer Sammelrunde angeben
+    const d = startDistribute(s, 'p-eva', 'V', '2099-01-16', ['A'])
+    expect(startCollect(d, 'p-eva', 'X', '2099-01-20', d.rounds[0].id).rounds[0].prev).toBeUndefined()
+  })
+
+  it('Verteilrunde: die oberste Einheit übernimmt ihre Punkte, solange sie schreibt; Vertrauliches bleibt markiert', () => {
+    let s = startDistribute(fresh(), 'p-eva', 'Nach GL', '2099-01-08', ['Kantine', 'Geheim'])
+    const old = s.rounds[0].id
+    s = sent(setConfidential(s, old, 'p-eva', st(s, 'u-gl').points[1].id, true))
+    s = startDistribute(s, 'p-eva', 'Nach GL', '2099-01-15', [], old)
+    const r = () => s.rounds[0]
+    expect(lastTime(s, r(), p(s, 'p-marco'))!.points.map((x) => `${x.text}:${!!x.confidential}`)).toEqual(['Kantine:false', 'Geheim:true'])
+    expect(lastTime(s, r(), p(s, 'p-sandra'))).toBeUndefined()
+    s = sent(saveDistributePoints(s, r().id, 'p-eva', [{ id: 'k', text: 'Kantine' }]))
+    expect(lastTime(s, r(), p(s, 'p-eva'))).toBeUndefined()
   })
 })
 
