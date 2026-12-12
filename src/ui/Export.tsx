@@ -47,7 +47,7 @@ export function Export({ title, source }: { title: string; source: () => HTMLEle
   )
 }
 
-/** Kopie des Berichts ohne Bedienelemente; Rückfragen stehen als Text unter dem Punkt */
+/** Kopie des Berichts ohne Bedienelemente und ohne Rückfragen (D-064) */
 function clean(el: HTMLElement): HTMLElement {
   const copy = el.cloneNode(true) as HTMLElement
   copy.querySelectorAll('.no-print, button, input, textarea, .q-backdrop, .q-sheet-head, .editor-tools, .scope, .back').forEach((x) => x.remove())
@@ -80,7 +80,7 @@ function download(kind: Exclude<Kind, 'pdf'>, title: string, el: HTMLElement) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
 
-/** Text mit Zeilen pro Überschrift, Punkt und Rückfrage */
+/** Text mit Zeilen pro Überschrift und Punkt */
 function text(el: HTMLElement): string {
   el.querySelectorAll('li').forEach((li) => li.prepend('• '))
   el.querySelectorAll('h1,h2,h3,h4,h5,summary,p,li,.question,.q-margin').forEach((x) => x.append('\n'))

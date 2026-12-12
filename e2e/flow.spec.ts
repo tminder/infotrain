@@ -643,7 +643,7 @@ test('Rückfrage öffnet den Punkt: Ben passt seinen Punkt an, die GL sieht die 
   await expect(page.getByRole('listitem').filter({ hasText: 'Platz reicht bis Mitte Januar' }).last()).toContainText('(geändert nach Rückfrage)')
 })
 
-test('Exportieren als Word und Text: der Bericht mit Punkten und Rückfragen, ohne Bedienelemente (D-031)', async ({ page }) => {
+test('Exportieren als Word und Text: der Bericht mit Punkten, ohne Rückfragen und Bedienelemente (D-031, D-064)', async ({ page }) => {
   await viewAs(page, 'Peter Huber (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
   for (const [item, ext] of [['Word (.doc)', 'doc'], ['Text (.txt)', 'txt']]) {
@@ -652,7 +652,7 @@ test('Exportieren als Word und Text: der Bericht mit Punkten und Rückfragen, oh
     expect(file.suggestedFilename()).toBe(`Vor-GL-Sitzung.${ext}`)
     const content = await (await file.createReadStream()).toArray().then((c) => Buffer.concat(c).toString('utf8'))
     expect(content).toContain('Lager zu 95 % ausgelastet')
-    expect(content).toContain('Ist die Qualität vergleichbar mit Ferrum?')
+    expect(content).not.toContain('Ist die Qualität vergleichbar mit Ferrum?')
     expect(content).not.toContain('Weitergabe vorbereiten')
   }
   await expect(page.getByRole('menuitem', { name: /PDF/ })).toHaveCount(0)

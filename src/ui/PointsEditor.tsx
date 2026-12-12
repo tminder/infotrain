@@ -31,7 +31,8 @@ class Hosts {
     let el = this.m.get(pid)
     if (!el) {
       el = document.createElement('div')
-      el.className = 'point-questions'
+      // Rückfragen gehören nicht in den Export (D-064)
+      el.className = 'point-questions no-print'
       el.contentEditable = 'false'
       this.m.set(pid, el)
     }

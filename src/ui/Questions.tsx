@@ -93,7 +93,7 @@ export function Questions({ state, me, r, pointId }: { state: State; me: Person;
     setAsking(false)
   }
   return (
-    <div ref={ref} className={'q-margin' + (open ? ' open' : '') + (qs.length || asking ? ' has' : '') + (menu ? ' menu' : '') + (allDone ? ' all-done' : '')}>
+    <div ref={ref} className={'q-margin no-print' + (open ? ' open' : '') + (qs.length || asking ? ' has' : '') + (menu ? ' menu' : '') + (allDone ? ' all-done' : '')}>
       {qs.length > 0 && (
         <button
           className={'q-toggle' + (todo ? ' todo' : '')}

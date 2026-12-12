@@ -60,6 +60,7 @@ Stand: 2026-12-12
 - D-061 · Verteilrunde: „wartet“, solange nichts angekommen ist
 - D-062 · Kopf einer Runde entschlackt: bereit oder was fehlt
 - D-063 · Am Handy kein Zoom beim Tippen in Felder
+- D-064 · Export ohne Rückfragen
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -211,7 +212,7 @@ Stand: 2026-12-12
 
 ### D-027 · Rückfragen wie Kommentare in Word: Randspalte rechts, am Handy Fenster von unten
 
-- **Entscheidung:** Ist der Bericht breit genug (ab 720 px, also am Computer), stehen Rückfragen in einer Randspalte rechts, jeweils auf Höhe ihres Punkts; folgen mehrere dicht aufeinander, rutschen die unteren nach unten wie in Word. „Rückfrage“ erscheint dort nach Klick auf den Punkt (D-032). Dort sind die Karten kompakt (D-035): erste Frage in einer Zeile und „n Antworten“, ein Klick zeigt den Verlauf. Erledigte Rückfragen stehen am Computer nur als kleines ✓ neben dem Punkt, ohne Karte, Linie und Hinterlegung (D-049), am Handy als Zeile „Rückfrage erledigt“; ein Klick zeigt den Verlauf; so entsteht neben dem Bericht keine grosse Lücke. Ist er schmal (Handy), zeigt der Punkt rechts nur eine Sprechblase mit Zahl (rot, wenn man selbst antworten muss); Antippen öffnet die Rückfragen in einem Fenster von unten, mit dem Punkt als Überschrift und „Schliessen“. Keine farbigen Kästen mehr: Rückfragen sind schlichte Karten mit farbigem Rand links (rot offen, violett beantwortet, grau erledigt). Im Verlauf steht vor jedem Beitrag nur der Name („Sandra Meier:“), ohne „Nachgefasst von“ oder „Wartet auf Antwort von …“; Fragen und Antworten unterscheidet der farbige Rand. Das Antwortfeld erscheint erst nach Klick auf „Antworten“ (für alle Beteiligten derselbe Knopf, ohne Symbol); Antwort- und Rückfragefeld nehmen die volle Breite ein und wachsen mit dem Text, „Antworten“ und „Abbrechen“ stehen klein darunter; Enter sendet, Umschalt+Enter macht eine neue Zeile, Escape bricht ab. Es ist immer nur ein Feld offen (D-036). Gilt für Sammel- und Verteilrunde, auch für die eigenen Punkte im Editor. Beim Exportieren (D-031) stehen die Rückfragen unter dem Punkt.
+- **Entscheidung:** Ist der Bericht breit genug (ab 720 px, also am Computer), stehen Rückfragen in einer Randspalte rechts, jeweils auf Höhe ihres Punkts; folgen mehrere dicht aufeinander, rutschen die unteren nach unten wie in Word. „Rückfrage“ erscheint dort nach Klick auf den Punkt (D-032). Dort sind die Karten kompakt (D-035): erste Frage in einer Zeile und „n Antworten“, ein Klick zeigt den Verlauf. Erledigte Rückfragen stehen am Computer nur als kleines ✓ neben dem Punkt, ohne Karte, Linie und Hinterlegung (D-049), am Handy als Zeile „Rückfrage erledigt“; ein Klick zeigt den Verlauf; so entsteht neben dem Bericht keine grosse Lücke. Ist er schmal (Handy), zeigt der Punkt rechts nur eine Sprechblase mit Zahl (rot, wenn man selbst antworten muss); Antippen öffnet die Rückfragen in einem Fenster von unten, mit dem Punkt als Überschrift und „Schliessen“. Keine farbigen Kästen mehr: Rückfragen sind schlichte Karten mit farbigem Rand links (rot offen, violett beantwortet, grau erledigt). Im Verlauf steht vor jedem Beitrag nur der Name („Sandra Meier:“), ohne „Nachgefasst von“ oder „Wartet auf Antwort von …“; Fragen und Antworten unterscheidet der farbige Rand. Das Antwortfeld erscheint erst nach Klick auf „Antworten“ (für alle Beteiligten derselbe Knopf, ohne Symbol); Antwort- und Rückfragefeld nehmen die volle Breite ein und wachsen mit dem Text, „Antworten“ und „Abbrechen“ stehen klein darunter; Enter sendet, Umschalt+Enter macht eine neue Zeile, Escape bricht ab. Es ist immer nur ein Feld offen (D-036). Gilt für Sammel- und Verteilrunde, auch für die eigenen Punkte im Editor. Im Export (D-031) stehen keine Rückfragen (D-064).
 - **Begründung:** Der Inhaber fand die Rückfragen im Bericht „wirr und unaufgeräumt“ und fragte nach Optionen („vielleicht kommentare doch rechts?“). Vorschlag Randspalte am Computer und Sprechblase am Handy bestätigt („ja“). Der Bericht liest sich so wie ein Dokument (D-014), die Rückfragen stehen trotzdem beim Punkt.
 - **Folgen:** Die Randspalte belegt rechts 300 px im Bericht, auch wenn es keine Rückfragen gibt; so springt der Text nicht, wenn die erste Rückfrage dazukommt. Umgesetzt mit CSS (`float` und Container-Abfrage) ohne Positionsberechnung. Der Name der beitragenden Person steht jetzt direkt nach dem ersten Absatz, nicht nach den Unterpunkten.
 
@@ -240,7 +241,7 @@ Stand: 2026-12-12
 
 ### D-031 · Exportieren als PDF, Word oder Text statt Drucken
 
-- **Entscheidung:** Statt „Drucken“ hat eine geöffnete Runde ein Menü „Exportieren“ mit **PDF** (Druckdialog des Browsers, dort „Als PDF sichern“ oder drucken), **Word (.doc)** und **Text (.txt)**. Exportiert wird der Bericht so, wie er gerade angezeigt wird („Bericht“ oder „Stand“, D-030), mit Rückfragen unter dem Punkt und ohne Knöpfe und Eingabefelder. Dateiname ist der Titel der Runde.
+- **Entscheidung:** Statt „Drucken“ hat eine geöffnete Runde ein Menü „Exportieren“ mit **PDF** (Druckdialog des Browsers, dort „Als PDF sichern“ oder drucken), **Word (.doc)** und **Text (.txt)**. Exportiert wird der Bericht so, wie er gerade angezeigt wird („Bericht“ oder „Stand“, D-030), ohne Rückfragen (D-064) und ohne Knöpfe und Eingabefelder. Dateiname ist der Titel der Runde.
 - **Begründung:** Vorgabe des Inhabers: „statt drucken exportieren als... pdf, word,...“.
 - **Folgen:** Alles entsteht auf dem Gerät, ohne Bibliothek und ohne fremden Dienst (Z-2, D-002). Die Word-Datei ist HTML mit der Endung `.doc`; Word öffnet sie direkt, speichert sie aber erst nach „Speichern unter“ als `.docx`. Eine PDF-Datei ohne Druckdialog bräuchte eine zusätzliche Bibliothek (rund 100 kB oder mehr) und ist bewusst nicht umgesetzt.
 
@@ -320,7 +321,7 @@ Stand: 2026-12-12
   3. **Knöpfe am Handy:** „Weitergabe vorbereiten“, „Nichts weitergeben“ und die übrigen Aktionsknöpfe nehmen bis 600 px Breite je eine ganze Zeile ein.
   4. **Name am Punkt:** „· Name“ hinter einem Punkt bricht nie allein in eine neue Zeile um, sondern nimmt das letzte Wort mit.
   5. **Eigene Person nicht unter „Wartet auf“:** Was die Person selbst tun muss, steht in der Statuszeile (D-055, D-057).
-  6. **Kompakte Rückfrage-Karten:** Am Computer zeigt eine Karte nur die erste Frage in einer Zeile („Claudia Keller: Wie lange …“) und darunter „n Antworten · offen“. Ein Klick zeigt den ganzen Verlauf, „Zuklappen“ macht sie wieder klein. Wird eine Rückfrage erledigt, klappt sie zum ✓ zu (D-049). Am Handy (Fenster von unten) und im Export steht immer der ganze Verlauf.
+  6. **Kompakte Rückfrage-Karten:** Am Computer zeigt eine Karte nur die erste Frage in einer Zeile („Claudia Keller: Wie lange …“) und darunter „n Antworten · offen“. Ein Klick zeigt den ganzen Verlauf, „Zuklappen“ macht sie wieder klein. Wird eine Rückfrage erledigt, klappt sie zum ✓ zu (D-049). Am Handy (Fenster von unten) steht immer der ganze Verlauf.
 - **Begründung:** Vorschläge aus der Prüfung der Oberfläche, vom Inhaber bestätigt (Punkte 1 bis 5). Zu den langen Karten hat er statt Weiterschieben der Folgepunkte oder überlappender Karten die kompakte Karte gewählt.
 - **Folgen:** Datumswerte werden weiterhin als JJJJ-MM-TT gespeichert (`src/lib/dates.ts`). Was in einer zugeklappten Karte neu ist, zeigt nur „n Antworten“ und der Zustand; „Antwort erhalten“ steht weiterhin im Eingang.
 
@@ -513,3 +514,9 @@ Stand: 2026-12-12
 - **Entscheidung:** Auf Geräten mit Touch haben alle Eingabefelder und Editoren mindestens 16 px Schrift. Damit zoomt das iPhone beim Antippen nicht mehr hinein. Zoomen mit zwei Fingern bleibt möglich.
 - **Begründung:** Vorgabe des Inhabers: „Generell nicht zoomen wenn in textfelder geklickt wird“. Safari zoomt automatisch bei Feldern unter 16 px; das Sperren des Zooms im Viewport würde auch das bewusste Zoomen verhindern (Barrierefreiheit).
 - **Folgen:** Texte in Feldern sind am Handy etwas grösser als der übrige Text.
+
+### D-064 · Export ohne Rückfragen
+
+- **Entscheidung:** PDF, Word und Text enthalten nur den Bericht mit seinen Punkten, ohne Rückfragen, Antworten und das ✓ erledigter Rückfragen.
+- **Begründung:** Vorgabe des Inhabers: „Kommentare / rückfragen aus export streichen“.
+- **Folgen:** Rückfragen bleiben in der App sichtbar; wer sie festhalten will, passt den Punkt an (D-028).
