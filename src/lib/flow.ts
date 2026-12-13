@@ -307,11 +307,14 @@ export function startDistribute(s: State, personId: string, title: string, date:
  * Verteilrunde: an die untergeordneten Einheiten, auf der untersten Stufe an die Mitglieder;
  *   die Mitglieder sehen die weitergegebene Fassung.
  */
-export function passOn(s: State, roundId: string, unitId: string, keepIds: string[]): State {
+export function passOn(s: State, roundId: string, personId: string, keepIds: string[], day = today()): State {
   const r = find(s, roundId)
+  const p = personById(s.org, personId)
+  if (!r || !p || !canDecide(s, r, p, day)) return s
+  const unitId = p.unitId
   const unit = unitById(s.org, unitId)
-  const st = r && stationOf(r, unitId)
-  if (!r || !unit || !st || st.state !== 'open') return s
+  const st = stationOf(r, unitId)
+  if (!unit || !st || st.state !== 'open') return s
   const top = unitId === rootOf(s, r)
   // Zurückgezogene Punkte (D-020) gehen nie weiter, vertrauliche (D-058) in der Verteilrunde nur von der obersten Einheit eine Stufe
   const kept = st.points.filter((p) => keepIds.includes(p.id) && !p.withdrawn && !(r.direction === 'down' && p.confidential && !top))
@@ -331,11 +334,25 @@ export function passOn(s: State, roundId: string, unitId: string, keepIds: strin
   return replaceRound(s, next)
 }
 
+/**
+ * Wer für die eigene Einheit weitergibt, nichts weitergibt und wieder öffnet (D-004): die Leitung der Einheit, in der obersten
+ * Einheit einer Verteilrunde auch das Sekretariat (D-059). In der Sammelrunde nur bis zum Termin (D-054).
+ * Die Prüfung steht hier und nicht nur in der Oberfläche, damit ein Server sie unverändert übernehmen kann.
+ */
+export function canDecide(s: State, r: Round, person: Person, day = today()): boolean {
+  if (!stationOf(r, person.unitId)) return false
+  if (r.direction === 'down') return person.unitId === rootOf(s, r) ? canPassTop(s, r, person) : person.lead
+  return person.lead && person.unitId !== rootOf(s, r) && r.date >= day
+}
+
 /** Leitung gibt nichts weiter */
-export function hold(s: State, roundId: string, unitId: string): State {
+export function hold(s: State, roundId: string, personId: string, day = today()): State {
   const r = find(s, roundId)
-  const st = r && stationOf(r, unitId)
-  if (!r || !st || st.state !== 'open' || unitId === rootOf(s, r)) return s
+  const p = personById(s.org, personId)
+  if (!r || !p || !canDecide(s, r, p, day)) return s
+  const unitId = p.unitId
+  const st = stationOf(r, unitId)
+  if (!st || st.state !== 'open' || unitId === rootOf(s, r)) return s
   return replaceRound(s, setStation(r, { ...st, state: 'held', at: now() }))
 }
 
@@ -357,10 +374,13 @@ export function canPassTop(s: State, r: Round, person: Person): boolean {
   return r.direction === 'down' && person.unitId === rootOf(s, r) && (person.lead || !!person.secretary)
 }
 
-export function reopen(s: State, roundId: string, unitId: string): State {
+export function reopen(s: State, roundId: string, personId: string, day = today()): State {
   const r = find(s, roundId)
+  const p = personById(s.org, personId)
+  if (!r || !p || !canDecide(s, r, p, day)) return s
+  const unitId = p.unitId
   const unit = unitById(s.org, unitId)
-  if (!r || !unit || !canReopen(s, r, unitId)) return s
+  if (!unit || !canReopen(s, r, unitId)) return s
   // Verteilrunde (D-059): zurück an die oberste Einheit; die Einheiten darunter haben noch nichts getan
   if (r.direction === 'down') return replaceRound(s, { ...r, stations: r.stations.filter((x) => x.unitId === unitId).map((x) => ({ ...x, state: 'open' as const, at: now() })) })
   if (!unit.parentId) return s

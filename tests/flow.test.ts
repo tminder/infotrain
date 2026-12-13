@@ -1,15 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, cutOff, inboxGroups, markSeen, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone, setConfidential, visiblePoints, canReopen, lastTime, previousCandidates, suggestPrevious } from '../src/lib/flow'
+import { addDays, addPoint, canManage, canMarkDone, canSetMemberDeadline, canEditPoint, isAnswerer, canReply, canCloseQuestion, canReopenQuestion, canDeleteQuestion, canPassTop, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, cutOff, inboxGroups, markSeen, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone, setConfidential, visiblePoints, canReopen, lastTime, previousCandidates, suggestPrevious } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
-import { personById, type State } from '../src/lib/model'
+import { leadsOf, personById, type State } from '../src/lib/model'
+
+/** Die Leitung der Einheit handelt (D-004): Weitergeben, Nichts weitergeben, Wieder öffnen prüfen die Person */
+const lead = (s: State, unit: string) => leadsOf(s.org, unit)[0]?.id ?? ''
+const passOnU = (s: State, id: string, unit: string, keep: string[]) => passOn(s, id, lead(s, unit), keep)
+const holdU = (s: State, id: string, unit: string) => hold(s, id, lead(s, unit))
+const reopenU = (s: State, id: string, unit: string) => reopen(s, id, lead(s, unit))
 
 const fresh = (): State => ({ org: demoOrg(), rounds: [] })
 const p = (s: State, id: string) => personById(s.org, id)!
 const actions = (s: State, id: string) => inbox(s, p(s, id)).map((e) => `${e.action}:${e.round.title}`)
 const st = (s: State, unit: string) => stationOf(s.rounds[0], unit)!
 /** Verteilrunde (D-059): die oberste Einheit gibt alles an die Stufe darunter weiter */
-const sent = (s: State) => passOn(s, s.rounds[0].id, s.rounds[0].stations[0].unitId, s.rounds[0].stations[0].points.map((x) => x.id))
+const sent = (s: State) => passOnU(s, s.rounds[0].id, s.rounds[0].stations[0].unitId, s.rounds[0].stations[0].points.map((x) => x.id))
 const ids = (s: State, unit: string, skip: string[] = []) => st(s, unit).points.filter((x) => !skip.includes(x.text)).map((x) => x.id)
 
 describe('Sammelrunde (nach oben, vor der GL-Sitzung)', () => {
@@ -25,30 +31,30 @@ describe('Sammelrunde (nach oben, vor der GL-Sitzung)', () => {
     s = addPoint(s, r().id, 'p-tim', 'B')
     s = addPoint(s, r().id, 'p-luca', 'C')
     expect(missing(s, r(), 'u-pr')).toEqual(['u-pr-mo', 'u-pr-lo'])
-    s = passOn(s, r().id, 'u-pr-mo', ids(s, 'u-pr-mo', ['B']))
+    s = passOnU(s, r().id, 'u-pr-mo', ids(s, 'u-pr-mo', ['B']))
     expect(st(s, 'u-pr-mo').state).toBe('passed')
     // Eigene Fassung des Teams bleibt vollständig
     expect(st(s, 'u-pr-mo').points).toHaveLength(3)
     expect(st(s, 'u-pr').points.map((x) => `${x.from}: ${x.text}`)).toEqual(['Montage · Elena Fischer: A', 'Montage · Luca Baumann: C'])
     // Nach dem Weitergeben keine Beiträge mehr
     expect(addPoint(s, r().id, 'p-tim', 'D')).toBe(s)
-    s = hold(s, r().id, 'u-pr-lo')
+    s = holdU(s, r().id, 'u-pr-lo')
     s = addPoint(s, r().id, 'p-peter', 'E')
-    s = passOn(s, r().id, 'u-pr', ids(s, 'u-pr', ['C']))
+    s = passOnU(s, r().id, 'u-pr', ids(s, 'u-pr', ['C']))
     expect(st(s, 'u-gl').points.map((x) => x.from)).toEqual(['Produktion · Montage · Elena Fischer', 'Produktion · Peter Huber'])
     // Oberste Einheit gibt nicht weiter
-    expect(passOn(s, r().id, 'u-gl', ids(s, 'u-gl'))).toBe(s)
-    expect(hold(s, r().id, 'u-gl')).toBe(s)
+    expect(passOnU(s, r().id, 'u-gl', ids(s, 'u-gl'))).toBe(s)
+    expect(holdU(s, r().id, 'u-gl')).toBe(s)
   })
 
   it('Weitergeben ohne Punkt geht nicht, und nicht mehr, wenn die übergeordnete Einheit schon weitergegeben hat', () => {
     let s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
     const id = s.rounds[0].id
-    expect(passOn(s, id, 'u-pr-mo', [])).toBe(s)
+    expect(passOnU(s, id, 'u-pr-mo', [])).toBe(s)
     s = addPoint(s, id, 'p-peter', 'P')
-    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
+    s = passOnU(s, id, 'u-pr', ids(s, 'u-pr'))
     s = addPoint(s, id, 'p-elena', 'zu spät')
-    expect(passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))).toBe(s)
+    expect(passOnU(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))).toBe(s)
   })
 
   it('Fristen pro Stufe aus den Standardfristen, Mitglieder einen Arbeitstag früher (D-046)', () => {
@@ -65,9 +71,9 @@ describe('Sammelrunde (nach oben, vor der GL-Sitzung)', () => {
     const complete = (who: string) => inbox(s, p(s, who))[0].complete
     expect(complete('p-marco')).toBeUndefined()
     s = addPoint(s, id, 'p-peter', 'P')
-    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
+    s = passOnU(s, id, 'u-pr', ids(s, 'u-pr'))
     expect(complete('p-marco')).toBeUndefined()
-    s = hold(s, id, 'u-vk')
+    s = holdU(s, id, 'u-vk')
     expect(complete('p-marco')).toBe(true)
     expect(complete('p-eva')).toBe(true)
     // Nicht für die Einheiten darunter
@@ -82,7 +88,7 @@ describe('Sammelrunde (nach oben, vor der GL-Sitzung)', () => {
     const id = s.rounds[0].id
     s = addPoint(s, id, 'p-peter', 'P')
     expect(cutOff(s, s.rounds[0], 'u-pr-mo')).toBe(false)
-    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
+    s = passOnU(s, id, 'u-pr', ids(s, 'u-pr'))
     expect(cutOff(s, s.rounds[0], 'u-pr-mo')).toBe(true)
     expect(waitingAt(s, s.rounds[0])).not.toContain('u-pr-mo')
     expect(waitingFor(s, s.rounds[0], 'u-gl').flatMap((g) => g.people.map((x) => x.id))).not.toContain('p-elena')
@@ -148,7 +154,7 @@ describe('Sammelrunde (nach oben, vor der GL-Sitzung)', () => {
     expect([deadlineOf(s, r(), 'u-pr'), deadlineOf(s, r(), 'u-pr-mo'), memberDeadlineOf(s, r(), 'u-pr-mo')]).toEqual(['2027-01-13', '2027-01-12', '2027-01-11'])
     // Nach dem Weitergeben nicht mehr
     s = addPoint(s, id, 'p-luca', 'A')
-    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    s = passOnU(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
     expect(setUnitDeadline(s, id, 'p-peter', 'u-pr-mo', '2027-01-11')).toBe(s)
     expect(setMemberDeadline(s, id, 'p-luca', 'u-pr-mo', '2027-01-08')).toBe(s)
   })
@@ -175,10 +181,10 @@ describe('Verteilrunde (nach unten, nach der GL-Sitzung)', () => {
     expect(r().stations.map((x) => `${x.unitId}:${x.state}`)).toEqual(['u-gl:passed', 'u-vk:open', 'u-pr:open'])
     expect(actions(s, 'p-marco')).toEqual(['read:Nach GL'])
     expect(actions(s, 'p-sandra')).toEqual(['decide:Nach GL'])
-    s = passOn(s, r().id, 'u-vk', ids(s, 'u-vk', ['Geheim']))
+    s = passOnU(s, r().id, 'u-vk', ids(s, 'u-vk', ['Geheim']))
     expect(actions(s, 'p-nico')).toEqual([])
     expect(st(s, 'u-vk-in').points.map((x) => x.text)).toEqual(['Umsatz'])
-    s = passOn(s, r().id, 'u-vk-in', ids(s, 'u-vk-in'))
+    s = passOnU(s, r().id, 'u-vk-in', ids(s, 'u-vk-in'))
     expect(actions(s, 'p-nico')).toEqual(['read:Nach GL'])
     // Produktion hat noch nicht entschieden
     expect(actions(s, 'p-elena')).toEqual([])
@@ -196,7 +202,7 @@ describe('Verteilrunde (nach unten, nach der GL-Sitzung)', () => {
     expect(st(s, 'u-vk').points.find((p) => p.id === secret)!.confidential).toBe(true)
     expect(st(s, 'u-gl').points[1].edited).toBeUndefined()
     // Auch wenn die Leitung ihn auswählt, geht er nicht weiter, bleibt aber bei ihr sichtbar
-    s = passOn(s, id, 'u-vk', ids(s, 'u-vk'))
+    s = passOnU(s, id, 'u-vk', ids(s, 'u-vk'))
     expect(st(s, 'u-vk-in').points.map((x) => x.text)).toEqual(['Umsatz'])
     expect(st(s, 'u-vk').points.map((x) => x.text)).toEqual(['Umsatz', 'Geheim'])
     expect(visiblePoints(s, s.rounds[0], st(s, 'u-vk'), p(s, 'p-sandra')).map((x) => x.text)).toEqual(['Umsatz', 'Geheim'])
@@ -206,11 +212,11 @@ describe('Verteilrunde (nach unten, nach der GL-Sitzung)', () => {
     // Nur Vertrauliches: nichts weiterzugeben
     let t = startDistribute(fresh(), 'p-eva', 'N', '2027-01-15', ['Geheim'])
     t = sent(setConfidential(t, t.rounds[0].id, 'p-eva', st(t, 'u-gl').points[0].id, true))
-    expect(passOn(t, t.rounds[0].id, 'u-pr', ids(t, 'u-pr'))).toBe(t)
+    expect(passOnU(t, t.rounds[0].id, 'u-pr', ids(t, 'u-pr'))).toBe(t)
     // Mitglieder einer Einheit unterhalb der obersten sehen Vertrauliches nicht
     expect(visiblePoints(t, t.rounds[0], st(t, 'u-pr'), { ...p(t, 'p-peter'), lead: false }).length).toBe(0)
     // Wieder öffnen, um weiter zu schreiben (D-059)
-    t = reopen(t, t.rounds[0].id, 'u-gl')
+    t = reopenU(t, t.rounds[0].id, 'u-gl')
     // Speichern aus dem Editor übernimmt die Markierung
     t = saveDistributePoints(t, t.rounds[0].id, 'p-eva', [{ id: st(t, 'u-gl').points[0].id, text: 'Geheim' }])
     expect(st(t, 'u-gl').points[0].confidential).toBeUndefined()
@@ -221,7 +227,7 @@ describe('Verteilrunde (nach unten, nach der GL-Sitzung)', () => {
 
   it('Leitung kann anhalten, dann sehen die Mitglieder nichts', () => {
     let s = sent(startDistribute(fresh(), 'p-eva', 'N', '2027-01-15', ['A']))
-    s = hold(s, s.rounds[0].id, 'u-pr')
+    s = holdU(s, s.rounds[0].id, 'u-pr')
     expect(st(s, 'u-pr').state).toBe('held')
     expect(s.rounds[0].stations).toHaveLength(3)
     expect(actions(s, 'p-peter')).toEqual(['read:N'])
@@ -276,7 +282,7 @@ describe('Einblick (D-013)', () => {
     s = addPoint(s, id, 'p-elena', 'B')
     s = addPoint(s, id, 'p-tim', 'C')
     expect(insight(s, 'u-pr-mo', 'p-elena')[0].points.map((x) => `${x.text}:${x.forwarded}`)).toEqual(['A:null', 'B:null'])
-    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo', ['B']))
+    s = passOnU(s, id, 'u-pr-mo', ids(s, 'u-pr-mo', ['B']))
     expect(insight(s, 'u-pr-mo', 'p-elena')[0].points.map((x) => `${x.text}:${x.forwarded}`)).toEqual(['A:true', 'B:false'])
     expect(insight(s, 'u-pr-mo')[0].points).toHaveLength(3)
     expect(canSee(s, p(s, 'p-claudia'), 'u-pr-mo')).toBe(true)
@@ -293,10 +299,10 @@ describe('Bericht (D-014)', () => {
     s = addPoint(s, id, 'p-elena', 'A')
     s = addPoint(s, id, 'p-elena', 'weg')
     s = addPoint(s, id, 'p-ben', 'B')
-    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo', ['weg']))
-    s = passOn(s, id, 'u-pr-lo', ids(s, 'u-pr-lo'))
+    s = passOnU(s, id, 'u-pr-mo', ids(s, 'u-pr-mo', ['weg']))
+    s = passOnU(s, id, 'u-pr-lo', ids(s, 'u-pr-lo'))
     s = addPoint(s, id, 'p-peter', 'P')
-    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
+    s = passOnU(s, id, 'u-pr', ids(s, 'u-pr'))
     const rep = report(s, s.rounds[0], 'u-gl')
     const flat = (x: ReturnType<typeof report>): unknown => ({ u: x.unitId, own: x.own.map((p) => `${p.from}: ${p.text}`), c: x.children.map(flat) })
     // Verkauf hat noch nicht geliefert: erscheint als fehlende Rückmeldung
@@ -318,17 +324,17 @@ describe('Wieder öffnen (Sammelrunde)', () => {
     let s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
     const id = s.rounds[0].id
     s = addPoint(s, id, 'p-elena', 'A')
-    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    s = passOnU(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
     expect(st(s, 'u-pr').points).toHaveLength(1)
-    s = reopen(s, id, 'u-pr-mo')
+    s = reopenU(s, id, 'u-pr-mo')
     expect(st(s, 'u-pr-mo').state).toBe('open')
     expect(st(s, 'u-pr').points).toHaveLength(0)
     s = addPoint(s, id, 'p-tim', 'B')
-    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    s = passOnU(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
     expect(st(s, 'u-pr').points.map((x) => x.text)).toEqual(['A', 'B'])
     // Hat die Abteilung weitergegeben, geht es nicht mehr
-    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
-    expect(reopen(s, id, 'u-pr-mo')).toBe(s)
+    s = passOnU(s, id, 'u-pr', ids(s, 'u-pr'))
+    expect(reopenU(s, id, 'u-pr-mo')).toBe(s)
   })
 })
 
@@ -338,7 +344,7 @@ describe('Rückfragen (D-017)', () => {
     const id = s.rounds[0].id
     s = addPoint(s, id, 'p-elena', 'A')
     const a = st(s, 'u-pr-mo').points[0].id
-    s = passOn(s, id, 'u-pr-mo', [a])
+    s = passOnU(s, id, 'u-pr-mo', [a])
     // Mitglieder und andere Äste fragen nicht; die eigene Leitung schon (D-018, Punkt 9)
     expect(canAsk(s, s.rounds[0], p(s, 'p-tim'), a)).toBe(false)
     expect(canAsk(s, s.rounds[0], p(s, 'p-luca'), a)).toBe(true)
@@ -367,8 +373,8 @@ describe('Ausbau der Rückfragen (D-018)', () => {
     const id = s.rounds[0].id
     s = addPoint(s, id, 'p-elena', 'A')
     const a = st(s, 'u-pr-mo').points[0].id
-    s = passOn(s, id, 'u-pr-mo', [a])
-    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
+    s = passOnU(s, id, 'u-pr-mo', [a])
+    s = passOnU(s, id, 'u-pr', ids(s, 'u-pr'))
     s = askQuestion(s, id, a, 'p-claudia', 'Warum?')
     const q = () => st(s, 'u-pr-mo').points[0].questions![0]
     return { get s() { return s }, set s(v) { s = v }, id, a, q }
@@ -478,9 +484,9 @@ describe('Ausbau der Rückfragen (D-018)', () => {
     expect(canForward(s, s.rounds[0], p(s, 'p-eva'), k, pq)).toBe(false)
     expect(actions(s, 'p-eva')).toEqual(['answer:Nach GL'])
     // Bis ins Team weitergeben, dann fragt ein Mitglied seine Teamleitung
-    s = passOn(s, id, 'u-pr', [k, k2])
+    s = passOnU(s, id, 'u-pr', [k, k2])
     expect(canAsk(s, s.rounds[0], p(s, 'p-tim'), k2)).toBe(false)
-    s = passOn(s, id, 'u-pr-mo', [k, k2])
+    s = passOnU(s, id, 'u-pr-mo', [k, k2])
     s = askQuestion(s, id, k2, 'p-tim', 'Ab wann?')
     const q = () => st(s, 'u-gl').points[1].questions![0]
     // Wer zu einem Punkt mit Verlauf fragt, schreibt dort mit; der Verlauf bleibt bei der angefragten Einheit (D-033)
@@ -517,9 +523,9 @@ describe('Bearbeiten (D-019)', () => {
     s = { ...s, rounds: [{ ...s.rounds[0], stations: s.rounds[0].stations.map((x) => ({ ...x, points: x.points.map((q) => ({ ...q, at: '2020-01-01T00:00:00Z' })) })) }] }
     s = editPoint(s, id, a, 'p-elena', 'A2b')
     expect(st(s, 'u-pr-mo').points[0].edited).toBeTruthy()
-    s = passOn(s, id, 'u-pr-mo', [a])
+    s = passOnU(s, id, 'u-pr-mo', [a])
     expect(editPoint(s, id, a, 'p-elena', 'A3')).toBe(s)
-    s = reopen(s, id, 'u-pr-mo')
+    s = reopenU(s, id, 'u-pr-mo')
     s = editPoint(s, id, a, 'p-elena', 'A3')
     expect(st(s, 'u-pr-mo').points[0].text).toBe('A3')
   })
@@ -531,7 +537,7 @@ describe('Bearbeiten (D-019)', () => {
     expect(editPoint(s, id, k, 'p-peter', 'X')).toBe(s)
     s = sent(editPoint(s, id, k, 'p-eva', 'Kantine ab März'))
     expect(st(s, 'u-pr').points[0].text).toBe('Kantine ab März')
-    s = passOn(s, id, 'u-pr', [k])
+    s = passOnU(s, id, 'u-pr', [k])
     expect(editPoint(s, id, k, 'p-eva', 'Y')).toBe(s)
   })
 
@@ -597,7 +603,7 @@ describe('Feld „Meine Punkte“ (D-020)', () => {
     expect(st(s, 'u-pr-mo').points.map((x) => `${x.text}${x.withdrawn ? ' (zurückgezogen)' : ''}`)).toEqual(['Tim 1', 'Zwei!', 'Eins (zurückgezogen)'])
     expect(myPoints(s.rounds[0], elena()).map((x) => x.id)).toEqual(['b3'])
     // Zurückgezogenes geht nicht weiter
-    s = passOn(s, id, 'u-pr-mo', st(s, 'u-pr-mo').points.map((x) => x.id))
+    s = passOnU(s, id, 'u-pr-mo', st(s, 'u-pr-mo').points.map((x) => x.id))
     expect(st(s, 'u-pr').points.map((x) => x.text)).toEqual(['Tim 1', 'Zwei!'])
     expect(canWrite(s, s.rounds[0], elena())).toBe(false)
     expect(savePoints(s, id, 'p-elena', [{ id: 'b9', text: 'Neu' }])).toBe(s)
@@ -623,7 +629,7 @@ describe('„Ich bin fertig“ (D-024)', () => {
     expect(actions(s, 'p-tim')).toEqual(['contribute:X'])
     expect(actions(s, 'p-luca')).toEqual(['waiting:X'])
     // Leitung kann trotzdem vorher weitergeben, danach ist nichts mehr zu ändern
-    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    s = passOnU(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
     expect(setDone(s, id, 'p-tim', true)).toBe(s)
   })
 
@@ -655,7 +661,7 @@ describe('Verteilrunde direkt im Bericht schreiben (D-025)', () => {
     s = askQuestion(s, id, b, 'p-peter', 'Warum?')
     // Wieder öffnen: zurück zur GL, die Abteilungen haben die Runde nicht mehr
     expect(canReopen(s, s.rounds[0], 'u-gl')).toBe(true)
-    s = reopen(s, id, 'u-gl')
+    s = reopenU(s, id, 'u-gl')
     expect(actions(s, 'p-sandra')).toEqual([])
     expect(saveDistributePoints(s, id, 'p-peter', [{ id: a, text: 'X' }])).toBe(s)
     // Alle GL-Mitglieder schreiben mit, nicht nur das Sekretariat (D-034)
@@ -666,10 +672,10 @@ describe('Verteilrunde direkt im Bericht schreiben (D-025)', () => {
     s = sent(s)
     expect(st(s, 'u-pr').points.map((x) => x.text)).toEqual(['A2', 'Neu'])
     expect(st(s, 'u-gl').points.map((x) => x.text)).toEqual(['A2', 'Neu', 'B'])
-    s = passOn(s, id, 'u-pr', st(s, 'u-pr').points.map((x) => x.id))
+    s = passOnU(s, id, 'u-pr', st(s, 'u-pr').points.map((x) => x.id))
     // Eine Abteilung hat weitergegeben: nicht mehr öffnen, nicht mehr schreiben
     expect(canReopen(s, s.rounds[0], 'u-gl')).toBe(false)
-    expect(reopen(s, id, 'u-gl')).toBe(s)
+    expect(reopenU(s, id, 'u-gl')).toBe(s)
     expect(saveDistributePoints(s, id, 'p-eva', [{ id: a, text: 'zu spät' }])).toBe(s)
   })
 })
@@ -680,7 +686,7 @@ describe('Rückfrage öffnet den Punkt (D-028)', () => {
     const r = () => s.rounds[0]
     s = addPoint(s, r().id, 'p-ben', 'Lager voll')
     const pid = st(s, 'u-pr-lo').points[0].id
-    s = passOn(s, r().id, 'u-pr-lo', [pid])
+    s = passOnU(s, r().id, 'u-pr-lo', [pid])
     s = askQuestion(s, r().id, pid, 'p-peter', 'Wie voll?')
     const q = () => st(s, 'u-pr-lo').points[0].questions![0]
     expect(canRevise(s, r(), p(s, 'p-ben'), pid, q())).toBe(true)
@@ -709,7 +715,7 @@ describe('Stand (D-030): nur Veränderungen je Einheit', () => {
     let s = sent(startDistribute(fresh(), 'p-eva', 'Nach GL', '2027-01-15', ['Umsatz', 'Geheim']))
     const id = s.rounds[0].id
     expect(unitChanges(s, s.rounds[0], 'u-gl')).toEqual({ added: [], dropped: [] })
-    s = passOn(s, id, 'u-vk', ids(s, 'u-vk', ['Geheim']))
+    s = passOnU(s, id, 'u-vk', ids(s, 'u-vk', ['Geheim']))
     const c = unitChanges(s, s.rounds[0], 'u-vk')
     expect(c.added).toEqual([])
     expect(c.dropped.map((x) => x.text)).toEqual(['Geheim'])
@@ -722,7 +728,7 @@ describe('Stand (D-030): nur Veränderungen je Einheit', () => {
     const id = s.rounds[0].id
     s = addPoint(s, id, 'p-nico', 'Drucker')
     s = addPoint(s, id, 'p-nico', 'Offerte')
-    s = passOn(s, id, 'u-vk-in', ids(s, 'u-vk-in', ['Drucker']))
+    s = passOnU(s, id, 'u-vk-in', ids(s, 'u-vk-in', ['Drucker']))
     s = addPoint(s, id, 'p-sandra', 'Budget')
     expect(unitChanges(s, s.rounds[0], 'u-vk-in').added.map((x) => `${x.text}:${x.forwarded}`)).toEqual(['Drucker:false', 'Offerte:true'])
     expect(unitChanges(s, s.rounds[0], 'u-vk').added.map((x) => x.text)).toEqual(['Budget'])
@@ -775,7 +781,7 @@ describe('Leitung bearbeitet fremde Punkte (D-039)', () => {
     s = leadEditPoint(s, id, pid, 'p-luca', 'Kaffeemaschine im Pausenraum defekt')
     expect(st(s, 'u-pr-mo').points[0].original).toBe('Kaffe kaputt')
     // Nach dem Weitergeben: Montage nicht mehr, die Abteilung schon; Kopie oben bekommt den Text
-    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    s = passOnU(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
     expect(canLeadEdit(s, r(), luca(), pid)).toBe(false)
     expect(canLeadEdit(s, r(), p(s, 'p-peter'), pid)).toBe(true)
     s = leadEditPoint(s, id, pid, 'p-peter', 'Pausenraum: Kaffeemaschine defekt')
@@ -783,7 +789,7 @@ describe('Leitung bearbeitet fremde Punkte (D-039)', () => {
     expect(pt).toMatchObject({ editedBy: 'p-peter', original: 'Kaffe kaputt' })
     expect(st(s, 'u-pr').points.find((x) => x.src === pid)?.text).toBe('Pausenraum: Kaffeemaschine defekt')
     // Oberste Einheit gibt nichts weiter und bearbeitet nicht
-    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
+    s = passOnU(s, id, 'u-pr', ids(s, 'u-pr'))
     expect(canLeadEdit(s, r(), p(s, 'p-claudia'), pid)).toBe(false)
     expect(canLeadEdit(s, r(), p(s, 'p-peter'), pid)).toBe(false)
   })
@@ -820,11 +826,11 @@ describe('Runden ab einer Abteilung (D-043)', () => {
     expect(actions(s, 'p-sandra')).toEqual([])
     expect(actions(s, 'p-elena')).toEqual(['contribute:Abteilungssitzung'])
     s = addPoint(s, r().id, 'p-elena', 'A')
-    s = passOn(s, r().id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    s = passOnU(s, r().id, 'u-pr-mo', ids(s, 'u-pr-mo'))
     expect(st(s, 'u-pr').points.map((x) => x.text)).toEqual(['A'])
     // Die Abteilung gibt nicht weiter, sie erhält den Bericht
-    expect(passOn(s, r().id, 'u-pr', ids(s, 'u-pr'))).toBe(s)
-    expect(hold(s, r().id, 'u-pr')).toBe(s)
+    expect(passOnU(s, r().id, 'u-pr', ids(s, 'u-pr'))).toBe(s)
+    expect(holdU(s, r().id, 'u-pr')).toBe(s)
     expect(waitingAt(s, r())).toEqual(['u-pr-lo'])
     // Fristen setzt die Abteilungsleitung, nicht das Sekretariat; die Abteilung selbst hat keine (D-046)
     expect(deadlineOf(s, r(), 'u-pr')).toBeUndefined()
@@ -846,7 +852,7 @@ describe('Runden ab einer Abteilung (D-043)', () => {
     expect(actions(s, 'p-luca')).toEqual([])
     s = sent(s)
     expect(actions(s, 'p-luca')).toEqual(['decide:Info Produktion'])
-    s = passOn(s, r().id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    s = passOnU(s, r().id, 'u-pr-mo', ids(s, 'u-pr-mo'))
     s = askQuestion(s, r().id, 'x1', 'p-luca', 'Welche Halle?')
     const q = st(s, 'u-pr').points[0].questions![0]
     expect(q.to).toBe('u-pr')
@@ -868,14 +874,14 @@ describe('Stand pro Einheit: offen oder erledigt (D-045)', () => {
     const r = () => s.rounds[0]
     expect(unitDone(s, r(), 'u-pr-mo')).toBe(false)
     s = addPoint(s, id, 'p-elena', 'A')
-    s = passOn(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    s = passOnU(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
     expect(unitDone(s, r(), 'u-pr-mo')).toBe(true)
-    s = hold(s, id, 'u-pr-lo')
+    s = holdU(s, id, 'u-pr-lo')
     expect(unitDone(s, r(), 'u-pr-lo')).toBe(true)
     expect(unitDone(s, r(), 'u-gl')).toBe(false)
-    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
-    for (const u of ['u-vk-in', 'u-vk-out']) s = hold(s, id, u)
-    s = hold(s, id, 'u-vk')
+    s = passOnU(s, id, 'u-pr', ids(s, 'u-pr'))
+    for (const u of ['u-vk-in', 'u-vk-out']) s = holdU(s, id, u)
+    s = holdU(s, id, 'u-vk')
     expect(unitDone(s, r(), 'u-gl')).toBe(true)
     // Verteilrunde: unten offen, bis weitergegeben; noch nicht angekommen = offen
     s = sent(startDistribute(s, 'p-eva', 'Y', '2099-01-15', ['B']))
@@ -885,9 +891,9 @@ describe('Stand pro Einheit: offen oder erledigt (D-045)', () => {
     // Oben erst „an alle verteilt“, wenn es überall angekommen ist (D-053)
     expect(unitDone(s, d(), 'u-gl')).toBe(false)
     expect(inbox(s, p(s, 'p-marco')).find((e) => e.round.id === d().id)?.complete).toBeUndefined()
-    s = passOn(s, d().id, 'u-pr', st(s, 'u-pr').points.map((x) => x.id))
-    for (const u of ['u-pr-mo', 'u-pr-lo']) s = passOn(s, d().id, u, st(s, u).points.map((x) => x.id))
-    s = hold(s, d().id, 'u-vk')
+    s = passOnU(s, d().id, 'u-pr', st(s, 'u-pr').points.map((x) => x.id))
+    for (const u of ['u-pr-mo', 'u-pr-lo']) s = passOnU(s, d().id, u, st(s, u).points.map((x) => x.id))
+    s = holdU(s, d().id, 'u-vk')
     expect(unitDone(s, d(), 'u-gl')).toBe(true)
     expect(inbox(s, p(s, 'p-claudia')).find((e) => e.round.id === d().id)?.complete).toBe(true)
   })
@@ -903,8 +909,8 @@ describe('Eingang in Gruppen (D-054)', () => {
     const id = s.rounds[0].id
     expect(groups(s, 'p-marco', '2099-01-10').current).toEqual(['S'])
     s = addPoint(s, id, 'p-peter', 'P')
-    s = passOn(s, id, 'u-pr', ids(s, 'u-pr'))
-    s = hold(s, id, 'u-vk')
+    s = passOnU(s, id, 'u-pr', ids(s, 'u-pr'))
+    s = holdU(s, id, 'u-vk')
     expect(groups(s, 'p-marco', '2099-01-10').todo).toEqual(['report:S'])
     s = markSeen(s, id, 'p-marco')
     expect(groups(s, 'p-marco', '2099-01-10')).toEqual({ todo: [], current: ['S'], closed: [] })
@@ -923,8 +929,8 @@ describe('Eingang in Gruppen (D-054)', () => {
   it('Verteilrunde: darunter aktuell mit „Neu“ bis geöffnet, oben bis an alle verteilt; Zu erledigen nach Frist', () => {
     let s = sent(startDistribute(fresh(), 'p-eva', 'V', '2099-01-15', ['A']))
     const id = s.rounds[0].id
-    s = passOn(s, id, 'u-pr', st(s, 'u-pr').points.map((x) => x.id))
-    s = passOn(s, id, 'u-pr-mo', st(s, 'u-pr-mo').points.map((x) => x.id))
+    s = passOnU(s, id, 'u-pr', st(s, 'u-pr').points.map((x) => x.id))
+    s = passOnU(s, id, 'u-pr-mo', st(s, 'u-pr-mo').points.map((x) => x.id))
     expect(groups(s, 'p-elena', '2099-01-16').current).toEqual(['V'])
     s = markSeen(s, id, 'p-elena')
     expect(groups(s, 'p-elena', '2099-01-16').closed).toEqual(['V'])
@@ -972,3 +978,124 @@ describe('Serien: vom letzten Mal übernehmen (D-060)', () => {
   })
 })
 
+
+describe('Wer weitergibt, nichts weitergibt und wieder öffnet (D-004, D-059)', () => {
+  it('Sammelrunde: nur die Leitung der eigenen Einheit, nicht Mitglieder, fremde Leitungen oder die Stufe darüber', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-elena', 'A')
+    const keep = ids(s, 'u-pr-mo')
+    // Mitglied, Leitung des Nachbarteams, Abteilungsleitung, Sekretariat: nichts passiert
+    for (const who of ['p-elena', 'p-anna', 'p-peter', 'p-eva', 'p-claudia']) {
+      expect(passOn(s, id, who, keep)).toBe(s)
+    }
+    expect(hold(s, id, 'p-tim')).toBe(s)
+    // Die Leitung gibt für ihre eigene Einheit weiter
+    s = passOn(s, id, 'p-luca', keep)
+    expect(st(s, 'u-pr-mo').state).toBe('passed')
+    // Wieder öffnen ebenso nur die Leitung
+    expect(reopen(s, id, 'p-elena')).toBe(s)
+    expect(reopen(s, id, 'p-peter')).toBe(s)
+    expect(st(reopen(s, id, 'p-luca'), 'u-pr-mo').state).toBe('open')
+  })
+
+  it('Sammelrunde: nach dem Termin geht nichts mehr (D-054)', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-elena', 'A')
+    expect(passOn(s, id, 'p-luca', ids(s, 'u-pr-mo'), '2027-01-16')).toBe(s)
+    expect(hold(s, id, 'p-anna', '2027-01-16')).toBe(s)
+    expect(st(passOn(s, id, 'p-luca', ids(s, 'u-pr-mo'), '2027-01-15'), 'u-pr-mo').state).toBe('passed')
+  })
+
+  it('Verteilrunde: oben Leitung und Sekretariat, darunter nur die Leitung der Einheit (D-059)', () => {
+    let s = startDistribute(fresh(), 'p-eva', 'Nach GL', '2027-01-15', ['Info'])
+    const id = s.rounds[0].id
+    const all = ids(s, 'u-gl')
+    expect(passOn(s, id, 'p-marco', all)).toBe(s)
+    expect(passOn(s, id, 'p-peter', all)).toBe(s)
+    s = passOn(s, id, 'p-eva', all)
+    expect(st(s, 'u-gl').state).toBe('passed')
+    expect(reopen(s, id, 'p-marco')).toBe(s)
+    expect(st(reopen(s, id, 'p-claudia'), 'u-gl').state).toBe('open')
+    // Abteilung: nur ihre Leitung, nicht die GL und keine fremde Abteilung
+    expect(passOn(s, id, 'p-claudia', ids(s, 'u-pr'))).toBe(s)
+    expect(hold(s, id, 'p-sandra')).not.toBe(s)
+    expect(st(hold(s, id, 'p-sandra'), 'u-pr').state).toBe('open')
+    expect(st(passOn(s, id, 'p-peter', ids(s, 'u-pr')), 'u-pr').state).toBe('passed')
+  })
+})
+
+describe('Wer darf was: Berechtigungen pro Rolle (D-004)', () => {
+  /** Sammelrunde: Elena (Montage) schreibt A, Montage und Produktion geben weiter, die GL-Leitung fragt nach */
+  function asked() {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-elena', 'A')
+    const a = st(s, 'u-pr-mo').points[0].id
+    s = passOn(s, id, 'p-luca', [a])
+    s = passOn(s, id, 'p-peter', ids(s, 'u-pr'))
+    s = askQuestion(s, id, a, 'p-claudia', 'Warum?')
+    const q = () => st(s, 'u-pr-mo').points[0].questions![0]
+    return { get s() { return s }, set s(v) { s = v }, id, a, q }
+  }
+  const who = (s: State, check: (id: string) => boolean) => s.org.people.map((x) => x.id).filter(check)
+
+  it('Sammelrunde: Runde verwalten nur Sekretariat und GL-Leitung; „Ich bin fertig“ nur Mitglieder', () => {
+    const s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
+    const r = s.rounds[0]
+    expect(who(s, (x) => canManage(s, r, p(s, x)))).toEqual(['p-claudia', 'p-eva'])
+    expect(who(s, (x) => canMarkDone(s, r, p(s, x)))).toEqual(['p-nico', 'p-sara', 'p-mia', 'p-elena', 'p-tim', 'p-ben'])
+    // Frist der Mitglieder setzt nur die eigene Leitung (D-046)
+    expect(who(s, (x) => canSetMemberDeadline(s, r, p(s, x), 'u-pr-mo'))).toEqual(['p-luca'])
+    expect(who(s, (x) => canSetMemberDeadline(s, r, p(s, x), 'u-pr'))).toEqual(['p-peter'])
+    expect(who(s, (x) => canSetMemberDeadline(s, r, p(s, x), 'u-gl'))).toEqual([])
+  })
+
+  it('Sammelrunde: Punkt bearbeitet nur, wer ihn beigetragen hat, bis die Einheit weitergibt (D-019)', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-elena', 'A')
+    const a = st(s, 'u-pr-mo').points[0].id
+    expect(who(s, (x) => canEditPoint(s, s.rounds[0], p(s, x), a))).toEqual(['p-elena'])
+    s = passOn(s, id, 'p-luca', [a])
+    expect(who(s, (x) => canEditPoint(s, s.rounds[0], p(s, x), a))).toEqual([])
+  })
+
+  it('Rückfrage in der Sammelrunde: antworten die Verfasserin und die Leitungen auf dem Weg, nicht Fragende oder Fremde', () => {
+    const t = asked()
+    const r = () => t.s.rounds[0]
+    expect(who(t.s, (x) => isAnswerer(t.s, r(), p(t.s, x), t.a, t.q()))).toEqual(['p-peter', 'p-luca', 'p-elena'])
+    // Im Verlauf schreiben zusätzlich die Fragende und wer selbst fragen dürfte (Sekretariat, Leitungen darüber)
+    expect(who(t.s, (x) => canReply(t.s, r(), p(t.s, x), t.a, t.q()))).toEqual(['p-claudia', 'p-eva', 'p-peter', 'p-luca', 'p-elena'])
+    // Erledigt setzt nur, wer antworten darf (D-033)
+    expect(who(t.s, (x) => canCloseQuestion(t.s, r(), p(t.s, x), t.a, t.q()))).toEqual(['p-peter', 'p-luca', 'p-elena'])
+    expect(who(t.s, (x) => canReopenQuestion(t.s, r(), p(t.s, x), t.a, t.q()))).toEqual([])
+    // Die eigene Rückfrage löschen, solange niemand geantwortet hat
+    expect(canDeleteQuestion(r(), p(t.s, 'p-claudia'), t.q())).toBe(true)
+    expect(canDeleteQuestion(r(), p(t.s, 'p-eva'), t.q())).toBe(false)
+    t.s = answerQuestion(t.s, t.id, t.a, t.q().id, 'p-elena', 'Darum')
+    expect(canDeleteQuestion(r(), p(t.s, 'p-claudia'), t.q())).toBe(false)
+    const m = t.q().replies![0].id
+    expect(canDeleteQuestion(r(), p(t.s, 'p-elena'), t.q(), m)).toBe(true)
+    expect(canDeleteQuestion(r(), p(t.s, 'p-luca'), t.q(), m)).toBe(false)
+    t.s = closeQuestion(t.s, t.id, t.a, t.q().id, 'p-elena')
+    expect(who(t.s, (x) => canCloseQuestion(t.s, r(), p(t.s, x), t.a, t.q()))).toEqual([])
+    expect(who(t.s, (x) => canReopenQuestion(t.s, r(), p(t.s, x), t.a, t.q()))).toEqual(['p-peter', 'p-luca', 'p-elena'])
+  })
+
+  it('Verteilrunde: oben geben Leitung und Sekretariat weiter, Punkte bearbeitet die ganze GL; Rückfragen an die GL beantwortet die GL', () => {
+    let s = startDistribute(fresh(), 'p-eva', 'Nach GL', '2027-01-15', ['Info'])
+    const id = s.rounds[0].id
+    const info = st(s, 'u-gl').points[0].id
+    expect(who(s, (x) => canPassTop(s, s.rounds[0], p(s, x)))).toEqual(['p-claudia', 'p-eva'])
+    expect(who(s, (x) => canEditPoint(s, s.rounds[0], p(s, x), info))).toEqual(['p-claudia', 'p-marco', 'p-eva'])
+    s = passOn(s, id, 'p-eva', [info])
+    s = askQuestion(s, id, info, 'p-peter', 'Ab wann?')
+    const q = st(s, 'u-gl').points[0].questions![0]
+    expect(who(s, (x) => isAnswerer(s, s.rounds[0], p(s, x), info, q))).toEqual(['p-claudia', 'p-marco', 'p-eva'])
+    // Sobald eine Abteilung weitergibt, bearbeitet die GL nicht mehr (D-034)
+    s = passOn(s, id, 'p-peter', [info])
+    expect(who(s, (x) => canEditPoint(s, s.rounds[0], p(s, x), info))).toEqual([])
+  })
+})

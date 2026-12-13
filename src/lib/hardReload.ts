@@ -33,6 +33,8 @@ export async function reloadIfOutdated() {
   // Mitten im Tippen nicht neu laden: beim nächsten Zurückkehren in die App wieder prüfen
   const el = document.activeElement
   if ((el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && el.value) return
+  // Auch nicht im Editor oder beim Bearbeiten direkt im Text (contenteditable, S-016)
+  if (el instanceof HTMLElement && el.isContentEditable) return
   try {
     const res = await fetch(`${import.meta.env.BASE_URL}version.json?t=${Date.now()}`, { cache: 'no-store' })
     if (!res.ok) return

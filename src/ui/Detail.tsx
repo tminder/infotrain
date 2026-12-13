@@ -346,8 +346,8 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
       setChoosing={setChoosing}
       disabled={!keep.length}
       passLabel={t('passTo', { names: parent.name })}
-      onPass={() => store.set((s) => passOn(s, r.id, st.unitId, keep))}
-      onHold={() => store.set((s) => hold(s, r.id, st.unitId))}
+      onPass={() => store.set((s) => passOn(s, r.id, me.id, keep))}
+      onHold={() => store.set((s) => hold(s, r.id, me.id))}
     />
   )
 
@@ -390,7 +390,7 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
       )}
       {me.lead && canReopen(state, r, st.unitId) && !over && (
         <div className="actions">
-          <button onClick={() => store.set((s) => reopen(s, r.id, st.unitId))}>{t('reopen')}</button>
+          <button onClick={() => store.set((s) => reopen(s, r.id, me.id))}>{t('reopen')}</button>
         </div>
       )}
     </>
@@ -419,8 +419,8 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
       disabled={!keep.length}
       passLabel={targets.length ? t('passTo', { names: targets.join(', ') }) : t('passMembers')}
       holdHint={atRoot ? undefined : t('holdDownHint', { names: nameList([...targets, ...(membersOf(state.org, st.unitId).some((p) => !p.lead) ? [t('yourMembers')] : [])]) })}
-      onPass={() => store.set((s) => passOn(s, r.id, st.unitId, keep))}
-      onHold={atRoot ? undefined : () => store.set((s) => hold(s, r.id, st.unitId))}
+      onPass={() => store.set((s) => passOn(s, r.id, me.id, keep))}
+      onHold={atRoot ? undefined : () => store.set((s) => hold(s, r.id, me.id))}
     />
   )
   const reopenable = atRoot && passer && canReopen(state, r, st.unitId)
@@ -431,7 +431,7 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
       {/* Wieder öffnen (D-059), solange keine Einheit darunter weitergegeben hat */}
       {reopenable && (
         <div className="actions">
-          <button onClick={() => store.set((s) => reopen(s, r.id, st.unitId))}>{t('reopen')}</button>
+          <button onClick={() => store.set((s) => reopen(s, r.id, me.id))}>{t('reopen')}</button>
           <span className="meta">{t('canReopenDown')}</span>
         </div>
       )}

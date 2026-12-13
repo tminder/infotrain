@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Stand: 2026-12-12
+Stand: 2026-12-13
 
 ## Übersicht
 
@@ -86,7 +86,7 @@ Stand: 2026-12-12
 
 - **Entscheidung:** Eine Runde hat Richtung (Sammelrunde nach oben, Verteilrunde nach unten), Titel, Datum der GL-Sitzung, wer sie gestartet hat und bei Sammelrunden vorgeschlagene Fristen pro Stufe; angepasste Fristen stehen bei der Station (D-046). Für jede Einheit, die sie erreicht, gibt es eine Station mit den Punkten dort und dem Stand (offen, weitergegeben, angehalten). Punkte der Sammelrunde tragen ihre Herkunft. Logik als reine Funktionen in `src/lib/flow.ts` und `src/lib/structure.ts`, ohne Speicher und Oberfläche.
 - **Begründung:** Jede Stufe sieht ihre eigene Fassung, und der ganze Weg bleibt nachvollziehbar (Z-2). Reine Funktionen lassen sich vollständig testen und später auf dem Server wiederverwenden.
-- **Folgen:** Beim Wechsel auf Supabase (F-001) werden Runden und Stationen eigene Tabellen; die Zugriffsregeln müssen dieselben Regeln durchsetzen wie `flow.ts` und die Sichtbarkeit aus D-011 (S-009).
+- **Folgen:** Jeder Schritt in `flow.ts` bekommt die handelnde Person und prüft selbst, ob sie ihn ausführen darf, auch Weitergeben, Nichts weitergeben und Wieder öffnen; die Oberfläche blendet nur aus, was nicht geht. Tests halten pro Rolle fest, wer was darf. Beim Wechsel auf Supabase (F-001) werden Runden und Stationen eigene Tabellen; die Zugriffsregeln müssen dieselben Regeln durchsetzen wie `flow.ts` und die Sichtbarkeit aus D-011 (S-009).
 
 ### D-005 · Gekürzt wird durch Weglassen von Punkten
 
@@ -300,7 +300,7 @@ Stand: 2026-12-12
 
 - **Entscheidung:** Der Workflow auf GitHub prüft vor jedem Veröffentlichen Lint, Unit-Tests (`tests/`: Abläufe, Aufbau, Texte, Schema mit PGlite) und Oberflächen-Tests (`e2e/`: Sammel- und Verteilrunde, neue Runde, Organisationsstruktur, Ansicht „Stand“ und Adresse im Browser, am Bildschirm und im Handy-Format). Schlägt etwas fehl, wird nicht veröffentlicht.
 - **Begründung:** Fehler im Ablauf würden Vertrauliches an die falsche Stufe geben (Z-2).
-- **Folgen:** Neue Abläufe brauchen Tests im selben Commit.
+- **Folgen:** Neue Abläufe brauchen Tests im selben Commit. Für andere Branches und Pull Requests prüft der Workflow „Prüfen“ dasselbe, ohne zu veröffentlichen. `npm run build` prüft die Typen auch in `tests/` und `e2e/`. Die Unit-Tests laufen mit fester Uhr (`tests/setup.ts`), damit feste Termine darin nicht mit der Zeit in die Vergangenheit rutschen.
 
 ### D-011 · Am Computer zuerst, jede Person sieht nur ihre Stufe und darunter
 

@@ -1,6 +1,6 @@
 // Demo-Firma (D-006): Damit eine Person allein alle Rollen durchspielen kann, ist eine Beispielfirma vorgefüllt.
 import { addDays, addPoint, answerQuestion, askQuestion, closeQuestion, hold, passOn, setConfidential, setDone, startCollect, startDistribute, today } from './flow'
-import type { Org, State } from './model'
+import { leadsOf, type Org, type State } from './model'
 
 export function demoOrg(): Org {
   return {
@@ -46,12 +46,16 @@ function named(s: State, id: string): State {
   return { ...s, rounds: [{ ...s.rounds[0], id }, ...s.rounds.slice(1)] }
 }
 
+const leadOf = (s: State, unitId: string) => leadsOf(s.org, unitId)[0].id
+
 /** Punkte beitragen und danach die Einheit weitergeben lassen, ohne die Texte in `drop` */
 function collect(s: State, roundId: string, unitId: string, contribs: Contrib[], drop: string[] = [], pass = true): State {
   for (const [who, text] of contribs) s = addPoint(s, roundId, who, text)
   if (!pass) return s
-  const st = s.rounds.find((r) => r.id === roundId)!.stations.find((x) => x.unitId === unitId)!
-  return passOn(s, roundId, unitId, st.points.filter((p) => !drop.includes(p.text)).map((p) => p.id))
+  const r = s.rounds.find((x) => x.id === roundId)!
+  const st = r.stations.find((x) => x.unitId === unitId)!
+  // Die Leitung der Einheit gibt weiter, am Tag vor dem Termin (die alte Runde liegt in der Vergangenheit, D-054)
+  return passOn(s, roundId, leadOf(s, unitId), st.points.filter((p) => !drop.includes(p.text)).map((p) => p.id), addDays(r.date, -1))
 }
 
 /**
@@ -82,7 +86,7 @@ export function demoState(): State {
     ['p-nico', 'Alpina Bau fragt nach einem Rahmenvertrag 2027'],
     ['p-sara', 'Reklamationen im Oktober: 24'],
   ])
-  s = hold(s, old, 'u-vk-out')
+  s = hold(s, old, leadOf(s, 'u-vk-out'), addDays(today(), -15))
   s = collect(s, old, 'u-vk', [])
   // Den Bericht hat die GL damals gelesen (D-054), alle haben die Runde gesehen
   const everyone = demoOrg().people.map((p) => p.id)
@@ -103,7 +107,7 @@ export function demoState(): State {
   const deal = s.rounds[0].stations[0].points.find((p) => p.text.startsWith('Gespräche über Übernahme'))!.id
   s = setConfidential(s, 'demo-verteilrunde', 'p-eva', deal, true)
   // Die GL gibt aktiv an die Abteilungen weiter (D-059)
-  s = passOn(s, 'demo-verteilrunde', 'u-gl', s.rounds[0].stations[0].points.map((p) => p.id))
+  s = passOn(s, 'demo-verteilrunde', 'p-eva', s.rounds[0].stations[0].points.map((p) => p.id))
   // Rückfragen in der Verteilrunde (D-018): Die Abteilungsleitungen fragen die GL, das Sekretariat hat eine schon beantwortet
   const gl = s.rounds[0].stations[0].points
   const fair = gl.find((p) => p.text.startsWith('Swissbau'))!.id

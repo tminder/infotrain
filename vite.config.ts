@@ -37,6 +37,8 @@ const cspMeta = (): Plugin => ({
 // BASE_PATH wird im GitHub-Pages-Workflow auf /infotrain/ gesetzt (D-001)
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
+  // Feste Uhr in den Tests (tests/setup.ts), damit feste Termine nicht irgendwann in der Vergangenheit liegen
+  test: { setupFiles: ['tests/setup.ts'] },
   define: { __BUILD_ID__: JSON.stringify(BUILD_ID) },
   plugins: [
     react(),

@@ -39,6 +39,16 @@ function save() {
   listeners.forEach((l) => l())
 }
 
+// Änderungen aus einem anderen Tab übernehmen: Sonst überschreibt dieser Tab sie beim nächsten Speichern.
+// „Ansehen als“ bleibt pro Tab, damit man in zwei Tabs zwei Personen nebeneinander durchspielen kann.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key !== KEY && e.key !== null) return
+    state = load()
+    listeners.forEach((l) => l())
+  })
+}
+
 export const store = {
   get: () => state,
   set(fn: (s: State) => State) {

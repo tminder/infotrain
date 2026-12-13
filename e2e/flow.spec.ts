@@ -284,6 +284,25 @@ test('Organisationsstruktur ändern bleibt nach dem Neuladen', async ({ page }) 
   await expect(page.getByLabel('Ansehen als').locator('optgroup[label$="Verkauf · Bereich"]')).toHaveCount(1)
 })
 
+test('Zwei Tabs: Änderung im einen erscheint im anderen und wird dort nicht überschrieben (D-007)', async ({ page }) => {
+  const other = await page.context().newPage()
+  await other.goto('/')
+  await viewAs(page, 'Eva Roth (Sekretariat)')
+  await page.getByRole('button', { name: 'Verwaltung' }).click()
+  await page.getByLabel('Name der Stufe').nth(1).fill('Bereich')
+  await page.getByLabel('Name der Stufe').nth(1).blur()
+  await expect(other.getByLabel('Ansehen als').locator('optgroup[label$="Verkauf · Bereich"]')).toHaveCount(1)
+  // Eine Änderung im zweiten Tab behält die aus dem ersten
+  await viewAs(other, 'Eva Roth (Sekretariat)')
+  await other.getByRole('button', { name: 'Verwaltung' }).click()
+  await other.getByLabel('Name der Stufe').nth(2).fill('Gruppe')
+  await other.getByLabel('Name der Stufe').nth(2).blur()
+  await page.reload()
+  await expect(page.getByLabel('Ansehen als').locator('optgroup[label$="Verkauf · Bereich"]')).toHaveCount(1)
+  await expect(page.getByLabel('Ansehen als').locator('optgroup[label$="Innendienst · Gruppe"]')).toHaveCount(1)
+  await other.close()
+})
+
 test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur Veränderungen, nur ab der eigenen Einheit (D-030)', async ({ page }) => {
   const row = (name: RegExp) => page.locator('.status-row').filter({ has: page.getByRole('heading', { name }) })
   await viewAs(page, 'Claudia Keller (Leitung)')
