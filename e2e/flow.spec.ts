@@ -320,6 +320,13 @@ test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur
   if ((page.viewportSize()?.width ?? 0) >= 1000) expect(b!.y).toBe(a!.y)
   else expect(b!.y).toBeGreaterThan(a!.y + a!.height - 1)
   await expect(cols.nth(1).getByRole('heading', { name: /^Montage/ })).toBeVisible()
+  // Stabsstelle (D-067): keine eigene Spalte, seitlich zwischen GL und Spalten, am Bildschirm rechts der Mitte
+  const kom = page.locator('.org-staff-unit')
+  await expect(kom.getByRole('heading', { name: /^Kommunikation/ })).toBeVisible()
+  const [k, top] = [await kom.boundingBox(), await page.locator('.org-top').boundingBox()]
+  expect(k!.y).toBeGreaterThan(top!.y + top!.height - 1)
+  expect(k!.y + k!.height).toBeLessThan(a!.y)
+  if ((page.viewportSize()?.width ?? 0) >= 1000) expect(k!.x).toBeGreaterThan(top!.x + top!.width / 2)
   await expect(page.getByText(/^Wartet auf: .*Sandra Meier/)).toBeVisible()
   // Stand und offene Aufgaben in der Zeile der Einheit
   // Stand nur pro Einheit: offen oder erledigt (D-045)

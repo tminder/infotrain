@@ -1036,6 +1036,57 @@ button.icon.settings.on {
     display: none;
   }
 }
+/*
+ * Stabsstellen (D-067): gestrichelte Karten zwischen der eigenen Einheit und den Spalten, am Bildschirm rechts der
+ * senkrechten Linie und mit einem Querstrich daran angehängt
+ */
+.org-staff {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.org-staff-unit {
+  position: relative;
+  container-type: inline-size;
+  min-width: 0;
+  padding: 2px 6px 4px;
+  border: 1px dashed var(--muted);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.org-staff-unit > .status-row {
+  border-bottom: none;
+}
+@container stand (min-width: 640px) {
+  .org-staff::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -9px;
+    bottom: 50%;
+    border-left: 1px solid var(--muted);
+    opacity: 0.5;
+  }
+  .org-staff.has-cols::before {
+    bottom: -9px;
+  }
+  .org-staff-unit {
+    width: min(calc(50% - 24px), 420px);
+    margin-left: calc(50% + 24px);
+    padding: 2px 12px 4px;
+  }
+  .org-staff-unit::before {
+    content: '';
+    position: absolute;
+    left: -25px;
+    width: 24px;
+    top: 50%;
+    border-top: 1px solid var(--muted);
+    opacity: 0.5;
+  }
+}
 /* Als Baum (D-066): Linien links verbinden jede Einheit mit der darüber, die Zeilen bleiben flach */
 .tree-row {
   display: flex;
