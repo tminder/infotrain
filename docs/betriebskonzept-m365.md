@@ -17,7 +17,7 @@ Eine Richtung, noch nicht entschieden (F-034). Sie ist eine Alternative zum [Bet
 | Backups | Infotrain | Microsoft und die Firma (Versionen, Papierkorb, Aufbewahrung im Tenant) |
 | Anmeldung | Microsoft und E-Mail-Link | Nur Microsoft (Entra ID, in Teams mit Single Sign-on) |
 | Wer es nutzen kann | Jede Firma | Nur Firmen mit Microsoft 365 |
-| Speicherkosten | Hosting und Datenbank, rund CHF 110–220 pro Monat | Nach Verbrauch bei Microsoft. Speicher rund USD 0.20 pro GB und Monat, dazu Graph-Aufrufe. Bei reinem Text sehr wenig. |
+| Speicherkosten | Hosting und Datenbank, rund CHF 110–220 pro Monat | Nach Verbrauch bei Microsoft: Speicher USD 0.0067 pro GB und Tag (bei reinem Text vernachlässigbar), jeder Graph-Aufruf USD 0.0005. Die Aufrufe sind der Hauptposten, grob USD 5–20 pro Firma mit 80 Personen und Monat, je nach Bauweise. |
 
 ## Wie es funktioniert
 
@@ -48,10 +48,11 @@ Eine Richtung, noch nicht entschieden (F-034). Sie ist eine Alternative zum [Bet
 4. **Kein Datenbank-Verhalten.** JSON-Dateien statt Tabellen: keine Transaktionen über mehrere Container hinweg. Gleichzeitige Änderungen müssen über ETags abgefangen werden. Weitergeben in mehrere Container ist nicht atomar und kann halb ausgeführt stehen bleiben. Abfragen über viele Runden (Archiv, F-033) werden langsam.
 5. **Hürde bei der Einrichtung.** Ein Global- oder SharePoint-Embedded-Admin muss zustimmen und registrieren. Viele KMU haben dafür einen externen IT-Partner. Das verlängert den Verkauf und braucht eine gute Anleitung.
 6. **Abhängigkeit von Microsoft.** SharePoint Embedded ist jung. Preise, APIs und Bedingungen kann Microsoft ändern. Das Abrechnungsmodell (Infotrain zahlt oder die Firma zahlt über ein eigenes Azure-Abo) lässt sich nach dem Anlegen des Container-Typs nicht mehr ändern. Für KMU ist ein eigenes Azure-Abo eine zusätzliche Hürde, also zahlt eher Infotrain und verrechnet weiter.
-7. **Erinnerungen ohne Server sind schwach.** „Frist morgen“ lässt sich ohne Dienst nur über Kalendereinträge oder beim nächsten Öffnen der App lösen. E-Mail-Erinnerungen fallen weg oder laufen über das Postfach der handelnden Person.
-8. **Support ohne Einblick.** Infotrain sieht die Daten nicht. Fehler lassen sich nur mit Bildschirmfreigabe oder Exporten der Firma nachvollziehen.
-9. **Firmen ohne Microsoft 365 fallen weg.** Dazu gehören gerade Firmen, die die Microsoft-Cloud aus Vertraulichkeitsgründen meiden. Für sie bliebe später eine selbst gehostete Version.
-10. **Restliche Haftung bleibt.** Ein Fehler in der App, der einen vertraulichen Punkt an die falsche Stufe gibt, bleibt Infotrains Haftung als Softwarelieferant. GmbH statt Einzelfirma (F-031), eine Haftungsobergrenze in den AGB und eine Berufshaftpflicht braucht es weiterhin.
+7. **Kosten pro Aufruf.** Jeder Graph-Aufruf kostet USD 0.0005. Ständiges Nachladen (Polling) oder viele kleine Dateien treiben die Kosten hoch. Die Ablage muss deshalb so gebaut werden, dass beim Öffnen wenige Aufrufe nötig sind (eine Datei pro Runde und Einheit, Delta-Abfragen, Zwischenspeicher im Browser).
+8. **Erinnerungen ohne Server sind schwach.** „Frist morgen“ lässt sich ohne Dienst nur über Kalendereinträge oder beim nächsten Öffnen der App lösen. E-Mail-Erinnerungen fallen weg oder laufen über das Postfach der handelnden Person.
+9. **Support ohne Einblick.** Infotrain sieht die Daten nicht. Fehler lassen sich nur mit Bildschirmfreigabe oder Exporten der Firma nachvollziehen.
+10. **Firmen ohne Microsoft 365 fallen weg.** Dazu gehören gerade Firmen, die die Microsoft-Cloud aus Vertraulichkeitsgründen meiden. Für sie bliebe später eine selbst gehostete Version.
+11. **Restliche Haftung bleibt.** Ein Fehler in der App, der einen vertraulichen Punkt an die falsche Stufe gibt, bleibt Infotrains Haftung als Softwarelieferant. GmbH statt Einzelfirma (F-031), eine Haftungsobergrenze in den AGB und eine Berufshaftpflicht braucht es weiterhin.
 
 ### Was vor dem Entscheid geprüft werden muss
 
@@ -78,6 +79,7 @@ Die Richtung lohnt sich, weil sie das Haftungsproblem an der Wurzel löst und zu
 ## Quellen
 
 - [SharePoint Embedded: Authentifizierung und Berechtigungen](https://learn.microsoft.com/en-us/sharepoint/dev/embedded/concepts/app-concepts/auth)
+- [SharePoint Embedded: Preise](https://adoption.microsoft.com/sharepoint/embedded)
 - [SharePoint Embedded: Abrechnung](https://learn.microsoft.com/en-us/sharepoint/dev/embedded/concepts/admin-exp/billing/billing)
 - [SharePoint Embedded: Leitfaden für Softwarefirmen](https://techcommunity.microsoft.com/t5/marketplace-blog/sharepoint-embedded-guide-for-software-companies-use-cases-make/ba-p/4469879)
 - [Secure by design: keep your data in your tenant with SharePoint Embedded](https://devblogs.microsoft.com/microsoft365dev/secure-by-design-keep-your-data-in-your-tenant-with-sharepoint-embedded/)
