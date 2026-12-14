@@ -1,4 +1,4 @@
-// „Stand“ (D-030, D-045): kompakte Liste der Einheiten ab der eigenen, je eine Zeile mit Stand (offen / erledigt), Personen
+// „Stand“ (D-030, D-045, D-066): Organigramm der Einheiten ab der eigenen, je eine Zeile mit Stand (offen / erledigt), Personen
 // und einer Zusammenfassung. Aufgeklappt nur, was die Einheit selbst verändert hat, damit sich nichts wiederholt:
 // Sammelrunde = eigene Punkte (mit „weitergegeben“ / „weggelassen“ und Rückfragen), Verteilrunde = ergänzt / weggelassen.
 // Den ganzen Inhalt zeigt der Bericht. Ersetzt die frühere Ansicht „Hierarchie“ (D-016).
@@ -14,24 +14,41 @@ import { Questions } from './Questions'
 export function StatusView({ state, me, r }: { state: State; me: Person; r: Round }) {
   const top = unitById(state.org, me.unitId)
   if (!top) return null
+  const kids = childrenOf(state.org, top.id)
+  // Organigramm (D-066): eigene Einheit oben, die Einheiten darunter als Spalten nebeneinander, in jeder Spalte die
+  // weiteren Stufen untereinander als Baum. Ist der Platz zu schmal (Handy), stehen die Spalten untereinander.
   return (
     <article className="report status-view">
-      <Rows state={state} me={me} r={r} unit={top} depth={0} rails={[]} last />
+      <div className={'org-top' + (kids.length ? ' has-kids' : '')}>
+        <Row state={state} me={me} r={r} unit={top} depth={0} />
+      </div>
+      {kids.length > 0 && (
+        <div className="org-cols" style={{ '--n': kids.length } as React.CSSProperties}>
+          {kids.map((c) => (
+            <div key={c.id} className="org-col">
+              <Rows state={state} me={me} r={r} unit={c} depth={1} base={1} rails={[]} last />
+            </div>
+          ))}
+        </div>
+      )}
     </article>
   )
 }
 
 type RowProps = { state: State; me: Person; r: Round; unit: Unit; depth: number }
-/** Baum (D-066): `rails` = je Stufe darüber, ob dort die Linie weiterläuft (es folgen noch Geschwister); `last` = letzte Einheit ihrer Ebene */
-type TreeProps = RowProps & { rails: boolean[]; last: boolean }
+/**
+ * Baum in einer Spalte (D-066): `base` = Tiefe der Spaltenspitze (ohne Linien), `rails` = je Stufe darüber, ob dort die
+ * Linie weiterläuft (es folgen noch Geschwister); `last` = letzte Einheit ihrer Ebene
+ */
+type TreeProps = RowProps & { base: number; rails: boolean[]; last: boolean }
 
 /** Flach statt verschachtelt: Zuklappen einer Einheit versteckt nicht die Einheiten darunter; Linien zeigen trotzdem den Baum (D-066) */
-function Rows({ rails, last, ...props }: TreeProps) {
+function Rows({ base, rails, last, ...props }: TreeProps) {
   const kids = childrenOf(props.state.org, props.unit.id)
   return (
     <>
       <div className={'tree-row' + (kids.length ? ' has-kids' : '')}>
-        {props.depth > 0 && (
+        {props.depth > base && (
           <span className="tree-guides" aria-hidden="true">
             {rails.map((on, i) => (
               <span key={i} className={'tree-g' + (on ? ' rail' : '')} />
@@ -47,7 +64,8 @@ function Rows({ rails, last, ...props }: TreeProps) {
           {...props}
           unit={c}
           depth={props.depth + 1}
-          rails={props.depth > 0 ? [...rails, !last] : []}
+          base={base}
+          rails={props.depth > base ? [...rails, !last] : []}
           last={i === kids.length - 1}
         />
       ))}

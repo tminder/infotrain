@@ -313,6 +313,13 @@ test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur
   await page.getByRole('button', { name: 'Stand', exact: true }).click()
   await expect(page.getByText(/^Wartet auf: Verkauf \(Sandra Meier\), Aussendienst \(Jonas Weber\), .*Montage \(Elena Fischer, Tim Moser\)/)).toBeVisible()
   await expect(page).toHaveURL(/#\/runde\/demo-sammelrunde\/stand$/)
+  // Organigramm (D-066): am Bildschirm die Abteilungen als Spalten nebeneinander, am Handy untereinander
+  const cols = page.locator('.org-col')
+  await expect(cols).toHaveCount(2)
+  const [a, b] = [await cols.nth(0).boundingBox(), await cols.nth(1).boundingBox()]
+  if ((page.viewportSize()?.width ?? 0) >= 1000) expect(b!.y).toBe(a!.y)
+  else expect(b!.y).toBeGreaterThan(a!.y + a!.height - 1)
+  await expect(cols.nth(1).getByRole('heading', { name: /^Montage/ })).toBeVisible()
   await expect(page.getByText(/^Wartet auf: .*Sandra Meier/)).toBeVisible()
   // Stand und offene Aufgaben in der Zeile der Einheit
   // Stand nur pro Einheit: offen oder erledigt (D-045)

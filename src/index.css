@@ -938,6 +938,100 @@ button.icon.settings.on {
 .status.waiting.ok {
   font-weight: normal;
 }
+/*
+ * Organigramm (D-066): eigene Einheit oben, darunter die Einheiten als Spalten (Karten) mit Verbindungslinien,
+ * in jeder Spalte die tieferen Stufen als Baum. Jede Spalte ist ein eigener Container: in schmalen Spalten stehen
+ * Rückfragen als Sprechblase am Punkt statt in der Randspalte.
+ */
+.status-view {
+  container-name: stand;
+}
+.org-top {
+  position: relative;
+  container-type: inline-size;
+}
+@container stand (min-width: 640px) {
+  /* Oben in der Mitte als Karte wie die Spalten darunter */
+  .org-top {
+    width: min(100%, 560px);
+    margin: 0 auto;
+    padding: 2px 12px 4px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+}
+.org-top > .status-row {
+  border-bottom: none;
+}
+.org-cols {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+.org-col {
+  position: relative;
+  container-type: inline-size;
+  min-width: 0;
+  padding: 2px 6px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.org-col > .tree-row:last-child > .status-row {
+  border-bottom: none;
+}
+@container stand (min-width: 640px) {
+  .org-top.has-kids::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -9px;
+    height: 9px;
+    border-left: 1px solid var(--muted);
+    opacity: 0.5;
+  }
+  .org-col {
+    padding: 2px 12px 4px;
+  }
+  .org-cols {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(240px, 1fr));
+    gap: 0 16px;
+    margin-top: 8px;
+    padding-top: 18px;
+    overflow-x: auto;
+  }
+  /* Senkrechter Strich über jeder Spalte und waagrechte Linie von der ersten bis zur letzten Spalte */
+  .org-col::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -17px;
+    height: 17px;
+    border-left: 1px solid var(--muted);
+    opacity: 0.5;
+  }
+  .org-col::after {
+    content: '';
+    position: absolute;
+    top: -17px;
+    left: -9px;
+    right: -9px;
+    border-top: 1px solid var(--muted);
+    opacity: 0.5;
+  }
+  .org-col:first-child::after {
+    left: 50%;
+  }
+  .org-col:last-child::after {
+    right: 50%;
+  }
+  .org-col:only-child::after {
+    display: none;
+  }
+}
 /* Als Baum (D-066): Linien links verbinden jede Einheit mit der darüber, die Zeilen bleiben flach */
 .tree-row {
   display: flex;
