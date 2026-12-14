@@ -6,7 +6,7 @@ import { store } from '../lib/store'
 import { Editable } from './Editable'
 import { Marks, Original } from './PointMarks'
 import { Md } from './Md'
-import { unitById, type Person, type Round, type State } from '../lib/model'
+import { levelNameOf, unitById, type Person, type Round, type State } from '../lib/model'
 import { Questions } from './Questions'
 import { fmtDue } from './format'
 
@@ -37,7 +37,7 @@ function Section({ state, me, r, station, sec, depth, select, slot }: SectionPro
   const firstMine = slot ? sec.own.findIndex((p) => slot.ids.has(p.id)) : -1
   const own = slot ? sec.own.filter((p, i) => !slot.ids.has(p.id) || i === firstMine) : sec.own
   const unit = unitById(state.org, sec.unitId)
-  const level = state.org.levels.find((l) => l.id === unit?.levelId)?.name ?? ''
+  const level = levelNameOf(state.org, unit, t('staffUnit'))
   const H = depth === 0 ? null : depth === 1 ? 'h4' : 'h5'
   return (
     <section className={`report-sec d${Math.min(depth, 3)}`}>

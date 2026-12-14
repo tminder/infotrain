@@ -46,7 +46,7 @@ const OLDER = 20
 
 function statusOf(state: State, r: Round): string {
   const at = waitingAt(state, r)
-  return at.length ? t('waitingAt', { units: at.map((u) => unitLabel(state.org, u)).join(', ') }) : t('nothingWaiting')
+  return at.length ? t('waitingAt', { units: at.map((u) => unitLabel(state.org, u, t('staffUnit'))).join(', ') }) : t('nothingWaiting')
 }
 
 type ListProps = { entries: InboxEntry[]; onOpen: (id: string) => void; openId?: string | null; status?: (r: Round) => string; fresh?: (r: Round) => boolean }

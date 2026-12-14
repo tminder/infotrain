@@ -2,10 +2,10 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { t } from '../i18n'
-import { DEFAULT_STARTERS, STARTER_ROLES, childrenOf, isBottom, membersOf, unitById, type Org, type Unit } from '../lib/model'
+import { DEFAULT_STARTERS, STARTER_ROLES, canHaveChildren, childrenOf, levelNameOf, membersOf, unitById, type Org, type Unit } from '../lib/model'
 import { store } from '../lib/store'
 import { prepDaysOf } from '../lib/flow'
-import { addLevel, addPerson, addUnit, problems, setStarterRole, removeLevel, removePerson, removeUnit, renameLevel, setPrepDays, updatePerson } from '../lib/structure'
+import { addLevel, addPerson, addUnit, problems, setStarterRole, removeLevel, removePerson, removeUnit, renameLevel, setPrepDays, setStaff, updatePerson } from '../lib/structure'
 
 const setOrg = (fn: (o: Org) => Org) => store.set((s) => ({ ...s, org: fn(s.org) }))
 
@@ -98,14 +98,21 @@ export function Structure({ state }: { state: { org: Org } }) {
 }
 
 function UnitTree({ org, unit }: { org: Org; unit: Unit }) {
-  const level = org.levels.find((l) => l.id === unit.levelId)?.name
+  const level = levelNameOf(org, unit, t('staffUnit'))
   const kids = childrenOf(org, unit.id)
   const people = membersOf(org, unit.id)
-  const nextLevel = isBottom(org, unit) ? null : org.levels[org.levels.findIndex((l) => l.id === unit.levelId) + 1]
+  const nextLevel = canHaveChildren(org, unit) ? org.levels[org.levels.findIndex((l) => l.id === unit.levelId) + 1] : null
   return (
-    <div className="unit">
+    <div className={'unit' + (unit.staff ? ' staff' : '')}>
       <div className="unit-head">
         <strong>{unit.name}</strong> {level !== unit.name && <span className="meta">{level}</span>}
+        {/* Stabsstelle (D-067): jede Einheit ausser der obersten, solange keine Einheiten darunter liegen */}
+        {unit.parentId !== null && !kids.length && (
+          <label className="lead">
+            <input type="checkbox" checked={!!unit.staff} onChange={() => setOrg((o) => setStaff(o, unit.id, !unit.staff))} />
+            {t('staffUnit')}
+          </label>
+        )}
         {!kids.length && !people.length && (
           <button className="icon" aria-label={t('remove')} onClick={() => setOrg((o) => removeUnit(o, unit.id))}>
             <Trash2 size={16} />
