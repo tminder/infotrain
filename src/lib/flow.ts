@@ -4,7 +4,9 @@
 import {
   ancestors,
   childrenOf,
+  decides,
   isBottom,
+  isStaffUnit,
   isOrganizer,
   canStartRounds,
   levelIndex,
@@ -126,6 +128,8 @@ export function deadlineOf(s: State, r: Round, unitId: string): string | undefin
 export function memberDeadlineOf(s: State, r: Round, unitId: string): string | undefined {
   const deadline = deadlineOf(s, r, unitId)
   if (!deadline) return undefined
+  // Stabsstelle (D-067): niemand gibt weiter, alle schreiben bis zur Frist der Einheit
+  if (isStaffUnit(s.org, unitId)) return deadline
   return earlier(stationOf(r, unitId)?.memberDeadline ?? addWorkdays(deadline, -1), deadline)
 }
 
@@ -141,7 +145,40 @@ function setStation(r: Round, st: Station): Round {
 }
 
 function replaceRound(s: State, r: Round): State {
-  return { ...s, rounds: s.rounds.map((x) => (x.id === r.id ? r : x)) }
+  const next = syncStaff(s, r)
+  return { ...s, rounds: s.rounds.map((x) => (x.id === next.id ? next : x)) }
+}
+
+/**
+ * Stabsstellen in der Sammelrunde (D-067): Ihre Punkte stehen ohne eigenes Weitergeben im Bericht der Einheit darüber,
+ * solange diese noch sammelt. Nach jeder Änderung bekommt die Station darüber für jeden Punkt der Stabsstelle eine Kopie
+ * mit Herkunft (wie beim Weitergeben), in der aktuellen Fassung; Zurückgezogenes und Gelöschtes fällt dort weg.
+ */
+function syncStaff(s: State, r: Round): Round {
+  if (r.direction !== 'up') return r
+  let next = r
+  for (const st of r.stations) {
+    const unit = unitById(s.org, st.unitId)
+    if (!unit?.staff || !unit.parentId) continue
+    const parent = stationOf(next, unit.parentId)
+    if (!parent || parent.state !== 'open') continue
+    // Auch Punkte, die es vor dieser Änderung gab: deren Kopien fallen weg
+    const before = stationOf(find(s, r.id) ?? r, st.unitId)?.points ?? []
+    const ids = new Set([...before, ...st.points].map((p) => p.id))
+    const src = new Map(st.points.filter((p) => !p.src && !p.withdrawn).map((p) => [p.id, p]))
+    const copy = (p: Point, id = uid('p')): Point => ({ id, text: p.text, from: p.from ? `${unit.name} · ${p.from}` : unit.name, src: p.id })
+    const have = new Set<string>()
+    const points = parent.points.flatMap((q) => {
+      if (!q.src || !ids.has(q.src)) return [q]
+      const p = src.get(q.src)
+      if (!p) return []
+      have.add(p.id)
+      return [copy(p, q.id)]
+    })
+    const added = [...src.values()].filter((p) => !have.has(p.id)).map((p) => copy(p))
+    next = setStation(next, { ...parent, points: [...points, ...added] })
+  }
+  return next
 }
 
 const find = (s: State, id: string) => s.rounds.find((r) => r.id === id)
@@ -231,7 +268,7 @@ export function setUnitDeadline(s: State, roundId: string, personId: string, uni
 
 /** Frist der Mitglieder setzen (D-046): die Leitung der Einheit, solange sie sammelt, nie später als die Frist der Einheit */
 export function canSetMemberDeadline(s: State, r: Round, person: Person, unitId: string): boolean {
-  return r.direction === 'up' && person.lead && person.unitId === unitId && stationOf(r, unitId)?.state === 'open' && !!deadlineOf(s, r, unitId)
+  return r.direction === 'up' && decides(s.org, person) && person.unitId === unitId && stationOf(r, unitId)?.state === 'open' && !!deadlineOf(s, r, unitId)
 }
 
 export function setMemberDeadline(s: State, roundId: string, personId: string, unitId: string, date: string | null): State {
@@ -271,18 +308,20 @@ export function cutOff(s: State, r: Round, unitId: string, day = today()): boole
   return false
 }
 
+/** Sammelrunde: untergeordnete Einheiten, die noch nicht weitergegeben haben; Stabsstellen geben nichts weiter (D-067) */
 export function missing(s: State, r: Round, unitId: string): string[] {
   return childrenOf(s.org, unitId)
-    .filter((u) => stationOf(r, u.id)?.state === 'open')
+    .filter((u) => !u.staff && stationOf(r, u.id)?.state === 'open')
     .map((u) => u.id)
 }
 
 function openChildren(s: State, r: Round, unitId: string, points: Point[]): Round {
   const unit = unitById(s.org, unitId)
   if (!unit || isBottom(s.org, unit)) return r
+  // Stabsstellen empfangen nur (D-067): bei ihnen ist es gleich für alle sichtbar
   const add = childrenOf(s.org, unitId)
     .filter((c) => !stationOf(r, c.id))
-    .map((c) => station(c.id, points, 'open'))
+    .map((c) => station(c.id, points, c.staff ? 'passed' : 'open'))
   return { ...r, stations: [...r.stations, ...add] }
 }
 
@@ -340,7 +379,7 @@ export function passOn(s: State, roundId: string, personId: string, keepIds: str
  * Die Prüfung steht hier und nicht nur in der Oberfläche, damit ein Server sie unverändert übernehmen kann.
  */
 export function canDecide(s: State, r: Round, person: Person, day = today()): boolean {
-  if (!stationOf(r, person.unitId)) return false
+  if (!stationOf(r, person.unitId) || isStaffUnit(s.org, person.unitId)) return false
   if (r.direction === 'down') return person.unitId === rootOf(s, r) ? canPassTop(s, r, person) : person.lead
   return person.lead && person.unitId !== rootOf(s, r) && r.date >= day
 }
@@ -364,7 +403,8 @@ export function canReopen(s: State, r: Round, unitId: string): boolean {
   const unit = unitById(s.org, unitId)
   const st = stationOf(r, unitId)
   // Verteilrunde (D-059): die oberste Einheit, solange noch keine Einheit darunter weitergegeben hat
-  if (r.direction === 'down') return unitId === rootOf(s, r) && st?.state === 'passed' && r.stations.every((x) => x.unitId === unitId || x.state === 'open')
+  // Stabsstellen haben gleich empfangen (D-067) und zählen nicht
+  if (r.direction === 'down') return unitId === rootOf(s, r) && st?.state === 'passed' && r.stations.every((x) => x.unitId === unitId || x.state === 'open' || isStaffUnit(s.org, x.unitId))
   const parent = unit?.parentId ? stationOf(r, unit.parentId) : undefined
   return r.direction === 'up' && !!st && st.state !== 'open' && parent?.state === 'open'
 }
@@ -696,7 +736,7 @@ export function editPoint(s: State, roundId: string, pointId: string, personId: 
  * Nur Sammelrunde, nur solange die eigene Station und die darüber offen sind; nicht die oberste Einheit (sie gibt nichts weiter).
  */
 export function canLeadEdit(s: State, r: Round, person: Person, pointId: string): boolean {
-  if (r.direction !== 'up' || !person.lead) return false
+  if (r.direction !== 'up' || !decides(s.org, person)) return false
   const o = originOf(r, pointId)
   if (!o || o.point.withdrawn || !o.point.by || o.point.by === person.id) return false
   const unit = unitById(s.org, person.unitId)
@@ -825,7 +865,8 @@ export function canMarkDone(s: State, r: Round, person: Person): boolean {
   const unit = unitById(s.org, person.unitId)
   const st = stationOf(r, person.unitId)
   const parent = unit?.parentId ? stationOf(r, unit.parentId) : undefined
-  return r.direction === 'up' && !person.lead && st?.state === 'open' && parent?.state === 'open'
+  // Stabsstelle (D-067): auch die Leitung meldet fertig, weil niemand weitergibt
+  return r.direction === 'up' && !decides(s.org, person) && st?.state === 'open' && parent?.state === 'open'
 }
 
 export const isDone = (r: Round, person: Person) => !!stationOf(r, person.unitId)?.done?.includes(person.id)
@@ -842,7 +883,7 @@ export function setDone(s: State, roundId: string, personId: string, done: boole
 /** Mitglieder der Einheit, die noch nicht fertig gemeldet haben (ohne Leitung) */
 export function notDone(s: State, r: Round, unitId: string): Person[] {
   const st = stationOf(r, unitId)
-  return s.org.people.filter((p) => p.unitId === unitId && !p.lead && !st?.done?.includes(p.id))
+  return s.org.people.filter((p) => p.unitId === unitId && !decides(s.org, p) && !st?.done?.includes(p.id))
 }
 
 /**
@@ -852,7 +893,9 @@ export function notDone(s: State, r: Round, unitId: string): Person[] {
 export function passWarning(s: State, r: Round, unitId: string, day = today()): { people: Person[]; units: string[] } | null {
   const members = memberDeadlineOf(s, r, unitId)
   const people = members && members >= day ? notDone(s, r, unitId) : []
-  const units = missing(s, r, unitId).filter((c) => (deadlineOf(s, r, c) ?? '') >= day)
+  // Dazu Stabsstellen, in denen noch jemand schreibt (D-067)
+  const staff = childrenOf(s.org, unitId).filter((u) => u.staff && stationOf(r, u.id) && notDone(s, r, u.id).length).map((u) => u.id)
+  const units = [...staff, ...missing(s, r, unitId)].filter((c) => (deadlineOf(s, r, c) ?? '') >= day)
   return people.length || units.length ? { people, units } : null
 }
 
@@ -981,12 +1024,13 @@ export function inbox(s: State, person: Person): InboxEntry[] {
     if (r.direction === 'up') {
       // Mitglieder haben ihre eigene Frist (D-046)
       const members = memberDeadlineOf(s, r, person.unitId)
-      const deadline = person.lead ? deadlineOf(s, r, person.unitId) : members
+      const lead = decides(s.org, person)
+      const deadline = lead ? deadlineOf(s, r, person.unitId) : members
       if (st.state === 'open' && person.unitId !== top?.id && !cutOff(s, r, person.unitId)) {
         // Leitung: zum Weitergeben auffordern, wenn alle Mitglieder fertig sind oder ihre Frist vorbei ist (D-024)
         const ready = !notDone(s, r, person.unitId).length || (!!members && members < today())
         // Mitglied, das fertig gemeldet hat: nichts mehr zu tun, ausser Rückfragen
-        const action: Action = person.lead ? (ready ? 'decide' : questions ? 'answer' : 'waiting') : st.done?.includes(person.id) ? rest : 'contribute'
+        const action: Action = lead ? (ready ? 'decide' : questions ? 'answer' : 'waiting') : st.done?.includes(person.id) ? rest : 'contribute'
         out.push({ round: r, action, deadline, questions, answers })
       } else out.push({ round: r, action: report ?? rest, questions, answers, ...complete })
     } else if (person.unitId === top.id && st.state === 'open') {
@@ -1047,7 +1091,8 @@ export function waitingAt(s: State, r: Round): string[] {
   const top = rootOf(s, r)
   // Verteilrunde (D-059): auch die oberste Einheit, bis sie weitergegeben hat
   const down = r.direction === 'down'
-  return r.stations.filter((x) => x.state === 'open' && (x.unitId !== top || down) && (!down || x.points.length || x.unitId === top) && !cutOff(s, r, x.unitId)).map((x) => x.unitId)
+  // Stabsstellen halten in der Sammelrunde nichts auf (D-067)
+  return r.stations.filter((x) => x.state === 'open' && (x.unitId !== top || down) && (down || !isStaffUnit(s.org, x.unitId)) && (!down || x.points.length || x.unitId === top) && !cutOff(s, r, x.unitId)).map((x) => x.unitId)
 }
 
 /** Anzahl offener Aufgaben einer Person, über alle Runden oder in einer Runde (D-016: der Baum zeigt sie pro Runde) */
@@ -1109,9 +1154,9 @@ export function report(s: State, r: Round, unitId: string, only?: Set<string>): 
     if (!cst) continue
     const mine = new Set(cst.points.map((p) => p.id))
     const srcs = new Set(points.filter((p) => p.src && mine.has(p.src)).map((p) => p.src!))
-    // Fehlende Rückmeldungen erscheinen im Bericht als eigener Abschnitt ohne Punkte (D-014)
+    // Fehlende Rückmeldungen erscheinen im Bericht als eigener Abschnitt ohne Punkte (D-014); Stabsstellen ohne Punkte fehlen (D-067)
     if (srcs.size) children.push(report(s, r, c.id, srcs))
-    else children.push({ unitId: c.id, state: cst.state, deadline: deadlineOf(s, r, c.id), own: [], children: [], ...(cutOff(s, r, c.id) ? { cutOff: true } : {}) })
+    else if (!c.staff) children.push({ unitId: c.id, state: cst.state, deadline: deadlineOf(s, r, c.id), own: [], children: [], ...(cutOff(s, r, c.id) ? { cutOff: true } : {}) })
   }
   return { unitId, state: st?.state ?? 'open', deadline: deadlineOf(s, r, unitId), own, children }
 }
@@ -1169,5 +1214,7 @@ export function unitDone(s: State, r: Round, unitId: string): boolean {
   if (!st) return false
   if (unitId === rootOf(s, r))
     return !missing(s, r, unitId).length && (r.direction === 'up' || (st.points.some((p) => !p.withdrawn) && !waitingAt(s, r).length))
+  // Stabsstelle in der Sammelrunde (D-067): erledigt, wenn alle fertig gemeldet haben oder die Einheit darüber weitergegeben hat
+  if (r.direction === 'up' && isStaffUnit(s.org, unitId)) return !notDone(s, r, unitId).length || cutOff(s, r, unitId)
   return st.state !== 'open'
 }

@@ -73,7 +73,6 @@ describe('Sammelrunde (nach oben, vor der GL-Sitzung)', () => {
     expect(complete('p-marco')).toBeUndefined()
     s = addPoint(s, id, 'p-peter', 'P')
     s = passOnU(s, id, 'u-pr', ids(s, 'u-pr'))
-    s = holdU(s, id, 'u-kom')
     expect(complete('p-marco')).toBeUndefined()
     s = holdU(s, id, 'u-vk')
     expect(complete('p-marco')).toBe(true)
@@ -82,7 +81,7 @@ describe('Sammelrunde (nach oben, vor der GL-Sitzung)', () => {
     expect(inbox(s, p(s, 'p-peter'))[0].complete).toBeUndefined()
     // Im Bericht: Verkauf hat nichts weitergegeben, Montage ist erledigt, auch ohne Punkte bis oben
     const rep = report(s, s.rounds[0], 'u-gl')
-    expect(rep.children.map((c) => [c.unitId, c.state])).toEqual([['u-kom', 'held'], ['u-vk', 'held'], ['u-pr', 'passed']])
+    expect(rep.children.map((c) => [c.unitId, c.state])).toEqual([['u-vk', 'held'], ['u-pr', 'passed']])
   })
 
   it('Team, dessen Abteilung schon weitergegeben hat: nicht mehr „wartet“, im Bericht „nicht rechtzeitig“ (D-052)', () => {
@@ -180,7 +179,8 @@ describe('Verteilrunde (nach unten, nach der GL-Sitzung)', () => {
   it('GL → alle Abteilungen → Teams → Mitglieder, Vertrauliches fällt weg', () => {
     let s = sent(startDistribute(fresh(), 'p-eva', 'Nach GL', '2027-01-15', ['Umsatz', 'Geheim']))
     const r = () => s.rounds[0]
-    expect(r().stations.map((x) => `${x.unitId}:${x.state}`)).toEqual(['u-gl:passed', 'u-kom:open', 'u-vk:open', 'u-pr:open'])
+    // Die Stabsstelle empfängt nur, sie hat gleich alles (D-067)
+    expect(r().stations.map((x) => `${x.unitId}:${x.state}`)).toEqual(['u-gl:passed', 'u-kom:passed', 'u-vk:open', 'u-pr:open'])
     expect(actions(s, 'p-marco')).toEqual(['read:Nach GL'])
     expect(actions(s, 'p-sandra')).toEqual(['decide:Nach GL'])
     s = passOnU(s, r().id, 'u-vk', ids(s, 'u-vk', ['Geheim']))
@@ -266,7 +266,7 @@ describe('Demo-Firma', () => {
     expect(actions(s, 'p-jonas').map((a) => a.split(':')[0])).toEqual(['decide', 'read'])
     expect(actions(s, 'p-luca').map((a) => a.split(':')[0])).toEqual(['waiting', 'read'])
     // Stand für Sekretariat und GL im Eingang (D-023)
-    expect(waitingAt(s, s.rounds[1])).toEqual(['u-kom', 'u-vk', 'u-pr'])
+    expect(waitingAt(s, s.rounds[1])).toEqual(['u-vk', 'u-pr'])
     // Rückfragen (D-018): Peter hat eine neue Antwort, das Sekretariat eine offene Rückfrage aus der Verteilrunde
     expect(newAnswers(s.rounds[0], p(s, 'p-peter'))).toBe(1)
     expect(actions(s, 'p-eva').map((a) => a.split(':')[0])).toEqual(['read', 'answer', 'read'])
@@ -298,14 +298,14 @@ describe('Bericht (D-014)', () => {
     const rep = report(s, s.rounds[0], 'u-gl')
     const flat = (x: ReturnType<typeof report>): unknown => ({ u: x.unitId, own: x.own.map((p) => `${p.from}: ${p.text}`), c: x.children.map(flat) })
     // Verkauf hat noch nicht geliefert: erscheint als fehlende Rückmeldung
-    expect(rep.children[1]).toMatchObject({ unitId: 'u-vk', state: 'open', deadline: '2027-01-13', own: [] })
+    expect(rep.children[0]).toMatchObject({ unitId: 'u-vk', state: 'open', deadline: '2027-01-13', own: [] })
     expect(flat(rep)).toEqual({
       u: 'u-gl',
       own: [],
-      c: [{ u: 'u-kom', own: [], c: [] }, { u: 'u-vk', own: [], c: [] }, { u: 'u-pr', own: ['Peter Huber: P'], c: [{ u: 'u-pr-mo', own: ['Elena Fischer: A'], c: [] }, { u: 'u-pr-lo', own: ['Ben Wyss: B'], c: [] }] }],
+      c: [{ u: 'u-vk', own: [], c: [] }, { u: 'u-pr', own: ['Peter Huber: P'], c: [{ u: 'u-pr-mo', own: ['Elena Fischer: A'], c: [] }, { u: 'u-pr-lo', own: ['Ben Wyss: B'], c: [] }] }],
     })
     // Auswahl im Bericht trifft den Punkt der eigenen Station
-    const a = rep.children[2].children[0].own[0]
+    const a = rep.children[1].children[0].own[0]
     const glPoint = stationPointFor(s.rounds[0], 'u-gl', a.id)
     expect(stationOf(s.rounds[0], 'u-gl')!.points.find((p) => p.id === glPoint)!.text).toBe('A')
   })
@@ -849,8 +849,6 @@ describe('Stand pro Einheit: offen oder erledigt (D-045)', () => {
     s = passOnU(s, id, 'u-pr', ids(s, 'u-pr'))
     for (const u of ['u-vk-in', 'u-vk-out']) s = holdU(s, id, u)
     s = holdU(s, id, 'u-vk')
-    expect(unitDone(s, r(), 'u-gl')).toBe(false)
-    s = holdU(s, id, 'u-kom')
     expect(unitDone(s, r(), 'u-gl')).toBe(true)
     // Verteilrunde: unten offen, bis weitergegeben; noch nicht angekommen = offen
     s = sent(startDistribute(s, 'p-eva', 'Y', '2099-01-15', ['B']))
@@ -863,7 +861,6 @@ describe('Stand pro Einheit: offen oder erledigt (D-045)', () => {
     s = passOnU(s, d().id, 'u-pr', st(s, 'u-pr').points.map((x) => x.id))
     for (const u of ['u-pr-mo', 'u-pr-lo']) s = passOnU(s, d().id, u, st(s, u).points.map((x) => x.id))
     s = holdU(s, d().id, 'u-vk')
-    s = passOnU(s, d().id, 'u-kom', st(s, 'u-kom').points.map((x) => x.id))
     expect(unitDone(s, d(), 'u-gl')).toBe(true)
     expect(inbox(s, p(s, 'p-claudia')).find((e) => e.round.id === d().id)?.complete).toBe(true)
   })
@@ -881,7 +878,6 @@ describe('Eingang in Gruppen (D-054)', () => {
     s = addPoint(s, id, 'p-peter', 'P')
     s = passOnU(s, id, 'u-pr', ids(s, 'u-pr'))
     s = holdU(s, id, 'u-vk')
-    s = holdU(s, id, 'u-kom')
     expect(groups(s, 'p-marco', '2099-01-10').todo).toEqual(['report:S'])
     s = markSeen(s, id, 'p-marco')
     expect(groups(s, 'p-marco', '2099-01-10')).toEqual({ todo: [], current: ['S'], closed: [] })
@@ -1016,7 +1012,7 @@ describe('Wer darf was: Berechtigungen pro Rolle (D-004)', () => {
     const s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
     const r = s.rounds[0]
     expect(who(s, (x) => canManage(s, r, p(s, x)))).toEqual(['p-claudia', 'p-eva'])
-    expect(who(s, (x) => canMarkDone(s, r, p(s, x)))).toEqual(['p-nico', 'p-sara', 'p-mia', 'p-elena', 'p-tim', 'p-ben'])
+    expect(who(s, (x) => canMarkDone(s, r, p(s, x)))).toEqual(['p-nico', 'p-sara', 'p-mia', 'p-elena', 'p-tim', 'p-ben', 'p-nina'])
     // Frist der Mitglieder setzt nur die eigene Leitung (D-046)
     expect(who(s, (x) => canSetMemberDeadline(s, r, p(s, x), 'u-pr-mo'))).toEqual(['p-luca'])
     expect(who(s, (x) => canSetMemberDeadline(s, r, p(s, x), 'u-pr'))).toEqual(['p-peter'])

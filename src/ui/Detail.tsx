@@ -4,7 +4,7 @@ import { Export } from './Export'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
 import { canEditDistribute, canMarkDone, canPassTop, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, markSeen, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, unitDone, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, todoIn, visiblePoints, waitingFor, lastTime } from '../lib/flow'
-import { childrenOf, membersOf, isBottom, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
+import { childrenOf, decides, membersOf, isBottom, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
 import { DirBadge } from './bits'
 import { Md } from './Md'
@@ -323,13 +323,15 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
   const parentSt = unit?.parentId ? stationOf(r, unit.parentId) : undefined
   const parent = parentSt ? unitById(state.org, parentSt.unitId) : undefined
   const open = st.state === 'open'
+  // Stabsstelle (D-067): niemand gibt weiter, auch die Leitung schreibt und meldet fertig
+  const lead = decides(state.org, me)
   // Nach dem Termin ist die Sammelrunde vorbei (D-054): nichts mehr schreiben oder weitergeben
   const over = !!parent && r.date < today()
-  const deciding = open && me.lead && !!parent && parentSt?.state === 'open' && !over
+  const deciding = open && lead && !!parent && parentSt?.state === 'open' && !over
   const [choosing, setChoosing] = useState(false)
   // Mitglieder sehen ihre eigene Frist, die Leitung die der Einheit (D-046)
-  const deadline = me.lead ? deadlineOf(state, r, st.unitId) : memberDeadlineOf(state, r, st.unitId)
-  const members = membersOf(state.org, st.unitId).filter((p) => !p.lead)
+  const deadline = lead ? deadlineOf(state, r, st.unitId) : memberDeadlineOf(state, r, st.unitId)
+  const members = membersOf(state.org, st.unitId).filter((p) => !decides(state.org, p))
   const pending = notDone(state, r, st.unitId)
   const warn = passWarning(state, r, st.unitId)
   const passUp = deciding && (
@@ -353,7 +355,7 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
 
   return (
     <>
-      <CollectLine state={state} me={me} r={r} st={st} deadline={deadline} finished={!open || isDone(r, me)} done={me.lead && open && parent && members.length > 0 ? { all: members.length, pending: pending.map((p) => p.name) } : undefined} />
+      <CollectLine state={state} me={me} r={r} st={st} deadline={deadline} finished={!open || isDone(r, me)} done={lead && open && parent && members.length > 0 ? { all: members.length, pending: pending.map((p) => p.name) } : undefined} />
       {/* Nur beim Auswählen ein Hinweis; sonst erklären Titel, Platzhalter und Knöpfe genug (D-047, D-049) */}
       {open && choosing && <p className="hint">{t('hintChoose')}</p>}
       {/* Beide Schritte an derselben Stelle über dem Bericht, beim Scrollen oben sichtbar (D-051) */}
@@ -385,10 +387,10 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
           </div>
         ))}
       {/* „Weitergegeben an …“ steht in der Statuszeile (D-055); hier nur, ob die Leitung noch wieder öffnen kann */}
-      {st.state !== 'open' && me.lead && parent && !over && (
+      {st.state !== 'open' && lead && parent && !over && (
         <p className="status">{canReopen(state, r, st.unitId) ? t('canReopen', { unit: parent.name }) : t('parentPassed', { unit: parent.name })}</p>
       )}
-      {me.lead && canReopen(state, r, st.unitId) && !over && (
+      {lead && canReopen(state, r, st.unitId) && !over && (
         <div className="actions">
           <button onClick={() => store.set((s) => reopen(s, r.id, me.id))}>{t('reopen')}</button>
         </div>
@@ -404,7 +406,7 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   const root = unitById(state.org, rootOf(state, r) ?? null)
   const atRoot = st.unitId === root?.id
   // Oberste Einheit (D-059): Leitung und Sekretariat geben aktiv weiter
-  const passer = atRoot ? canPassTop(state, r, me) : me.lead
+  const passer = atRoot ? canPassTop(state, r, me) : decides(state.org, me)
   const open = st.state === 'open' && passer
   const [choosing, setChoosing] = useState(false)
   const deciding = open && choosing

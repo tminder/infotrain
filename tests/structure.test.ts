@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { demoOrg } from '../src/lib/demo'
 import { canStartRounds, childrenOf, levelNameOf, personById, subtree, unitById, unitLabel } from '../src/lib/model'
-import { addPoint, deadlineOf, passOn, report, startCollect, stationOf } from '../src/lib/flow'
+import { addPoint, canDecide, canReopen, deadlineOf, inbox, memberDeadlineOf, missing, myPoints, passOn, passWarning, report, savePoints, setDone, startCollect, startDistribute, stationOf, unitDone, waitingAt } from '../src/lib/flow'
 import { addLevel, addPerson, addUnit, problems, removeLevel, removeUnit, renameLevel, setPrepDays, setStaff, updatePerson, setStarterRole } from '../src/lib/structure'
 
 describe('Aufbau', () => {
@@ -108,15 +108,62 @@ describe('Stabsstellen (D-067)', () => {
     expect(problems(o)).toContainEqual({ kind: 'emptyLevel', id: gruppe })
   })
 
-  it('laufen in den Runden wie die Einheiten ihrer Stufe mit', () => {
+  it('Sammelrunde: Punkte gehen ohne Weitergeben direkt in den Bericht darüber, die Stabsstelle hält nichts auf', () => {
     let s = startCollect({ org: demoOrg(), rounds: [] }, 'p-eva', 'Vor GL', '2027-01-15')
     const id = s.rounds[0].id
-    // Frist wie die Abteilungen
+    const nina = personById(s.org, 'p-nina')!
+    const gl = () => stationOf(s.rounds[0], 'u-gl')!.points.map((p) => `${p.from}: ${p.text}`)
+    // Frist wie die Abteilungen, für alle in der Stabsstelle dieselbe
     expect(deadlineOf(s, s.rounds[0], 'u-kom')).toBe('2027-01-13')
+    expect(memberDeadlineOf(s, s.rounds[0], 'u-kom')).toBe('2027-01-13')
+    // Auch die Leitung schreibt und meldet fertig, niemand gibt weiter
+    expect(inbox(s, nina)[0].action).toBe('contribute')
+    expect(canDecide(s, s.rounds[0], nina)).toBe(false)
     s = addPoint(s, id, 'p-nina', 'Medienmitteilung')
-    const kom = stationOf(s.rounds[0], 'u-kom')!
-    s = passOn(s, id, 'p-nina', kom.points.map((p) => p.id))
-    expect(stationOf(s.rounds[0], 'u-gl')!.points.map((p) => `${p.from}: ${p.text}`)).toEqual(['Kommunikation · Nina Vogel: Medienmitteilung'])
-    expect(report(s, s.rounds[0], 'u-gl').children[0]).toMatchObject({ unitId: 'u-kom', state: 'passed' })
+    expect(gl()).toEqual(['Kommunikation · Nina Vogel: Medienmitteilung'])
+    expect(passOn(s, id, 'p-nina', stationOf(s.rounds[0], 'u-kom')!.points.map((p) => p.id))).toBe(s)
+    // Bearbeiten und Löschen ändern den Bericht darüber mit
+    const own = myPoints(s.rounds[0], nina)
+    s = savePoints(s, id, 'p-nina', [{ id: own[0].id, text: 'Medienmitteilung v2' }, { id: 'neu', text: 'Website' }])
+    expect(gl()).toEqual(['Kommunikation · Nina Vogel: Medienmitteilung v2', 'Kommunikation · Nina Vogel: Website'])
+    s = savePoints(s, id, 'p-nina', [{ id: own[0].id, text: 'Medienmitteilung v2' }])
+    expect(gl()).toEqual(['Kommunikation · Nina Vogel: Medienmitteilung v2'])
+    // Im Bericht der GL ein eigener Abschnitt; die Stabsstelle fehlt nicht in „wartet bei“ und hält „Bericht vollständig“ nicht auf
+    expect(report(s, s.rounds[0], 'u-gl').children[0]).toMatchObject({ unitId: 'u-kom' })
+    expect(waitingAt(s, s.rounds[0])).not.toContain('u-kom')
+    expect(missing(s, s.rounds[0], 'u-gl')).toEqual(['u-vk', 'u-pr'])
+    expect(unitDone(s, s.rounds[0], 'u-kom')).toBe(false)
+    s = setDone(s, id, 'p-nina', true)
+    expect(unitDone(s, s.rounds[0], 'u-kom')).toBe(true)
+    expect(inbox(s, nina)[0].action).toBe('read')
+  })
+
+  it('Sammelrunde unter einer Abteilung: geht mit, wenn die Abteilung weitergibt, danach nichts mehr', () => {
+    let o = addUnit(demoOrg(), 'Qualität', 'u-pr', true)
+    const q = o.units.at(-1)!.id
+    o = addPerson(o, 'Iris Kern', q, true)
+    const iris = o.people.at(-1)!.id
+    let s = startCollect({ org: o, rounds: [] }, 'p-eva', 'X', '2099-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, iris, 'Audit bestanden')
+    // Die Abteilungsleitung wird gewarnt, solange in der Stabsstelle noch jemand schreibt
+    expect(passWarning(s, s.rounds[0], 'u-pr', '2099-01-01')!.units[0]).toBe(q)
+    const pr = stationOf(s.rounds[0], 'u-pr')!.points
+    s = passOn(s, id, 'p-peter', pr.map((p) => p.id), '2099-01-01')
+    expect(stationOf(s.rounds[0], 'u-gl')!.points.map((p) => p.from)).toEqual(['Produktion · Qualität · Iris Kern'])
+    // Nach dem Weitergeben darüber kommt nichts mehr dazu
+    s = addPoint(s, id, iris, 'Zu spät')
+    expect(stationOf(s.rounds[0], 'u-pr')!.points).toHaveLength(1)
+    expect(unitDone(s, s.rounds[0], q)).toBe(true)
+  })
+
+  it('Verteilrunde: empfängt nur, gibt nichts weiter und hält „Wieder öffnen“ der GL nicht auf', () => {
+    let s = startDistribute({ org: demoOrg(), rounds: [] }, 'p-eva', 'Nach GL', '2027-01-15', ['Umsatz'])
+    const id = s.rounds[0].id
+    s = passOn(s, id, 'p-eva', stationOf(s.rounds[0], 'u-gl')!.points.map((p) => p.id))
+    expect(stationOf(s.rounds[0], 'u-kom')).toMatchObject({ state: 'passed' })
+    expect(inbox(s, personById(s.org, 'p-nina')!)[0].action).toBe('read')
+    expect(canReopen(s, s.rounds[0], 'u-gl')).toBe(true)
+    expect(waitingAt(s, s.rounds[0])).toEqual(['u-vk', 'u-pr'])
   })
 })

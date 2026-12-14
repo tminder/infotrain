@@ -2,7 +2,7 @@
 import { Check } from 'lucide-react'
 import { t } from '../i18n'
 import { cutOff, inbox, isDone, rootOf, stationOf, today, unitDone } from '../lib/flow'
-import { childrenOf, membersOf, unitById, type Person, type Round, type State, type Unit } from '../lib/model'
+import { childrenOf, decides, membersOf, unitById, type Person, type Round, type State, type Unit } from '../lib/model'
 import { nameList } from './format'
 
 /** „Weitergegeben an …“ aus Sicht der Person (D-054): Mitglieder an ihre Leitung, die Leitung an die Leitung darüber */
@@ -42,12 +42,13 @@ function statusOf(state: State, me: Person, r: Round, day = today()): { kind: Ki
   if (r.direction === 'up') {
     if (st.state === 'passed') return answer ?? { kind: 'done', text: parent ? passedText(state, me, st.unitId, parent) : t('statePassedUp') }
     if (cutOff(state, r, st.unitId, day)) return { kind: 'over', text: r.date < day ? t('roundOver') : t('parentClosed', { unit: parent?.name ?? '' }) }
-    if (!me.lead) return isDone(r, me) ? answer ?? { kind: 'done', text: t('youAreDone') } : { kind: 'todo', text: t('statusYou', { what: t('action_contribute') }) }
+    if (!decides(state.org, me)) return isDone(r, me) ? answer ?? { kind: 'done', text: t('youAreDone') } : { kind: 'todo', text: t('statusYou', { what: t('action_contribute') }) }
     if (entry?.action === 'decide') return { kind: 'todo', text: t('statusYou', { what: t('action_decide') }) }
     return answer ?? { kind: 'wait', text: t('action_waiting') }
   }
   if (st.state === 'passed') {
-    if (!me.lead) return answer ?? { kind: 'done', text: t('statusReceived') }
+    // Mitglieder und Stabsstellen (D-067): erhalten, nichts weiterzugeben
+    if (!decides(state.org, me)) return answer ?? { kind: 'done', text: t('statusReceived') }
     return answer ?? { kind: 'done', text: kids.length ? t('statePassedTo', { unit: kids.map((u) => u.name).join(', ') }) : t('statePassedMembers') }
   }
   if (entry?.action === 'decide') return { kind: 'todo', text: t('statusYou', { what: t('action_decide') }) }
