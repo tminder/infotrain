@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, canManage, canMarkDone, canSetMemberDeadline, canEditPoint, isAnswerer, canReply, canCloseQuestion, canReopenQuestion, canDeleteQuestion, canPassTop, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, insight, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, cutOff, inboxGroups, markSeen, startCollect, startDistribute, stationOf, unitChanges, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone, setConfidential, visiblePoints, canReopen, lastTime, previousCandidates, suggestPrevious } from '../src/lib/flow'
+import { addDays, addPoint, canManage, canMarkDone, canSetMemberDeadline, canEditPoint, isAnswerer, canReply, canCloseQuestion, canReopenQuestion, canDeleteQuestion, canPassTop, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, cutOff, inboxGroups, markSeen, startCollect, startDistribute, stationOf, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone, setConfidential, visiblePoints, canReopen, lastTime, previousCandidates, suggestPrevious } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { leadsOf, personById, type State } from '../src/lib/model'
@@ -207,8 +207,6 @@ describe('Verteilrunde (nach unten, nach der GL-Sitzung)', () => {
     expect(st(s, 'u-vk').points.map((x) => x.text)).toEqual(['Umsatz', 'Geheim'])
     expect(visiblePoints(s, s.rounds[0], st(s, 'u-vk'), p(s, 'p-sandra')).map((x) => x.text)).toEqual(['Umsatz', 'Geheim'])
     expect(visiblePoints(s, s.rounds[0], st(s, 'u-gl'), p(s, 'p-marco')).map((x) => x.text)).toEqual(['Umsatz', 'Geheim'])
-    // Nicht als „weggelassen“ beim Team
-    expect(unitChanges(s, s.rounds[0], 'u-vk-in').dropped).toEqual([])
     // Nur Vertrauliches: nichts weiterzugeben
     let t = startDistribute(fresh(), 'p-eva', 'N', '2027-01-15', ['Geheim'])
     t = sent(setConfidential(t, t.rounds[0].id, 'p-eva', st(t, 'u-gl').points[0].id, true))
@@ -274,17 +272,9 @@ describe('Demo-Firma', () => {
   })
 })
 
-describe('Einblick (D-013)', () => {
-  it('Vorgesetzte sehen einzelne Beiträge darunter, auch weggelassene', () => {
-    let s = startCollect(fresh(), 'p-eva', 'Vor GL', '2027-01-15')
-    const id = s.rounds[0].id
-    s = addPoint(s, id, 'p-elena', 'A')
-    s = addPoint(s, id, 'p-elena', 'B')
-    s = addPoint(s, id, 'p-tim', 'C')
-    expect(insight(s, 'u-pr-mo', 'p-elena')[0].points.map((x) => `${x.text}:${x.forwarded}`)).toEqual(['A:null', 'B:null'])
-    s = passOnU(s, id, 'u-pr-mo', ids(s, 'u-pr-mo', ['B']))
-    expect(insight(s, 'u-pr-mo', 'p-elena')[0].points.map((x) => `${x.text}:${x.forwarded}`)).toEqual(['A:true', 'B:false'])
-    expect(insight(s, 'u-pr-mo')[0].points).toHaveLength(3)
+describe('Einblick (D-011)', () => {
+  it('nur in die eigene Einheit und alles darunter', () => {
+    const s = fresh()
     expect(canSee(s, p(s, 'p-claudia'), 'u-pr-mo')).toBe(true)
     expect(canSee(s, p(s, 'p-peter'), 'u-pr-mo')).toBe(true)
     expect(canSee(s, p(s, 'p-sandra'), 'u-pr-mo')).toBe(false)
@@ -707,31 +697,6 @@ describe('Rückfrage öffnet den Punkt (D-028)', () => {
     // Nach „erledigt“ ist der Punkt wieder zu
     s = closeQuestion(s, r().id, pid, q().id, 'p-anna')
     expect(canRevise(s, r(), p(s, 'p-ben'), pid, q())).toBe(false)
-  })
-})
-
-describe('Stand (D-030): nur Veränderungen je Einheit', () => {
-  it('Verteilrunde: ergänzt und weggelassen gegenüber der Stufe darüber, oberste Einheit ohne', () => {
-    let s = sent(startDistribute(fresh(), 'p-eva', 'Nach GL', '2027-01-15', ['Umsatz', 'Geheim']))
-    const id = s.rounds[0].id
-    expect(unitChanges(s, s.rounds[0], 'u-gl')).toEqual({ added: [], dropped: [] })
-    s = passOnU(s, id, 'u-vk', ids(s, 'u-vk', ['Geheim']))
-    const c = unitChanges(s, s.rounds[0], 'u-vk')
-    expect(c.added).toEqual([])
-    expect(c.dropped.map((x) => x.text)).toEqual(['Geheim'])
-    // Noch nicht angekommen: nichts
-    expect(unitChanges(s, s.rounds[0], 'u-pr-mo')).toEqual({ added: [], dropped: [] })
-  })
-
-  it('Sammelrunde: nur eigene Punkte, nicht das Weitergegebene von unten, mit weitergegeben / weggelassen', () => {
-    let s = startCollect(fresh(), 'p-eva', 'Vor GL', '2099-01-15')
-    const id = s.rounds[0].id
-    s = addPoint(s, id, 'p-nico', 'Drucker')
-    s = addPoint(s, id, 'p-nico', 'Offerte')
-    s = passOnU(s, id, 'u-vk-in', ids(s, 'u-vk-in', ['Drucker']))
-    s = addPoint(s, id, 'p-sandra', 'Budget')
-    expect(unitChanges(s, s.rounds[0], 'u-vk-in').added.map((x) => `${x.text}:${x.forwarded}`)).toEqual(['Drucker:false', 'Offerte:true'])
-    expect(unitChanges(s, s.rounds[0], 'u-vk').added.map((x) => x.text)).toEqual(['Budget'])
   })
 })
 

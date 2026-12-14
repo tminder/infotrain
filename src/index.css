@@ -724,7 +724,7 @@ input.days {
   color: var(--muted);
 }
 
-/* Einblick (D-013) */
+/* Einblick in Einheiten (D-011) */
 button.tree-unit {
   display: flex;
   align-items: baseline;
@@ -934,7 +934,7 @@ button.icon.settings.on {
   color: var(--accent);
   font-weight: 600;
 }
-/* „Stand“ (D-030): eine Zeile pro Einheit, aufklappbar, nur Veränderungen */
+/* „Stand“ (D-030): eine Zeile pro Einheit mit ihrem Stand, ohne Punkte */
 .status.waiting.ok {
   font-weight: normal;
 }
@@ -1103,19 +1103,6 @@ button.icon.settings.on {
   align-items: baseline;
   column-gap: 8px;
 }
-summary.status-head {
-  cursor: pointer;
-  list-style: none;
-}
-summary.status-head::-webkit-details-marker {
-  display: none;
-}
-summary.status-head::before {
-  content: '▸';
-}
-details[open] > summary.status-head::before {
-  content: '▾';
-}
 .status-head h3,
 .status-head h4,
 .status-head h5 {
@@ -1134,17 +1121,6 @@ details[open] > summary.status-head::before {
 .status-head .all-people {
   grid-column: 2;
   margin: 0;
-}
-.status-label {
-  margin: 6px 0 2px 18px;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-.status-row .report-points {
-  margin-left: 18px;
-  margin-bottom: 8px;
 }
 .all-people {
   margin: 4px 0;

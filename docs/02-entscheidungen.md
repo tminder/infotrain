@@ -11,7 +11,6 @@ Stand: 2026-12-14
 - D-005 · Gekürzt wird durch Weglassen von Punkten
 - D-006 · Testen mit Demo-Firma und „Ansehen als“
 - D-012 · Sammelrunde und Verteilrunde rund um einen Termin
-- D-013 · Einblick: Vorgesetzte sehen alles darunter, auch Weggelassenes
 - D-014 · Sammelrunde als Bericht
 - D-016 · Jede Runde ist eine eigene Instanz
 - D-017 · Rückfragen zu einzelnen Punkten
@@ -114,12 +113,6 @@ Stand: 2026-12-14
   - Nicht im MVP: einzelne Meldungen ohne Runde (etwa für Dringendes, später gewünscht) und eigene Sitzungen von Abteilungen und Teams, die sich zur Kette bis zur GL verbinden (vielleicht später).
 - **Begründung:** Vorgaben des Inhabers: In Firmen fliessen Informationen vor allem rund um die GL-Sitzungen; nach oben und nach unten sind getrennte Anlässe; Weitergegebenes soll sich wieder öffnen lassen, solange die nächste Stufe noch sammelt. Ein festes Datum gibt allen Stufen einen Takt. Standardfristen sparen Arbeit, anpassbare Fristen erlauben Ausnahmen.
 - **Folgen:** Was bei verpasster Frist passiert, ist offen (F-006). Benachrichtigungen zu Start und Fristen fehlen noch (F-005).
-
-### D-013 · Einblick: Vorgesetzte sehen alles darunter, auch Weggelassenes
-
-- **Entscheidung:** In der Ansicht „Stand“ einer Runde (D-030) sieht man, ohne „Ansehen als“ zu wechseln, was in jeder Einheit darunter vorliegt: die eigenen Punkte jeder Einheit mit Person und „weitergegeben“ oder „weggelassen“. So sieht etwa die GL die einzelnen Beiträge aller Einheiten darunter, auch Punkte, die eine Leitung unterwegs weggelassen hat. Einblick gibt es nur in die eigene Einheit und darunter (D-011).
-- **Begründung:** Vorgabe des Inhabers: Die GL soll die individuellen Informationen aller nachgelagerten Stufen anschauen können.
-- **Folgen:** Weglassen kürzt, was standardmässig weitergeht, versteckt aber nichts vor Vorgesetzten. Ob Mitglieder das wissen müssen, gehört zu F-007. Mit echten Daten muss der Server dieselbe Regel durchsetzen (S-009).
 
 ### D-014 · Sammelrunde als Bericht
 
@@ -237,9 +230,9 @@ Stand: 2026-12-14
 
 ### D-030 · Umschalter „Bericht | Stand“ statt Tabs Bericht und Hierarchie
 
-- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Umschalter **„Bericht | Stand“**, in Sammel- und Verteilrunde gleich. **„Bericht“** (Standard) ist, was an die eigene Einheit weitergegeben wurde, plus die eigenen Punkte mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Stand“** ist eine kompakte Liste ab der eigenen Einheit: jede Einheit eine Zeile mit ihrem Stand („offen“ oder „erledigt“, D-045), einer kurzen Zusammenfassung und ihren Personen mit dem, was sie noch tun müssen. Aufklappen zeigt nur, was die Einheit selbst verändert hat, nie den ganzen Inhalt noch einmal: in der Sammelrunde ihre eigenen Punkte, weggelassene durchgestrichen mit „weggelassen“ (D-054), und Rückfragen (aufgeklappt), in der Verteilrunde „Ergänzt“ und „Weggelassen“ gegenüber der Stufe darüber, bei der obersten Einheit die Punkte mit Rückfragen (zugeklappt; ohne Veränderung steht „unverändert“). Die Zeilen sind nicht verschachtelt, Zuklappen einer Einheit versteckt die Einheiten darunter nicht; angeordnet sind sie als Organigramm (D-066). „Wartet auf: …“ mit den Personen darunter, die noch schreiben oder weitergeben müssen (nach Einheiten gruppiert, D-057), steht nur in der Ansicht „Stand“ unter dem Umschalter (D-062). Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht.
-- **Begründung:** Der Inhaber schlug „Mein Bericht“ und „Alle zeigen“ vor; Umschalter mit Stand hat er bestätigt („ja“). „Mein Team“, „Geschäftsleitung | Alles“ und „Mit Details“ passten nicht: In der Verteilrunde fliesst derselbe Inhalt nach unten, „Mit Details“ wiederholte ihn auf jeder Stufe („zu viel doppelt“). Er schlug vor, „generell immer ‚bericht‘ und ‚stand‘“ zu verwenden.
-- **Folgen:** Der Baum und der Einblick per Klick auf eine Person fallen weg (D-013, D-016). Beiträge einer einzelnen Person über alle Einheiten zeigt die App nicht mehr gesondert; sie stehen mit Namen im Bericht. Was eine Leitung in der Verteilrunde weggelassen hat, ergibt sich aus dem Vergleich mit der Stufe darüber (`unitChanges`), es wird nicht eigens gespeichert.
+- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Umschalter **„Bericht | Stand“**, in Sammel- und Verteilrunde gleich. **„Bericht“** (Standard) ist, was an die eigene Einheit weitergegeben wurde, plus die eigenen Punkte mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Stand“** zeigt nur den Stand, ohne Punkte: ab der eigenen Einheit jede Einheit eine Zeile mit ihrem Stand („offen“ oder „erledigt“, D-045), ihrer Frist, in der Sammelrunde der Anzahl eigener Punkte, und ihren Personen. Den Inhalt zeigt nur der Bericht; Rückfragen stehen dort bei den Punkten. Angeordnet sind die Zeilen als Organigramm (D-066). „Wartet auf: …“ mit den Personen darunter, die noch schreiben oder weitergeben müssen (nach Einheiten gruppiert, D-057), steht nur in der Ansicht „Stand“ unter dem Umschalter (D-062). Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht.
+- **Begründung:** Der Inhaber schlug „Mein Bericht“ und „Alle zeigen“ vor; Umschalter mit Stand hat er bestätigt („ja“). „Mein Team“, „Geschäftsleitung | Alles“ und „Mit Details“ passten nicht: In der Verteilrunde fliesst derselbe Inhalt nach unten, „Mit Details“ wiederholte ihn auf jeder Stufe („zu viel doppelt“). Er schlug vor, „generell immer ‚bericht‘ und ‚stand‘“ zu verwenden. Punkte im Stand hat er später ganz gestrichen („Warum punkte beim stand überhaupt anzeigen?“, „Ganz raus“).
+- **Folgen:** Der Einblick per Klick auf eine Person fällt weg (D-016). Beiträge einer einzelnen Person zeigt die App nicht gesondert; sie stehen mit Namen im Bericht. Was eine Leitung unterwegs weggelassen hat, sehen Vorgesetzte nicht mehr; sie sehen nur, was bei ihnen ankommt.
 
 ### D-031 · Exportieren als PDF, Word oder Text statt Drucken
 
@@ -458,7 +451,6 @@ Stand: 2026-12-14
   2. **Sammelrunde endet nach dem Termin:** Ab dem Tag nach dem Termin kann darunter niemand mehr schreiben, fertig melden oder weitergeben; es gibt keine Aufgaben „Punkte beitragen“ oder „Auswählen und weitergeben“ mehr und kein „Wartet auf …“. Im Bericht steht bei offenen Einheiten „Nicht rechtzeitig weitergegeben.“ (D-052), in der Runde „Der Termin ist vorbei. Punkte kommen nicht mehr mit.“
   3. **Weitergegeben an wen:** Mitglieder sehen „Weitergegeben an Lea Brunner (Leitung Innendienst).“, Leitungen „Weitergegeben an Sandra Meier (Leitung Verkauf).“; ohne Leitung nur der Name der Einheit.
   4. **Eigene Frist bleibt sichtbar**, auch nach „Fertig gemeldet“ und nach dem Weitergeben, immer mit den verbleibenden Tagen (D-050).
-  5. **„Stand“:** Bei Punkten steht nur noch „weggelassen“; das blaue „weitergegeben“ entfällt.
 - **Begründung:** Vorgaben des Inhabers: Verteilrunden gehören nach dem Lesen zu „Abgeschlossen“, der fertige Sammelbericht soll „noch gut sichtbar bleiben, z.b bis datum einige tage überschritten“; Konzept bestätigt („passt“) mit 7 Tagen fest, Runde „nicht unbegrenzt“ offen, „Bericht vollständig“ als Aufgabe, Archiv mit Suche später. Weiter: „teammitglieder geben an teamleitung weiter“, „teammitglieder sollen ihre deadline auch sehen“, „blaue weitergegeben tags braucht es nicht“.
 - **Folgen:** Die Runde merkt sich, wer sie geöffnet hat (`seen`) und wer den vollständigen Bericht gesehen hat (`reportSeen`). Logik in `inboxGroups`, `markSeen` und `cutOff` (`src/lib/flow.ts`). „Wieder öffnen“ geht nach dem Termin nicht mehr. Ein Archiv mit Suche folgt später (F-033).
 
@@ -531,6 +523,6 @@ Stand: 2026-12-14
 
 ### D-066 · „Stand“ als Organigramm
 
-- **Entscheidung:** Die Ansicht „Stand“ (D-030) zeigt die Einheiten als Organigramm: die eigene Einheit oben in der Mitte (z. B. die Geschäftsleitung), darunter die Einheiten der nächsten Stufe als Spalten nebeneinander (z. B. die Abteilungen), verbunden mit Linien. In jeder Spalte stehen die tieferen Stufen untereinander, mit Baumlinien (├ und └) zur Einheit darüber. Jede Einheit bleibt eine Zeile wie bisher (Stand, Frist, Zusammenfassung, Personen, aufklappbar mit den Veränderungen); Zuklappen versteckt die Einheiten darunter nicht. Ist die Runde schmaler als 640 px (Handy), stehen die Spalten untereinander. In schmalen Spalten stehen Rückfragen als Sprechblase am Punkt statt in der Randspalte. Der Bericht bleibt unverändert.
+- **Entscheidung:** Die Ansicht „Stand“ (D-030) zeigt die Einheiten als Organigramm: die eigene Einheit oben in der Mitte (z. B. die Geschäftsleitung), darunter die Einheiten der nächsten Stufe als Spalten nebeneinander (z. B. die Abteilungen), verbunden mit Linien. In jeder Spalte stehen die tieferen Stufen untereinander, mit Baumlinien (├ und └) zur Einheit darüber. Jede Einheit ist eine Zeile mit Stand, Frist, Anzahl eigener Punkte und Personen, ohne Punkte (D-030). Ist die Runde schmaler als 640 px (Handy), stehen die Spalten untereinander. Der Bericht bleibt unverändert.
 - **Begründung:** Wunsch des Inhabers: „GL oben, Abteilungen vertikal darunter u.s.w.“, nur im Stand, nicht im Bericht. Der Stand soll auf einen Blick zeigen, wo es klemmt.
 - **Folgen:** Rein optisch, keine Änderung am Ablauf. Bei vielen Einheiten auf einer Stufe (Spalten unter 240 px) lässt sich das Organigramm seitlich scrollen. Im PDF erscheint das Organigramm, Word und Text bleiben eine Liste.
