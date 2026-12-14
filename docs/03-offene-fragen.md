@@ -1,6 +1,6 @@
 # Offene Fragen
 
-Stand: 2026-12-11
+Stand: 2026-12-14
 
 | ID | Frage | Warum wichtig |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Stand: 2026-12-11
 | F-004 | Ab wann braucht es Startseite, Datenschutzerklärung und Impressum? | Vor dem ersten Pilot mit einer echten Firma. |
 | F-005 | Wie erfahren Leitungen und Mitglieder vom Start einer Sammelrunde, einer nahenden Frist oder neuen Informationen aus der GL-Sitzung? Vorschlag im [Betriebskonzept](betriebskonzept.md): Mitteilungen im Teams-Aktivitätsfeed und E-Mail, jeweils ohne Inhalt der Punkte. | Ohne Benachrichtigung bleibt die Vorbereitung liegen. Push aufs Handy ist bei einer Business-App weniger wichtig (D-011). |
 | F-006 | Was passiert, wenn eine Leitung ihre Frist verpasst: Stellvertretung, Erinnerung, automatisch alles weitergeben, oder geht ihr Input einfach nicht mit? | Sonst fehlt der Input einer Einheit in der GL-Sitzung. |
-| F-007 | Wer sieht was? Vorgesetzte sehen alles darunter (D-013). Offen: Sieht, wer einen Punkt beigetragen hat, ob er unterwegs weggelassen wurde? Wissen Mitglieder, dass die GL auch Weggelassenes sieht? Sehen Mitglieder einer Abteilung die Verteilrunde (heute ja)? Sehen Mitglieder die Punkte ihrer Kolleginnen und Kollegen in der Sammelrunde (heute ja)? Rückfragen sehen alle, die den Punkt sehen (D-033). | Vertraulichkeit (Z-2) gegen Nachvollziehbarkeit. |
+| F-007 | Wer sieht was? Vorgesetzte sehen nur, was bei ihnen ankommt, nicht was unterwegs weggelassen wurde (D-030). Offen: Sieht, wer einen Punkt beigetragen hat, ob er unterwegs weggelassen wurde? Sehen Mitglieder einer Abteilung die Verteilrunde (heute ja)? Sehen Mitglieder die Punkte ihrer Kolleginnen und Kollegen in der Sammelrunde (heute ja)? Rückfragen sehen alle, die den Punkt sehen (D-033). | Vertraulichkeit (Z-2) gegen Nachvollziehbarkeit. |
 | F-008 | Wie werden Sonderfälle abgebildet: Äste mit ungleicher Tiefe (Abteilung ohne Teams), Stabsstellen, Personen in mehreren Einheiten (Matrix)? | Viele Firmen sind nicht streng hierarchisch (Z-4). |
 | F-009 | Endgültiger Name und Domain? „Infotrain“ ist der Arbeitstitel. | Vor dem ersten Pilot, damit Adressen und Lesezeichen bleiben. |
 | F-010 | Geschäftsmodell: Vorschlag im [Betriebskonzept](betriebskonzept.md): pro Person und Monat (Richtwert CHF 3–5), Mindestbetrag pro Firma, 30 Tage gratis, Pilotfirmen gratis gegen Referenz; direkt und über den Microsoft Marketplace (3 % Gebühr). Offen: Höhe, Mindestbetrag, ob Lesende günstiger oder gratis sind. | Bestimmt Hosting, Funktionsumfang und Zielgruppe. |

@@ -1082,42 +1082,9 @@ export function waitingFor(s: State, r: Round, unitId: string, except?: string, 
 /** Gehört ein Eintrag unter „Zu erledigen“? Nur ansehen und auf Mitglieder warten nicht */
 export const isTodo = (a: Action) => a !== 'read' && a !== 'waiting'
 
-/** Darf `viewer` Einblick in die Einheit nehmen? Nur in die eigene Einheit und alles darunter (D-011, D-013) */
+/** Darf `viewer` Einblick in die Einheit nehmen? Nur in die eigene Einheit und alles darunter (D-011) */
 export function canSee(s: State, viewer: Person, unitId: string): boolean {
   return subtree(s.org, viewer.unitId).some((u) => u.id === unitId)
-}
-
-export type InsightPoint = Point & { forwarded: boolean | null }
-export type InsightEntry = { round: Round; station: Station; points: InsightPoint[]; deadline?: string }
-
-/**
- * Einblick (D-013): Was in einer Einheit (oder von einer Person) in jeder Runde vorliegt, auch weggelassene Punkte.
- * forwarded: Sammelrunde: ging eine Stufe höher (true), wurde weggelassen (false), noch offen (null). Verteilrunde: null.
- * Mit `personId` nur die Punkte, die diese Person beigetragen hat; Verteilrunden so, wie die Person sie sieht.
- */
-export function insight(s: State, unitId: string, personId?: string, roundId?: string): InsightEntry[] {
-  const unit = unitById(s.org, unitId)
-  const person = personId ? personById(s.org, personId) : undefined
-  if (!unit) return []
-  const out: InsightEntry[] = []
-  for (const r of s.rounds) {
-    if (roundId && r.id !== roundId) continue
-    const st = stationOf(r, unitId)
-    if (!st) continue
-    if (r.direction === 'up') {
-      const parent = unit.parentId ? stationOf(r, unit.parentId) : undefined
-      const sentIds = new Set(parent?.points.map((p) => p.src) ?? [])
-      const points = st.points
-        .filter((p) => !person || p.from === person.name)
-        .map((p) => ({ ...p, forwarded: st.state === 'open' || !parent ? null : sentIds.has(p.id) }))
-      if (person && !points.length && st.state !== 'open') continue
-      out.push({ round: r, station: st, points, deadline: deadlineOf(s, r, unitId) })
-    } else {
-      if (person && !person.lead && st.state !== 'passed') continue
-      out.push({ round: r, station: st, points: st.points.map((p) => ({ ...p, forwarded: null })) })
-    }
-  }
-  return out
 }
 
 /**
@@ -1162,28 +1129,6 @@ export function stationPointFor(r: Round, unitId: string, reportPointId: string)
     }
   }
   return undefined
-}
-
-/**
- * Ansicht „Stand“ (D-030): nur, was eine Einheit selbst verändert hat, damit sich nichts wiederholt.
- * Sammelrunde: eigene Punkte der Einheit (ohne Weitergegebenes von unten), mit „weitergegeben“ / „weggelassen“.
- * Verteilrunde: `added` = bei der Einheit ergänzt, `dropped` = von oben erhalten, aber nicht weitergegeben.
- * Die oberste Einheit hat in der Verteilrunde nichts, ihr Inhalt ist der Bericht selbst.
- */
-export function unitChanges(s: State, r: Round, unitId: string): { added: InsightPoint[]; dropped: Point[] } {
-  const st = stationOf(r, unitId)
-  if (!st) return { added: [], dropped: [] }
-  if (r.direction === 'up') return { added: (insight(s, unitId, undefined, r.id)[0]?.points ?? []).filter((p) => !p.src), dropped: [] }
-  const parentId = unitById(s.org, unitId)?.parentId
-  const parent = parentId ? stationOf(r, parentId) : undefined
-  if (!parent) return { added: [], dropped: [] }
-  const mine = new Set(st.points.map((p) => p.id))
-  const above = new Set(parent.points.map((p) => p.id))
-  return {
-    added: st.points.filter((p) => !above.has(p.id) && !p.withdrawn).map((p) => ({ ...p, forwarded: null })),
-    // Vertrauliches (D-058) kann nicht weitergehen, es gilt nicht als weggelassen
-    dropped: parent.points.filter((p) => !mine.has(p.id) && !p.withdrawn && !p.confidential),
-  }
 }
 
 /**

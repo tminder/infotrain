@@ -326,19 +326,15 @@ test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur
   await expect(row(/^Logistik/).locator('.status-head .state')).toHaveText('erledigt')
   await expect(row(/^Verkauf/).locator('.status-head .state')).toHaveText('offen')
   await expect(row(/^Logistik/).locator('.all-people')).toHaveText('Anna Steiner (Leitung) · Ben Wyss')
-  // Sammelrunde: eigene Beiträge jeder Einheit, auch weggelassene; Weitergegebenes von unten nicht noch einmal
-  await expect(row(/^Montage/)).toContainText('Kaffeemaschine im Pausenraum defekt')
-  await expect(row(/^Innendienst/)).toContainText('4 eigene Punkte · 1 weggelassen')
-  await expect(row(/^Innendienst/).getByRole('listitem').filter({ hasText: 'Neuer Drucker' })).toContainText('weggelassen')
-  await expect(row(/^Verkauf/)).not.toContainText('Neuer Drucker')
-  // Zuklappen einer Einheit lässt die Einheiten darunter stehen
-  await row(/^Produktion/).locator('summary').click()
-  await expect(page.getByText('Die Liefertermine im Dezember halten')).toBeHidden()
-  await expect(page.getByText('Kaffeemaschine im Pausenraum defekt')).toBeVisible()
+  // Keine Punkte im Stand (D-030), in der Sammelrunde nur ihre Anzahl
+  await expect(row(/^Innendienst/)).toContainText('4 eigene Punkte')
+  await expect(page.locator('.status-view').getByRole('listitem')).toHaveCount(0)
+  await expect(page.locator('.status-view').getByText('Kaffeemaschine im Pausenraum defekt')).toHaveCount(0)
+  await expect(page.locator('.status-view details')).toHaveCount(0)
 
-  // Verteilrunde: zugeklappt, „unverändert“ oder was ergänzt / weggelassen wurde
+  // Verteilrunde
   await page.goto('/#/runde/demo-verteilrunde/stand')
-  await expect(row(/^Geschäftsleitung/)).toContainText('2 Rückfragen')
+  await expect(page.locator('.status-view').getByRole('listitem')).toHaveCount(0)
   // Noch nicht angekommen: wartet (D-061)
   await expect(row(/^Innendienst/).locator('.status-head .state')).toHaveText('wartet')
   await expect(row(/^Geschäftsleitung/).locator('.status-head .state')).toHaveText('verteilt')
@@ -390,8 +386,8 @@ test('Sammelrunde: Leitung öffnet wieder und ergänzt, solange die Abteilung no
   await expect(page.getByText('Zwei Offerten für Alpina Bau verschickt')).toBeVisible()
 })
 
-test('Rückfrage: GL fragt zu einem Punkt, wer ihn beigetragen hat antwortet', async ({ page }) => {
-  // Offene Rückfrage der GL aus der Demo: Ben sieht sie im Eingang und antwortet
+test('Rückfrage: Leitung darüber fragt zu einem Punkt, wer ihn beigetragen hat antwortet', async ({ page }) => {
+  // Offene Rückfrage der Produktion aus der Demo: Ben sieht sie im Eingang und antwortet
   await viewAs(page, 'Ben Wyss')
   await expect(round(page, /Vor GL-Sitzung/)).toContainText('Rückfrage beantworten')
   await round(page, /Vor GL-Sitzung/).click()
@@ -399,10 +395,9 @@ test('Rückfrage: GL fragt zu einem Punkt, wer ihn beigetragen hat antwortet', a
   await expect(page.locator('.q-full').getByText('Wie lange reicht der Platz ohne Halle C noch?')).toBeVisible()
   await answer(page, 'Etwa bis Mitte Januar')
 
-  // GL sieht die Antwort im Bericht und stellt eine neue Rückfrage
-  await viewAs(page, 'Claudia Keller (Leitung)')
+  // Die Produktion sieht die Antwort im Bericht und stellt eine neue Rückfrage
+  await viewAs(page, 'Peter Huber (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await page.getByRole('button', { name: 'Stand', exact: true }).click()
   await thread(page, /Lager zu 95/)
   await expect(page.getByText('Etwa bis Mitte Januar')).toBeVisible()
   // Wer schon mitschreibt, bekommt keinen zweiten „Rückfrage“-Link (D-029)
@@ -652,7 +647,7 @@ test('Verteilrunde: GL gibt aktiv weiter und öffnet wieder, um zu ergänzen, bi
   await expect(page.getByText('Parkplätze werden ab März neu vergeben')).toBeVisible()
 })
 
-test('Rückfrage öffnet den Punkt: Ben passt seinen Punkt an, die GL sieht die neue Fassung (D-028)', async ({ page }) => {
+test('Rückfrage öffnet den Punkt: Ben passt seinen Punkt an, die Produktion sieht die neue Fassung (D-028)', async ({ page }) => {
   await viewAs(page, 'Ben Wyss')
   await round(page, /Vor GL-Sitzung/).click()
   await thread(page, /Lager zu 95/)
@@ -662,10 +657,9 @@ test('Rückfrage öffnet den Punkt: Ben passt seinen Punkt an, die GL sieht die 
   await expect(page.getByText('Punkt angepasst von Ben Wyss:')).toBeVisible()
   await close(page)
 
-  await viewAs(page, 'Claudia Keller (Leitung)')
-  await expect(round(page, /Vor GL-Sitzung/)).toContainText('Antwort erhalten')
+  await viewAs(page, 'Peter Huber (Leitung)')
+  await expect(round(page, /Vor GL-Sitzung/)).toContainText('neue Antwort')
   await round(page, /Vor GL-Sitzung/).click()
-  await page.getByRole('button', { name: 'Stand', exact: true }).click()
   await expect(page.getByRole('listitem').filter({ hasText: 'Platz reicht bis Mitte Januar' }).last()).toContainText('(geändert nach Rückfrage)')
 })
 
@@ -685,9 +679,8 @@ test('Exportieren als Word und Text: der Bericht mit Punkten, ohne Rückfragen u
 })
 
 test('Punkt-Menü: Überfahren zeigt keinen Link, Klick auf den Punkt öffnet „Rückfrage“, Escape schliesst (D-032)', async ({ page }) => {
-  await viewAs(page, 'Claudia Keller (Leitung)')
+  await viewAs(page, 'Peter Huber (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await page.getByRole('button', { name: 'Stand', exact: true }).click()
   const li = page.getByRole('listitem').filter({ hasText: /Ferrum AG liefert/ }).last()
   const text = li.locator(':scope > span').first()
   await text.hover()
