@@ -21,7 +21,8 @@ Eine Richtung, noch nicht entschieden (F-034). Sie ist eine Alternative zum [Bet
 
 ## Wie es funktioniert
 
-- **Ablage:** Pro Einheit der Organisationsstruktur gibt es einen SharePoint-Embedded-Container. Runden, Stationen, Punkte und Rückfragen liegen dort als JSON-Dateien. Die Organisationsstruktur liegt in einem eigenen Container, den nur Sekretariat und GL-Leitung bearbeiten können.
+- **Ablage:** Pro Einheit der Organisationsstruktur gibt es einen SharePoint-Embedded-Container. Die Organisationsstruktur liegt in einem eigenen Container, den nur Sekretariat und GL-Leitung bearbeiten können. Microsoft verschlüsselt die Daten im Ruhezustand, hält Versionen und einen Papierkorb. Die Container erscheinen nicht in SharePoint oder OneDrive, nur in Infotrain und in den Admin-Werkzeugen der Firma.
+- **Aufteilung der Runde:** Heute ist eine Runde ein Objekt mit allen Stationen (`Round`, `Station` in `src/lib/model.ts`). Neu liegt pro Einheit eine Datei `runde-<id>.json` mit nur ihrer Station, ihren Punkten und Rückfragen in ihrem Container. Beim Öffnen setzt die App aus den lesbaren Containern den Zustand für `flow.ts` zusammen.
 - **Sichtbarkeit (D-011, D-013):** Lesen darf einen Container, wer zur Einheit oder zu einer Einheit darüber gehört. Microsoft setzt das durch, nicht die App. Ändert sich die Struktur, passt die App die Mitgliedschaften der Container mit dem Konto des Sekretariats an.
 - **Weitergeben:** Gibt eine Leitung Punkte nach unten oder oben weiter, schreibt die App eine Kopie in den Container der Ziel-Einheit. Was weggelassen wird, landet nie in einem Container, den die nächste Stufe sehen kann.
 - **Berechtigungen:** Delegiertes `FileStorageContainer.Selected`, also immer im Namen der angemeldeten Person. Kein App-only-Zugriff ohne Person.
@@ -29,6 +30,27 @@ Eine Richtung, noch nicht entschieden (F-034). Sie ist eine Alternative zum [Bet
 - **Abo:** Wie im Betriebskonzept, direkt per Rechnung oder über den Microsoft Marketplace. Dafür braucht es einen kleinen Dienst (Landing Page, Fulfillment-Webhooks). Er kennt nur Firma, Plan und Anzahl Lizenzen.
 - **Einrichtung bei der Firma:** Ein Admin bestätigt die Berechtigungen und registriert den Container-Typ von Infotrain im Tenant. Danach legt das Sekretariat die Organisationsstruktur an.
 - **Demo:** Bleibt lokal im Browser (D-006).
+
+## Laufende Kosten (Richtwerte)
+
+| Posten | Bis zum Pilot | Mit 100 Firmen |
+| --- | --- | --- |
+| Test-Tenant | erster Monat gratis, danach eine Lizenz Business Basic, rund CHF 5–6 pro Monat. Testpersonen ohne Lizenz kosten nichts. | gleich |
+| SharePoint Embedded | Test-Container-Typ gratis (30 Tage, 5 Container, nur eigener Tenant), sonst Rappenbeträge | Graph-Aufrufe rund USD 5–20 pro Firma mit 80 Personen und Monat, also USD 500–2'000. Das sind etwa 2–6 % des Umsatzes. Zahlt die Firma über ein eigenes Azure-Abo, entfällt der Posten für Infotrain (F-035). |
+| Web-App (statisch) | gratis bis wenige Franken. GitHub Pages ist für kommerziellen Betrieb nicht erlaubt. | gleich |
+| Dienst für Abo und Marketplace | – | serverlos, gratis bis rund CHF 20 pro Monat |
+| Domain, Partnerkonto | Domain rund CHF 20–30 pro Jahr, Partnerkonto gratis | gleich |
+| Unverändert | Berufshaftpflicht und Cyberversicherung, GmbH, Marketplace-Gebühr 3 % | gleich |
+
+Fixe Kosten für die Technik rund CHF 10–40 pro Monat statt CHF 110–220 mit eigenem Server. Der Engpass bei vielen Kunden ist nicht Geld, sondern Support: Jede Einrichtung braucht einen Admin der Firma, und Infotrain sieht die Daten nicht. Eine gute Anleitung zur Einrichtung ist deshalb wichtiger als Sparen bei der Technik.
+
+## Einnahmen
+
+- **Abo pro Firma:** pro Person und Monat (F-010) oder einfacher in Stufen nach Grösse (z. B. bis 50, 100, 250, 500 Personen, fester Jahrespreis). Die App prüft beim Start bei einem kleinen Dienst, ob der Tenant ein aktives Abo hat. Der Dienst kennt nur Tenant, Plan und Ablaufdatum.
+- **Einführungspaket (einmalig):** Einrichtung mit dem Admin, Organisationsstruktur abbilden, kurze Schulung der Leitungen, z. B. CHF 500–1'500. Bringt früh Geld und senkt den Support, kostet aber eigene Zeit.
+- **Verkaufswege:** zuerst direkt per Rechnung, später Microsoft Marketplace (Kauf im Teams Admin Center, 3 % Gebühr) und IT-Partner mit 20–30 % Marge, die verkaufen und einrichten.
+- **Grössenordnung:** Eine Firma mit 80 Personen zu CHF 4 bringt CHF 320 pro Monat. Nach Graph-Aufrufen und Marketplace bleiben rund 90 %. 10 Firmen ergeben rund CHF 35'000 pro Jahr, 100 Firmen rund CHF 350'000.
+- **Vorschlag:** Stufenpreise und Einführungspaket, direkt verkauft. Pilotfirmen gratis gegen Referenz. Marketplace und IT-Partner ab 3–5 zahlenden Firmen.
 
 ## Kritische Prüfung
 
@@ -62,9 +84,16 @@ Eine Richtung, noch nicht entschieden (F-034). Sie ist eine Alternative zum [Bet
 | SharePoint Embedded in einem Test-Tenant: Container-Typ registrieren, ein Container pro Einheit, Mitgliedschaften setzen, Lesen und Schreiben aus der Teams-App mit delegiertem Token | Technischer Prototyp | 3–5 Tage |
 | Datenort: Liegen Container eines Schweizer Tenants in der Schweiz? | Microsoft-Dokumentation zum Datenort, Test-Tenant | im Prototyp |
 | Kosten pro Firma (Speicher, Graph-Aufrufe) bei einer typischen Firma mit 80 Personen | Hochrechnung aus dem Prototyp | im Prototyp |
-| Ist Regel 1 für Kunden akzeptabel? | In den 2–3 Gesprächen mit GL-Leuten (Etappe 0) fragen | – |
+| Ist Risiko 1 für Kunden akzeptabel? | In den 2–3 Gesprächen mit GL-Leuten (Etappe 0) fragen | – |
 
-## Grobe Etappen
+## Vorgehen und Test
+
+1. **Testumgebung (Inhaber):** Eigener Test-Tenant, nicht das produktive M365. Die Sandbox im Microsoft 365 Developer Program gibt es nur noch mit Visual-Studio-Abo oder als Partner, darum eine Testversion von Business Basic oder Standard. Die Personen der Demo-Firma als Benutzer ohne Lizenz anlegen. App-Registrierung in Entra und Container-Typ anlegen. Für mehr als 5 Einheiten ein Azure-Abo nach Verbrauch. Später ein zweiter Test-Tenant als „Kundenfirma“, um die Einrichtung durch einen fremden Admin durchzuspielen.
+2. **Prototyp (3–5 Tage):** Speicherschicht in der App (lokal für die Demo, SharePoint Embedded für echte Daten), `flow.ts` unverändert. Ein Container pro Einheit, Anmeldung mit Microsoft, Weitergeben als Kopie. Als Teams-App, die der Inhaber im Test-Tenant selbst hochlädt. Die Speicherschicht lässt sich ohne Tenant gegen einen nachgebauten Graph-Speicher entwickeln und testen.
+3. **Testen:** Statt „Ansehen als“ echt als verschiedene Personen anmelden (Browser-Profile oder private Fenster) und eine Sammelrunde ganz durchspielen. Gezielt prüfen: Sieht ein Mitglied nichts aus der Nachbareinheit, auch nicht direkt über Graph? Was passiert beim Verschieben einer Person? Wie aufwendig ist die Einrichtung im zweiten Tenant? Wie viele Graph-Aufrufe braucht das Öffnen der App?
+4. **Parallel:** In den Gesprächen mit GL-Leuten fragen, wie sie das heute lösen, ob „Daten bleiben in Ihrem M365“ überzeugt und ob Risiko 1 tragbar ist. Abklärung mit einem Juristen.
+
+### Grobe Etappen
 
 | Etappe | Inhalt | Aufwand (Schätzung, ungeprüft) |
 | --- | --- | --- |
@@ -82,4 +111,6 @@ Die Richtung lohnt sich, weil sie das Haftungsproblem an der Wurzel löst und zu
 - [SharePoint Embedded: Preise](https://adoption.microsoft.com/sharepoint/embedded)
 - [SharePoint Embedded: Abrechnung](https://learn.microsoft.com/en-us/sharepoint/dev/embedded/concepts/admin-exp/billing/billing)
 - [SharePoint Embedded: Leitfaden für Softwarefirmen](https://techcommunity.microsoft.com/t5/marketplace-blog/sharepoint-embedded-guide-for-software-companies-use-cases-make/ba-p/4469879)
+- [Microsoft 365 Developer Program: wer eine Sandbox bekommt](https://learn.microsoft.com/en-us/answers/questions/5767482/unable-to-qualify-for-microsoft-365-developer-prog)
+- [SharePoint Embedded: Container-Typen und Testvariante](https://learn.microsoft.com/en-us/sharepoint/dev/embedded/concepts/app-concepts/containertypes)
 - [Secure by design: keep your data in your tenant with SharePoint Embedded](https://devblogs.microsoft.com/microsoft365dev/secure-by-design-keep-your-data-in-your-tenant-with-sharepoint-embedded/)

@@ -1,10 +1,12 @@
 # Ziele
 
-Stand: 2026-12-11
+Stand: 2026-12-14
 
 **Kurz:** Eine Web-App für Firmen (SaaS, am Computer zuerst, D-011), mit der Informationen Stufe für Stufe weitergegeben werden, in zwei unabhängigen Runden (D-012). Anlass kann eine Sitzung der Geschäftsleitung sein, aber auch ein Monatsbericht, ein Stichtag oder eine Ankündigung (D-041). **Sammelrunde bis zu einem Termin:** Wer dafür freigegeben ist, startet sie für die ganze Firma oder die eigene Abteilung (D-042, D-043), die Teams liefern Punkte, jede Stufe lässt weg, was für die nächste unwichtig ist, und gibt gebündelt nach oben. **Verteilrunde:** Die Informationen der obersten Einheit gehen Stufe für Stufe nach unten, jede Stufe lässt Vertrauliches weg. Alle Runden richten sich nach einer Organisationsstruktur (D-003).
 
 **Zielgruppe:** Unternehmen als zahlende Kunden (Business-SaaS, nicht primär Handy-App), mit mehreren Hierarchiestufen (vorerst KMU in der Schweiz, etwa 30–500 Mitarbeitende). Genutzt wird die App vor allem von Leitungspersonen (Team-, Abteilungs-, Geschäftsleitung), die heute Protokolle, Berichte und Mails von Hand kürzen und weiterleiten. Mitglieder lesen und antworten.
+
+**Rahmen:** Infotrain ist eine Ein-Mann-Firma. Die Haftung als Betreiber eines Dienstes mit vertraulichen Firmendaten ist das grösste Problem, darum sollen Betrieb und Haftung klein bleiben (F-034).
 
 ## Kernziele
 
@@ -25,6 +27,19 @@ Stand: 2026-12-11
 - Keine Dokumentablage und kein Intranet
 - Keine Aufgabenverwaltung mit Fristen und Zuständigkeiten
 - Keine echten Firmendaten, bevor Anmeldung und Datenschutz geklärt sind (F-001, F-002)
+
+## Abgrenzung zu bestehenden Tools
+
+Stand der Suche 2026-12-14. Eine Lösung, die Sammel- und Verteilrunde Stufe für Stufe mit Weglassen pro Stufe verbindet, wurde nicht gefunden.
+
+| Art | Beispiele | Unterschied zu Infotrain |
+| --- | --- | --- |
+| Tools für das EOS-Führungssystem | Ninety, Bloom Growth, Strety | „Cascading Messages“ nach der GL-Sitzung an ausgewählte Teams, in einem Sprung. Keine Stufe kürzt für die nächste, kein Sammeln nach oben. Teil eines ganzen Führungssystems, englisch. |
+| Mitarbeiter-Apps | Staffbase, Flip, Beekeeper | News von oben an Zielgruppen. Kein Filtern durch die Leitungen, kein Sammeln nach oben, eher für grosse Firmen. |
+| Shopfloor- und Tier-Meetings | fabriq, Poka | Eskalieren Stufe für Stufe nach oben, aber für Kennzahlen und Probleme in der Produktion. |
+| Agenda-Tools, Teams, Mail | Loop, Kanäle, Mails | Sammeln für eine Sitzung, nicht über die Hierarchie. Das ist der heutige Zustand, den Infotrain ersetzen soll. |
+
+Risiken: Für viele Firmen ist „Mail und Teams“ gut genug, und die EOS-Tools könnten das Weitergeben über Stufen nachbauen. In den Gesprächen mit GL-Leuten zuerst fragen, wie es heute läuft, wie lange es dauert und was verloren geht (F-011).
 
 ## Ziel des MVP
 
