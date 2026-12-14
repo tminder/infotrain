@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { demoOrg } from '../src/lib/demo'
 import { canStartRounds, childrenOf, levelNameOf, personById, subtree, unitById, unitLabel } from '../src/lib/model'
 import { addPoint, canDecide, canReopen, deadlineOf, inbox, memberDeadlineOf, missing, myPoints, passOn, passWarning, report, savePoints, setDone, startCollect, startDistribute, stationOf, unitDone, waitingAt } from '../src/lib/flow'
-import { addLevel, addPerson, addUnit, problems, removeLevel, removeUnit, renameLevel, setPrepDays, setStaff, updatePerson, setStarterRole } from '../src/lib/structure'
+import { addLevel, addPerson, addUnit, moveTargets, moveUnit, problems, renameUnit, removeLevel, removeUnit, renameLevel, setPrepDays, setStaff, updatePerson, setStarterRole } from '../src/lib/structure'
 
 describe('Aufbau', () => {
   it('Stufen umbenennen, unten anfügen und leere entfernen', () => {
@@ -25,6 +25,29 @@ describe('Aufbau', () => {
     expect(problems(o)).toEqual([{ kind: 'noLead', id: o.units.at(-1)!.id }])
     o = addPerson(o, 'Eva', o.units.at(-1)!.id, true)
     expect(problems(o)).toEqual([])
+  })
+
+  it('Einheiten umbenennen und unter eine andere Einheit derselben Stufe umhängen (D-068)', () => {
+    let o = renameUnit(demoOrg(), 'u-vk-out', 'Verkauf extern')
+    expect(unitById(o, 'u-vk-out')!.name).toBe('Verkauf extern')
+    expect(moveTargets(o, 'u-vk-out').map((u) => u.id)).toEqual(['u-vk', 'u-pr'])
+    o = moveUnit(o, 'u-vk-out', 'u-pr')
+    expect(childrenOf(o, 'u-pr').map((u) => u.id)).toEqual(expect.arrayContaining(['u-pr-mo', 'u-pr-lo', 'u-vk-out']))
+    expect(unitById(o, 'u-vk-out')!.levelId).toBe('l-team')
+    // Andere Stufe, Stabsstelle, oberste Einheit: bleibt
+    expect(moveUnit(o, 'u-vk-out', 'u-gl')).toBe(o)
+    expect(moveUnit(o, 'u-vk-out', 'u-kom')).toBe(o)
+    expect(moveUnit(o, 'u-gl', 'u-vk')).toBe(o)
+    expect(moveTargets(o, 'u-gl')).toEqual([])
+  })
+
+  it('Personen umbenennen und verschieben, das Sekretariat bleibt in der obersten Einheit', () => {
+    let o = updatePerson(demoOrg(), 'p-eva', { name: ' Eva Roth-Meier ' })
+    expect(personById(o, 'p-eva')!.name).toBe('Eva Roth-Meier')
+    o = updatePerson(o, 'p-eva', { unitId: 'u-vk' })
+    expect(personById(o, 'p-eva')!.unitId).toBe('u-vk')
+    expect(personById(o, 'p-eva')!.secretary).toBeUndefined()
+    expect(updatePerson(o, 'p-eva', { unitId: 'u-nope' })).toBe(o)
   })
 
   it('Einheiten mit Personen oder Untereinheiten bleiben', () => {

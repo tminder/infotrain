@@ -63,6 +63,27 @@ export function renameUnit(org: Org, unitId: string, name: string): Org {
   return { ...org, units: org.units.map((u) => (u.id === unitId ? { ...u, name: name.trim() } : u)) }
 }
 
+/**
+ * Einheit umhängen (D-068): unter eine andere Einheit derselben Stufe wie bisher, damit die Einheit und alles darunter
+ * auf ihrer Stufe bleibt. Die oberste Einheit, Ziele in der eigenen Unterstruktur und Stabsstellen als Ziel gehen nicht.
+ */
+export function moveUnit(org: Org, unitId: string, parentId: string): Org {
+  const u = unitById(org, unitId)
+  const oldParent = u && unitById(org, u.parentId)
+  const parent = unitById(org, parentId)
+  if (!u || !oldParent || !parent || parent.id === u.parentId) return org
+  if (parent.levelId !== oldParent.levelId || !canHaveChildren(org, parent)) return org
+  return { ...org, units: org.units.map((x) => (x.id === unitId ? { ...x, parentId } : x)) }
+}
+
+/** Einheiten, unter die sich `unitId` umhängen lässt (moveUnit) */
+export function moveTargets(org: Org, unitId: string) {
+  const u = unitById(org, unitId)
+  const oldParent = u && unitById(org, u.parentId)
+  if (!oldParent) return []
+  return org.units.filter((x) => x.levelId === oldParent.levelId && canHaveChildren(org, x))
+}
+
 /** Einheit entfernen: nur ohne untergeordnete Einheiten und ohne Personen */
 export function removeUnit(org: Org, unitId: string): Org {
   if (childrenOf(org, unitId).length || membersOf(org, unitId).length) return org
@@ -79,10 +100,17 @@ export function updatePerson(org: Org, personId: string, patch: { name?: string;
   if (patch.unitId !== undefined && !unitById(org, patch.unitId)) return org
   // Sekretariat nur in der obersten Einheit (D-012)
   const unitId = patch.unitId ?? org.people.find((p) => p.id === personId)?.unitId
-  if (patch.secretary && unitById(org, unitId ?? null)?.parentId !== null) return org
+  const atTop = unitById(org, unitId ?? null)?.parentId === null
+  if (patch.secretary && !atTop) return org
   return {
     ...org,
-    people: org.people.map((p) => (p.id === personId ? { ...p, ...patch, name: patch.name?.trim() ?? p.name } : p)),
+    people: org.people.map((p) => {
+      if (p.id !== personId) return p
+      const next = { ...p, ...patch, name: patch.name?.trim() ?? p.name }
+      // Wer die oberste Einheit verlässt, ist nicht mehr Sekretariat
+      if (!atTop) delete next.secretary
+      return next
+    }),
   }
 }
 
