@@ -29,7 +29,7 @@ Eine Richtung, noch nicht entschieden (F-034). Sie ist eine Alternative zum [Bet
 - **Mitteilungen:** Beim Start einer Runde und beim Weitergeben sendet die App die Mitteilung im Namen der handelnden Person in den Teams-Aktivitätsfeed. Erinnerungen an Fristen ohne eigenen Server: Beim Start einer Runde erzeugt die App einen Kalendereintrag mit Erinnerung. Ob das genügt, muss sich zeigen.
 - **Abo:** Wie im Betriebskonzept, direkt per Rechnung oder über den Microsoft Marketplace. Dafür braucht es einen kleinen Dienst (Landing Page, Fulfillment-Webhooks). Er kennt nur Firma, Plan und Anzahl Lizenzen.
 - **Einrichtung bei der Firma:** Ein Admin bestätigt die Berechtigungen und registriert den Container-Typ von Infotrain im Tenant. Danach legt das Sekretariat die Organisationsstruktur an.
-- **Demo:** Bleibt lokal im Browser (D-006).
+- **Zwei Wege, ein Code:** Die Website ist vorerst nur die Demo mit der Muster AG (D-006): Daten im Browser, „Ansehen als“, automatische Löschung (F-036). Echte Firmendaten gibt es nur in der Teams-App mit Anmeldung und Containern. Die App erkennt beim Start, ob sie in Teams läuft (`@microsoft/teams-js`), und wählt die Speicherschicht. So entstehen beide parallel aus demselben Code, und die Demo bleibt ohne Server und ohne Haftung. Wer Teams nicht installiert hat, nutzt Teams im Browser.
 
 ## Laufende Kosten (Richtwerte)
 
@@ -98,7 +98,7 @@ Fixe Kosten für die Technik rund CHF 10–40 pro Monat statt CHF 110–220 mit 
 | Etappe | Inhalt | Aufwand (Schätzung, ungeprüft) |
 | --- | --- | --- |
 | 0 · Klären | Gespräche mit GL-Leuten, Abklärung mit Jurist, Prototyp SharePoint Embedded | 5–8 Tage |
-| 1 · Pilot in Teams und im Browser | Speicherschicht auf Container, Berechtigungen pro Einheit, Anmeldung mit Microsoft, Teams-Tab, Mitteilungen, Kalender-Erinnerungen, Export | 25–40 Tage |
+| 1 · Pilot in Teams, Demo-Website parallel | Speicherschicht auf Container, Berechtigungen pro Einheit, Anmeldung mit Microsoft, Teams-Tab, Mitteilungen, Kalender-Erinnerungen, Export. Parallel: Website als Demo mit automatischer Löschung, Startseite, Datenschutzerklärung (F-004, F-036). | 25–40 Tage |
 | 2 · Verkauf | Abo direkt, später Marketplace mit Landing Page und Fulfillment | 7–12 Tage |
 
 ## Empfehlung
