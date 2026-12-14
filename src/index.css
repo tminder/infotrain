@@ -494,6 +494,10 @@ main section {
   gap: 6px;
   margin-top: 6px;
 }
+.unit.staff {
+  /* Stabsstelle (D-067): gestrichelt wie im Organigramm */
+  border-left-style: dashed;
+}
 .unit-head {
   display: flex;
   align-items: center;

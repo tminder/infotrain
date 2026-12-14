@@ -2,7 +2,7 @@
 // Frist, Anzahl eigener Punkte und Personen. Keine Punkte: den Inhalt zeigt der Bericht.
 import { t } from '../i18n'
 import { deadlineOf, stationOf, today, unitDone } from '../lib/flow'
-import { childrenOf, membersOf, unitById, type Person, type Round, type State, type Unit } from '../lib/model'
+import { childrenOf, levelNameOf, membersOf, unitById, type Person, type Round, type State, type Unit } from '../lib/model'
 import { StateChip } from './bits'
 import { fmtDue, personName } from './format'
 
@@ -69,7 +69,7 @@ function Rows({ base, rails, last, ...props }: TreeProps) {
 }
 
 function Row({ state, r, unit, depth }: RowProps) {
-  const level = state.org.levels.find((l) => l.id === unit.levelId)?.name ?? ''
+  const level = levelNameOf(state.org, unit, t('staffUnit'))
   // Nur der Stand, keine Punkte (D-030); in der Sammelrunde zählt, wie viele eigene Punkte die Einheit hat
   const own = r.direction === 'up' ? (stationOf(r, unit.id)?.points ?? []).filter((p) => !p.src && !p.withdrawn).length : 0
   // Frist bei jeder Einheit (D-046); rot, wenn sie vorbei ist und die Einheit noch sammelt

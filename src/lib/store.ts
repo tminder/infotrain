@@ -5,7 +5,7 @@ import { mergeQuestions } from './flow'
 import type { State } from './model'
 
 // Neuer Schlüssel bei neuem Modell oder neuer Demo; ältere Demo-Daten werden nicht übernommen (S-004)
-const KEY = 'it:state9'
+const KEY = 'it:state10'
 const VIEW_KEY = 'it:viewAs'
 
 function load(): State {

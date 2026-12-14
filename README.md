@@ -19,7 +19,7 @@ Ein Push auf `main` prüft alles und veröffentlicht auf GitHub Pages.
 
 ## Aufbau
 
-- `src/lib/model.ts` – Datenmodell (Stufen, Einheiten, Personen, Runden)
+- `src/lib/model.ts` – Datenmodell (Stufen, Einheiten und Stabsstellen, Personen, Runden)
 - `src/lib/flow.ts` – Ablauf: Runden starten, Punkte beitragen (direkt im Bericht), weitergeben, anhalten, Fristen, Rückfragen
 - `src/lib/markdown.ts` – schlanke Formatierung (fett, kursiv, Aufzählungen, Links) und Einfügen aus Word
 - `src/lib/structure.ts` – Organisationsstruktur bearbeiten

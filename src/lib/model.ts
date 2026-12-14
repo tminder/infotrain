@@ -7,8 +7,12 @@
  */
 export type Level = { id: string; name: string; prepDays?: number }
 
-/** Organisationseinheit (GL, Abteilung, Team …) auf einer Stufe. Die oberste Einheit hat keine übergeordnete. */
-export type Unit = { id: string; name: string; levelId: string; parentId: string | null }
+/**
+ * Organisationseinheit (GL, Abteilung, Team …) auf einer Stufe. Die oberste Einheit hat keine übergeordnete.
+ * `staff` = Stabsstelle (D-067): hängt direkt an einer Einheit und liegt auf der Stufe darunter, läuft in den Runden wie
+ * jede Einheit dieser Stufe mit, hat aber keine Einheiten unter sich und heisst in der Oberfläche „Stabsstelle“ statt nach der Stufe.
+ */
+export type Unit = { id: string; name: string; levelId: string; parentId: string | null; staff?: boolean }
 
 /**
  * Person in genau einer Einheit. `lead` = leitet die Einheit und entscheidet, was weitergeht.
@@ -136,17 +140,29 @@ export function uid(prefix = ''): string {
 export const levelIndex = (org: Org, levelId: string) => org.levels.findIndex((l) => l.id === levelId)
 export const unitById = (org: Org, id: string | null) => org.units.find((u) => u.id === id)
 export const personById = (org: Org, id: string) => org.people.find((p) => p.id === id)
-export const childrenOf = (org: Org, unitId: string) => org.units.filter((u) => u.parentId === unitId)
+/** Einheiten direkt darunter, Stabsstellen zuerst (D-067), sonst in der Reihenfolge des Aufbaus */
+export const childrenOf = (org: Org, unitId: string) => {
+  const kids = org.units.filter((u) => u.parentId === unitId)
+  return [...kids.filter((u) => u.staff), ...kids.filter((u) => !u.staff)]
+}
 export const membersOf = (org: Org, unitId: string) => org.people.filter((p) => p.unitId === unitId)
 export const leadsOf = (org: Org, unitId: string) => membersOf(org, unitId).filter((p) => p.lead)
 export const isBottom = (org: Org, unit: Unit) => levelIndex(org, unit.levelId) === org.levels.length - 1
+/** Kann Einheiten unter sich haben: nicht auf der untersten Stufe und keine Stabsstelle (D-067) */
+export const canHaveChildren = (org: Org, unit: Unit) => !unit.staff && !isBottom(org, unit)
 
-/** Name der Einheit mit Stufe, z. B. „Verkauf (Abteilung)“; heisst die Einheit wie die Stufe, nur der Name */
-export function unitLabel(org: Org, id: string | null): string {
+/** Name der Stufe einer Einheit, bei Stabsstellen `staffName` (D-067) */
+export function levelNameOf(org: Org, unit: Unit | undefined, staffName: string): string {
+  if (!unit) return ''
+  return unit.staff ? staffName : (org.levels.find((l) => l.id === unit.levelId)?.name ?? '')
+}
+
+/** Name der Einheit mit Stufe, z. B. „Verkauf (Abteilung)“ oder „Kommunikation (Stabsstelle)“; heisst die Einheit wie die Stufe, nur der Name */
+export function unitLabel(org: Org, id: string | null, staffName: string): string {
   const u = unitById(org, id)
   if (!u) return '–'
-  const level = org.levels.find((l) => l.id === u.levelId)
-  return level && level.name !== u.name ? `${u.name} (${level.name})` : u.name
+  const level = levelNameOf(org, u, staffName)
+  return level && level !== u.name ? `${u.name} (${level})` : u.name
 }
 
 export const topUnit = (org: Org) => org.units.find((u) => u.parentId === null)

@@ -209,5 +209,6 @@
   "composePrevHint": "Writers can take over points from this round.",
   "state_waiting": "waiting",
   "state_rootWriting": "not passed on yet",
-  "deadlinesAdjust": "Adjust deadlines"
+  "deadlinesAdjust": "Adjust deadlines",
+  "staffUnit": "Staff unit"
 }

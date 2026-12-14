@@ -18,6 +18,8 @@ export function demoOrg(): Org {
       { id: 'u-vk-out', name: 'Aussendienst', levelId: 'l-team', parentId: 'u-vk' },
       { id: 'u-pr-mo', name: 'Montage', levelId: 'l-team', parentId: 'u-pr' },
       { id: 'u-pr-lo', name: 'Logistik', levelId: 'l-team', parentId: 'u-pr' },
+      // Stabsstelle der GL (D-067)
+      { id: 'u-kom', name: 'Kommunikation', levelId: 'l-abt', parentId: 'u-gl', staff: true },
     ],
     people: [
       { id: 'p-claudia', name: 'Claudia Keller', unitId: 'u-gl', lead: true },
@@ -35,6 +37,7 @@ export function demoOrg(): Org {
       { id: 'p-tim', name: 'Tim Moser', unitId: 'u-pr-mo', lead: false },
       { id: 'p-anna', name: 'Anna Steiner', unitId: 'u-pr-lo', lead: true },
       { id: 'p-ben', name: 'Ben Wyss', unitId: 'u-pr-lo', lead: false },
+      { id: 'p-nina', name: 'Nina Vogel', unitId: 'u-kom', lead: true },
     ],
   }
 }
@@ -64,7 +67,8 @@ function collect(s: State, roundId: string, unitId: string, contribs: Contrib[],
  * 1. Verteilrunde aus der letzten GL-Sitzung (vor 2 Tagen): Entscheide der GL, wartet bei den Abteilungen.
  *    Rückfragen an die GL: eine erledigt (Verkauf), eine offen (Produktion).
  * 2. Sammelrunde für die nächste GL-Sitzung (in 7 Tagen), knüpft an die Entscheide an: Logistik und Innendienst
- *    haben weitergegeben, Montage, Aussendienst und beide Abteilungen sammeln noch.
+ *    haben weitergegeben, Montage, Aussendienst und beide Abteilungen sammeln noch. Die Stabsstelle Kommunikation
+ *    (D-067) hat schon weitergegeben.
  */
 export function demoState(): State {
   let s: State = { org: demoOrg(), rounds: [] }
@@ -88,6 +92,7 @@ export function demoState(): State {
   ])
   s = hold(s, old, leadOf(s, 'u-vk-out'), addDays(today(), -15))
   s = collect(s, old, 'u-vk', [])
+  s = collect(s, old, 'u-kom', [['p-nina', 'Website: neue Referenzseite für Fassadenprojekte ist online']])
   // Den Bericht hat die GL damals gelesen (D-054), alle haben die Runde gesehen
   const everyone = demoOrg().people.map((p) => p.id)
   s = { ...s, rounds: s.rounds.map((r) => (r.id === old ? { ...r, seen: everyone, reportSeen: ['p-claudia', 'p-marco', 'p-eva'] } : r)) }
@@ -156,5 +161,8 @@ export function demoState(): State {
   s = setDone(s, id, 'p-mia', true)
   s = collect(s, id, 'u-pr', [['p-peter', 'Die Liefertermine im Dezember halten wir nur mit den Samstagsschichten']], [], false)
   s = collect(s, id, 'u-vk', [['p-sandra', 'Umsatz im 4. Quartal voraussichtlich 3 % über Budget']], [], false)
+  s = collect(s, id, 'u-kom', [
+    ['p-nina', 'Medienmitteilung zum Rahmenvertrag mit Alpina Bau ist vorbereitet, Versand nach dem Entscheid der GL'],
+  ])
   return s
 }

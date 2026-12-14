@@ -209,5 +209,6 @@
   "composePrevHint": "Wer schreibt, kann Punkte aus dieser Runde übernehmen.",
   "state_waiting": "wartet",
   "state_rootWriting": "noch nicht weitergegeben",
-  "deadlinesAdjust": "Fristen anpassen"
+  "deadlinesAdjust": "Fristen anpassen",
+  "staffUnit": "Stabsstelle"
 }

@@ -1,6 +1,6 @@
 // „Ansehen als“ (D-006): Eine Person spielt alle Rollen der Demo-Firma durch, ohne Anmeldung.
 import { t } from '../i18n'
-import { levelIndex, type Org, type Unit } from '../lib/model'
+import { childrenOf, levelIndex, levelNameOf, type Org, type Unit } from '../lib/model'
 import { store } from '../lib/store'
 import { personName } from './format'
 
@@ -20,7 +20,7 @@ export function ViewAs({ org, value, onChange }: { org: Org; value: string; onCh
         {units.map((u) => {
           const people = org.people.filter((p) => p.unitId === u.id).sort((a, b) => Number(b.lead) - Number(a.lead))
           if (!people.length) return null
-          const level = org.levels.find((l) => l.id === u.levelId)?.name ?? ''
+          const level = levelNameOf(org, u, t('staffUnit'))
           // Testhilfe: Stufe als kleines Zeichen vor dem Namen (① oberste Stufe)
           const i = levelIndex(org, u.levelId)
           const badge = '①②③④⑤⑥⑦⑧⑨'[i] ?? `${i + 1}.`
@@ -44,7 +44,7 @@ export function ViewAs({ org, value, onChange }: { org: Org; value: string; onCh
 function tree(org: Org): Unit[] {
   const out: Unit[] = []
   const add = (parentId: string | null) => {
-    for (const u of org.units.filter((x) => x.parentId === parentId)) {
+    for (const u of parentId === null ? org.units.filter((x) => x.parentId === null) : childrenOf(org, parentId)) {
       out.push(u)
       add(u.id)
     }
