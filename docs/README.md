@@ -10,6 +10,7 @@ Die Dateien zeigen immer den **aktuellen Stand**, keine Historie. Die Historie s
 | [Technische Schulden](04-technische-schulden.md) | Bekannte Schwächen, die aktuell im Code bestehen | S-001 … |
 | [Regelmässige Prüfungen](05-pruefungen.md) | Was von Hand wiederkehrend geprüft oder erneuert werden muss | R-001 … |
 | [Betriebskonzept](betriebskonzept.md) | Vorschlag für Betrieb, Anmeldung, Teams-App, Abo und Etappen; offene Entscheide als F- | – |
+| [Variante M365](betriebskonzept-m365.md) | Alternative: Daten im Microsoft 365 der Kunden statt eigener Server, mit kritischer Prüfung (F-034) | – |
 
 ## Regeln
 
