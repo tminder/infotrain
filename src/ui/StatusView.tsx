@@ -9,14 +9,26 @@ import { fmtDue, personName } from './format'
 export function StatusView({ state, me, r }: { state: State; me: Person; r: Round }) {
   const top = unitById(state.org, me.unitId)
   if (!top) return null
-  const kids = childrenOf(state.org, top.id)
+  const all = childrenOf(state.org, top.id)
+  // Stabsstellen (D-067) hängen seitlich an der Linie zwischen der eigenen Einheit und den Spalten
+  const staff = all.filter((u) => u.staff)
+  const kids = all.filter((u) => !u.staff)
   // Organigramm (D-066): eigene Einheit oben, die Einheiten darunter als Spalten nebeneinander, in jeder Spalte die
   // weiteren Stufen untereinander als Baum. Ist der Platz zu schmal (Handy), stehen die Spalten untereinander.
   return (
     <article className="report status-view">
-      <div className={'org-top' + (kids.length ? ' has-kids' : '')}>
+      <div className={'org-top' + (all.length ? ' has-kids' : '')}>
         <Row state={state} me={me} r={r} unit={top} depth={0} />
       </div>
+      {staff.length > 0 && (
+        <div className={'org-staff' + (kids.length ? ' has-cols' : '')}>
+          {staff.map((c) => (
+            <div key={c.id} className="org-staff-unit">
+              <Row state={state} me={me} r={r} unit={c} depth={1} />
+            </div>
+          ))}
+        </div>
+      )}
       {kids.length > 0 && (
         <div className="org-cols" style={{ '--n': kids.length } as React.CSSProperties}>
           {kids.map((c) => (
