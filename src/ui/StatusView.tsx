@@ -16,20 +16,40 @@ export function StatusView({ state, me, r }: { state: State; me: Person; r: Roun
   if (!top) return null
   return (
     <article className="report status-view">
-      <Rows state={state} me={me} r={r} unit={top} depth={0} />
+      <Rows state={state} me={me} r={r} unit={top} depth={0} rails={[]} last />
     </article>
   )
 }
 
 type RowProps = { state: State; me: Person; r: Round; unit: Unit; depth: number }
+/** Baum (D-066): `rails` = je Stufe darüber, ob dort die Linie weiterläuft (es folgen noch Geschwister); `last` = letzte Einheit ihrer Ebene */
+type TreeProps = RowProps & { rails: boolean[]; last: boolean }
 
-/** Flach statt verschachtelt: Zuklappen einer Einheit versteckt nicht die Einheiten darunter */
-function Rows(props: RowProps) {
+/** Flach statt verschachtelt: Zuklappen einer Einheit versteckt nicht die Einheiten darunter; Linien zeigen trotzdem den Baum (D-066) */
+function Rows({ rails, last, ...props }: TreeProps) {
+  const kids = childrenOf(props.state.org, props.unit.id)
   return (
     <>
-      <Row {...props} />
-      {childrenOf(props.state.org, props.unit.id).map((c) => (
-        <Rows key={c.id} {...props} unit={c} depth={props.depth + 1} />
+      <div className={'tree-row' + (kids.length ? ' has-kids' : '')}>
+        {props.depth > 0 && (
+          <span className="tree-guides" aria-hidden="true">
+            {rails.map((on, i) => (
+              <span key={i} className={'tree-g' + (on ? ' rail' : '')} />
+            ))}
+            <span className={'tree-g ' + (last ? 'elbow' : 'tee')} />
+          </span>
+        )}
+        <Row {...props} />
+      </div>
+      {kids.map((c, i) => (
+        <Rows
+          key={c.id}
+          {...props}
+          unit={c}
+          depth={props.depth + 1}
+          rails={props.depth > 0 ? [...rails, !last] : []}
+          last={i === kids.length - 1}
+        />
       ))}
     </>
   )

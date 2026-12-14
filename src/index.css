@@ -938,17 +938,59 @@ button.icon.settings.on {
 .status.waiting.ok {
   font-weight: normal;
 }
+/* Als Baum (D-066): Linien links verbinden jede Einheit mit der darüber, die Zeilen bleiben flach */
+.tree-row {
+  display: flex;
+  align-items: stretch;
+}
+.tree-guides {
+  display: flex;
+  flex: none;
+}
+.tree-g {
+  position: relative;
+  width: 18px;
+}
+.tree-g.rail::before,
+.tree-g.tee::before,
+.tree-g.elbow::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--muted);
+  opacity: 0.5;
+}
+.tree-g.elbow::before {
+  bottom: auto;
+  height: 18px;
+}
+.tree-g.tee::after,
+.tree-g.elbow::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 18px;
+  width: 9px;
+  border-top: 1px solid var(--muted);
+  opacity: 0.5;
+}
 .status-row {
+  position: relative;
+  flex: 1;
+  min-width: 0;
   border-bottom: 1px solid var(--line);
 }
-.status-row.d1 {
-  margin-left: 16px;
-}
-.status-row.d2 {
-  margin-left: 32px;
-}
-.status-row.d3 {
-  margin-left: 48px;
+/* Linie von der Einheit hinunter zu den Einheiten darunter */
+.tree-row.has-kids > .status-row::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 26px;
+  bottom: 0;
+  border-left: 1px solid var(--muted);
+  opacity: 0.5;
 }
 .status-head {
   /* Spalte 1: Pfeil zum Aufklappen, Spalte 2: Name, Stand, Zusammenfassung, Personen (bleiben beim Umbruch bündig) */

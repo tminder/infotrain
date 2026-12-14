@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Stand: 2026-12-13
+Stand: 2026-12-14
 
 ## Übersicht
 
@@ -62,6 +62,7 @@ Stand: 2026-12-13
 - D-063 · Am Handy kein Zoom beim Tippen in Felder
 - D-064 · Export ohne Rückfragen
 - D-065 · Keine festen Namen für Stufen in der App
+- D-066 · „Stand“ als Baum
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -236,7 +237,7 @@ Stand: 2026-12-13
 
 ### D-030 · Umschalter „Bericht | Stand“ statt Tabs Bericht und Hierarchie
 
-- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Umschalter **„Bericht | Stand“**, in Sammel- und Verteilrunde gleich. **„Bericht“** (Standard) ist, was an die eigene Einheit weitergegeben wurde, plus die eigenen Punkte mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Stand“** ist eine kompakte Liste ab der eigenen Einheit: jede Einheit eine Zeile mit ihrem Stand („offen“ oder „erledigt“, D-045), einer kurzen Zusammenfassung und ihren Personen mit dem, was sie noch tun müssen. Aufklappen zeigt nur, was die Einheit selbst verändert hat, nie den ganzen Inhalt noch einmal: in der Sammelrunde ihre eigenen Punkte, weggelassene durchgestrichen mit „weggelassen“ (D-054), und Rückfragen (aufgeklappt), in der Verteilrunde „Ergänzt“ und „Weggelassen“ gegenüber der Stufe darüber, bei der obersten Einheit die Punkte mit Rückfragen (zugeklappt; ohne Veränderung steht „unverändert“). Die Zeilen sind nicht verschachtelt, Zuklappen einer Einheit versteckt die Einheiten darunter nicht. „Wartet auf: …“ mit den Personen darunter, die noch schreiben oder weitergeben müssen (nach Einheiten gruppiert, D-057), steht nur in der Ansicht „Stand“ unter dem Umschalter (D-062). Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht.
+- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Umschalter **„Bericht | Stand“**, in Sammel- und Verteilrunde gleich. **„Bericht“** (Standard) ist, was an die eigene Einheit weitergegeben wurde, plus die eigenen Punkte mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Stand“** ist eine kompakte Liste ab der eigenen Einheit: jede Einheit eine Zeile mit ihrem Stand („offen“ oder „erledigt“, D-045), einer kurzen Zusammenfassung und ihren Personen mit dem, was sie noch tun müssen. Aufklappen zeigt nur, was die Einheit selbst verändert hat, nie den ganzen Inhalt noch einmal: in der Sammelrunde ihre eigenen Punkte, weggelassene durchgestrichen mit „weggelassen“ (D-054), und Rückfragen (aufgeklappt), in der Verteilrunde „Ergänzt“ und „Weggelassen“ gegenüber der Stufe darüber, bei der obersten Einheit die Punkte mit Rückfragen (zugeklappt; ohne Veränderung steht „unverändert“). Die Zeilen sind nicht verschachtelt, Zuklappen einer Einheit versteckt die Einheiten darunter nicht; Linien zeigen sie trotzdem als Baum (D-066). „Wartet auf: …“ mit den Personen darunter, die noch schreiben oder weitergeben müssen (nach Einheiten gruppiert, D-057), steht nur in der Ansicht „Stand“ unter dem Umschalter (D-062). Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht.
 - **Begründung:** Der Inhaber schlug „Mein Bericht“ und „Alle zeigen“ vor; Umschalter mit Stand hat er bestätigt („ja“). „Mein Team“, „Geschäftsleitung | Alles“ und „Mit Details“ passten nicht: In der Verteilrunde fliesst derselbe Inhalt nach unten, „Mit Details“ wiederholte ihn auf jeder Stufe („zu viel doppelt“). Er schlug vor, „generell immer ‚bericht‘ und ‚stand‘“ zu verwenden.
 - **Folgen:** Der Baum und der Einblick per Klick auf eine Person fallen weg (D-013, D-016). Beiträge einer einzelnen Person über alle Einheiten zeigt die App nicht mehr gesondert; sie stehen mit Namen im Bericht. Was eine Leitung in der Verteilrunde weggelassen hat, ergibt sich aus dem Vergleich mit der Stufe darüber (`unitChanges`), es wird nicht eigens gespeichert.
 
@@ -527,3 +528,9 @@ Stand: 2026-12-13
 - **Entscheidung:** Die Oberfläche nennt Stufen und Einheiten nur mit den Namen aus der Organisationsstruktur (D-003). Fest sind nur die Rollen „Leitung“, „Mitglied“ und „Sekretariat“, weil der Ablauf auf ihnen beruht. Bei der Prüfung fanden sich drei feste Begriffe, die jetzt angepasst sind: „Alle Leitungen (auch Abteilungen und Teams)“ heisst „Alle Leitungen (auf allen Stufen)“; die Titelvorschläge „GL-Sitzung“ und „Abteilungssitzung“ sind ersetzt durch „Sitzung“ mit dem Namen der eigenen obersten Einheit (z. B. „Sitzung Geschäftsleitung“), ebenso das Beispiel im Titelfeld. Das Beispiel „z. B. Geschäftsleitung“ beim Anlegen der obersten Einheit bleibt als Beispiel.
 - **Begründung:** Auftrag des Inhabers: „Geschäftsleitung, abteilungsleitung etc sind bezeichnungen für hierarchiestufen die frei definierbar sind. Prüfe die ganze app ob diese flexibilität gegeben ist oder ob gewisse begriffe hardcoded sind“.
 - **Folgen:** Die Demo-Firma verwendet weiterhin „Geschäftsleitung“, „Abteilung“ und „Team“ und Titel wie „Vor GL-Sitzung“; das sind Beispieldaten, keine festen Begriffe. Kommentare im Code nennen sie ebenfalls als Beispiele.
+
+### D-066 · „Stand“ als Baum
+
+- **Entscheidung:** Die Ansicht „Stand“ (D-030) zeigt die Einheiten als Baum: Linien links verbinden jede Einheit mit der Einheit darüber (├ und └ wie in einem Dateibaum), statt sie nur einzurücken. Die Zeilen bleiben flach, Zuklappen einer Einheit versteckt die Einheiten darunter weiterhin nicht. Die Linien laufen auch neben aufgeklappten Punkten weiter.
+- **Begründung:** Wunsch des Inhabers: „Reiter Stand als Baum darstellen“. Mit Linien ist auch bei aufgeklappten Einheiten sofort klar, was wozu gehört.
+- **Folgen:** Rein optisch (Klassen `tree-row` und `tree-g`), keine Änderung am Ablauf. Im PDF erscheinen die Linien mit, Word und Text bleiben wie bisher.
