@@ -68,7 +68,7 @@ function collect(s: State, roundId: string, unitId: string, contribs: Contrib[],
  *    Rückfragen an die GL: eine erledigt (Verkauf), eine offen (Produktion).
  * 2. Sammelrunde für die nächste GL-Sitzung (in 7 Tagen), knüpft an die Entscheide an: Logistik und Innendienst
  *    haben weitergegeben, Montage, Aussendienst und beide Abteilungen sammeln noch. Die Stabsstelle Kommunikation
- *    (D-067) hat schon weitergegeben.
+ *    (D-067) hat ihren Punkt direkt in den Bericht der GL geschrieben und ist fertig.
  */
 export function demoState(): State {
   let s: State = { org: demoOrg(), rounds: [] }
@@ -92,7 +92,9 @@ export function demoState(): State {
   ])
   s = hold(s, old, leadOf(s, 'u-vk-out'), addDays(today(), -15))
   s = collect(s, old, 'u-vk', [])
-  s = collect(s, old, 'u-kom', [['p-nina', 'Website: neue Referenzseite für Fassadenprojekte ist online']])
+  // Stabsstelle (D-067): schreibt direkt in den Bericht der GL, ohne weiterzugeben
+  s = collect(s, old, 'u-kom', [['p-nina', 'Website: neue Referenzseite für Fassadenprojekte ist online']], [], false)
+  s = setDone(s, old, 'p-nina', true)
   // Den Bericht hat die GL damals gelesen (D-054), alle haben die Runde gesehen
   const everyone = demoOrg().people.map((p) => p.id)
   s = { ...s, rounds: s.rounds.map((r) => (r.id === old ? { ...r, seen: everyone, reportSeen: ['p-claudia', 'p-marco', 'p-eva'] } : r)) }
@@ -163,6 +165,7 @@ export function demoState(): State {
   s = collect(s, id, 'u-vk', [['p-sandra', 'Umsatz im 4. Quartal voraussichtlich 3 % über Budget']], [], false)
   s = collect(s, id, 'u-kom', [
     ['p-nina', 'Medienmitteilung zum Rahmenvertrag mit Alpina Bau ist vorbereitet, Versand nach dem Entscheid der GL'],
-  ])
+  ], [], false)
+  s = setDone(s, id, 'p-nina', true)
   return s
 }

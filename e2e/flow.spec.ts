@@ -752,6 +752,31 @@ test('Verwaltung: wer Runden startet, wird nach Rolle festgelegt (D-042)', async
   await expect(page.getByRole('button', { name: 'Verwaltung' })).toHaveCount(0)
 })
 
+test('Stabsstelle schreibt direkt in den Bericht der GL und empfängt nur (D-067)', async ({ page }) => {
+  await viewAs(page, 'Nina Vogel (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.locator('.round-status')).toHaveText('Fertig gemeldet')
+  await expect(page.getByRole('button', { name: 'Weitergabe vorbereiten' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Doch nicht fertig' }).click()
+  const ed = page.getByRole('textbox', { name: 'Meine Punkte' })
+  await ed.click()
+  await ed.press('Control+End')
+  await ed.press('Enter')
+  await ed.press('Enter')
+  await page.keyboard.type('Neues Logo ab März')
+  await expect(page.getByText('Gespeichert')).toBeVisible()
+  // Ohne Weitergeben steht der Punkt schon im Bericht der GL
+  await viewAs(page, 'Claudia Keller (Leitung)')
+  await round(page, /Vor GL-Sitzung/).click()
+  await expect(page.getByRole('heading', { name: 'Information von Stabsstelle Kommunikation' })).toBeVisible()
+  await expect(page.getByText('Neues Logo ab März')).toBeVisible()
+  // Verteilrunde: gleich erhalten, nichts weiterzugeben
+  await viewAs(page, 'Nina Vogel (Leitung)')
+  await round(page, /Nach GL-Sitzung/).click()
+  await expect(page.locator('.round-status')).toHaveText('Information erhalten.')
+  await expect(page.getByRole('button', { name: 'Weitergabe vorbereiten' })).toHaveCount(0)
+})
+
 test('Verwaltung: Stabsstelle an- und abwählen, im Bericht heisst sie Stabsstelle (D-067)', async ({ page }) => {
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()

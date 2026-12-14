@@ -148,6 +148,13 @@ export const childrenOf = (org: Org, unitId: string) => {
 export const membersOf = (org: Org, unitId: string) => org.people.filter((p) => p.unitId === unitId)
 export const leadsOf = (org: Org, unitId: string) => membersOf(org, unitId).filter((p) => p.lead)
 export const isBottom = (org: Org, unit: Unit) => levelIndex(org, unit.levelId) === org.levels.length - 1
+/** Stabsstelle (D-067) */
+export const isStaffUnit = (org: Org, unitId: string) => !!unitById(org, unitId)?.staff
+/**
+ * Leitung, die für ihre Einheit weitergibt (D-004). In einer Stabsstelle gibt niemand weiter (D-067): Ihre Punkte gehen in
+ * der Sammelrunde direkt in den Bericht darüber, in der Verteilrunde empfängt sie nur. Ihre Leitung schreibt dort wie ein Mitglied.
+ */
+export const decides = (org: Org, person: Person) => person.lead && !isStaffUnit(org, person.unitId)
 /** Kann Einheiten unter sich haben: nicht auf der untersten Stufe und keine Stabsstelle (D-067) */
 export const canHaveChildren = (org: Org, unit: Unit) => !unit.staff && !isBottom(org, unit)
 
