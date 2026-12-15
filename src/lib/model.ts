@@ -22,8 +22,7 @@ export type Person = { id: string; name: string; unitId: string; lead: boolean; 
 
 /**
  * Ein Punkt. Punkte werden beim Weitergeben weggelassen; die Leitung kann sie vorher bearbeiten (D-005, D-039).
- * `from` = Herkunft, z. B. „Produktion · Montage · Elena Fischer“ (nur Sammelrunde).
- * `by` = Person, die den Punkt beigetragen hat. `questions` = Rückfragen dazu (D-017).
+ * `by` = Person, die den Punkt beigetragen hat (nur beim ursprünglichen Punkt; die Herkunft weiter oben setzt `originLabel` aus `src` und `by` zusammen). `questions` = Rückfragen dazu (D-017).
  * `text` = eingeschränktes Markdown (D-021). `at` = erstellt · `edited` = zuletzt bearbeitet (D-019).
  * `withdrawn` = zurückgezogen: gelöscht, aber wegen Rückfragen durchgestrichen sichtbar (D-020).
  * `confidential` = vertraulich (D-058).
@@ -32,7 +31,6 @@ export type Person = { id: string; name: string; unitId: string; lead: boolean; 
 export type Point = {
   id: string
   text: string
-  from?: string
   src?: string
   by?: string
   questions?: Question[]
