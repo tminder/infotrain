@@ -89,7 +89,7 @@ export function defaultDeadlines(org: Org, date: string, rootId?: string): Recor
  */
 export function roundRootFor(org: Org, person: Person): string | undefined {
   const top = topUnit(org)?.id
-  return person.unitId === top || !person.lead ? top : person.unitId
+  return person.unitId === top || !(person.lead || person.secretary) ? top : person.unitId
 }
 
 /** Oberste Einheit dieser Runde (D-043) */
@@ -253,7 +253,7 @@ export function canSetDeadline(s: State, r: Round, person: Person, unitId: strin
   const u = unitById(s.org, unitId)
   const st = stationOf(r, unitId)
   if (r.direction !== 'up' || !u?.parentId || st?.state !== 'open' || !stationOf(r, u.parentId)) return false
-  return person.unitId === u.parentId && (person.lead || canManage(s, r, person))
+  return person.unitId === u.parentId && (person.lead || !!person.secretary || canManage(s, r, person))
 }
 
 export function setUnitDeadline(s: State, roundId: string, personId: string, unitId: string, date: string | null): State {
@@ -268,7 +268,7 @@ export function setUnitDeadline(s: State, roundId: string, personId: string, uni
 
 /** Frist der Mitglieder setzen (D-046): die Leitung der Einheit, solange sie sammelt, nie später als die Frist der Einheit */
 export function canSetMemberDeadline(s: State, r: Round, person: Person, unitId: string): boolean {
-  return r.direction === 'up' && decides(s.org, person) && person.unitId === unitId && stationOf(r, unitId)?.state === 'open' && !!deadlineOf(s, r, unitId)
+  return r.direction === 'up' && (decides(s.org, person) || !!person.secretary) && person.unitId === unitId && stationOf(r, unitId)?.state === 'open' && !!deadlineOf(s, r, unitId)
 }
 
 export function setMemberDeadline(s: State, roundId: string, personId: string, unitId: string, date: string | null): State {
@@ -504,7 +504,7 @@ export function canAsk(s: State, r: Round, person: Person, pointId: string): boo
     // Die Leitung fragt auch bei Punkten der eigenen Mitglieder nach (D-018, Punkt 9)
     if (o.station.unitId === person.unitId) return person.lead && !!o.point.by && o.point.by !== person.id
     if (!canSee(s, person, o.station.unitId)) return false
-    return person.lead || isOrganizer(s.org, person)
+    return person.lead || !!person.secretary || isOrganizer(s.org, person)
   }
   // Verteilrunde: nur wer den Punkt erhalten hat und eine vorgesetzte Person hat
   const st = stationOf(r, person.unitId)

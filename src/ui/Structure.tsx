@@ -199,7 +199,7 @@ function UnitDetail({ org, unit, onSelect, issues }: { org: Org; unit: Unit; onS
       {people.length === 0 && <p className="hint">{t('noPeopleYet')}</p>}
       <ul className="person-list">
         {people.map((p) => (
-          <PersonRow key={p.id} org={org} p={p} isTop={isTop} />
+          <PersonRow key={p.id} org={org} p={p} canSecretary={!unit.staff} />
         ))}
       </ul>
       {adding === 'person' ? (
@@ -293,7 +293,7 @@ function UnitDetail({ org, unit, onSelect, issues }: { org: Org; unit: Unit; onS
   )
 }
 
-function PersonRow({ org, p, isTop }: { org: Org; p: Person; isTop: boolean }) {
+function PersonRow({ org, p, canSecretary }: { org: Org; p: Person; canSecretary: boolean }) {
   const [moving, setMoving] = useState(false)
   return (
     <li>
@@ -306,7 +306,8 @@ function PersonRow({ org, p, isTop }: { org: Org; p: Person; isTop: boolean }) {
         <option value="member">{t('member')}</option>
         <option value="lead">{t('lead')}</option>
       </select>
-      {isTop && (
+      {/* Sekretariat in jeder Einheit ausser Stabsstellen (D-075) */}
+      {canSecretary && (
         <label className="lead">
           <input type="checkbox" checked={!!p.secretary} onChange={() => setOrg((o) => updatePerson(o, p.id, { secretary: !p.secretary }))} />
           {t('secretary')}

@@ -16,7 +16,7 @@ export type Unit = { id: string; name: string; levelId: string; parentId: string
 
 /**
  * Person in genau einer Einheit. `lead` = leitet die Einheit und entscheidet, was weitergeht.
- * `secretary` = Sekretariat der obersten Einheit (D-012).
+ * `secretary` = Sekretariat einer Einheit (D-012, D-075): unterstützt die Leitung, wählt aber in der Sammelrunde nicht aus.
  */
 export type Person = { id: string; name: string; unitId: string; lead: boolean; secretary?: boolean }
 
@@ -184,7 +184,8 @@ export function canStartRounds(org: Org, person: Person): boolean {
   const roles = org.starters ?? DEFAULT_STARTERS
   const atTop = person.unitId === topUnit(org)?.id
   return (
-    (roles.includes('secretary') && atTop && !!person.secretary) ||
+    // Sekretariat jeder Einheit startet für die eigene Einheit (D-075)
+    (roles.includes('secretary') && !!person.secretary) ||
     (roles.includes('topLead') && atTop && person.lead) ||
     (roles.includes('topMember') && atTop) ||
     (roles.includes('lead') && person.lead)

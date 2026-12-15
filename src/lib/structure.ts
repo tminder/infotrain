@@ -98,17 +98,17 @@ export function addPerson(org: Org, name: string, unitId: string, lead: boolean)
 export function updatePerson(org: Org, personId: string, patch: { name?: string; lead?: boolean; secretary?: boolean; unitId?: string }): Org {
   if (patch.name !== undefined && !patch.name.trim()) return org
   if (patch.unitId !== undefined && !unitById(org, patch.unitId)) return org
-  // Sekretariat nur in der obersten Einheit (D-012)
+  // Sekretariat in jeder Einheit ausser Stabsstellen, die nichts weitergeben (D-075)
   const unitId = patch.unitId ?? org.people.find((p) => p.id === personId)?.unitId
-  const atTop = unitById(org, unitId ?? null)?.parentId === null
-  if (patch.secretary && !atTop) return org
+  const staff = !!unitById(org, unitId ?? null)?.staff
+  if (patch.secretary && staff) return org
   return {
     ...org,
     people: org.people.map((p) => {
       if (p.id !== personId) return p
       const next = { ...p, ...patch, name: patch.name?.trim() ?? p.name }
-      // Wer die oberste Einheit verlässt, ist nicht mehr Sekretariat
-      if (!atTop) delete next.secretary
+      // Wer in eine Stabsstelle wechselt, ist nicht mehr Sekretariat
+      if (staff) delete next.secretary
       return next
     }),
   }
@@ -237,7 +237,7 @@ export function importTable(org: Org, rows: string[][]): ImportResult {
     }
     const role = norm(cell(roleCol))
     const lead = /leit|lead|chef|head/.test(role)
-    const secretary = unit.parentId === null && /sekret|secret|assist/.test(role)
+    const secretary = !unit.staff && /sekret|secret|assist/.test(role)
     const existing = o.people.find((p) => norm(p.name) === norm(name))
     if (!existing) {
       o = addPerson(o, name, unit.id, roleCol >= 0 ? lead : !membersOf(o, unit.id).length)
