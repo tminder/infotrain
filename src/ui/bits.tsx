@@ -3,15 +3,10 @@ import { t } from '../i18n'
 import { rootOf, stationOf, unitDone } from '../lib/flow'
 import { type Direction, type Round, type State } from '../lib/model'
 
-/** Sammelrunde (nach oben) oder Verteilrunde (nach unten), D-012 */
-export function DirBadge({ dir }: { dir: Direction }) {
+/** Sammelrunde (nach oben) oder Verteilrunde (nach unten), D-012: nur der Pfeil, ohne Farbe (D-071) */
+export function DirIcon({ dir }: { dir: Direction }) {
   const Icon = dir === 'up' ? ArrowUp : ArrowDown
-  return (
-    <span className={`kind k-${dir}`}>
-      <Icon size={14} aria-hidden="true" />
-      {t(`dir_${dir}`)}
-    </span>
-  )
+  return <Icon size={14} className="dir-icon" aria-hidden="true" />
 }
 
 /** Stand einer Einheit in einer Runde (D-045): „offen“ (gelb) oder „erledigt“ (grün); oben eigener Stand */

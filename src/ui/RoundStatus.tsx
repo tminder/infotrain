@@ -55,13 +55,21 @@ function statusOf(state: State, me: Person, r: Round, day = today()): { kind: Ki
   return { kind: 'wait', text: t('statusNothingYet') }
 }
 
-export function StatusLine({ state, me, r }: { state: State; me: Person; r: Round }) {
+/** `inline`: auf der Karte im Eingang (D-071) derselbe Satz wie in der Runde, als Zeile in der Karte */
+export function StatusLine({ state, me, r, inline }: { state: State; me: Person; r: Round; inline?: boolean }) {
   const s = statusOf(state, me, r)
   if (!s) return null
-  return (
-    <p className={`round-status k-${s.kind}`} role="status">
+  const body = (
+    <>
       {s.kind === 'done' && <Check size={14} aria-hidden="true" />}
       {s.text}
+    </>
+  )
+  return inline ? (
+    <span className={`card-status k-${s.kind}`}>{body}</span>
+  ) : (
+    <p className={`round-status k-${s.kind}`} role="status">
+      {body}
     </p>
   )
 }

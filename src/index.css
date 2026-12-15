@@ -1959,3 +1959,615 @@ button.icon.edit:focus-visible {
     font-size: max(16px, 1em) !important;
   }
 }
+
+/*
+ * Stimmiges UX (D-071): Farbe heisst Zustand. Gelb = du bist dran, Blau = es läuft, Grün = erledigt, Grau = vorbei,
+ * Rot = überfällig. Die Akzentfarbe nur für Hauptknopf, Auswahl und Links. Die Richtung einer Runde zeigt nur der Pfeil.
+ */
+:root {
+  --s-todo: #b45309;
+  --s-todo-soft: #fef3c7;
+  --s-wait: #1d4ed8;
+  --s-wait-soft: #dbeafe;
+  --s-done: #15803d;
+  --s-done-soft: #dcfce7;
+  --s-over: #64748b;
+  --s-over-soft: #e2e8f0;
+  --s-late: #b91c1c;
+  --s-late-soft: #fee2e2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --s-todo: #fbbf24;
+    --s-todo-soft: #422006;
+    --s-wait: #93c5fd;
+    --s-wait-soft: #172554;
+    --s-done: #86efac;
+    --s-done-soft: #14532d;
+    --s-over: #94a3b8;
+    --s-over-soft: #1f2937;
+    --s-late: #fca5a5;
+    --s-late-soft: #450a0a;
+  }
+}
+/* Richtung ohne Farbe */
+.k-up,
+.k-down {
+  color: var(--muted);
+  background: none;
+}
+.dir-icon {
+  flex: none;
+  color: var(--muted);
+  vertical-align: -2px;
+}
+/* Überfällig ist rot, nicht gelb wie „du bist dran“ */
+.late,
+.fact.late .fact-value,
+.report-missing.late,
+.status-due.late {
+  color: var(--s-late);
+}
+/* Stand einer Einheit: gleiche Farben wie die Statuszeile */
+.state.s-open {
+  background: var(--s-todo-soft);
+  color: var(--s-todo);
+}
+.state.s-done {
+  background: var(--s-done-soft);
+  color: var(--s-done);
+}
+.state.s-wait {
+  background: var(--s-wait-soft);
+  color: var(--s-wait);
+}
+
+/* Kopf der Runde: Titel, darunter grau Art und Termin */
+.round-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.round-head .row.spread {
+  align-items: flex-start;
+}
+.detail .round-head .title {
+  font-size: 1.4rem;
+  line-height: 1.25;
+  margin: 0;
+}
+.round-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Aufgabenleiste: Zustand mit Farbpunkt und Frist links, der eine Knopf rechts */
+.taskbar {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--s-wait);
+  background: var(--card);
+}
+.taskbar:has(.k-todo) {
+  border-left-color: var(--s-todo);
+  background: color-mix(in srgb, var(--s-todo-soft) 55%, var(--card));
+}
+.taskbar:has(.k-done) {
+  border-left-color: var(--s-done);
+}
+.taskbar:has(.k-over) {
+  border-left-color: var(--s-over);
+}
+.taskbar-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.taskbar-actions {
+  flex: none;
+}
+.taskbar-actions .actions {
+  align-items: center;
+  justify-content: flex-end;
+}
+.taskbar .round-status,
+.taskbar .round-status.k-todo,
+.taskbar .round-status.k-wait,
+.taskbar .round-status.k-done,
+.taskbar .round-status.k-over {
+  background: none;
+  padding: 0;
+  color: var(--text);
+  font-size: 1rem;
+}
+.taskbar .round-status::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--s-wait);
+}
+.taskbar .round-status.k-todo::before {
+  background: var(--s-todo);
+}
+.taskbar .round-status.k-over::before {
+  background: var(--s-over);
+}
+.taskbar .round-status.k-done::before {
+  display: none;
+}
+.taskbar .round-status.k-done svg {
+  color: var(--s-done);
+}
+/* Frist und „Fertig“ in einer grauen Zeile statt Blöcken */
+.taskbar .collect-line {
+  gap: 2px 14px;
+  align-items: baseline;
+  font-size: 0.88rem;
+}
+.taskbar .fact {
+  flex-direction: row;
+  gap: 4px;
+  align-items: baseline;
+}
+.taskbar .fact-label {
+  font-size: inherit;
+}
+.taskbar .fact-value {
+  font-weight: 600;
+}
+.taskbar .deadlines[open] {
+  padding-bottom: 4px;
+}
+.taskbar .status.warn,
+.taskbar-actions .status.warn {
+  color: var(--s-late);
+}
+.taskbar-actions .hold-hint {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* Eine Zeile oben: „‹ Eingang“ als schlichter Link links, „Bericht | Stand“ als Segment-Umschalter rechts */
+.round-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+}
+.round-nav .scope {
+  margin-left: auto;
+  background: var(--card);
+}
+.round-nav .scope button {
+  padding: 6px 16px;
+}
+.app.wide .detail-pane .round-nav > .back {
+  display: none;
+}
+
+/* Bericht ohne Rahmen: ein Dokument auf der Seite, keine Karte in der Karte */
+.detail .report {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+.export-only {
+  display: none;
+}
+@media print {
+  .export-only {
+    display: revert !important;
+  }
+  .report-title.export-only {
+    display: block !important;
+  }
+}
+/* Abschnitte: Name der Einheit, rechts klein die Anzahl Punkte; zuklappbar */
+.report-sec > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.report-sec > summary::-webkit-details-marker {
+  display: none;
+}
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 3px;
+}
+.report .sec-head h4,
+.report .sec-head h5 {
+  border: none;
+  padding: 0;
+  font-style: normal;
+  flex: 1 1 auto;
+}
+.report .sec-head h4 {
+  font-size: 1.05rem;
+}
+.report .sec-head h5 {
+  font-size: 0.97rem;
+}
+.sec-count {
+  flex: none;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.sec-head::after {
+  content: '▾';
+  flex: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.report-sec:not([open]) > summary .sec-head::after {
+  content: '▸';
+}
+@media print {
+  .sec-head::after {
+    display: none;
+  }
+  .sec-head {
+    border-bottom: 1px solid #ccc;
+  }
+}
+.report-sec.d2,
+.report-sec.d3 {
+  margin-left: 14px;
+}
+/* Eigene Punkte: Beschriftung statt nur Balken links */
+.report-points li.mine::before {
+  display: none;
+}
+
+/* Am Computer: Aufgabenleiste bleibt beim Scrollen oben (D-051), der Bericht in Lesebreite */
+@media (min-width: 601px) {
+  .taskbar {
+    position: sticky;
+    top: 8px;
+    z-index: 5;
+  }
+  .detail {
+    max-width: 1040px;
+  }
+}
+
+/* Handy: Knöpfe in einer festen Leiste unten im Daumenbereich */
+@media (max-width: 600px) {
+  .taskbar {
+    padding: 10px 12px;
+  }
+  .taskbar-actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 12px rgb(0 0 0 / 0.08);
+  }
+  .taskbar-actions .actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .taskbar-actions .actions > button {
+    flex: 1 1 40%;
+  }
+  .taskbar-actions .actions > button.primary {
+    flex-basis: 100%;
+  }
+  .taskbar-actions .actions > button.link {
+    flex: 0 0 auto;
+  }
+  .detail:has(.taskbar-actions) {
+    padding-bottom: 150px;
+  }
+}
+.sec-own::after {
+  display: none;
+}
+.sec-own strong {
+  font-size: 1.05rem;
+}
+
+/* Karte im Eingang (D-071): Zustand mit Farbpunkt wie in der Runde */
+.card .card-status {
+  background: none !important;
+  padding: 0 0 0 22px;
+  font-size: 0.88rem;
+  color: var(--text) !important;
+  font-weight: 600;
+  gap: 6px;
+}
+.card .card-status::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--s-wait);
+}
+.card .card-status.k-todo::before {
+  background: var(--s-todo);
+}
+.card .card-status.k-over::before {
+  background: var(--s-over);
+}
+.card .card-status.k-done::before {
+  display: none;
+}
+.card .card-status.k-done svg {
+  color: var(--s-done);
+}
+.card .meta,
+.card .action {
+  padding-left: 22px;
+}
+.card-head {
+  gap: 8px;
+}
+.card .fresh {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* App-Rahmen (D-071): eine Kopfzeile mit Logo, Neue Runde, Verwaltung und Personen-Chip */
+.top,
+.app.wide .top {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.new-round,
+button.icon.settings {
+  align-self: center;
+}
+.app .viewas,
+.app:not(.wide) .viewas {
+  flex: 0 1 auto;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  max-width: 300px;
+  min-width: 0;
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  padding-left: 4px;
+}
+.viewas-tag {
+  flex: none;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--s-todo);
+  background: var(--s-todo-soft);
+  border-radius: 999px;
+  padding: 2px 6px;
+}
+.app .viewas select {
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  padding: 6px 10px 6px 6px;
+  min-width: 0;
+  width: 100%;
+  text-overflow: ellipsis;
+  font-size: 0.9rem;
+}
+@media (max-width: 600px) {
+  .top {
+    gap: 8px;
+  }
+  .brand {
+    font-size: 1.15rem;
+  }
+  .new-round-label {
+    display: none;
+  }
+  .new-round {
+    padding: 8px;
+  }
+  .app .viewas,
+  .app:not(.wide) .viewas {
+    max-width: 170px;
+  }
+}
+@media (pointer: coarse) {
+  .app .viewas select {
+    font-size: 16px !important;
+  }
+}
+.card .card-status {
+  align-items: flex-start;
+}
+.card .card-status::before {
+  margin-top: 5px;
+}
+.taskbar .round-status {
+  align-items: flex-start;
+}
+.taskbar .round-status::before {
+  margin-top: 6px;
+}
+/* Am Computer: die Runde steht frei neben der Liste, keine Karte um den Bericht */
+.app.wide .detail-pane {
+  background: none;
+  border: none;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0 0 0 24px;
+}
+
+/* Verwaltung in Reitern (D-071) */
+.structure .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0;
+  gap: 4px 20px;
+}
+.structure .tabs button,
+.structure .tabs button.on {
+  border-radius: 0;
+  background: none;
+  padding: 6px 2px;
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+}
+.structure .tabs button.on {
+  color: var(--text);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+.structure h3 {
+  margin-top: 8px;
+  font-size: 1rem;
+}
+.structure .issues {
+  margin: 0;
+  padding: 10px 14px 10px 30px;
+  border-radius: 10px;
+  border-left: 4px solid var(--s-todo);
+  background: color-mix(in srgb, var(--s-todo-soft) 55%, var(--card));
+}
+button.link.add-toggle {
+  border: none;
+  background: none;
+  padding: 4px 0;
+  color: var(--accent);
+  width: fit-content;
+  font-size: 0.9rem;
+}
+.people-names {
+  margin: 2px 0 4px;
+  font-size: 0.92rem;
+}
+.people-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.people-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.person-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.people-list select {
+  width: auto;
+  flex: none;
+}
+.structure .tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 18px;
+  scrollbar-width: none;
+}
+.structure .tabs button {
+  flex: none;
+}
+
+/* Neue Runde (D-071): Titel-Vorschläge als Chips, Fristen als kleine Tabelle, Knopf am Handy unten */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: -4px;
+}
+button.chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+button.chip.on {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.deadline-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.deadline-preview table {
+  border-collapse: collapse;
+  width: fit-content;
+}
+.deadline-preview th,
+.deadline-preview td {
+  text-align: left;
+  padding: 4px 16px 4px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+.deadline-preview th {
+  font-weight: 500;
+  color: var(--muted);
+}
+.deadline-preview td {
+  font-weight: 600;
+}
+@media (max-width: 600px) {
+  .compose-actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+  .compose-actions > button {
+    width: 100%;
+  }
+  .compose {
+    padding-bottom: 80px;
+  }
+}
+.detail .status.waiting {
+  font-weight: 500;
+  font-size: 0.88rem;
+}
+.app.wide .detail-pane .round-nav:not(:has(.scope)) {
+  display: none;
+}
+.card .card-status {
+  display: flex;
+}
+/* Werkzeugleiste beim Schreiben liegt über der Aufgabenleiste, auch wenn der Punkt direkt darunter steht */
+.editor-tools {
+  z-index: 6;
+}

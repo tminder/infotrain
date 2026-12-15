@@ -96,9 +96,9 @@ export default function App() {
         </button>
         {/* Neue Runde: wer Runden starten darf (D-042); Verwaltung: Sekretariat und Leitung oben (D-011). Keine Tabs, der Eingang ist die Startseite */}
         {me && canStartRounds(s.org, me) && (
-          <button className={'new-round' + (tab === 'compose' ? ' on' : '')} aria-current={tab === 'compose' ? 'page' : undefined} onClick={() => go('compose')}>
+          <button className={'new-round' + (tab === 'compose' ? ' on' : '')} aria-current={tab === 'compose' ? 'page' : undefined} aria-label={t('tab_compose')} title={t('tab_compose')} onClick={() => go('compose')}>
             <Plus size={16} aria-hidden="true" />
-            {t('tab_compose')}
+            <span className="new-round-label">{t('tab_compose')}</span>
           </button>
         )}
         {me && isOrganizer(s.org, me) && (
