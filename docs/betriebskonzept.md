@@ -1,8 +1,8 @@
 # Betriebskonzept: eigener Server, Teams-App, Abo im Microsoft Marketplace
 
-Stand: 2026-12-11
+Stand: 2026-12-15
 
-Ein Vorschlag, noch nicht entschieden. Die offenen Entscheide stehen am Ende und in [Offene Fragen](03-offene-fragen.md) (F-001, F-002, F-005, F-010, F-027 bis F-031). Den Vergleich mit den anderen geprüften Varianten (Daten im Microsoft 365 der Kunden, SharePoint Embedded, Ende-zu-Ende-Verschlüsselung, Nextcloud-App, Vertrieb über IT-Partner) gibt es als eigene Seite ausserhalb des Repos.
+Rückfallebene: Entschieden ist die [Variante M365](betriebskonzept-m365.md) mit Daten im Microsoft 365 der Kunden (D-068). Dieses Konzept gilt nur, falls deren Prototyp scheitert. Die offenen Entscheide stehen am Ende und in [Offene Fragen](03-offene-fragen.md) (F-001, F-002, F-005, F-010, F-027 bis F-031). Den Vergleich mit den anderen geprüften Varianten (Daten im Microsoft 365 der Kunden, SharePoint Embedded, Ende-zu-Ende-Verschlüsselung, Nextcloud-App, Vertrieb über IT-Partner) gibt es als eigene Seite ausserhalb des Repos.
 
 **Kurz:** Infotrain läuft auf einem eigenen kleinen Server in der Schweiz, der die Regeln aus `flow.ts` durchsetzt. Firmen nutzen die App im Browser oder als Teams-App. Die Teams-App meldet „Du bist dran“ direkt in Teams. Wer über Microsoft kaufen will, abonniert im Microsoft Marketplace, und Microsoft rechnet ab (3 % Gebühr). Die Daten liegen immer bei Infotrain, nie im Microsoft 365 der Firma.
 

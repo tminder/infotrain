@@ -9,7 +9,8 @@ Die Dateien zeigen immer den **aktuellen Stand**, keine Historie. Die Historie s
 | [Offene Fragen](03-offene-fragen.md) | Was aktuell noch zu klären ist | F-001 … |
 | [Technische Schulden](04-technische-schulden.md) | Bekannte Schwächen, die aktuell im Code bestehen | S-001 … |
 | [Regelmässige Prüfungen](05-pruefungen.md) | Was von Hand wiederkehrend geprüft oder erneuert werden muss | R-001 … |
-| [Betriebskonzept](betriebskonzept.md) | Vorschlag für Betrieb, Anmeldung, Teams-App, Abo und Etappen; offene Entscheide als F- | – |
+| [Betriebskonzept](betriebskonzept.md) | Rückfallebene mit eigenem Server: Vorschlag für Betrieb, Anmeldung, Teams-App, Abo und Etappen; offene Entscheide als F- | – |
+| [Variante M365](betriebskonzept-m365.md) | Gewählte Richtung: Daten im Microsoft 365 der Kunden, mit kritischer Prüfung, Kosten, Einnahmen und Vorgehen (D-068, D-069) | – |
 
 ## Regeln
 

@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Stand: 2026-12-14
+Stand: 2026-12-15
 
 ## Übersicht
 
@@ -74,6 +74,9 @@ Stand: 2026-12-14
 - D-010 · Automatische Tests vor jedem Veröffentlichen
 - D-011 · Am Computer zuerst, jede Person sieht nur ihre Stufe und darunter
 - D-015 · Geöffnete Runde in der Adresse
+- D-068 · Firmendaten im Microsoft 365 der Kunden, nicht bei Infotrain
+- D-069 · Infotrain zahlt Speicher und Aufrufe bei Microsoft
+- D-070 · Demo-Website löscht nach 7 Tagen ohne Besuch
 
 ## Produkt
 
@@ -536,3 +539,21 @@ Stand: 2026-12-14
   3. **Anzeige:** Sie heisst überall „Stabsstelle“ statt nach der Stufe („Kommunikation (Stabsstelle)“), steht vor den übrigen Einheiten derselben übergeordneten Einheit und ist in der Verwaltung gestrichelt markiert. Im Organigramm des Stands (D-066) ist sie keine eigene Spalte, sondern eine gestrichelte Karte zwischen der übergeordneten Einheit und den Spalten, am Bildschirm rechts an der senkrechten Linie; tiefer im Baum steht sie als erste Zeile unter ihrer Einheit. Bei der Prüfung, ob eine Stufe leer ist, zählt sie nicht.
 - **Begründung:** Auftrag des Inhabers: „Stabsstellen hinzufügen“ (Teil von F-008), dann auf die Frage, ob Stabsstellen anders zu behandeln wären: ohne eigenes Weitergeben in der Sammelrunde, nur empfangen in der Verteilrunde. Stabsstellen sind oft Einzelpersonen; ein Weitergabe-Schritt an die eigene Person wäre leerer Aufwand.
 - **Folgen:** Für die Leitung darüber sind die Punkte der Stabsstelle wie Punkte, die von unten angekommen sind: Sie kann sie weglassen oder bearbeiten (D-039). Technisch hat die Stabsstelle eine eigene Station; nach jeder Änderung bekommt die Station darüber Kopien ihrer Punkte (`syncStaff` in `flow.ts`). Das Datenmodell hat das Feld `Unit.staff`; der Speicherschlüssel der Demo wechselt auf `it:state10` (S-004). Die Demo-Firma hat die Stabsstelle Kommunikation mit Nina Vogel als Leitung. Personen in mehreren Einheiten bleiben offen (F-008).
+
+### D-068 · Firmendaten im Microsoft 365 der Kunden, nicht bei Infotrain
+
+- **Entscheidung:** Echte Firmendaten liegen in SharePoint Embedded im Microsoft 365 der Firma, ein Container pro Einheit. Die App greift nur im Namen der angemeldeten Person darauf zu (delegiert). Infotrain betreibt keinen Dienst mit Zugriff auf Inhalte. Die Website bleibt vorerst Demo im Browser, echte Daten gibt es nur in der Teams-App. Details: [Variante M365](betriebskonzept-m365.md).
+- **Begründung:** Vorgabe des Inhabers: Für eine Ein-Mann-Firma ist die Haftung als Betreiber eines Dienstes mit vertraulichen Firmendaten das grösste Problem. Die meisten Firmen der Zielgruppe arbeiten mit Microsoft 365 und Teams.
+- **Folgen:** Firmen ohne Microsoft 365 fallen vorerst weg. Die Regeln aus `flow.ts` gelten nur in der App, Microsoft setzt nur die Sichtbarkeit pro Container durch. Vor der Umsetzung bestätigen ein Prototyp im Test-Tenant und eine Abklärung mit einem Juristen die Richtung; scheitert der Prototyp, kommt der eigene Server aus dem [Betriebskonzept](betriebskonzept.md) zurück auf den Tisch (F-030).
+
+### D-069 · Infotrain zahlt Speicher und Aufrufe bei Microsoft
+
+- **Entscheidung:** Der Container-Typ von SharePoint Embedded wird mit Standard-Abrechnung angelegt: Infotrain zahlt Speicher und Graph-Aufrufe über ein eigenes Azure-Abo, die Kosten sind im Preis enthalten.
+- **Begründung:** Vorgabe des Inhabers. Viele KMU haben kein eigenes Azure-Abo; eine Hürde weniger bei der Einrichtung zählt mehr als die Kosten von rund 2–6 % des Umsatzes.
+- **Folgen:** Lässt sich nach dem Anlegen des Container-Typs nicht mehr ändern. Infotrain braucht ein Azure-Abo und trägt rund USD 5–20 pro Firma mit 80 Personen und Monat. Die App muss mit wenigen Graph-Aufrufen auskommen (kein Polling, eine Datei pro Runde und Einheit, Zwischenspeicher).
+
+### D-070 · Demo-Website löscht nach 7 Tagen ohne Besuch
+
+- **Entscheidung:** Die Website ist vorerst nur Demo (D-006, D-068). Wer sie 7 Tage nicht besucht, findet beim nächsten Mal wieder die Muster AG im Ausgangszustand. Ein Hinweis sagt, dass es eine Demo ist, die Daten nur im Browser liegen und gelöscht werden, und dass keine echten Firmendaten hineingehören.
+- **Begründung:** Vorgabe des Inhabers. Interessierte können über mehrere Tage testen; die Daten liegen ohnehin nur im Browser der Person.
+- **Folgen:** Beim Laden den Zeitpunkt des letzten Besuchs prüfen und nach 7 Tagen „Demo zurücksetzen“ ausführen. In der Teams-App gilt das nicht.
