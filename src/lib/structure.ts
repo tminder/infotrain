@@ -107,6 +107,10 @@ export function updatePerson(org: Org, personId: string, patch: { name?: string;
     people: org.people.map((p) => {
       if (p.id !== personId) return p
       const next = { ...p, ...patch, name: patch.name?.trim() ?? p.name }
+      // Eine Rolle pro Person (D-075): Leitung oder Sekretariat, nicht beides
+      if (patch.lead) delete next.secretary
+      else if (patch.secretary) next.lead = false
+      if (next.secretary === false) delete next.secretary
       // Wer in eine Stabsstelle wechselt, ist nicht mehr Sekretariat
       if (staff) delete next.secretary
       return next

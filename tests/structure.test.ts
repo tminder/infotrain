@@ -73,6 +73,10 @@ describe('Sekretariat und Fristen', () => {
     const o = demoOrg()
     expect(updatePerson(o, 'p-nico', { secretary: true }).people.find((p) => p.id === 'p-nico')!.secretary).toBe(true)
     expect(updatePerson(o, 'p-nina', { secretary: true })).toBe(o)
+    // Eine Rolle pro Person: Leitung oder Sekretariat
+    const lead = updatePerson(o, 'p-eva', { lead: true })
+    expect(personById(lead, 'p-eva')).toMatchObject({ lead: true }); expect(personById(lead, 'p-eva')!.secretary).toBeUndefined()
+    expect(personById(updatePerson(lead, 'p-eva', { secretary: true }), 'p-eva')).toMatchObject({ lead: false, secretary: true })
     expect(updatePerson(o, 'p-marco', { secretary: true }).people.find((p) => p.id === 'p-marco')!.secretary).toBe(true)
   })
 

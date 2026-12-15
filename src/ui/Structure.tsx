@@ -298,21 +298,16 @@ function PersonRow({ org, p, canSecretary }: { org: Org; p: Person; canSecretary
   return (
     <li>
       <InlineName value={p.name} label={t('personName')} className="person-name" onSave={(name) => setOrg((o) => updatePerson(o, p.id, { name }))} />
+      {/* Eine Rolle pro Person; Sekretariat in jeder Einheit ausser Stabsstellen (D-075) */}
       <select
         aria-label={t('roleOf', { name: p.name })}
-        value={p.lead ? 'lead' : 'member'}
-        onChange={(e) => setOrg((o) => updatePerson(o, p.id, { lead: e.target.value === 'lead' }))}
+        value={p.lead ? 'lead' : p.secretary ? 'secretary' : 'member'}
+        onChange={(e) => setOrg((o) => updatePerson(o, p.id, { lead: e.target.value === 'lead', secretary: e.target.value === 'secretary' }))}
       >
         <option value="member">{t('member')}</option>
         <option value="lead">{t('lead')}</option>
+        {(canSecretary || p.secretary) && <option value="secretary">{t('secretary')}</option>}
       </select>
-      {/* Sekretariat in jeder Einheit ausser Stabsstellen (D-075) */}
-      {canSecretary && (
-        <label className="lead">
-          <input type="checkbox" checked={!!p.secretary} onChange={() => setOrg((o) => updatePerson(o, p.id, { secretary: !p.secretary }))} />
-          {t('secretary')}
-        </label>
-      )}
       {moving ? (
         <select
           autoFocus

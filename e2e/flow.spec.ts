@@ -867,7 +867,7 @@ test('Sekretariat einer Abteilung startet Runden für die Abteilung (D-075)', as
   await detail.getByRole('button', { name: 'Person hinzufügen' }).click()
   await detail.getByPlaceholder('Neue Person').fill('Lena Wolf')
   await detail.getByPlaceholder('Neue Person').press('Enter')
-  await detail.locator('.person-list li').filter({ has: page.getByLabel('Rolle von Lena Wolf') }).getByLabel('Sekretariat').check()
+  await detail.getByLabel('Rolle von Lena Wolf').selectOption('Sekretariat')
   await viewAs(page, 'Lena Wolf (Sekretariat)')
   await page.getByRole('button', { name: /Neue Runde/ }).click()
   await expect(page.getByText('Die Runde betrifft nur Verkauf und die Einheiten darunter.')).toBeVisible()
