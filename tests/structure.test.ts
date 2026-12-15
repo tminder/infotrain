@@ -41,11 +41,13 @@ describe('Aufbau', () => {
     expect(moveTargets(o, 'u-gl')).toEqual([])
   })
 
-  it('Personen umbenennen und verschieben, das Sekretariat bleibt in der obersten Einheit', () => {
+  it('Personen umbenennen und verschieben; das Sekretariat bleibt es, ausser in einer Stabsstelle (D-075)', () => {
     let o = updatePerson(demoOrg(), 'p-eva', { name: ' Eva Roth-Meier ' })
     expect(personById(o, 'p-eva')!.name).toBe('Eva Roth-Meier')
     o = updatePerson(o, 'p-eva', { unitId: 'u-vk' })
     expect(personById(o, 'p-eva')!.unitId).toBe('u-vk')
+    expect(personById(o, 'p-eva')!.secretary).toBe(true)
+    o = updatePerson(o, 'p-eva', { unitId: 'u-kom' })
     expect(personById(o, 'p-eva')!.secretary).toBeUndefined()
     expect(updatePerson(o, 'p-eva', { unitId: 'u-nope' })).toBe(o)
   })
@@ -67,9 +69,14 @@ describe('Sichtbarkeit im Baum', () => {
 })
 
 describe('Sekretariat und Fristen', () => {
-  it('Sekretariat nur in der obersten Einheit', () => {
+  it('Sekretariat in jeder Einheit ausser Stabsstellen (D-075)', () => {
     const o = demoOrg()
-    expect(updatePerson(o, 'p-nico', { secretary: true })).toBe(o)
+    expect(updatePerson(o, 'p-nico', { secretary: true }).people.find((p) => p.id === 'p-nico')!.secretary).toBe(true)
+    expect(updatePerson(o, 'p-nina', { secretary: true })).toBe(o)
+    // Eine Rolle pro Person: Leitung oder Sekretariat
+    const lead = updatePerson(o, 'p-eva', { lead: true })
+    expect(personById(lead, 'p-eva')).toMatchObject({ lead: true }); expect(personById(lead, 'p-eva')!.secretary).toBeUndefined()
+    expect(personById(updatePerson(lead, 'p-eva', { secretary: true }), 'p-eva')).toMatchObject({ lead: false, secretary: true })
     expect(updatePerson(o, 'p-marco', { secretary: true }).people.find((p) => p.id === 'p-marco')!.secretary).toBe(true)
   })
 

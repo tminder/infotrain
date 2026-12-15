@@ -807,6 +807,31 @@ describe('Runden ab einer Abteilung (D-043)', () => {
     expect(deadlineOf(s, r(), 'u-pr-lo')).toBe('2099-01-14')
     expect(setUnitDeadline(s, r().id, 'p-peter', 'u-pr-lo', '2099-01-16')).toBe(s)
   })
+  it('Sekretariat einer Abteilung: startet für die Abteilung, setzt Fristen, fragt nach, gibt die Verteilrunde weiter, wählt in der Sammelrunde nicht aus (D-075)', () => {
+    const base = fresh()
+    // Mia Schmid wird Sekretariat in Produktion
+    let s: State = { ...base, org: { ...base.org, people: base.org.people.map((p) => (p.id === 'p-mia' ? { ...p, unitId: 'u-pr', lead: false, secretary: true } : p)) } }
+    const mia = () => personById(s.org, 'p-mia')!
+    s = startCollect(s, 'p-mia', 'Abteilungssitzung', '2099-01-15')
+    const r = () => s.rounds[0]
+    expect(r().root).toBe('u-pr')
+    expect(canManage(s, r(), mia())).toBe(true)
+    s = setUnitDeadline(s, r().id, 'p-mia', 'u-pr-lo', '2099-01-14')
+    expect(deadlineOf(s, r(), 'u-pr-lo')).toBe('2099-01-14')
+    s = addPoint(s, r().id, 'p-elena', 'A')
+    s = passOnU(s, r().id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    expect(canAsk(s, r(), mia(), st(s, 'u-pr-mo').points[0].id)).toBe(true)
+    // In einer GL-Sammelrunde gibt in der Abteilung nur die Leitung weiter
+    let g = startCollect(s, 'p-eva', 'GL', '2099-02-15')
+    expect(actions(g, 'p-mia')).toContain('contribute:GL')
+    expect(passOn(g, g.rounds[0].id, 'p-mia', [])).toBe(g)
+    // Verteilrunde ab der Abteilung: das Sekretariat gibt weiter wie die Leitung (D-059)
+    g = startDistribute(s, 'p-mia', 'Info', '2099-01-20')
+    expect(canPassTop(g, g.rounds[0], mia())).toBe(true)
+    // Ohne die Rolle „Sekretariat“ in „Runden starten“ startet sie nicht
+    const off: State = { ...s, org: { ...s.org, starters: ['topLead'] } }
+    expect(startCollect(off, 'p-mia', 'X', '2099-01-15')).toBe(off)
+  })
   it('Verteilrunde: startet ohne Punkte, die Abteilung schreibt sie, Rückfragen enden bei der Abteilung', () => {
     let s = startDistribute(withLeads(), 'p-peter', 'Info Produktion', '2099-01-15')
     const r = () => s.rounds[0]

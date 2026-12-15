@@ -199,7 +199,7 @@ function UnitDetail({ org, unit, onSelect, issues }: { org: Org; unit: Unit; onS
       {people.length === 0 && <p className="hint">{t('noPeopleYet')}</p>}
       <ul className="person-list">
         {people.map((p) => (
-          <PersonRow key={p.id} org={org} p={p} isTop={isTop} />
+          <PersonRow key={p.id} org={org} p={p} canSecretary={!unit.staff} />
         ))}
       </ul>
       {adding === 'person' ? (
@@ -293,25 +293,21 @@ function UnitDetail({ org, unit, onSelect, issues }: { org: Org; unit: Unit; onS
   )
 }
 
-function PersonRow({ org, p, isTop }: { org: Org; p: Person; isTop: boolean }) {
+function PersonRow({ org, p, canSecretary }: { org: Org; p: Person; canSecretary: boolean }) {
   const [moving, setMoving] = useState(false)
   return (
     <li>
       <InlineName value={p.name} label={t('personName')} className="person-name" onSave={(name) => setOrg((o) => updatePerson(o, p.id, { name }))} />
+      {/* Eine Rolle pro Person; Sekretariat in jeder Einheit ausser Stabsstellen (D-075) */}
       <select
         aria-label={t('roleOf', { name: p.name })}
-        value={p.lead ? 'lead' : 'member'}
-        onChange={(e) => setOrg((o) => updatePerson(o, p.id, { lead: e.target.value === 'lead' }))}
+        value={p.lead ? 'lead' : p.secretary ? 'secretary' : 'member'}
+        onChange={(e) => setOrg((o) => updatePerson(o, p.id, { lead: e.target.value === 'lead', secretary: e.target.value === 'secretary' }))}
       >
         <option value="member">{t('member')}</option>
         <option value="lead">{t('lead')}</option>
+        {(canSecretary || p.secretary) && <option value="secretary">{t('secretary')}</option>}
       </select>
-      {isTop && (
-        <label className="lead">
-          <input type="checkbox" checked={!!p.secretary} onChange={() => setOrg((o) => updatePerson(o, p.id, { secretary: !p.secretary }))} />
-          {t('secretary')}
-        </label>
-      )}
       {moving ? (
         <select
           autoFocus

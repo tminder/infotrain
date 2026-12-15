@@ -865,6 +865,22 @@ test('Verwaltung: Personen aus Excel einfügen, Vorschau, übernehmen (D-074)', 
   await expect(page.locator('.org-detail').getByLabel('Rolle von Tim Moser')).toHaveValue('member')
 })
 
+test('Sekretariat einer Abteilung startet Runden für die Abteilung (D-075)', async ({ page }) => {
+  await viewAs(page, 'Eva Roth (Sekretariat)')
+  await page.getByRole('button', { name: 'Verwaltung' }).click()
+  await page.locator('.tree-name', { hasText: 'Verkauf' }).click()
+  const detail = page.locator('.org-detail')
+  await detail.getByRole('button', { name: 'Person hinzufügen' }).click()
+  await detail.getByPlaceholder('Neue Person').fill('Lena Wolf')
+  await detail.getByPlaceholder('Neue Person').press('Enter')
+  await detail.getByLabel('Rolle von Lena Wolf').selectOption('Sekretariat')
+  await viewAs(page, 'Lena Wolf (Sekretariat)')
+  await page.getByRole('button', { name: /Neue Runde/ }).click()
+  await expect(page.getByText('Die Runde betrifft nur Verkauf und die Einheiten darunter.')).toBeVisible()
+  // Die Verwaltung bleibt bei Sekretariat und Leitung der obersten Einheit
+  await expect(page.getByRole('button', { name: 'Verwaltung' })).toHaveCount(0)
+})
+
 test('Abteilungsleitung startet eine Verteilrunde ohne Punkte, schreibt sie in der Runde; die GL ist nicht beteiligt (D-043)', async ({ page }) => {
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await page.getByRole('button', { name: 'Verwaltung' }).click()
