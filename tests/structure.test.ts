@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { demoOrg } from '../src/lib/demo'
 import { canStartRounds, childrenOf, levelNameOf, personById, subtree, unitById, unitLabel } from '../src/lib/model'
 import { addPoint, canDecide, canReopen, deadlineOf, inbox, memberDeadlineOf, missing, myPoints, passOn, passWarning, report, savePoints, setDone, startCollect, startDistribute, stationOf, unitDone, waitingAt } from '../src/lib/flow'
-import { addLevel, addPerson, addUnit, problems, removeLevel, removeUnit, renameLevel, setPrepDays, setStaff, updatePerson, setStarterRole } from '../src/lib/structure'
+import { addLevel, addPerson, addUnit, exportTable, importTable, parseTable, toCsv, moveTargets, moveUnit, problems, renameUnit, removeLevel, removeUnit, renameLevel, setPrepDays, setStaff, updatePerson, setStarterRole } from '../src/lib/structure'
 
 describe('Aufbau', () => {
   it('Stufen umbenennen, unten anfügen und leere entfernen', () => {
@@ -25,6 +25,29 @@ describe('Aufbau', () => {
     expect(problems(o)).toEqual([{ kind: 'noLead', id: o.units.at(-1)!.id }])
     o = addPerson(o, 'Eva', o.units.at(-1)!.id, true)
     expect(problems(o)).toEqual([])
+  })
+
+  it('Einheiten umbenennen und unter eine andere Einheit derselben Stufe umhängen (D-072)', () => {
+    let o = renameUnit(demoOrg(), 'u-vk-out', 'Verkauf extern')
+    expect(unitById(o, 'u-vk-out')!.name).toBe('Verkauf extern')
+    expect(moveTargets(o, 'u-vk-out').map((u) => u.id)).toEqual(['u-vk', 'u-pr'])
+    o = moveUnit(o, 'u-vk-out', 'u-pr')
+    expect(childrenOf(o, 'u-pr').map((u) => u.id)).toEqual(expect.arrayContaining(['u-pr-mo', 'u-pr-lo', 'u-vk-out']))
+    expect(unitById(o, 'u-vk-out')!.levelId).toBe('l-team')
+    // Andere Stufe, Stabsstelle, oberste Einheit: bleibt
+    expect(moveUnit(o, 'u-vk-out', 'u-gl')).toBe(o)
+    expect(moveUnit(o, 'u-vk-out', 'u-kom')).toBe(o)
+    expect(moveUnit(o, 'u-gl', 'u-vk')).toBe(o)
+    expect(moveTargets(o, 'u-gl')).toEqual([])
+  })
+
+  it('Personen umbenennen und verschieben, das Sekretariat bleibt in der obersten Einheit', () => {
+    let o = updatePerson(demoOrg(), 'p-eva', { name: ' Eva Roth-Meier ' })
+    expect(personById(o, 'p-eva')!.name).toBe('Eva Roth-Meier')
+    o = updatePerson(o, 'p-eva', { unitId: 'u-vk' })
+    expect(personById(o, 'p-eva')!.unitId).toBe('u-vk')
+    expect(personById(o, 'p-eva')!.secretary).toBeUndefined()
+    expect(updatePerson(o, 'p-eva', { unitId: 'u-nope' })).toBe(o)
   })
 
   it('Einheiten mit Personen oder Untereinheiten bleiben', () => {
@@ -165,5 +188,62 @@ describe('Stabsstellen (D-067)', () => {
     expect(inbox(s, personById(s.org, 'p-nina')!)[0].action).toBe('read')
     expect(canReopen(s, s.rounds[0], 'u-gl')).toBe(true)
     expect(waitingAt(s, s.rounds[0])).toEqual(['u-vk', 'u-pr'])
+  })
+})
+
+describe('Import und Export als Tabelle (D-074)', () => {
+  const roles = { lead: 'Leitung', member: 'Mitglied', secretary: 'Sekretariat' }
+
+  it('liest aus Excel kopierte Zeilen und CSV mit Semikolon oder Komma', () => {
+    expect(parseTable('Name\tTeam\nAna\tMontage\n')).toEqual([['Name', 'Team'], ['Ana', 'Montage']])
+    expect(parseTable('﻿Name;Team\r\n"Graf; Noah";"Mon ""A"""\r\n\r\n')).toEqual([['Name', 'Team'], ['Graf; Noah', 'Mon "A"']])
+    expect(parseTable('Name,Team\nAna,Montage')).toEqual([['Name', 'Team'], ['Ana', 'Montage']])
+  })
+
+  it('legt Einheiten und Personen an, verschiebt bestehende, meldet fehlerhafte Zeilen', () => {
+    const rows = parseTable(
+      [
+        'Name\tAbteilung\tTeam\tRolle',
+        'Lara Kunz\tEinkauf\t\tLeiterin',
+        'Noah Graf\tEinkauf\tStrategisch\t',
+        'Tim Moser\tVerkauf\tInnendienst\tTeamleiter',
+        'Tim Moser\tVerkauf\tInnendienst\tTeamleiter',
+        '\tEinkauf\t\t',
+        'Mia Neu\t\tLager\t',
+      ].join('\n'),
+    )
+    const r = importTable(demoOrg(), rows)
+    expect(r.header).toBe(true)
+    expect(r.newUnits).toEqual(['Einkauf', 'Strategisch'])
+    expect(r.newPeople).toBe(2)
+    expect(r.changedPeople).toBe(1)
+    expect(r.issues).toEqual([
+      { row: 6, kind: 'noName' },
+      { row: 7, kind: 'gap' },
+    ])
+    const ek = r.org.units.find((u) => u.name === 'Einkauf')!
+    expect(ek.parentId).toBe('u-gl')
+    expect(r.org.people.find((p) => p.name === 'Lara Kunz')).toMatchObject({ unitId: ek.id, lead: true })
+    expect(r.org.people.find((p) => p.name === 'Noah Graf')!.lead).toBe(false)
+    expect(r.org.people.find((p) => p.name === 'Tim Moser')).toMatchObject({ unitId: 'u-vk-in', lead: true })
+  })
+
+  it('ohne Kopfzeile mit Name und Stufe passiert nichts; leere Firma bekommt die oberste Einheit aus der Tabelle', () => {
+    const o = demoOrg()
+    expect(importTable(o, parseTable('Wer\tWo\nAna\tX')).header).toBe(false)
+    const empty = { ...o, units: [], people: [] }
+    const r = importTable(empty, parseTable('Vorname;Nachname;Geschäftsleitung;Abteilung;Rolle\nAna;Berg;GL;;Sekretariat\nBen;Kurz;GL;Technik;Leitung'))
+    expect(r.newUnits).toEqual(['GL', 'Technik'])
+    expect(r.org.people.find((p) => p.name === 'Ana Berg')).toMatchObject({ secretary: true, lead: false })
+    expect(r.org.people.find((p) => p.name === 'Ben Kurz')!.lead).toBe(true)
+  })
+
+  it('Export lässt sich unverändert wieder importieren', () => {
+    const o = demoOrg()
+    const table = exportTable(o, roles)
+    expect(table[0]).toEqual(['Name', 'Geschäftsleitung', 'Abteilung', 'Team', 'Rolle'])
+    expect(table.find((r) => r[0] === 'Elena Fischer')).toEqual(['Elena Fischer', 'Geschäftsleitung', 'Produktion', 'Montage', 'Mitglied'])
+    const r = importTable(o, parseTable(toCsv(table)))
+    expect(r).toMatchObject({ newUnits: [], newPeople: 0, changedPeople: 0, issues: [] })
   })
 })

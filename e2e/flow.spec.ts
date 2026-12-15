@@ -160,12 +160,14 @@ test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input m
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await round(page, /Vor GL-Sitzung/).click()
   // Bericht: gegliedert nach Abteilung und Team
-  await expect(page.getByRole('heading', { name: 'Information für Geschäftsleitung' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Information von Abteilung Produktion' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Information von Team Montage' })).toBeVisible()
+  // Am Bildschirm nur der Name der Einheit, im Export „Information von Abteilung …“ (D-014, D-071)
+  await expect(page.getByRole('heading', { name: 'Produktion', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Montage', exact: true })).toBeVisible()
+  await expect(page.locator('.report-title')).toHaveText('Information für Geschäftsleitung')
+  await expect(page.locator('.report h4 .export-only', { hasText: 'Information von Abteilung Produktion' })).toHaveCount(1)
   await expect(page.getByText('Ferien Ende Januar, wenig Personal')).toBeVisible()
   // Fehlende Rückmeldung steht im Bericht
-  await expect(page.getByRole('heading', { name: 'Information von Abteilung Verkauf' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Verkauf', exact: true })).toBeVisible()
   await expect(page.getByText(/Rückmeldung fehlt noch, Frist/).first()).toBeVisible()
 
   // Oberste Stufe: kein Hinweistext (D-049), kein „0 von 2 fertig“, weil niemand weitergibt
@@ -277,8 +279,10 @@ test('Fristen: Leitung zieht die Frist eines Teams vor, Stand zeigt sie bei jede
 test('Organisationsstruktur ändern bleibt nach dem Neuladen', async ({ page }) => {
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await page.getByRole('button', { name: 'Verwaltung' }).click()
+  await page.getByRole('button', { name: 'Stufen', exact: true }).click()
   await page.getByLabel('Name der Stufe').nth(1).fill('Bereich')
   await page.getByLabel('Name der Stufe').nth(1).blur()
+  await page.getByRole('button', { name: 'Aufbau', exact: true }).click()
   await expect(page.locator('main').getByText('Bereich', { exact: true }).first()).toBeVisible()
   await page.reload()
   await expect(page.getByLabel('Ansehen als').locator('optgroup[label$="Verkauf · Bereich"]')).toHaveCount(1)
@@ -289,12 +293,14 @@ test('Zwei Tabs: Änderung im einen erscheint im anderen und wird dort nicht üb
   await other.goto('/')
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await page.getByRole('button', { name: 'Verwaltung' }).click()
+  await page.getByRole('button', { name: 'Stufen', exact: true }).click()
   await page.getByLabel('Name der Stufe').nth(1).fill('Bereich')
   await page.getByLabel('Name der Stufe').nth(1).blur()
   await expect(other.getByLabel('Ansehen als').locator('optgroup[label$="Verkauf · Bereich"]')).toHaveCount(1)
   // Eine Änderung im zweiten Tab behält die aus dem ersten
   await viewAs(other, 'Eva Roth (Sekretariat)')
   await other.getByRole('button', { name: 'Verwaltung' }).click()
+  await other.getByRole('button', { name: 'Stufen', exact: true }).click()
   await other.getByLabel('Name der Stufe').nth(2).fill('Gruppe')
   await other.getByLabel('Name der Stufe').nth(2).blur()
   await page.reload()
@@ -333,8 +339,8 @@ test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur
   await expect(row(/^Logistik/).locator('.status-head .state')).toHaveText('erledigt')
   await expect(row(/^Verkauf/).locator('.status-head .state')).toHaveText('offen')
   await expect(row(/^Logistik/).locator('.all-people')).toHaveText('Anna Steiner (Leitung) · Ben Wyss')
-  // Keine Punkte im Stand (D-030), in der Sammelrunde nur ihre Anzahl
-  await expect(row(/^Innendienst/)).toContainText('4 eigene Punkte')
+  // Keine Punkte im Stand (D-030), auch nicht ihre Anzahl
+  await expect(row(/^Innendienst/)).not.toContainText('eigene Punkte')
   await expect(page.locator('.status-view').getByRole('listitem')).toHaveCount(0)
   await expect(page.locator('.status-view').getByText('Kaffeemaschine im Pausenraum defekt')).toHaveCount(0)
   await expect(page.locator('.status-view details')).toHaveCount(0)
@@ -369,7 +375,7 @@ test('Runde in der Adresse: Link öffnet die Runde, Zurück schliesst sie', asyn
   await page.goBack()
   await expect(page.getByRole('button', { name: 'Weitergabe vorbereiten' })).toHaveCount(0)
   await page.goto('/#/runde/demo-sammelrunde')
-  await expect(page.getByRole('heading', { name: 'Information von Verkauf für Geschäftsleitung' })).toBeVisible()
+  await expect(page.locator('.report-title')).toHaveText('Information von Verkauf für Geschäftsleitung')
 })
 
 test('Sammelrunde: Leitung öffnet wieder und ergänzt, solange die Abteilung noch sammelt', async ({ page }) => {
@@ -709,7 +715,7 @@ test('Ansehen als: Runde bleibt offen, wenn die Person sie sieht; Teams stehen u
   const pick = async (name: string) => select.selectOption((await select.locator('option').filter({ hasText: name }).first().getAttribute('value'))!)
   await pick('Ben Wyss')
   await expect(page.getByRole('heading', { name: /^Vor GL-Sitzung/ })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Information von Logistik für Produktion' })).toBeVisible()
+  await expect(page.locator('.report-title')).toHaveText('Information von Logistik für Produktion')
   // Verteilrunde ist bei Ben noch nicht angekommen: zurück zum Eingang
   await page.getByRole('button', { name: 'Infotrain' }).click()
   await pick('Peter Huber')
@@ -745,6 +751,7 @@ test('Verwaltung: wer Runden startet, wird nach Rolle festgelegt (D-042)', async
   await expect(tab(page, 'Neue Runde')).toHaveCount(0)
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await page.getByRole('button', { name: 'Verwaltung' }).click()
+  await page.getByRole('button', { name: 'Runden starten' }).click()
   await page.getByLabel('Alle Leitungen (auf allen Stufen)').check()
   await viewAs(page, 'Peter Huber (Leitung)')
   await expect(tab(page, 'Neue Runde')).toBeVisible()
@@ -768,7 +775,7 @@ test('Stabsstelle schreibt direkt in den Bericht der GL und empfängt nur (D-067
   // Ohne Weitergeben steht der Punkt schon im Bericht der GL
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.getByRole('heading', { name: 'Information von Stabsstelle Kommunikation' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Kommunikation', exact: true })).toBeVisible()
   await expect(page.getByText('Neues Logo ab März')).toBeVisible()
   // Verteilrunde: gleich erhalten, nichts weiterzugeben
   await viewAs(page, 'Nina Vogel (Leitung)')
@@ -780,25 +787,82 @@ test('Stabsstelle schreibt direkt in den Bericht der GL und empfängt nur (D-067
 test('Verwaltung: Stabsstelle an- und abwählen, im Bericht heisst sie Stabsstelle (D-067)', async ({ page }) => {
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.getByRole('heading', { name: 'Information von Stabsstelle Kommunikation' })).toBeVisible()
+  await expect(page.locator('.report h4 .export-only', { hasText: 'Information von Stabsstelle Kommunikation' })).toHaveCount(1)
   await page.getByRole('button', { name: 'Verwaltung' }).click()
-  const unit = (name: string) => page.locator(`.unit:has(> .unit-head > strong:text-is("${name}"))`)
-  const staff = (name: string) => unit(name).locator(':scope > .unit-head').getByLabel('Stabsstelle')
-  await expect(staff('Kommunikation')).toBeChecked()
+  const pick = (name: string) => page.locator('.tree-name', { hasText: name }).click()
+  const staff = page.locator('.org-detail').getByLabel('Stabsstelle')
+  await pick('Kommunikation')
+  await expect(staff).toBeChecked()
   // Einheiten mit Einheiten darunter können keine Stabsstelle sein
-  await expect(staff('Verkauf')).toHaveCount(0)
-  await staff('Kommunikation').uncheck()
-  await expect(unit('Kommunikation').locator(':scope > .unit-head .meta')).toHaveText('Abteilung')
+  await pick('Verkauf')
+  await expect(staff).toHaveCount(0)
+  await pick('Kommunikation')
+  await staff.uncheck()
+  await expect(page.locator('.org-detail .meta').first()).toHaveText('Abteilung · unter Geschäftsleitung')
   // Als gewöhnliche Einheit lassen sich wieder Einheiten darunter anlegen
-  await expect(unit('Kommunikation').getByPlaceholder('Neue Einheit (Team)')).toBeVisible()
-  await staff('Kommunikation').check()
-  await expect(unit('Kommunikation').locator(':scope > .unit-head .meta')).toHaveText('Stabsstelle')
-  await expect(unit('Kommunikation').getByPlaceholder('Neue Einheit (Team)')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Team hinzufügen' })).toBeVisible()
+  await staff.check()
+  await expect(page.locator('.org-detail .meta').first()).toHaveText('Stabsstelle · unter Geschäftsleitung')
+  await expect(page.getByRole('button', { name: 'Team hinzufügen' })).toHaveCount(0)
+})
+
+test('Verwaltung: Einheit wählen, Personen hinzufügen, umbenennen, verschieben; Team umhängen (D-072)', async ({ page }) => {
+  await viewAs(page, 'Eva Roth (Sekretariat)')
+  await page.getByRole('button', { name: 'Verwaltung' }).click()
+  const detail = page.locator('.org-detail')
+  // Suche findet Einheiten über Personen
+  await page.getByLabel('Einheit oder Person suchen').fill('tim')
+  await expect(page.locator('.tree-name')).toHaveText(['Geschäftsleitung', 'ProduktionAbteilung', 'MontageTeam'])
+  await page.getByLabel('Einheit oder Person suchen').fill('')
+  await page.locator('.tree-name', { hasText: 'Logistik' }).click()
+  await expect(detail.getByLabel('Name der Einheit')).toHaveValue('Logistik')
+  // Mehrere Personen nacheinander hinzufügen
+  await detail.getByRole('button', { name: 'Person hinzufügen' }).click()
+  await detail.getByPlaceholder('Neue Person').fill('Lara Kunz')
+  await detail.getByPlaceholder('Neue Person').press('Enter')
+  await detail.getByPlaceholder('Neue Person').fill('Noah Graf')
+  await detail.getByPlaceholder('Neue Person').press('Enter')
+  await detail.getByRole('button', { name: 'Fertig' }).click()
+  await expect(detail.getByLabel('Name der Person')).toHaveCount(4)
+  // Umbenennen direkt im Namen
+  await detail.getByLabel('Name der Person').nth(3).fill('Noah Graf-Huber')
+  await detail.getByLabel('Name der Person').nth(3).press('Enter')
+  await expect(page.getByLabel('Ansehen als')).toContainText('Noah Graf-Huber')
+  // Rolle und Verschieben
+  await detail.getByLabel('Rolle von Lara Kunz').selectOption('Leitung')
+  await detail.getByRole('button', { name: 'Lara Kunz in andere Einheit verschieben' }).click()
+  await detail.getByLabel('Lara Kunz in andere Einheit verschieben').selectOption('u-pr-mo')
+  await expect(detail.getByLabel('Name der Person')).toHaveCount(3)
+  // Team zu Verkauf umhängen
+  await detail.getByLabel('Gehört zu').selectOption('Verkauf')
+  await expect(detail.locator('.meta').first()).toHaveText('Team · unter Verkauf')
+  await page.locator('.tree-name', { hasText: 'Montage' }).click()
+  await expect(detail.getByLabel('Rolle von Lara Kunz')).toHaveValue('member')
+})
+
+test('Verwaltung: Personen aus Excel einfügen, Vorschau, übernehmen (D-074)', async ({ page }) => {
+  await viewAs(page, 'Eva Roth (Sekretariat)')
+  await page.getByRole('button', { name: 'Verwaltung' }).click()
+  await page.getByRole('button', { name: 'Import', exact: true }).click()
+  const box = page.getByLabel('Aus Excel kopierte Zeilen hier einfügen')
+  await box.fill('Wer\tWo\nAna\tX')
+  await expect(page.locator('.import-preview')).toContainText('Die erste Zeile braucht die Überschriften')
+  await expect(page.getByRole('button', { name: 'Übernehmen' })).toBeDisabled()
+  await box.fill('Name\tAbteilung\tTeam\tRolle\nLara Kunz\tEinkauf\t\tLeitung\nNoah Graf\tEinkauf\tStrategisch\t\nTim Moser\tVerkauf\tInnendienst\t\n\tEinkauf\t\t')
+  await expect(page.locator('.import-preview')).toContainText('2 neue Einheiten, 2 neue Personen, 1 Person geändert')
+  await expect(page.locator('.import-preview')).toContainText('Zeile 5: kein Name, übersprungen.')
+  await page.getByRole('button', { name: 'Übernehmen' }).click()
+  // Zurück im Aufbau, die neuen Einheiten stehen im Baum
+  await page.locator('.tree-name', { hasText: 'Strategisch' }).click()
+  await expect(page.locator('.org-detail').getByLabel('Name der Person')).toHaveValue('Noah Graf')
+  await page.locator('.tree-name', { hasText: 'Innendienst' }).click()
+  await expect(page.locator('.org-detail').getByLabel('Rolle von Tim Moser')).toHaveValue('member')
 })
 
 test('Abteilungsleitung startet eine Verteilrunde ohne Punkte, schreibt sie in der Runde; die GL ist nicht beteiligt (D-043)', async ({ page }) => {
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await page.getByRole('button', { name: 'Verwaltung' }).click()
+  await page.getByRole('button', { name: 'Runden starten' }).click()
   await page.getByLabel('Alle Leitungen (auf allen Stufen)').check()
   await viewAs(page, 'Peter Huber (Leitung)')
   await tab(page, 'Neue Runde').click()
@@ -808,7 +872,7 @@ test('Abteilungsleitung startet eine Verteilrunde ohne Punkte, schreibt sie in d
   await page.getByRole('button', { name: 'Runde starten' }).click()
   // Die neue Runde ist offen, die Punkte kommen jetzt
   await expect(page.getByRole('heading', { name: 'Info Produktion' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Information von Produktion' })).toBeVisible()
+  await expect(page.locator('.report-title')).toHaveText('Information von Produktion')
   await viewAs(page, 'Luca Baumann (Leitung)')
   await expect(round(page, /Info Produktion/)).toHaveCount(0)
   await viewAs(page, 'Peter Huber (Leitung)')

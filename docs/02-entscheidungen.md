@@ -63,6 +63,9 @@ Stand: 2026-12-15
 - D-065 · Keine festen Namen für Stufen in der App
 - D-066 · „Stand“ als Organigramm
 - D-067 · Stabsstellen: schreiben direkt in den Bericht darüber, empfangen nur
+- D-071 · Stimmiges UX: Aufgabe vor Inhalt, gleiche Bausteine, Farbe heisst Zustand
+- D-072 · Verwaltung: Baum links, gewählte Einheit rechts
+- D-074 · Personen und Einheiten aus Excel importieren
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -83,9 +86,9 @@ Stand: 2026-12-15
 
 ### D-003 · Eine Organisationsstruktur, Stufen, Einheiten und Personen frei festlegbar
 
-- **Entscheidung:** Es gibt eine Organisationsstruktur (in der Oberfläche unter „Verwaltung“ hinter dem Zahnrad, im Code `Org`), die global gilt; jede Runde richtet sich nach ihr (D-012). Darin legt man die Stufen von oben nach unten fest (Anzahl und Namen frei, z. B. Geschäftsleitung – Abteilung – Team), jede mit einer Standardfrist für Sammelrunden in Arbeitstagen vor dem Termin (D-046). Neue Stufen kommen unten dazu; leere Stufen lassen sich entfernen. Es gibt genau eine oberste Einheit; jede andere Einheit liegt genau eine Stufe unter ihrer übergeordneten. Eine Einheit kann eine Stabsstelle sein (D-067). Jede Person gehört zu einer Einheit, als Leitung oder Mitglied; eine Einheit kann mehrere Leitungen haben. In der obersten Einheit kann eine Person das Sekretariat sein. Fehlt einer Einheit die Leitung oder einer Stufe die Einheit, zeigt die Organisationsstruktur einen Hinweis.
+- **Entscheidung:** Es gibt eine Organisationsstruktur (in der Oberfläche unter „Verwaltung“ hinter dem Zahnrad, im Code `Org`), die global gilt; jede Runde richtet sich nach ihr (D-012). Darin legt man die Stufen von oben nach unten fest (Anzahl und Namen frei, z. B. Geschäftsleitung – Abteilung – Team), jede mit einer Standardfrist für Sammelrunden in Arbeitstagen vor dem Termin (D-046). Neue Stufen kommen unten dazu; leere Stufen lassen sich entfernen. Es gibt genau eine oberste Einheit; jede andere Einheit liegt genau eine Stufe unter ihrer übergeordneten. Eine Einheit kann eine Stabsstelle sein (D-067). Jede Person gehört zu einer Einheit, als Leitung oder Mitglied; eine Einheit kann mehrere Leitungen haben. In der obersten Einheit kann eine Person das Sekretariat sein. Fehlt einer Einheit die Leitung oder einer Stufe die Einheit, zeigt die Organisationsstruktur einen Hinweis. Die Verwaltung hat die Reiter Aufbau (Einheiten und Personen, D-072), Import (D-074), Stufen, Runden starten (D-042) und Demo.
 - **Begründung:** Jede Firma ist anders aufgebaut und benennt ihre Stufen anders (Anforderung des Inhabers). Ohne Leitung bliebe eine Runde hängen. Eine einzige Struktur hält das MVP einfach.
-- **Folgen:** Mehrere Organisationsstrukturen (z. B. pro Runde wählbar) sind vielleicht später gewünscht; dann müsste eine Runde festhalten, zu welcher Struktur sie gehört. Personen in mehreren Einheiten gehen noch nicht (F-008). Stufen oben einfügen, Einheiten umhängen und Personen verschieben fehlen in der Oberfläche (S-002).
+- **Folgen:** Mehrere Organisationsstrukturen (z. B. pro Runde wählbar) sind vielleicht später gewünscht; dann müsste eine Runde festhalten, zu welcher Struktur sie gehört. Personen in mehreren Einheiten gehen noch nicht (F-008). Einheiten und Personen lassen sich umbenennen, Personen verschieben und Einheiten innerhalb ihrer Stufe umhängen (D-072); Stufen oben einfügen fehlt (S-002).
 
 ### D-004 · Datenmodell: Stufe, Einheit, Person, Runde mit Stationen
 
@@ -121,7 +124,7 @@ Stand: 2026-12-15
 
 ### D-014 · Sammelrunde als Bericht
 
-- **Entscheidung:** Was in einer Sammelrunde bei einer Einheit liegt, erscheint als zusammenhängendes Dokument: Titel „Information für Geschäftsleitung“ (bzw. „Information von Produktion für Geschäftsleitung“), darunter Abschnitte „Information von Abteilung …“ und darin „Information von Team …“ (überall „von … für …“, damit der Titel bei jedem Namen der obersten Einheit stimmt), jeweils mit den Punkten und dem Namen der Person. Einheiten, die noch nicht geliefert haben, stehen mit „Rückmeldung fehlt noch, Frist Di., 15.12. · noch 2 Tage“ (überfällig rot, D-050) oder „Keine Information weitergegeben“ bzw. „Nicht rechtzeitig weitergegeben.“ (D-052) direkt im Bericht. Die Leitung wählt die Punkte direkt im Bericht ab. Die Verteilrunde erscheint ebenso als Dokument („Information aus der GL-Sitzung vom …“). Der Bericht lässt sich exportieren (D-031); dabei fallen Navigation und Bedienelemente weg.
+- **Entscheidung:** Was in einer Sammelrunde bei einer Einheit liegt, erscheint als zusammenhängendes Dokument: Titel „Information für Geschäftsleitung“ (bzw. „Information von Produktion für Geschäftsleitung“), darunter Abschnitte „Information von Abteilung …“ und darin „Information von Team …“ (überall „von … für …“, damit der Titel bei jedem Namen der obersten Einheit stimmt), jeweils mit den Punkten und dem Namen der Person. Einheiten, die noch nicht geliefert haben, stehen mit „Rückmeldung fehlt noch, Frist Di., 15.12. · noch 2 Tage“ (überfällig rot, D-050) oder „Keine Information weitergegeben“ bzw. „Nicht rechtzeitig weitergegeben.“ (D-052) direkt im Bericht. Die Leitung wählt die Punkte direkt im Bericht ab. Die Verteilrunde erscheint ebenso als Dokument („Information aus der GL-Sitzung vom …“). Der Bericht lässt sich exportieren (D-031); dabei fallen Navigation und Bedienelemente weg. Am Bildschirm tragen die Abschnitte nur den Namen der Einheit und rechts die Anzahl Punkte, die Einheiten darunter lassen sich zuklappen; der Titel „Information für …“ und die langen Abschnittstitel stehen nur im Export (D-071).
 - **Begründung:** Vorgaben des Inhabers: Die Informationen sollen wie ein Bericht daherkommen, nicht als Liste einzelner Meldungen, und fehlende Rückmeldungen direkt im Bericht zeigen. Die Gliederung zeigt die Herkunft, ohne sie in jedem Punkt zu wiederholen.
 - **Folgen:** Die Herkunft wird über die weitergegebenen Punkte (`src`) bis zur Einheit zurückverfolgt.
 
@@ -180,7 +183,7 @@ Stand: 2026-12-15
 
 ### D-023 · Eingang ohne Tab „Alle Runden“, Stand der Runde auf der Karte
 
-- **Entscheidung:** Den Tab „Alle Runden“ gibt es nicht mehr. Sekretariat und GL-Leitung sehen im Eingang bei jeder Runde den Stand („wartet bei …“); Runden ohne Aufgabe stehen unter „Aktuell“ oder „Abgeschlossen“ (D-054). Die Einzelheiten zeigt die Ansicht „Stand“ jeder Runde (D-030).
+- **Entscheidung:** Den Tab „Alle Runden“ gibt es nicht mehr. Sekretariat und GL-Leitung sehen im Eingang bei jeder Runde den Stand; Runden ohne Aufgabe stehen unter „Aktuell“ oder „Abgeschlossen“ (D-054). Die Einzelheiten zeigt die Ansicht „Stand“ jeder Runde (D-030). Die Karte zeigt für alle Personen denselben Satz wie die Statuszeile der Runde (D-055), z. B. „Noch nicht bereit, es fehlt: Verkauf, Produktion“.
 - **Begründung:** Vorschlag, vom Inhaber bestätigt („Ja“): Zwei Listen mit fast denselben Runden verwirren; „Alle Runden“ war vor allem eine Demo-Hilfe.
 - **Folgen:** Ein Klick auf eine Runde wechselt die Sicht nicht mehr automatisch zur wartenden Person; das geht weiterhin über „Ansehen als“.
 
@@ -235,7 +238,7 @@ Stand: 2026-12-15
 
 ### D-030 · Umschalter „Bericht | Stand“ statt Tabs Bericht und Hierarchie
 
-- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Umschalter **„Bericht | Stand“**, in Sammel- und Verteilrunde gleich. **„Bericht“** (Standard) ist, was an die eigene Einheit weitergegeben wurde, plus die eigenen Punkte mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Stand“** zeigt nur den Stand, ohne Punkte: ab der eigenen Einheit jede Einheit eine Zeile mit ihrem Stand („offen“ oder „erledigt“, D-045), ihrer Frist, in der Sammelrunde der Anzahl eigener Punkte, und ihren Personen. Den Inhalt zeigt nur der Bericht; Rückfragen stehen dort bei den Punkten. Angeordnet sind die Zeilen als Organigramm (D-066). „Wartet auf: …“ mit den Personen darunter, die noch schreiben oder weitergeben müssen (nach Einheiten gruppiert, D-057), steht nur in der Ansicht „Stand“ unter dem Umschalter (D-062). Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht.
+- **Entscheidung:** Eine geöffnete Runde hat keine Tabs „Bericht“ und „Hierarchie“ mehr, sondern einen Umschalter **„Bericht | Stand“**, in Sammel- und Verteilrunde gleich. **„Bericht“** (Standard) ist, was an die eigene Einheit weitergegeben wurde, plus die eigenen Punkte mit Schreiben, Auswählen und Weitergeben (D-014, D-020). **„Stand“** zeigt nur den Stand, ohne Punkte: ab der eigenen Einheit jede Einheit eine Zeile mit ihrem Stand („offen“ oder „erledigt“, D-045), ihrer Frist und ihren Personen; die Anzahl Punkte steht nur im Bericht (Vorgabe des Inhabers: „Anzahl punkte unter stand entfernen“). Den Inhalt zeigt nur der Bericht; Rückfragen stehen dort bei den Punkten. Angeordnet sind die Zeilen als Organigramm (D-066). „Wartet auf: …“ mit den Personen darunter, die noch schreiben oder weitergeben müssen (nach Einheiten gruppiert, D-057), steht nur in der Ansicht „Stand“ unter dem Umschalter (D-062). Den Umschalter hat, wer Einheiten unter sich hat; Teams sehen nur ihren Bericht. Der Umschalter steht als Segment rechts in derselben Zeile wie „‹ Eingang“, über dem Titel der Runde (D-071).
 - **Begründung:** Der Inhaber schlug „Mein Bericht“ und „Alle zeigen“ vor; Umschalter mit Stand hat er bestätigt („ja“). „Mein Team“, „Geschäftsleitung | Alles“ und „Mit Details“ passten nicht: In der Verteilrunde fliesst derselbe Inhalt nach unten, „Mit Details“ wiederholte ihn auf jeder Stufe („zu viel doppelt“). Er schlug vor, „generell immer ‚bericht‘ und ‚stand‘“ zu verwenden. Punkte im Stand hat er später ganz gestrichen („Warum punkte beim stand überhaupt anzeigen?“, „Ganz raus“).
 - **Folgen:** Der Einblick per Klick auf eine Person fällt weg (D-016). Beiträge einer einzelnen Person zeigt die App nicht gesondert; sie stehen mit Namen im Bericht. Was eine Leitung unterwegs weggelassen hat, sehen Vorgesetzte nicht mehr; sie sehen nur, was bei ihnen ankommt.
 
@@ -354,7 +357,7 @@ Stand: 2026-12-15
 
 ### D-040 · „Ansehen als“: Runde bleibt offen, Einheiten wie im Aufbau
 
-- **Entscheidung:** Wechselt man bei „Ansehen als“ die Person, bleibt die geöffnete Runde offen, wenn die neue Person sie sieht (sonst Eingang). Die Liste ist wie der Aufbau geordnet: oberste Einheit, dann jede Abteilung mit ihren Teams direkt darunter, eingerückt nach Stufe.
+- **Entscheidung:** Wechselt man bei „Ansehen als“ die Person, bleibt die geöffnete Runde offen, wenn die neue Person sie sieht (sonst Eingang). Die Liste ist wie der Aufbau geordnet: oberste Einheit, dann jede Abteilung mit ihren Teams direkt darunter, eingerückt nach Stufe. Die Auswahl ist ein kleiner Personen-Chip mit der Markierung „Demo“ in der Kopfzeile (D-071).
 - **Begründung:** Vorgaben des Inhabers: „bei wechsel ansicht der entsprechenden runde behalten“ und „teams unter den jeweiligen abteilungen statt ordnung strikt nach hierarchie“.
 - **Folgen:** Wer die Person wechselt, während eine Runde offen ist, öffnet sie damit für die neue Person: Neue Antworten gelten dann als gesehen (D-018).
 
@@ -424,7 +427,7 @@ Stand: 2026-12-15
 
 ### D-051 · Knöpfe zum Weitergeben oben, beim Scrollen sichtbar
 
-- **Entscheidung:** „Weitergabe vorbereiten“ (bzw. „Nichts weitergeben“) und danach „Weitergeben an …“ mit „Abbrechen“ und dem Textlink „Nichts weitergeben“ stehen an derselben Stelle über dem Bericht. Die Leiste bleibt beim Scrollen oben am Fenster sichtbar. Gilt für Sammel- und Verteilrunde.
+- **Entscheidung:** „Weitergabe vorbereiten“ (bzw. „Nichts weitergeben“) und danach „Weitergeben an …“ mit „Abbrechen“ und dem Textlink „Nichts weitergeben“ stehen an derselben Stelle über dem Bericht. Die Leiste bleibt beim Scrollen oben am Fenster sichtbar. Gilt für Sammel- und Verteilrunde. Sie stehen in der Aufgabenleiste (D-071): am Computer rechts in der Leiste, die beim Scrollen oben bleibt, am Handy in einer festen Leiste unten im Daumenbereich.
 - **Begründung:** Der Inhaber fragte, warum „vorbereiten“ oben und „weitergeben“ unten steht; aus drei Möglichkeiten gewählt: „Beide oben, Leiste bleibt sichtbar“. Ein fester Ort für beide Schritte, ohne Springen.
 - **Folgen:** Die Warnung beim Weitergeben (D-037) steht ebenfalls in dieser Leiste oben.
 
@@ -461,14 +464,14 @@ Stand: 2026-12-15
 
 ### D-055 · Stand auf einen Blick: Statuszeile
 
-- **Entscheidung:** Direkt unter dem Titel jeder Runde steht eine Statuszeile in festen Farben: gelb „Du bist dran: Punkte beitragen“ (bzw. „Auswählen und weitergeben“, „Rückfrage beantworten“); blau, wenn es läuft („Wartet auf Mitglieder“, bei der obersten Einheit „Noch nicht bereit, es fehlt: Verkauf, Produktion“ (D-062), „Wird verteilt, offen: …“); grün mit Haken, wenn die eigene Arbeit erledigt ist („Fertig gemeldet“, „Weitergegeben an Lea Brunner (Leitung Innendienst).“, „Nichts weitergegeben.“, „Information erhalten.“, „Bericht bereit“, „An alle verteilt“); grau, wenn es vorbei ist („Der Termin ist vorbei …“, „Produktion hat schon weitergegeben …“). Eine offene Rückfrage geht vor.
+- **Entscheidung:** Direkt unter dem Titel jeder Runde steht eine Statuszeile in festen Farben: gelb „Du bist dran: Punkte beitragen“ (bzw. „Auswählen und weitergeben“, „Rückfrage beantworten“); blau, wenn es läuft („Wartet auf Mitglieder“, bei der obersten Einheit „Noch nicht bereit, es fehlt: Verkauf, Produktion“ (D-062), „Wird verteilt, offen: …“); grün mit Haken, wenn die eigene Arbeit erledigt ist („Fertig gemeldet“, „Weitergegeben an Lea Brunner (Leitung Innendienst).“, „Nichts weitergegeben.“, „Information erhalten.“, „Bericht bereit“, „An alle verteilt“); grau, wenn es vorbei ist („Der Termin ist vorbei …“, „Produktion hat schon weitergegeben …“). Eine offene Rückfrage geht vor. Die Statuszeile ist der linke Teil der Aufgabenleiste (D-071), mit Farbpunkt statt farbiger Fläche. Derselbe Satz steht auf der Karte der Runde im Eingang.
   Die gleichen Angaben stehen nicht noch einmal weiter unten; die Frist steht in der Fristenzeile (D-047).
 - **Begründung:** Vorgabe des Inhabers: Haken bei „Weitergegeben an …“ und „überlege generell wie der aktuelle stand sichtbarer werden könnte“; aus vier Vorschlägen die Statuszeile gewählt. Eine Kette der Stufen darüber hat der Inhaber wieder entfernen lassen („kette wieder entfernen“).
 - **Folgen:** Umsetzung in `src/ui/RoundStatus.tsx`. Ein Mini-Fortschritt auf den Karten im Eingang und das Verfolgen der eigenen Punkte nach oben sind noch offen (nicht gewählt).
 
 ### D-056 · Fristen und „Fertig“ als kleine Blöcke
 
-- **Entscheidung:** Statt einer Zeile mit Punkten dazwischen stehen über dem Bericht kleine Blöcke nebeneinander, je mit grauem Label und fettem Wert: „Deine Frist“ (Di., 15.12. · noch 4 Tage), und bei Leitungen „Fertig“ (1 von 2, alle fertig mit ✓). Mitglieder sehen nur „Deine Frist“. Die Fristen der Mitglieder und der Einheiten darunter stehen nicht als Blöcke da (D-062); wer sie anpassen darf, klappt „Fristen anpassen“ auf (D-046). Die Tage stehen überall im Format „· noch 4 Tage“ statt in Klammern.
+- **Entscheidung:** Statt einer Zeile mit Punkten dazwischen stehen über dem Bericht kleine Blöcke nebeneinander, je mit grauem Label und fettem Wert: „Deine Frist“ (Di., 15.12. · noch 4 Tage), und bei Leitungen „Fertig“ (1 von 2, alle fertig mit ✓). Mitglieder sehen nur „Deine Frist“. Die Fristen der Mitglieder und der Einheiten darunter stehen nicht als Blöcke da (D-062); wer sie anpassen darf, klappt „Fristen anpassen“ auf (D-046). Die Tage stehen überall im Format „· noch 4 Tage“ statt in Klammern. In der Aufgabenleiste (D-071) stehen Label und Wert nebeneinander in einer Zeile unter der Statuszeile.
 - **Begründung:** Dem Inhaber war die Zeile „Frist Di., 15.12. (noch 4 Tage) · Mitglieder Mo., 14.12. (noch 3 Tage) · 1 von 1 fertig“ „zu viel information“; aus zwei Varianten die Blöcke gewählt.
 - **Folgen:** Überfällige Fristen sind im Block rot.
 
@@ -528,7 +531,7 @@ Stand: 2026-12-15
 
 ### D-066 · „Stand“ als Organigramm
 
-- **Entscheidung:** Die Ansicht „Stand“ (D-030) zeigt die Einheiten als Organigramm: die eigene Einheit oben in der Mitte (z. B. die Geschäftsleitung), darunter die Einheiten der nächsten Stufe als Spalten nebeneinander (z. B. die Abteilungen), verbunden mit Linien. In jeder Spalte stehen die tieferen Stufen untereinander, mit Baumlinien (├ und └) zur Einheit darüber. Jede Einheit ist eine Zeile mit Stand, Frist, Anzahl eigener Punkte und Personen, ohne Punkte (D-030). Ist die Runde schmaler als 640 px (Handy), stehen die Spalten untereinander. Der Bericht bleibt unverändert.
+- **Entscheidung:** Die Ansicht „Stand“ (D-030) zeigt die Einheiten als Organigramm: die eigene Einheit oben in der Mitte (z. B. die Geschäftsleitung), darunter die Einheiten der nächsten Stufe als Spalten nebeneinander (z. B. die Abteilungen), verbunden mit Linien. In jeder Spalte stehen die tieferen Stufen untereinander, mit Baumlinien (├ und └) zur Einheit darüber. Jede Einheit ist eine Zeile mit Stand, Frist und Personen, ohne Punkte und ohne ihre Anzahl (D-030). Ist die Runde schmaler als 640 px (Handy), stehen die Spalten untereinander. Der Bericht bleibt unverändert.
 - **Begründung:** Wunsch des Inhabers: „GL oben, Abteilungen vertikal darunter u.s.w.“, nur im Stand, nicht im Bericht. Der Stand soll auf einen Blick zeigen, wo es klemmt.
 - **Folgen:** Rein optisch, keine Änderung am Ablauf. Bei vielen Einheiten auf einer Stufe (Spalten unter 240 px) lässt sich das Organigramm seitlich scrollen. Im PDF erscheint das Organigramm, Word und Text bleiben eine Liste.
 
@@ -559,8 +562,32 @@ Stand: 2026-12-15
 - **Begründung:** Vorgabe des Inhabers. Interessierte können über mehrere Tage testen; die Daten liegen ohnehin nur im Browser der Person.
 - **Folgen:** Beim Laden den Zeitpunkt des letzten Besuchs prüfen und nach 7 Tagen „Demo zurücksetzen“ ausführen. In der Teams-App gilt das nicht.
 
+### D-071 · Stimmiges UX: Aufgabe vor Inhalt, gleiche Bausteine, Farbe heisst Zustand
+
+- **Entscheidung:** Jede Ansicht zeigt zuerst, was die Person tun muss und bis wann, dann den Inhalt, dann Details. Umgesetzt nach dem UX-Konzept vom 15.12.2026:
+  1. **Runde:** Eine Zeile mit „‹ Eingang“ links und „Bericht | Stand“ rechts (D-030). Darunter der Titel, grau Art und Termin mit Pfeil, Export als Symbol. Dann die **Aufgabenleiste**: Statuszeile (D-055) mit Farbpunkt, Frist und „Fertig“ (D-056), „Fristen anpassen“ und der eine passende Knopf (Weitergabe vorbereiten, Ich bin fertig, Wieder öffnen). Am Computer bleibt sie oben (D-051), am Handy stehen die Knöpfe fest unten.
+  2. **Bericht:** ohne Kartenrahmen, Abschnitte mit kurzem Namen und Anzahl Punkte, zuklappbar; die langen Titel nur im Export (D-014). Die eigene Einheit steht mit Namen über den eigenen Punkten.
+  3. **Farben:** Gelb = du bist dran, Blau = es läuft, Grün = erledigt, Grau = vorbei, Rot = überfällig. Die Richtung einer Runde zeigt nur der Pfeil, ohne Farbe. Die Akzentfarbe nur für Hauptknopf, Auswahl und Links.
+  4. **Eingang:** Karten mit Titel, demselben Zustand wie in der Runde, Rückfragen, grau Termin und Frist (D-023).
+  5. **App-Rahmen:** eine Kopfzeile mit Logo, „+ Neue Runde“ (am Handy nur „+“), Zahnrad und Personen-Chip „Demo“ (D-040). Der Weg zurück heisst überall „Eingang“. Am Computer steht die Runde ohne Karte neben der Liste.
+  6. **Verwaltung** in Reitern (D-003), **Neue Runde** mit Titel-Vorschlägen als Chips, Fristen als kleine Tabelle und „Punkte vom letzten Mal anbieten aus“ statt „Fortsetzung von“ (D-060); der Knopf am Handy unten.
+- **Begründung:** Der Inhaber fand die Berichtsansicht am Handy „etwas wirr“ und wünschte „ein stimmiges ux“, am Computer zuerst; Konzept bestätigt („Ok umsetzen“), ebenso „Zurück“ und „Bericht | Stand“ auf einer Zeile („Ok umsetzen“).
+- **Folgen:** „Wartet auf: …“ im Stand bleibt (D-062), weil es als einziges die Personen nennt. Die Einheit bearbeitet man neben dem Baum (D-072). Aus dem Konzept noch nicht umgesetzt: Punkte mit der Tastatur auswählen, die Sitzungsansicht für die GL-Sitzung und die feste Lesebreite mit drei Spalten am Computer.
+
+### D-072 · Verwaltung: Baum links, gewählte Einheit rechts
+
+- **Entscheidung:** Der Reiter „Aufbau“ der Verwaltung (D-011, D-071) zeigt links die Einheiten als aufklappbaren Baum mit Stufe, Anzahl Personen und einem Warnzeichen bei fehlender Leitung, darüber eine Suche nach Einheit oder Person. Rechts steht die gewählte Einheit (zu Beginn die oberste): Name (direkt im Text umbenennen), Personen als Liste mit Rolle „Leitung“ oder „Mitglied“, in der obersten Einheit zusätzlich „Sekretariat“, je mit Verschieben in eine andere Einheit (dort als Mitglied) und Entfernen; „Person hinzufügen“ öffnet ein Feld, das für weitere Personen offen bleibt. Darunter die Einheiten der nächsten Stufe als Knöpfe und „<Stufe> hinzufügen“, zuletzt „Gehört zu“ (Umhängen unter eine Einheit derselben Stufe wie bisher), „Stabsstelle“ (D-067) und „Einheit entfernen“ (nur leer). Eingabefelder erscheinen erst nach einem Klick. Unter 760 px steht die Einheit unter dem Baum.
+- **Begründung:** Frage des Inhabers: „Das Bauen der Organisation ist etwas unübersichtlich. Gibt es hier modernere Alternativen?“ Die alte Seite zeigte alles als ein offenes Formular mit einem Feld „Neue Person“ pro Einheit, was ab einigen Dutzend Personen unübersichtlich wird (Z-4). Baum mit Detailansicht ist das gängige Muster in HR- und Admin-Software und skaliert auf 500 Personen.
+- **Folgen:** Umhängen nur innerhalb derselben Stufe, damit Einheiten nicht die Stufe wechseln; Stufen oben einfügen fehlt weiterhin (S-002). Statt eines Reiters „Personen“ (D-071) findet die Suche jede Person. Mit Microsoft 365 als Ablage könnten Einheiten später aus Teams- oder M365-Gruppen kommen und Personen aus dem Verzeichnis gewählt werden; dafür bräuchte eine Person eine Microsoft-ID. Ändert sich der Aufbau während einer Runde, gilt S-003.
+
 ### D-073 · Anmeldung nur mit dem Firmenkonto, Personen aus dem Verzeichnis
 
 - **Entscheidung:** In der Teams-App melden sich alle mit ihrem Microsoft-Firmenkonto an (Entra ID, in Teams per Single Sign-on, im Browser per OpenID Connect). Das Sekretariat wählt die Personen der Organisationsstruktur aus dem Microsoft-Verzeichnis der Firma; erkannt werden sie an ihrer Microsoft-ID. Keine Gastkonten für Externe und kein E-Mail-Link.
 - **Begründung:** Entscheid des Inhabers. Ohne eigenen Server (D-068) gibt es keinen E-Mail-Link; Firmenkonten braucht es ohnehin für den Zugriff auf die Container.
 - **Folgen:** Personen im Modell brauchen eine Microsoft-ID (siehe D-072, F-037). Externe wie Verwaltungsrat oder Berater können vorerst nicht mitmachen; Gastkonten lassen sich später ohne Umbau ergänzen. „Ansehen als“ gibt es nur in der Demo (D-006).
+
+### D-074 · Personen und Einheiten aus Excel importieren
+
+- **Entscheidung:** Die Verwaltung hat einen Reiter **„Import“**. Man kopiert Zeilen samt Überschriften aus Excel und fügt sie ein (Tabulator), oder wählt eine CSV-Datei (Semikolon oder Komma). Erkannt werden „Name“ (oder „Vorname“ und „Nachname“), eine Spalte je Stufe mit dem Namen der Stufe (z. B. „Abteilung“, „Team“) und optional „Rolle“ („Leitung“, auch Leiterin, Teamleiter, Chef; „Sekretariat“ nur in der obersten Einheit; sonst Mitglied); andere Spalten werden ignoriert. Die Person gehört zur tiefsten ausgefüllten Einheit. Fehlende Einheiten werden angelegt, Einheiten und Personen über den Namen gefunden (ohne Gross- und Kleinschreibung); eine bestehende Person wird verschoben und bekommt die Rolle aus der Tabelle. Bevor etwas passiert, zeigt eine Vorschau, wie viele Einheiten und Personen neu sind und welche Personen sich ändern, und welche Zeilen übersprungen werden (kein Name, leere Stufe dazwischen). „Übernehmen“ wendet alles an und wechselt zum Aufbau. „Aktuellen Aufbau als CSV“ lädt dieselbe Tabelle herunter, zum Bearbeiten in Excel und wieder Importieren.
+- **Begründung:** Wahl des Inhabers („Dazu Import aus Excel/Liste“): Firmen mit 30 bis 500 Personen haben ihre Liste schon in Excel oder im HR-System; der Aufbau soll in unter 15 Minuten stehen (Z-4).
+- **Folgen:** Personen werden nur angelegt oder geändert, nie entfernt; Stabsstellen legt der Import nicht an. Excel-Dateien (.xlsx) direkt gehen nicht, nur Kopieren und Einfügen oder CSV (S-022). Personen mit gleichem Namen lassen sich nicht unterscheiden; mit einer Microsoft-ID pro Person (D-072) würde das später über die ID laufen.
