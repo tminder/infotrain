@@ -75,6 +75,7 @@ Stand: 2026-12-15
 - D-015 · Geöffnete Runde in der Adresse
 - D-066 · Firmendaten im Microsoft 365 der Kunden, nicht bei Infotrain
 - D-067 · Infotrain zahlt Speicher und Aufrufe bei Microsoft
+- D-068 · Demo-Website löscht nach 7 Tagen ohne Besuch
 
 ## Produkt
 
@@ -541,3 +542,9 @@ Stand: 2026-12-15
 - **Entscheidung:** Der Container-Typ von SharePoint Embedded wird mit Standard-Abrechnung angelegt: Infotrain zahlt Speicher und Graph-Aufrufe über ein eigenes Azure-Abo, die Kosten sind im Preis enthalten.
 - **Begründung:** Vorgabe des Inhabers. Viele KMU haben kein eigenes Azure-Abo; eine Hürde weniger bei der Einrichtung zählt mehr als die Kosten von rund 2–6 % des Umsatzes.
 - **Folgen:** Lässt sich nach dem Anlegen des Container-Typs nicht mehr ändern. Infotrain braucht ein Azure-Abo und trägt rund USD 5–20 pro Firma mit 80 Personen und Monat. Die App muss mit wenigen Graph-Aufrufen auskommen (kein Polling, eine Datei pro Runde und Einheit, Zwischenspeicher).
+
+### D-068 · Demo-Website löscht nach 7 Tagen ohne Besuch
+
+- **Entscheidung:** Die Website ist vorerst nur Demo (D-006, D-066). Wer sie 7 Tage nicht besucht, findet beim nächsten Mal wieder die Muster AG im Ausgangszustand. Ein Hinweis sagt, dass es eine Demo ist, die Daten nur im Browser liegen und gelöscht werden, und dass keine echten Firmendaten hineingehören.
+- **Begründung:** Vorgabe des Inhabers. Interessierte können über mehrere Tage testen; die Daten liegen ohnehin nur im Browser der Person.
+- **Folgen:** Beim Laden den Zeitpunkt des letzten Besuchs prüfen und nach 7 Tagen „Demo zurücksetzen“ ausführen. In der Teams-App gilt das nicht.
