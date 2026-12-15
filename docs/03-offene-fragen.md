@@ -4,7 +4,6 @@ Stand: 2026-12-15
 
 | ID | Frage | Warum wichtig |
 | --- | --- | --- |
-| F-001 | Wie melden sich Mitarbeitende an? Vorschlag im [Betriebskonzept](betriebskonzept.md): mit Microsoft (Entra ID, in Teams per Single Sign-on) und per E-Mail-Link für Firmen ohne Microsoft 365; Personen legt das Sekretariat in der Organisationsstruktur an. | Ohne Anmeldung keine echten Firmendaten und kein Teilen zwischen Geräten (D-007). Firmen mit Microsoft 365 erwarten meist Anmeldung mit dem Firmenkonto. |
 | F-002 | Wo liegen die Daten, und wer darf sie sehen? Vorschlag im [Betriebskonzept](betriebskonzept.md): eigene Datenbank in der Schweiz, Infotrain als Auftragsbearbeiter mit Vertrag (revDSG), nie im Microsoft 365 der Firma. Welches Hosting genau: F-028. Richtung entschieden: Daten im M365 der Kunden (D-068). | Interne, teils vertrauliche Informationen: Firmen fragen als Erstes danach. |
 | F-003 | Dürfen Leitungen in der Verteilrunde Punkte umformulieren oder eigene ergänzen (z. B. was eine GL-Info fürs Team bedeutet)? Heute nur weglassen (D-005). In der Sammelrunde bearbeiten sie sichtbar (D-039). | Nach unten braucht es oft Einordnung; Umformulieren macht den Weg aber weniger nachvollziehbar. |
 | F-004 | Ab wann braucht es Startseite, Datenschutzerklärung und Impressum? | Vor dem ersten Pilot mit einer echten Firma. |

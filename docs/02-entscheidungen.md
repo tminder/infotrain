@@ -77,6 +77,7 @@ Stand: 2026-12-15
 - D-068 · Firmendaten im Microsoft 365 der Kunden, nicht bei Infotrain
 - D-069 · Infotrain zahlt Speicher und Aufrufe bei Microsoft
 - D-070 · Demo-Website löscht nach 7 Tagen ohne Besuch
+- D-073 · Anmeldung nur mit dem Firmenkonto, Personen aus dem Verzeichnis
 
 ## Produkt
 
@@ -90,7 +91,7 @@ Stand: 2026-12-15
 
 - **Entscheidung:** Eine Runde hat Richtung (Sammelrunde nach oben, Verteilrunde nach unten), Titel, Datum der GL-Sitzung, wer sie gestartet hat und bei Sammelrunden vorgeschlagene Fristen pro Stufe; angepasste Fristen stehen bei der Station (D-046). Für jede Einheit, die sie erreicht, gibt es eine Station mit den Punkten dort und dem Stand (offen, weitergegeben, angehalten). Punkte der Sammelrunde tragen ihre Herkunft. Logik als reine Funktionen in `src/lib/flow.ts` und `src/lib/structure.ts`, ohne Speicher und Oberfläche.
 - **Begründung:** Jede Stufe sieht ihre eigene Fassung, und der ganze Weg bleibt nachvollziehbar (Z-2). Reine Funktionen lassen sich vollständig testen und später auf dem Server wiederverwenden.
-- **Folgen:** Jeder Schritt in `flow.ts` bekommt die handelnde Person und prüft selbst, ob sie ihn ausführen darf, auch Weitergeben, Nichts weitergeben und Wieder öffnen; die Oberfläche blendet nur aus, was nicht geht. Tests halten pro Rolle fest, wer was darf. Beim Wechsel auf Supabase (F-001) werden Runden und Stationen eigene Tabellen; die Zugriffsregeln müssen dieselben Regeln durchsetzen wie `flow.ts` und die Sichtbarkeit aus D-011 (S-009).
+- **Folgen:** Jeder Schritt in `flow.ts` bekommt die handelnde Person und prüft selbst, ob sie ihn ausführen darf, auch Weitergeben, Nichts weitergeben und Wieder öffnen; die Oberfläche blendet nur aus, was nicht geht. Tests halten pro Rolle fest, wer was darf. Mit echten Daten (D-068) liegen Runden und Stationen pro Einheit in Containern; Microsoft setzt nur die Sichtbarkeit durch, die übrigen Regeln gelten in `flow.ts` und die Sichtbarkeit aus D-011 (S-009).
 
 ### D-005 · Gekürzt wird durch Weglassen von Punkten
 
@@ -104,7 +105,7 @@ Stand: 2026-12-15
 
 - **Entscheidung:** Die App startet mit der Beispielfirma „Muster AG“ (3 Stufen, 7 Einheiten, 15 Personen, darunter das Sekretariat Eva Roth) und einer zusammenhängenden Geschichte (Hersteller von Metallbauteilen: Grosskunde Alpina Bau, verspäteter Stahllieferant, volles Lager, zusätzliche Schicht): eine abgeschlossene Sammelrunde vor zwei Wochen, die die laufende Sammelrunde fortsetzt (D-060), eine Verteilrunde mit den Entscheiden der GL-Sitzung vor zwei Tagen (wartet bei den Abteilungen, enthält einen vertraulichen Punkt) und eine Sammelrunde für die Sitzung in einer Woche, die an diese Entscheide anknüpft (Logistik und Innendienst haben weitergegeben, Montage, Aussendienst und die Abteilungen sammeln noch). Beide haben genug Punkte, um einen ganzen Bericht zu ergeben. Die Daten sind relativ zum heutigen Tag. Oben wählt man unter „Ansehen als“ jede Person und sieht die App aus ihrer Sicht, ohne Anmeldung. Als Testhilfe steht vor jedem Namen die Stufe als Zeichen (① oberste Stufe, ② darunter, …). Einen Hinweis auf die Demo und eine Zeile „Du bist …“ gibt es nicht mehr; wer man ist, zeigt „Ansehen als“. In der Verwaltung (Zahnrad) lässt sich die Demo zurücksetzen.
 - **Begründung:** Die App ist für viele Personen auf mehreren Stufen gedacht; ohne Rollenwechsel bräuchte jeder Test mehrere Konten und Geräte. Annahme von Claude, weil der Inhaber die Frage offen liess (Alternativen: mehrere Test-Logins oder beides). Lässt sich jederzeit ändern.
-- **Folgen:** Mit echter Anmeldung (F-001) bleibt „Ansehen als“ nur im Demo-Modus erhalten. Für einen Pilot mit Kollegen braucht es zusätzlich echte Logins.
+- **Folgen:** Mit echter Anmeldung (D-073) bleibt „Ansehen als“ nur im Demo-Modus erhalten. Für einen Pilot mit Kollegen braucht es zusätzlich echte Logins.
 
 ### D-012 · Sammelrunde und Verteilrunde rund um einen Termin
 
@@ -279,7 +280,7 @@ Stand: 2026-12-15
 ### D-007 · Vorerst nur auf dem Gerät speichern, Supabase vorbereitet
 
 - **Entscheidung:** Organisationsstruktur und Runden liegen vorerst im `localStorage` des Browsers. `supabase/schema.sql` enthält erst `ping()` und `schema_version()`; der Workflow „Supabase wach halten“ läuft, sobald es ein Supabase-Projekt und `.env.production` gibt. Das Skript bleibt mehrfach ausführbar, jede Änderung erhöht `SCHEMA_VERSION`.
-- **Begründung:** Für die Demo reicht das Gerät (D-006). Echte Firmendaten brauchen zuerst Entscheide zu Anmeldung und Datenschutz (F-001, F-002).
+- **Begründung:** Für die Demo reicht das Gerät (D-006). Echte Firmendaten brauchen zuerst Entscheide zu Anmeldung und Datenschutz (D-073, F-002).
 - **Folgen:** Kein Teilen zwischen Geräten, Daten weg beim Löschen der Browserdaten (S-001).
 
 ### D-008 · Oberfläche auf Deutsch und Englisch
@@ -557,3 +558,9 @@ Stand: 2026-12-15
 - **Entscheidung:** Die Website ist vorerst nur Demo (D-006, D-068). Wer sie 7 Tage nicht besucht, findet beim nächsten Mal wieder die Muster AG im Ausgangszustand. Ein Hinweis sagt, dass es eine Demo ist, die Daten nur im Browser liegen und gelöscht werden, und dass keine echten Firmendaten hineingehören.
 - **Begründung:** Vorgabe des Inhabers. Interessierte können über mehrere Tage testen; die Daten liegen ohnehin nur im Browser der Person.
 - **Folgen:** Beim Laden den Zeitpunkt des letzten Besuchs prüfen und nach 7 Tagen „Demo zurücksetzen“ ausführen. In der Teams-App gilt das nicht.
+
+### D-073 · Anmeldung nur mit dem Firmenkonto, Personen aus dem Verzeichnis
+
+- **Entscheidung:** In der Teams-App melden sich alle mit ihrem Microsoft-Firmenkonto an (Entra ID, in Teams per Single Sign-on, im Browser per OpenID Connect). Das Sekretariat wählt die Personen der Organisationsstruktur aus dem Microsoft-Verzeichnis der Firma; erkannt werden sie an ihrer Microsoft-ID. Keine Gastkonten für Externe und kein E-Mail-Link.
+- **Begründung:** Entscheid des Inhabers. Ohne eigenen Server (D-068) gibt es keinen E-Mail-Link; Firmenkonten braucht es ohnehin für den Zugriff auf die Container.
+- **Folgen:** Personen im Modell brauchen eine Microsoft-ID (siehe D-072, F-037). Externe wie Verwaltungsrat oder Berater können vorerst nicht mitmachen; Gastkonten lassen sich später ohne Umbau ergänzen. „Ansehen als“ gibt es nur in der Demo (D-006).

@@ -15,7 +15,7 @@ Gewählte Richtung (D-068, D-069). Prototyp und Abklärung mit einem Juristen st
 | Was ein Einbruch bei Infotrain trifft | Die Inhalte aller Kunden | Den ausgelieferten Code und die Abo-Daten, keine Inhalte |
 | Betrieb | Server, Datenbank, Backups an zwei Orten, E-Mail-Versand | Statische Web-App, dazu höchstens ein kleiner Dienst für Abo und Lizenzen |
 | Backups | Infotrain | Microsoft und die Firma (Versionen, Papierkorb, Aufbewahrung im Tenant) |
-| Anmeldung | Microsoft und E-Mail-Link | Nur Microsoft (Entra ID, in Teams mit Single Sign-on) |
+| Anmeldung | Microsoft und E-Mail-Link | Nur Firmenkonto (Entra ID, in Teams mit Single Sign-on), Personen aus dem Verzeichnis (D-073) |
 | Wer es nutzen kann | Jede Firma | Nur Firmen mit Microsoft 365 |
 | Speicherkosten | Hosting und Datenbank, rund CHF 110–220 pro Monat | Nach Verbrauch bei Microsoft: Speicher USD 0.0067 pro GB und Tag (bei reinem Text vernachlässigbar), jeder Graph-Aufruf USD 0.0005. Die Aufrufe sind der Hauptposten, grob USD 5–20 pro Firma mit 80 Personen und Monat, je nach Bauweise. |
 
