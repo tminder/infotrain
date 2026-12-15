@@ -77,6 +77,10 @@ Stand: 2026-12-15
 - D-010 · Automatische Tests vor jedem Veröffentlichen
 - D-011 · Am Computer zuerst, jede Person sieht nur ihre Stufe und darunter
 - D-015 · Geöffnete Runde in der Adresse
+- D-068 · Firmendaten im Microsoft 365 der Kunden, nicht bei Infotrain
+- D-069 · Infotrain zahlt Speicher und Aufrufe bei Microsoft
+- D-070 · Demo-Website löscht nach 7 Tagen ohne Besuch
+- D-073 · Anmeldung nur mit dem Firmenkonto, Personen aus dem Verzeichnis
 
 ## Produkt
 
@@ -90,7 +94,7 @@ Stand: 2026-12-15
 
 - **Entscheidung:** Eine Runde hat Richtung (Sammelrunde nach oben, Verteilrunde nach unten), Titel, Datum der GL-Sitzung, wer sie gestartet hat und bei Sammelrunden vorgeschlagene Fristen pro Stufe; angepasste Fristen stehen bei der Station (D-046). Für jede Einheit, die sie erreicht, gibt es eine Station mit den Punkten dort und dem Stand (offen, weitergegeben, angehalten). Punkte der Sammelrunde tragen ihre Herkunft. Logik als reine Funktionen in `src/lib/flow.ts` und `src/lib/structure.ts`, ohne Speicher und Oberfläche.
 - **Begründung:** Jede Stufe sieht ihre eigene Fassung, und der ganze Weg bleibt nachvollziehbar (Z-2). Reine Funktionen lassen sich vollständig testen und später auf dem Server wiederverwenden.
-- **Folgen:** Jeder Schritt in `flow.ts` bekommt die handelnde Person und prüft selbst, ob sie ihn ausführen darf, auch Weitergeben, Nichts weitergeben und Wieder öffnen; die Oberfläche blendet nur aus, was nicht geht. Tests halten pro Rolle fest, wer was darf. Beim Wechsel auf Supabase (F-001) werden Runden und Stationen eigene Tabellen; die Zugriffsregeln müssen dieselben Regeln durchsetzen wie `flow.ts` und die Sichtbarkeit aus D-011 (S-009).
+- **Folgen:** Jeder Schritt in `flow.ts` bekommt die handelnde Person und prüft selbst, ob sie ihn ausführen darf, auch Weitergeben, Nichts weitergeben und Wieder öffnen; die Oberfläche blendet nur aus, was nicht geht. Tests halten pro Rolle fest, wer was darf. Mit echten Daten (D-068) liegen Runden und Stationen pro Einheit in Containern; Microsoft setzt nur die Sichtbarkeit durch, die übrigen Regeln gelten in `flow.ts` und die Sichtbarkeit aus D-011 (S-009).
 
 ### D-005 · Gekürzt wird durch Weglassen von Punkten
 
@@ -104,7 +108,7 @@ Stand: 2026-12-15
 
 - **Entscheidung:** Die App startet mit der Beispielfirma „Muster AG“ (3 Stufen, 7 Einheiten, 15 Personen, darunter das Sekretariat Eva Roth) und einer zusammenhängenden Geschichte (Hersteller von Metallbauteilen: Grosskunde Alpina Bau, verspäteter Stahllieferant, volles Lager, zusätzliche Schicht): eine abgeschlossene Sammelrunde vor zwei Wochen, die die laufende Sammelrunde fortsetzt (D-060), eine Verteilrunde mit den Entscheiden der GL-Sitzung vor zwei Tagen (wartet bei den Abteilungen, enthält einen vertraulichen Punkt) und eine Sammelrunde für die Sitzung in einer Woche, die an diese Entscheide anknüpft (Logistik und Innendienst haben weitergegeben, Montage, Aussendienst und die Abteilungen sammeln noch). Beide haben genug Punkte, um einen ganzen Bericht zu ergeben. Die Daten sind relativ zum heutigen Tag. Oben wählt man unter „Ansehen als“ jede Person und sieht die App aus ihrer Sicht, ohne Anmeldung. Als Testhilfe steht vor jedem Namen die Stufe als Zeichen (① oberste Stufe, ② darunter, …). Einen Hinweis auf die Demo und eine Zeile „Du bist …“ gibt es nicht mehr; wer man ist, zeigt „Ansehen als“. In der Verwaltung (Zahnrad) lässt sich die Demo zurücksetzen.
 - **Begründung:** Die App ist für viele Personen auf mehreren Stufen gedacht; ohne Rollenwechsel bräuchte jeder Test mehrere Konten und Geräte. Annahme von Claude, weil der Inhaber die Frage offen liess (Alternativen: mehrere Test-Logins oder beides). Lässt sich jederzeit ändern.
-- **Folgen:** Mit echter Anmeldung (F-001) bleibt „Ansehen als“ nur im Demo-Modus erhalten. Für einen Pilot mit Kollegen braucht es zusätzlich echte Logins.
+- **Folgen:** Mit echter Anmeldung (D-073) bleibt „Ansehen als“ nur im Demo-Modus erhalten. Für einen Pilot mit Kollegen braucht es zusätzlich echte Logins.
 
 ### D-012 · Sammelrunde und Verteilrunde rund um einen Termin
 
@@ -268,7 +272,7 @@ Stand: 2026-12-15
 
 - **Entscheidung:** React 19, Vite, TypeScript, PWA (`vite-plugin-pwa`, vor allem für automatische Updates, D-002; nicht als Handy-App gedacht, D-011), später Supabase. Veröffentlicht auf GitHub Pages unter tminder.github.io/infotrain/ per Push auf `main`. Lint mit oxlint, Tests mit vitest und Playwright. Planung in `docs/01–05` wie bei Cart on the Road.
 - **Begründung:** Bewährtes Setup des Inhabers, ohne Kosten, ohne Installation für Testpersonen.
-- **Folgen:** GitHub Pages erlaubt keine kommerziellen Dienste; für den SaaS-Betrieb braucht es ein anderes Hosting (F-002). Eigene Domain offen (F-009).
+- **Folgen:** GitHub Pages erlaubt keine kommerziellen Dienste; für den SaaS-Betrieb braucht es ein anderes Hosting für die Teams-App (D-068). Eigene Domain offen (F-009).
 
 ### D-002 · Neue Versionen automatisch laden, Content-Security-Policy
 
@@ -279,7 +283,7 @@ Stand: 2026-12-15
 ### D-007 · Vorerst nur auf dem Gerät speichern, Supabase vorbereitet
 
 - **Entscheidung:** Organisationsstruktur und Runden liegen vorerst im `localStorage` des Browsers. `supabase/schema.sql` enthält erst `ping()` und `schema_version()`; der Workflow „Supabase wach halten“ läuft, sobald es ein Supabase-Projekt und `.env.production` gibt. Das Skript bleibt mehrfach ausführbar, jede Änderung erhöht `SCHEMA_VERSION`.
-- **Begründung:** Für die Demo reicht das Gerät (D-006). Echte Firmendaten brauchen zuerst Entscheide zu Anmeldung und Datenschutz (F-001, F-002).
+- **Begründung:** Für die Demo reicht das Gerät (D-006). Echte Firmendaten brauchen zuerst Entscheide zu Anmeldung und Datenschutz (D-073, D-068).
 - **Folgen:** Kein Teilen zwischen Geräten, Daten weg beim Löschen der Browserdaten (S-001).
 
 ### D-008 · Oberfläche auf Deutsch und Englisch
@@ -540,6 +544,24 @@ Stand: 2026-12-15
 - **Begründung:** Auftrag des Inhabers: „Stabsstellen hinzufügen“ (Teil von F-008), dann auf die Frage, ob Stabsstellen anders zu behandeln wären: ohne eigenes Weitergeben in der Sammelrunde, nur empfangen in der Verteilrunde. Stabsstellen sind oft Einzelpersonen; ein Weitergabe-Schritt an die eigene Person wäre leerer Aufwand.
 - **Folgen:** Für die Leitung darüber sind die Punkte der Stabsstelle wie Punkte, die von unten angekommen sind: Sie kann sie weglassen oder bearbeiten (D-039). Technisch hat die Stabsstelle eine eigene Station; nach jeder Änderung bekommt die Station darüber Kopien ihrer Punkte (`syncStaff` in `flow.ts`). Das Datenmodell hat das Feld `Unit.staff`; der Speicherschlüssel der Demo wechselt auf `it:state10` (S-004). Die Demo-Firma hat die Stabsstelle Kommunikation mit Nina Vogel als Leitung. Personen in mehreren Einheiten bleiben offen (F-008).
 
+### D-068 · Firmendaten im Microsoft 365 der Kunden, nicht bei Infotrain
+
+- **Entscheidung:** Echte Firmendaten liegen in SharePoint Embedded im Microsoft 365 der Firma, ein Container pro Einheit. Die App greift nur im Namen der angemeldeten Person darauf zu (delegiert). Infotrain betreibt keinen Dienst mit Zugriff auf Inhalte. Die Website bleibt vorerst Demo im Browser, echte Daten gibt es nur in der Teams-App. Details: [Variante M365](betriebskonzept-m365.md).
+- **Begründung:** Vorgabe des Inhabers: Für eine Ein-Mann-Firma ist die Haftung als Betreiber eines Dienstes mit vertraulichen Firmendaten das grösste Problem. Die meisten Firmen der Zielgruppe arbeiten mit Microsoft 365 und Teams.
+- **Folgen:** Wer die Daten sehen darf, regeln die Container pro Einheit; Infotrain hat keinen Zugriff. Zwei Punkte prüft Etappe 0: ob Container eines Schweizer Tenants in der Schweiz liegen (Prototyp) und ob Infotrain ohne Zugriff auf Inhalte kein Auftragsbearbeiter ist (Jurist). Firmen ohne Microsoft 365 fallen vorerst weg. Die Regeln aus `flow.ts` gelten nur in der App, Microsoft setzt nur die Sichtbarkeit pro Container durch. Vor der Umsetzung bestätigen ein Prototyp im Test-Tenant und eine Abklärung mit einem Juristen die Richtung; scheitert der Prototyp, kommt der eigene Server aus dem [Betriebskonzept](betriebskonzept.md) zurück auf den Tisch, mit den Fragen nach eigenem Server und Schweizer Hosting.
+
+### D-069 · Infotrain zahlt Speicher und Aufrufe bei Microsoft
+
+- **Entscheidung:** Der Container-Typ von SharePoint Embedded wird mit Standard-Abrechnung angelegt: Infotrain zahlt Speicher und Graph-Aufrufe über ein eigenes Azure-Abo, die Kosten sind im Preis enthalten.
+- **Begründung:** Vorgabe des Inhabers. Viele KMU haben kein eigenes Azure-Abo; eine Hürde weniger bei der Einrichtung zählt mehr als die Kosten von rund 2–6 % des Umsatzes.
+- **Folgen:** Lässt sich nach dem Anlegen des Container-Typs nicht mehr ändern. Infotrain braucht ein Azure-Abo und trägt rund USD 5–20 pro Firma mit 80 Personen und Monat. Die App muss mit wenigen Graph-Aufrufen auskommen (kein Polling, eine Datei pro Runde und Einheit, Zwischenspeicher).
+
+### D-070 · Demo-Website löscht nach 7 Tagen ohne Besuch
+
+- **Entscheidung:** Die Website ist vorerst nur Demo (D-006, D-068). Wer sie 7 Tage nicht besucht, findet beim nächsten Mal wieder die Muster AG im Ausgangszustand. Ein Hinweis sagt, dass es eine Demo ist, die Daten nur im Browser liegen und gelöscht werden, und dass keine echten Firmendaten hineingehören.
+- **Begründung:** Vorgabe des Inhabers. Interessierte können über mehrere Tage testen; die Daten liegen ohnehin nur im Browser der Person.
+- **Folgen:** Beim Laden den Zeitpunkt des letzten Besuchs prüfen und nach 7 Tagen „Demo zurücksetzen“ ausführen. In der Teams-App gilt das nicht.
+
 ### D-071 · Stimmiges UX: Aufgabe vor Inhalt, gleiche Bausteine, Farbe heisst Zustand
 
 - **Entscheidung:** Jede Ansicht zeigt zuerst, was die Person tun muss und bis wann, dann den Inhalt, dann Details. Umgesetzt nach dem UX-Konzept vom 15.12.2026:
@@ -557,6 +579,12 @@ Stand: 2026-12-15
 - **Entscheidung:** Der Reiter „Aufbau“ der Verwaltung (D-011, D-071) zeigt links die Einheiten als aufklappbaren Baum mit Stufe, Anzahl Personen und einem Warnzeichen bei fehlender Leitung, darüber eine Suche nach Einheit oder Person. Rechts steht die gewählte Einheit (zu Beginn die oberste): Name (direkt im Text umbenennen), Personen als Liste mit Rolle „Leitung“ oder „Mitglied“, in der obersten Einheit zusätzlich „Sekretariat“, je mit Verschieben in eine andere Einheit (dort als Mitglied) und Entfernen; „Person hinzufügen“ öffnet ein Feld, das für weitere Personen offen bleibt. Darunter die Einheiten der nächsten Stufe als Knöpfe und „<Stufe> hinzufügen“, zuletzt „Gehört zu“ (Umhängen unter eine Einheit derselben Stufe wie bisher), „Stabsstelle“ (D-067) und „Einheit entfernen“ (nur leer). Eingabefelder erscheinen erst nach einem Klick. Unter 760 px steht die Einheit unter dem Baum.
 - **Begründung:** Frage des Inhabers: „Das Bauen der Organisation ist etwas unübersichtlich. Gibt es hier modernere Alternativen?“ Die alte Seite zeigte alles als ein offenes Formular mit einem Feld „Neue Person“ pro Einheit, was ab einigen Dutzend Personen unübersichtlich wird (Z-4). Baum mit Detailansicht ist das gängige Muster in HR- und Admin-Software und skaliert auf 500 Personen.
 - **Folgen:** Umhängen nur innerhalb derselben Stufe, damit Einheiten nicht die Stufe wechseln; Stufen oben einfügen fehlt weiterhin (S-002). Statt eines Reiters „Personen“ (D-071) findet die Suche jede Person. Mit Microsoft 365 als Ablage könnten Einheiten später aus Teams- oder M365-Gruppen kommen und Personen aus dem Verzeichnis gewählt werden; dafür bräuchte eine Person eine Microsoft-ID. Ändert sich der Aufbau während einer Runde, gilt S-003.
+
+### D-073 · Anmeldung nur mit dem Firmenkonto, Personen aus dem Verzeichnis
+
+- **Entscheidung:** In der Teams-App melden sich alle mit ihrem Microsoft-Firmenkonto an (Entra ID, in Teams per Single Sign-on, im Browser per OpenID Connect). Das Sekretariat wählt die Personen der Organisationsstruktur aus dem Microsoft-Verzeichnis der Firma; erkannt werden sie an ihrer Microsoft-ID. Keine Gastkonten für Externe und kein E-Mail-Link.
+- **Begründung:** Entscheid des Inhabers. Ohne eigenen Server (D-068) gibt es keinen E-Mail-Link; Firmenkonten braucht es ohnehin für den Zugriff auf die Container.
+- **Folgen:** Personen im Modell brauchen eine Microsoft-ID (siehe D-072, F-037). Externe wie Verwaltungsrat oder Berater können vorerst nicht mitmachen; Gastkonten lassen sich später ohne Umbau ergänzen. „Ansehen als“ gibt es nur in der Demo (D-006).
 
 ### D-074 · Personen und Einheiten aus Excel importieren
 
