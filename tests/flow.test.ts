@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, canManage, canMarkDone, canSetMemberDeadline, canEditPoint, isAnswerer, canReply, canCloseQuestion, canReopenQuestion, canDeleteQuestion, canPassTop, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, cutOff, inboxGroups, markSeen, startCollect, startDistribute, stationOf, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone, setConfidential, visiblePoints, canReopen, lastTime, previousCandidates, suggestPrevious } from '../src/lib/flow'
+import { addDays, addPoint, originLabel, canManage, canMarkDone, canSetMemberDeadline, canEditPoint, isAnswerer, canReply, canCloseQuestion, canReopenQuestion, canDeleteQuestion, canPassTop, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, cutOff, inboxGroups, markSeen, startCollect, startDistribute, stationOf, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone, setConfidential, visiblePoints, canReopen, lastTime, previousCandidates, suggestPrevious } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { leadsOf, personById, type State } from '../src/lib/model'
+import { renameUnit, updatePerson } from '../src/lib/structure'
 
 /** Die Leitung der Einheit handelt (D-004): Weitergeben, Nichts weitergeben, Wieder öffnen prüfen die Person */
 const lead = (s: State, unit: string) => leadsOf(s.org, unit)[0]?.id ?? ''
@@ -36,13 +37,13 @@ describe('Sammelrunde (nach oben, vor der GL-Sitzung)', () => {
     expect(st(s, 'u-pr-mo').state).toBe('passed')
     // Eigene Fassung des Teams bleibt vollständig
     expect(st(s, 'u-pr-mo').points).toHaveLength(3)
-    expect(st(s, 'u-pr').points.map((x) => `${x.from}: ${x.text}`)).toEqual(['Montage · Elena Fischer: A', 'Montage · Luca Baumann: C'])
+    expect(st(s, 'u-pr').points.map((x) => `${originLabel(s, r(), x)}: ${x.text}`)).toEqual(['Montage · Elena Fischer: A', 'Montage · Luca Baumann: C'])
     // Nach dem Weitergeben keine Beiträge mehr
     expect(addPoint(s, r().id, 'p-tim', 'D')).toBe(s)
     s = holdU(s, r().id, 'u-pr-lo')
     s = addPoint(s, r().id, 'p-peter', 'E')
     s = passOnU(s, r().id, 'u-pr', ids(s, 'u-pr', ['C']))
-    expect(st(s, 'u-gl').points.map((x) => x.from)).toEqual(['Produktion · Montage · Elena Fischer', 'Produktion · Peter Huber'])
+    expect(st(s, 'u-gl').points.map((x) => originLabel(s, r(), x))).toEqual(['Produktion · Montage · Elena Fischer', 'Produktion · Peter Huber'])
     // Oberste Einheit gibt nicht weiter
     expect(passOnU(s, r().id, 'u-gl', ids(s, 'u-gl'))).toBe(s)
     expect(holdU(s, r().id, 'u-gl')).toBe(s)
@@ -296,7 +297,7 @@ describe('Bericht (D-014)', () => {
     s = addPoint(s, id, 'p-peter', 'P')
     s = passOnU(s, id, 'u-pr', ids(s, 'u-pr'))
     const rep = report(s, s.rounds[0], 'u-gl')
-    const flat = (x: ReturnType<typeof report>): unknown => ({ u: x.unitId, own: x.own.map((p) => `${p.from}: ${p.text}`), c: x.children.map(flat) })
+    const flat = (x: ReturnType<typeof report>): unknown => ({ u: x.unitId, own: x.own.map((p) => `${personById(s.org, p.by!)?.name}: ${p.text}`), c: x.children.map(flat) })
     // Verkauf hat noch nicht geliefert: erscheint als fehlende Rückmeldung
     expect(rep.children[0]).toMatchObject({ unitId: 'u-vk', state: 'open', deadline: '2027-01-13', own: [] })
     expect(flat(rep)).toEqual({
@@ -1064,5 +1065,25 @@ describe('Wer darf was: Berechtigungen pro Rolle (D-004)', () => {
     // Sobald eine Abteilung weitergibt, bearbeitet die GL nicht mehr (D-034)
     s = passOn(s, id, 'p-peter', [info])
     expect(who(s, (x) => canEditPoint(s, s.rounds[0], p(s, x), info))).toEqual([])
+  })
+})
+
+describe('Herkunft als Verweis (D-004)', () => {
+  it('Umbenennen wirkt auch auf Punkte, die schon weitergegeben sind', () => {
+    let s = startCollect(fresh(), 'p-eva', 'X', '2027-01-15')
+    const id = s.rounds[0].id
+    s = addPoint(s, id, 'p-elena', 'A')
+    s = passOnU(s, id, 'u-pr-mo', ids(s, 'u-pr-mo'))
+    s = passOnU(s, id, 'u-pr', ids(s, 'u-pr'))
+    const label = () => originLabel(s, s.rounds[0], st(s, 'u-gl').points[0])
+    expect(label()).toBe('Produktion · Montage · Elena Fischer')
+    s = { ...s, org: updatePerson(renameUnit(s.org, 'u-pr-mo', 'Endmontage'), 'p-elena', { name: 'Elena Fischer-Huber' }) }
+    expect(label()).toBe('Produktion · Endmontage · Elena Fischer-Huber')
+    // Gespeichert ist nur der Verweis, kein Name
+    expect(JSON.stringify(s.rounds)).not.toContain('Elena Fischer')
+    // Eigener Punkt ohne Weitergabe: nur die Person; Verteilrunde: keine Herkunft
+    expect(originLabel(s, s.rounds[0], st(s, 'u-pr-mo').points[0])).toBe('Elena Fischer-Huber')
+    const d = startDistribute(fresh(), 'p-eva', 'Nach GL', '2027-01-15', ['Info'])
+    expect(originLabel(d, d.rounds[0], d.rounds[0].stations[0].points[0])).toBeUndefined()
   })
 })

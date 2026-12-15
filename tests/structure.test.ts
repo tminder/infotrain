@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { demoOrg } from '../src/lib/demo'
 import { canStartRounds, childrenOf, levelNameOf, personById, subtree, unitById, unitLabel } from '../src/lib/model'
-import { addPoint, canDecide, canReopen, deadlineOf, inbox, memberDeadlineOf, missing, myPoints, passOn, passWarning, report, savePoints, setDone, startCollect, startDistribute, stationOf, unitDone, waitingAt } from '../src/lib/flow'
+import { addPoint, canDecide, originLabel, canReopen, deadlineOf, inbox, memberDeadlineOf, missing, myPoints, passOn, passWarning, report, savePoints, setDone, startCollect, startDistribute, stationOf, unitDone, waitingAt } from '../src/lib/flow'
 import { addLevel, addPerson, addUnit, exportTable, importTable, parseTable, toCsv, moveTargets, moveUnit, problems, renameUnit, removeLevel, removeUnit, renameLevel, setPrepDays, setStaff, updatePerson, setStarterRole } from '../src/lib/structure'
 
 describe('Aufbau', () => {
@@ -135,7 +135,7 @@ describe('Stabsstellen (D-067)', () => {
     let s = startCollect({ org: demoOrg(), rounds: [] }, 'p-eva', 'Vor GL', '2027-01-15')
     const id = s.rounds[0].id
     const nina = personById(s.org, 'p-nina')!
-    const gl = () => stationOf(s.rounds[0], 'u-gl')!.points.map((p) => `${p.from}: ${p.text}`)
+    const gl = () => stationOf(s.rounds[0], 'u-gl')!.points.map((p) => `${originLabel(s, s.rounds[0], p)}: ${p.text}`)
     // Frist wie die Abteilungen, für alle in der Stabsstelle dieselbe
     expect(deadlineOf(s, s.rounds[0], 'u-kom')).toBe('2027-01-13')
     expect(memberDeadlineOf(s, s.rounds[0], 'u-kom')).toBe('2027-01-13')
@@ -173,7 +173,7 @@ describe('Stabsstellen (D-067)', () => {
     expect(passWarning(s, s.rounds[0], 'u-pr', '2099-01-01')!.units[0]).toBe(q)
     const pr = stationOf(s.rounds[0], 'u-pr')!.points
     s = passOn(s, id, 'p-peter', pr.map((p) => p.id), '2099-01-01')
-    expect(stationOf(s.rounds[0], 'u-gl')!.points.map((p) => p.from)).toEqual(['Produktion · Qualität · Iris Kern'])
+    expect(stationOf(s.rounds[0], 'u-gl')!.points.map((p) => originLabel(s, s.rounds[0], p))).toEqual(['Produktion · Qualität · Iris Kern'])
     // Nach dem Weitergeben darüber kommt nichts mehr dazu
     s = addPoint(s, id, iris, 'Zu spät')
     expect(stationOf(s.rounds[0], 'u-pr')!.points).toHaveLength(1)

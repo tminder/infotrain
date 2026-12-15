@@ -166,7 +166,7 @@ function syncStaff(s: State, r: Round): Round {
     const before = stationOf(find(s, r.id) ?? r, st.unitId)?.points ?? []
     const ids = new Set([...before, ...st.points].map((p) => p.id))
     const src = new Map(st.points.filter((p) => !p.src && !p.withdrawn).map((p) => [p.id, p]))
-    const copy = (p: Point, id = uid('p')): Point => ({ id, text: p.text, from: p.from ? `${unit.name} · ${p.from}` : unit.name, src: p.id })
+    const copy = (p: Point, id = uid('p')): Point => ({ id, text: p.text, src: p.id })
     const have = new Set<string>()
     const points = parent.points.flatMap((q) => {
       if (!q.src || !ids.has(q.src)) return [q]
@@ -287,7 +287,7 @@ export function addPoint(s: State, roundId: string, personId: string, text: stri
   const p = personById(s.org, personId)
   const st = r && p && stationOf(r, p.unitId)
   if (!r || r.direction !== 'up' || !p || !st || st.state !== 'open' || !text.trim()) return s
-  return replaceRound(s, setStation(r, { ...st, points: [...st.points, { id: uid('p'), text: text.trim(), from: p.name, by: p.id, at: now() }] }))
+  return replaceRound(s, setStation(r, { ...st, points: [...st.points, { id: uid('p'), text: text.trim(), by: p.id, at: now() }] }))
 }
 
 /** Sammelrunde: untergeordnete Einheiten, die noch nicht weitergegeben haben */
@@ -367,7 +367,8 @@ export function passOn(s: State, roundId: string, personId: string, keepIds: str
   }
   const parent = unit.parentId ? stationOf(r, unit.parentId) : undefined
   if (!parent || parent.state !== 'open') return s
-  const sent = kept.map((p) => ({ id: uid('p'), text: p.text, from: p.from ? `${unit.name} · ${p.from}` : unit.name, src: p.id }))
+  // Herkunft nur als Verweis (`src`), die Namen setzt `originLabel` beim Anzeigen zusammen (D-004)
+  const sent = kept.map((p) => ({ id: uid('p'), text: p.text, src: p.id }))
   let next = setStation(r, { ...st, state: 'passed', at: now() })
   next = setStation(next, { ...parent, points: [...parent.points, ...sent] })
   return replaceRound(s, next)
@@ -930,7 +931,7 @@ export function savePoints(s: State, roundId: string, personId: string, blocks: 
     const old = mine.get(b.id)
     // Ändert die verfassende Person den Text wieder, gilt ihre Fassung (D-039)
     if (old) wanted.push(old.text === text ? old : edited({ ...old, text, editedBy: undefined, original: undefined }, at))
-    else if (!taken.has(b.id)) wanted.push({ id: b.id, text, from: person.name, by: person.id, at })
+    else if (!taken.has(b.id)) wanted.push({ id: b.id, text, by: person.id, at })
   }
   const keep = new Set(wanted.map((p) => p.id))
   const points: Point[] = []
@@ -1147,7 +1148,7 @@ export type ReportSection = { unitId: string; state: Station['state']; deadline?
 export function report(s: State, r: Round, unitId: string, only?: Set<string>): ReportSection {
   const st = stationOf(r, unitId)
   const points = (st?.points ?? []).filter((p) => !only || only.has(p.id))
-  const own = points.filter((p) => !p.src).map((p) => ({ ...p, from: p.from?.split(' · ').at(-1) }))
+  const own = points.filter((p) => !p.src)
   const children: ReportSection[] = []
   for (const c of childrenOf(s.org, unitId)) {
     const cst = stationOf(r, c.id)
@@ -1162,6 +1163,25 @@ export function report(s: State, r: Round, unitId: string, only?: Set<string>): 
 }
 
 /** Zu einem Punkt im Bericht: der Punkt dieser Station, der ihn enthält (für die Auswahl beim Weitergeben) */
+/**
+ * Herkunft eines Punkts der Sammelrunde, z. B. „Produktion · Montage · Elena Fischer“: die Einheiten, über die er
+ * gekommen ist (von hier abwärts), dann die Person, die ihn beigetragen hat. Gespeichert sind nur Verweise (`src`, `by`),
+ * damit umbenannte Einheiten und Personen überall mit dem neuen Namen erscheinen (D-004).
+ */
+export function originLabel(s: State, r: Round, point: Point): string | undefined {
+  if (r.direction !== 'up') return undefined
+  const at = new Map(r.stations.flatMap((st) => st.points.map((p) => [p.id, { p, unitId: st.unitId }] as const)))
+  const names: string[] = []
+  let cur = point
+  for (let next = cur.src ? at.get(cur.src) : undefined; next; next = cur.src ? at.get(cur.src) : undefined) {
+    names.push(unitById(s.org, next.unitId)?.name ?? '–')
+    cur = next.p
+  }
+  const by = cur.by ? personById(s.org, cur.by)?.name : undefined
+  if (by) names.push(by)
+  return names.length ? names.join(' · ') : undefined
+}
+
 export function stationPointFor(r: Round, unitId: string, reportPointId: string): string | undefined {
   const st = stationOf(r, unitId)
   if (!st) return undefined
