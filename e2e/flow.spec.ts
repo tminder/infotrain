@@ -335,8 +335,8 @@ test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur
   await expect(row(/^Logistik/).locator('.status-head .state')).toHaveText('erledigt')
   await expect(row(/^Verkauf/).locator('.status-head .state')).toHaveText('offen')
   await expect(row(/^Logistik/).locator('.all-people')).toHaveText('Anna Steiner (Leitung) · Ben Wyss')
-  // Keine Punkte im Stand (D-030), in der Sammelrunde nur ihre Anzahl
-  await expect(row(/^Innendienst/)).toContainText('4 eigene Punkte')
+  // Keine Punkte im Stand (D-030), auch nicht ihre Anzahl
+  await expect(row(/^Innendienst/)).not.toContainText('eigene Punkte')
   await expect(page.locator('.status-view').getByRole('listitem')).toHaveCount(0)
   await expect(page.locator('.status-view').getByText('Kaffeemaschine im Pausenraum defekt')).toHaveCount(0)
   await expect(page.locator('.status-view details')).toHaveCount(0)

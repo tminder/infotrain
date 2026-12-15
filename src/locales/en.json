@@ -153,7 +153,6 @@
   "export_pdf": "PDF (print or save as PDF)",
   "export_word": "Word (.doc)",
   "export_text": "Text (.txt)",
-  "statusOwn": "{n, plural, one {# own point} other {# own points}}",
   "questionDone": "Question done",
   "pointMenu": "Point options",
   "msgBy": "{name}:",

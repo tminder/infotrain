@@ -1,7 +1,7 @@
 // „Stand“ (D-030, D-045, D-066): Organigramm der Einheiten ab der eigenen, je eine Zeile mit Stand (offen / erledigt),
 // Frist, Anzahl eigener Punkte und Personen. Keine Punkte: den Inhalt zeigt der Bericht.
 import { t } from '../i18n'
-import { deadlineOf, stationOf, today, unitDone } from '../lib/flow'
+import { deadlineOf, today, unitDone } from '../lib/flow'
 import { childrenOf, levelNameOf, membersOf, unitById, type Person, type Round, type State, type Unit } from '../lib/model'
 import { StateChip } from './bits'
 import { fmtDue, personName } from './format'
@@ -82,8 +82,6 @@ function Rows({ base, rails, last, ...props }: TreeProps) {
 
 function Row({ state, r, unit, depth }: RowProps) {
   const level = levelNameOf(state.org, unit, t('staffUnit'))
-  // Nur der Stand, keine Punkte (D-030); in der Sammelrunde zählt, wie viele eigene Punkte die Einheit hat
-  const own = r.direction === 'up' ? (stationOf(r, unit.id)?.points ?? []).filter((p) => !p.src && !p.withdrawn).length : 0
   // Frist bei jeder Einheit (D-046); rot, wenn sie vorbei ist und die Einheit noch sammelt
   const due = deadlineOf(state, r, unit.id)
   const overdue = !!due && due < today() && !unitDone(state, r, unit.id)
@@ -99,7 +97,6 @@ function Row({ state, r, unit, depth }: RowProps) {
           </H>
           <StateChip state={state} round={r} unitId={unit.id} />
           {due && <span className={'status-due' + (overdue ? ' late' : '')}>{t('deadline', { date: fmtDue(due) })}</span>}
-          {own > 0 && <span className="status-sum">{t('statusOwn', { n: own })}</span>}
         </span>
         <span className="all-people">
           {/* Stand nur pro Einheit (D-045); wer noch etwas tun muss, steht oben unter „Wartet auf“ */}

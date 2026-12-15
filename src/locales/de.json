@@ -153,7 +153,6 @@
   "export_pdf": "PDF (Drucken oder als PDF sichern)",
   "export_word": "Word (.doc)",
   "export_text": "Text (.txt)",
-  "statusOwn": "{n, plural, one {# eigener Punkt} other {# eigene Punkte}}",
   "questionDone": "Rückfrage erledigt",
   "pointMenu": "Optionen zum Punkt",
   "msgBy": "{name}:",
