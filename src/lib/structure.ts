@@ -64,7 +64,7 @@ export function renameUnit(org: Org, unitId: string, name: string): Org {
 }
 
 /**
- * Einheit umhängen (D-068): unter eine andere Einheit derselben Stufe wie bisher, damit die Einheit und alles darunter
+ * Einheit umhängen (D-072): unter eine andere Einheit derselben Stufe wie bisher, damit die Einheit und alles darunter
  * auf ihrer Stufe bleibt. Die oberste Einheit, Ziele in der eigenen Unterstruktur und Stabsstellen als Ziel gehen nicht.
  */
 export function moveUnit(org: Org, unitId: string, parentId: string): Org {

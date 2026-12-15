@@ -1,5 +1,5 @@
 // Verwaltung (D-011): Organisationsstruktur der Firma (D-003) in Reitern. „Aufbau“ zeigt links den Baum der Einheiten
-// und rechts die gewählte Einheit mit ihren Personen (D-068); Stufen, Rechte und Demo stehen in eigenen Reitern.
+// und rechts die gewählte Einheit mit ihren Personen (D-072); Stufen, Rechte und Demo stehen in eigenen Reitern.
 import { AlertTriangle, ArrowRightLeft, ChevronDown, ChevronRight, Plus, Search, Trash2 } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { t } from '../i18n'

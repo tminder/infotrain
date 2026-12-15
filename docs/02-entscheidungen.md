@@ -63,7 +63,7 @@ Stand: 2026-12-14
 - D-065 · Keine festen Namen für Stufen in der App
 - D-066 · „Stand“ als Organigramm
 - D-067 · Stabsstellen: schreiben direkt in den Bericht darüber, empfangen nur
-- D-068 · Verwaltung: Reiter, Baum links, gewählte Einheit rechts
+- D-072 · Verwaltung: Reiter, Baum links, gewählte Einheit rechts
 
 **Technik und Betrieb** – Plattform, Speicher, Sprachen, Tests
 
@@ -82,7 +82,7 @@ Stand: 2026-12-14
 
 - **Entscheidung:** Es gibt eine Organisationsstruktur (in der Oberfläche unter „Verwaltung“ hinter dem Zahnrad, im Code `Org`), die global gilt; jede Runde richtet sich nach ihr (D-012). Darin legt man die Stufen von oben nach unten fest (Anzahl und Namen frei, z. B. Geschäftsleitung – Abteilung – Team), jede mit einer Standardfrist für Sammelrunden in Arbeitstagen vor dem Termin (D-046). Neue Stufen kommen unten dazu; leere Stufen lassen sich entfernen. Es gibt genau eine oberste Einheit; jede andere Einheit liegt genau eine Stufe unter ihrer übergeordneten. Eine Einheit kann eine Stabsstelle sein (D-067). Jede Person gehört zu einer Einheit, als Leitung oder Mitglied; eine Einheit kann mehrere Leitungen haben. In der obersten Einheit kann eine Person das Sekretariat sein. Fehlt einer Einheit die Leitung oder einer Stufe die Einheit, zeigt die Organisationsstruktur einen Hinweis.
 - **Begründung:** Jede Firma ist anders aufgebaut und benennt ihre Stufen anders (Anforderung des Inhabers). Ohne Leitung bliebe eine Runde hängen. Eine einzige Struktur hält das MVP einfach.
-- **Folgen:** Mehrere Organisationsstrukturen (z. B. pro Runde wählbar) sind vielleicht später gewünscht; dann müsste eine Runde festhalten, zu welcher Struktur sie gehört. Personen in mehreren Einheiten gehen noch nicht (F-008). Einheiten und Personen lassen sich umbenennen, Personen verschieben und Einheiten innerhalb ihrer Stufe umhängen (D-068); Stufen oben einfügen fehlt (S-002).
+- **Folgen:** Mehrere Organisationsstrukturen (z. B. pro Runde wählbar) sind vielleicht später gewünscht; dann müsste eine Runde festhalten, zu welcher Struktur sie gehört. Personen in mehreren Einheiten gehen noch nicht (F-008). Einheiten und Personen lassen sich umbenennen, Personen verschieben und Einheiten innerhalb ihrer Stufe umhängen (D-072); Stufen oben einfügen fehlt (S-002).
 
 ### D-004 · Datenmodell: Stufe, Einheit, Person, Runde mit Stationen
 
@@ -538,8 +538,8 @@ Stand: 2026-12-14
 - **Begründung:** Auftrag des Inhabers: „Stabsstellen hinzufügen“ (Teil von F-008), dann auf die Frage, ob Stabsstellen anders zu behandeln wären: ohne eigenes Weitergeben in der Sammelrunde, nur empfangen in der Verteilrunde. Stabsstellen sind oft Einzelpersonen; ein Weitergabe-Schritt an die eigene Person wäre leerer Aufwand.
 - **Folgen:** Für die Leitung darüber sind die Punkte der Stabsstelle wie Punkte, die von unten angekommen sind: Sie kann sie weglassen oder bearbeiten (D-039). Technisch hat die Stabsstelle eine eigene Station; nach jeder Änderung bekommt die Station darüber Kopien ihrer Punkte (`syncStaff` in `flow.ts`). Das Datenmodell hat das Feld `Unit.staff`; der Speicherschlüssel der Demo wechselt auf `it:state10` (S-004). Die Demo-Firma hat die Stabsstelle Kommunikation mit Nina Vogel als Leitung. Personen in mehreren Einheiten bleiben offen (F-008).
 
-### D-068 · Verwaltung: Reiter, Baum links, gewählte Einheit rechts
+### D-072 · Verwaltung: Reiter, Baum links, gewählte Einheit rechts
 
 - **Entscheidung:** Die Verwaltung (D-011) hat Reiter **„Aufbau | Stufen | Rechte | Demo“**. „Aufbau“ zeigt links die Einheiten als aufklappbaren Baum mit Stufe, Anzahl Personen und einem Warnzeichen bei fehlender Leitung, darüber eine Suche nach Einheit oder Person. Rechts steht die gewählte Einheit (zu Beginn die oberste): Name (direkt im Text umbenennen), Personen als Liste mit Rolle „Leitung“ oder „Mitglied“, in der obersten Einheit zusätzlich „Sekretariat“, je mit Verschieben in eine andere Einheit (dort als Mitglied) und Entfernen; „Person hinzufügen“ öffnet ein Feld, das für weitere Personen offen bleibt. Darunter die Einheiten der nächsten Stufe als Knöpfe und „<Stufe> hinzufügen“, zuletzt „Gehört zu“ (Umhängen unter eine Einheit derselben Stufe wie bisher), „Stabsstelle“ (D-067) und „Einheit entfernen“ (nur leer). Eingabefelder erscheinen erst nach einem Klick. Unter 760 px steht die Einheit unter dem Baum.
 - **Begründung:** Frage des Inhabers: „Das Bauen der Organisation ist etwas unübersichtlich. Gibt es hier modernere Alternativen?“ Die alte Seite zeigte alles als ein offenes Formular mit einem Feld „Neue Person“ pro Einheit, was ab einigen Dutzend Personen unübersichtlich wird (Z-4). Baum mit Detailansicht ist das gängige Muster in HR- und Admin-Software und skaliert auf 500 Personen.
-- **Folgen:** Umhängen nur innerhalb derselben Stufe, damit Einheiten nicht die Stufe wechseln; Stufen oben einfügen fehlt weiterhin (S-002). Ein Import aus Excel oder CSV wäre der nächste Schritt für grössere Firmen. Ändert sich der Aufbau während einer Runde, gilt S-003.
+- **Folgen:** Umhängen nur innerhalb derselben Stufe, damit Einheiten nicht die Stufe wechseln; Stufen oben einfügen fehlt weiterhin (S-002). Ein Import aus Excel oder CSV wäre der nächste Schritt für grössere Firmen. Mit Microsoft 365 als Ablage könnten Einheiten später aus Teams- oder M365-Gruppen kommen und Personen aus dem Verzeichnis gewählt werden; dafür bräuchte eine Person eine Microsoft-ID. Ändert sich der Aufbau während einer Runde, gilt S-003.

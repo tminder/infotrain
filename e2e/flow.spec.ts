@@ -804,7 +804,7 @@ test('Verwaltung: Stabsstelle an- und abwählen, im Bericht heisst sie Stabsstel
   await expect(page.getByRole('button', { name: 'Team hinzufügen' })).toHaveCount(0)
 })
 
-test('Verwaltung: Einheit wählen, Personen hinzufügen, umbenennen, verschieben; Team umhängen (D-068)', async ({ page }) => {
+test('Verwaltung: Einheit wählen, Personen hinzufügen, umbenennen, verschieben; Team umhängen (D-072)', async ({ page }) => {
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await page.getByRole('button', { name: 'Verwaltung' }).click()
   const detail = page.locator('.org-detail')

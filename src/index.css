@@ -1931,7 +1931,7 @@ button.icon.edit:focus-visible {
   }
 }
 
-/* Verwaltung (D-068): Reiter, Baum links, gewählte Einheit rechts */
+/* Verwaltung (D-072): Reiter, Baum links, gewählte Einheit rechts */
 .structure {
   display: flex;
   flex-direction: column;

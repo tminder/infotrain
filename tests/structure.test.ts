@@ -27,7 +27,7 @@ describe('Aufbau', () => {
     expect(problems(o)).toEqual([])
   })
 
-  it('Einheiten umbenennen und unter eine andere Einheit derselben Stufe umhängen (D-068)', () => {
+  it('Einheiten umbenennen und unter eine andere Einheit derselben Stufe umhängen (D-072)', () => {
     let o = renameUnit(demoOrg(), 'u-vk-out', 'Verkauf extern')
     expect(unitById(o, 'u-vk-out')!.name).toBe('Verkauf extern')
     expect(moveTargets(o, 'u-vk-out').map((u) => u.id)).toEqual(['u-vk', 'u-pr'])
