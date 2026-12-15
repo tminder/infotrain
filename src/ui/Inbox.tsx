@@ -52,7 +52,7 @@ function List({ state, me, entries, onOpen, openId, fresh }: ListProps) {
       {entries.map(({ round, action, deadline, questions, answers }) => {
         // Karte (D-026): Titel zuerst, eine kurze Zeile mit Daten, darunter in einer Zeile, was zu tun ist
         const Dir = round.direction === 'up' ? ArrowUp : ArrowDown
-        // Karte (D-026, D-068): Titel, derselbe Zustand wie im Kopf der Runde, Rückfragen, grau Termin und Frist
+        // Karte (D-026, D-071): Titel, derselbe Zustand wie im Kopf der Runde, Rückfragen, grau Termin und Frist
         const extra = [
           questions && action !== 'answer' ? t('openQuestions', { n: questions }) : '',
           action === 'answered' ? t('action_answered') : answers ? t('newAnswers', { n: answers }) : '',

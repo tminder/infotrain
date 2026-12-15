@@ -3,7 +3,7 @@ import { t } from '../i18n'
 import { rootOf, stationOf, unitDone } from '../lib/flow'
 import { type Direction, type Round, type State } from '../lib/model'
 
-/** Sammelrunde (nach oben) oder Verteilrunde (nach unten), D-012: nur der Pfeil, ohne Farbe (D-068) */
+/** Sammelrunde (nach oben) oder Verteilrunde (nach unten), D-012: nur der Pfeil, ohne Farbe (D-071) */
 export function DirIcon({ dir }: { dir: Direction }) {
   const Icon = dir === 'up' ? ArrowUp : ArrowDown
   return <Icon size={14} className="dir-icon" aria-hidden="true" />

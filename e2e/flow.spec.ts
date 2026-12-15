@@ -160,7 +160,7 @@ test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input m
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await round(page, /Vor GL-Sitzung/).click()
   // Bericht: gegliedert nach Abteilung und Team
-  // Am Bildschirm nur der Name der Einheit, im Export „Information von Abteilung …“ (D-014, D-068)
+  // Am Bildschirm nur der Name der Einheit, im Export „Information von Abteilung …“ (D-014, D-071)
   await expect(page.getByRole('heading', { name: 'Produktion', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Montage', exact: true })).toBeVisible()
   await expect(page.locator('.report-title')).toHaveText('Information für Geschäftsleitung')

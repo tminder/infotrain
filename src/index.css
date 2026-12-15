@@ -1961,7 +1961,7 @@ button.icon.edit:focus-visible {
 }
 
 /*
- * Stimmiges UX (D-068): Farbe heisst Zustand. Gelb = du bist dran, Blau = es läuft, Grün = erledigt, Grau = vorbei,
+ * Stimmiges UX (D-071): Farbe heisst Zustand. Gelb = du bist dran, Blau = es läuft, Grün = erledigt, Grau = vorbei,
  * Rot = überfällig. Die Akzentfarbe nur für Hauptknopf, Auswahl und Links. Die Richtung einer Runde zeigt nur der Pfeil.
  */
 :root {
@@ -2286,7 +2286,7 @@ button.icon.edit:focus-visible {
   font-size: 1.05rem;
 }
 
-/* Karte im Eingang (D-068): Zustand mit Farbpunkt wie in der Runde */
+/* Karte im Eingang (D-071): Zustand mit Farbpunkt wie in der Runde */
 .card .card-status {
   background: none !important;
   padding: 0 0 0 22px;
@@ -2327,7 +2327,7 @@ button.icon.edit:focus-visible {
   background: var(--accent-soft);
 }
 
-/* App-Rahmen (D-068): eine Kopfzeile mit Logo, Neue Runde, Verwaltung und Personen-Chip */
+/* App-Rahmen (D-071): eine Kopfzeile mit Logo, Neue Runde, Verwaltung und Personen-Chip */
 .top,
 .app.wide .top {
   flex-wrap: nowrap;
@@ -2416,7 +2416,7 @@ button.icon.settings {
   padding: 0 0 0 24px;
 }
 
-/* Verwaltung in Reitern (D-068) */
+/* Verwaltung in Reitern (D-071) */
 .structure .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -2498,7 +2498,7 @@ button.link.add-toggle {
   flex: none;
 }
 
-/* Neue Runde (D-068): Titel-Vorschläge als Chips, Fristen als kleine Tabelle, Knopf am Handy unten */
+/* Neue Runde (D-071): Titel-Vorschläge als Chips, Fristen als kleine Tabelle, Knopf am Handy unten */
 .chips {
   display: flex;
   flex-wrap: wrap;

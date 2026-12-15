@@ -72,7 +72,7 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
           ))}
         </datalist>
       </label>
-      {/* Vorschläge als Chips (D-068): ein Tippen statt Tippen */}
+      {/* Vorschläge als Chips (D-071): ein Tippen statt Tippen */}
       <div className="chips">
         {suggestions.map((o) => (
           <button key={o} type="button" className={'chip' + (title === o ? ' on' : '')} onClick={() => setTitle(o)}>
@@ -100,7 +100,7 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
       )}
       {scoped && <p className="hint">{t('composeScope', { unit: scoped.name })}</p>}
       {dir === 'up' ? (
-        // Vorschau der Fristen als kleine Tabelle pro Stufe (D-068) statt als Satz
+        // Vorschau der Fristen als kleine Tabelle pro Stufe (D-071) statt als Satz
         <div className="deadline-preview">
           <span className="fact-label">{t('composeDeadlinesTitle')}</span>
           <table>
@@ -121,7 +121,7 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
         // Punkte erst in der Runde (D-043): wer sie verantwortet, schreibt sie dort, bevor die erste Einheit weitergibt
         <p className="hint">{t('composeDownHint')}</p>
       )}
-      {/* Hauptknopf wie in der Runde: am Handy unten im Daumenbereich (D-068) */}
+      {/* Hauptknopf wie in der Runde: am Handy unten im Daumenbereich (D-071) */}
       <div className="compose-actions">
         <button className="primary" type="submit" disabled={!valid}>
           {t('start')}

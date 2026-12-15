@@ -37,7 +37,7 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
   if (!r) return null
   const st = stationOf(r, me.unitId)
   const sub = childrenOf(state.org, me.unitId).length > 0
-  // Umschalter „Bericht | Stand“ (D-030), nur wer Einheiten unter sich hat; steht in der Zeile mit „Eingang“ (D-068)
+  // Umschalter „Bericht | Stand“ (D-030), nur wer Einheiten unter sich hat; steht in der Zeile mit „Eingang“ (D-071)
   const tabs = sub ? (
     <div className="scope no-print" role="group" aria-label={t('scope')}>
       {(['team', 'stand'] as View[]).map((v) => (
@@ -66,7 +66,7 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
     ) : null
   return (
     <section className="detail">
-      {/* Eine Zeile (D-068): links schlicht „‹ Eingang“, rechts der Umschalter „Bericht | Stand“ als Segmente */}
+      {/* Eine Zeile (D-071): links schlicht „‹ Eingang“, rechts der Umschalter „Bericht | Stand“ als Segmente */}
       <div className="round-nav no-print">
         <button className="back" onClick={onBack}>
           <ArrowLeft size={18} aria-hidden="true" />
@@ -74,7 +74,7 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
         </button>
         {tabs}
       </div>
-      {/* Kopf (D-068): Titel, darunter grau Art und Termin; kein farbiges Badge */}
+      {/* Kopf (D-071): Titel, darunter grau Art und Termin; kein farbiges Badge */}
       <header className="round-head">
         <div className="row spread">
           <h2 className="title">{r.title}</h2>
@@ -91,7 +91,7 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
 }
 
 /**
- * Aufgabenleiste (D-068): Zustand (D-055) und Frist (D-056) links, der eine passende Knopf rechts. Am Computer bleibt
+ * Aufgabenleiste (D-071): Zustand (D-055) und Frist (D-056) links, der eine passende Knopf rechts. Am Computer bleibt
  * sie beim Scrollen oben (D-051), am Handy stehen die Knöpfe in einer festen Leiste unten.
  */
 function TaskBar({ status, facts, actions }: { status: ReactNode; facts?: ReactNode; actions?: ReactNode }) {
@@ -374,7 +374,7 @@ function Collect({ state, me, r, st, tabs, stand }: { state: State; me: Person; 
     />
   )
 
-  // Ein Knopf an einem Ort (D-068): weitergeben, „Ich bin fertig“ (D-024) oder wieder öffnen
+  // Ein Knopf an einem Ort (D-071): weitergeben, „Ich bin fertig“ (D-024) oder wieder öffnen
   const reopenable = lead && canReopen(state, r, st.unitId) && !over
   const actions = passUp || (canMarkDone(state, r, me) && !over ? (
     <div className="actions">

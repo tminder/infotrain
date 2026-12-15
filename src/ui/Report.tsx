@@ -22,7 +22,7 @@ export function Report({ state, me, r, unitId, select, slot }: { state: State; m
   const empty = !rep.own.length && !rep.children.length && !slot
   return (
     <article className="report">
-      {/* Am Bildschirm sagt der Titel der Runde schon, worum es geht; der lange Titel steht im Export (D-014, D-068) */}
+      {/* Am Bildschirm sagt der Titel der Runde schon, worum es geht; der lange Titel steht im Export (D-014, D-071) */}
       <h3 className="report-title export-only">
         {parent ? t('reportFromTo', { from: unit?.name ?? '', to: parent.name }) : t('reportTo', { unit: unit?.name ?? '' })}
       </h3>
@@ -41,7 +41,7 @@ function Section({ state, me, r, station, sec, depth, select, slot }: SectionPro
   const level = levelNameOf(state.org, unit, t('staffUnit'))
   const H = depth === 0 ? null : depth === 1 ? 'h4' : 'h5'
   const n = count(sec)
-  // Am Bildschirm nur der Name und die Anzahl Punkte, im Export „Information von Team …“ (D-014, D-068)
+  // Am Bildschirm nur der Name und die Anzahl Punkte, im Export „Information von Team …“ (D-014, D-071)
   const head = H && (
     <div className="sec-head">
       <H>
@@ -53,7 +53,7 @@ function Section({ state, me, r, station, sec, depth, select, slot }: SectionPro
   )
   const body = (
     <>
-      {/* Eigene Einheit oben (D-068): Name wie bei den Einheiten darunter, damit klar ist, wem die ersten Punkte gehören */}
+      {/* Eigene Einheit oben (D-071): Name wie bei den Einheiten darunter, damit klar ist, wem die ersten Punkte gehören */}
       {!H && (own.length > 0 || slot) && (
         <div className="sec-head sec-own no-print">
           <strong>{unit?.name ?? ''}</strong>
@@ -140,7 +140,7 @@ function Section({ state, me, r, station, sec, depth, select, slot }: SectionPro
       ))}
     </>
   )
-  // Einheiten darunter lassen sich zuklappen, offen ist der Normalfall (D-068)
+  // Einheiten darunter lassen sich zuklappen, offen ist der Normalfall (D-071)
   return head ? (
     <details className={`report-sec d${Math.min(depth, 3)}`} open>
       <summary>{head}</summary>

@@ -12,7 +12,7 @@ const setOrg = (fn: (o: Org) => Org) => store.set((s) => ({ ...s, org: fn(s.org)
 type Section = 'build' | 'people' | 'starters' | 'demo'
 
 /**
- * Verwaltung in Reitern (D-068): Aufbau (Stufen, Einheiten), Personen (Rolle als Auswahl), wer Runden startet, Demo.
+ * Verwaltung in Reitern (D-071): Aufbau (Stufen, Einheiten), Personen (Rolle als Auswahl), wer Runden startet, Demo.
  * Probleme stehen oben im Aufbau.
  */
 export function Structure({ state }: { state: { org: Org } }) {
@@ -124,7 +124,7 @@ export function Structure({ state }: { state: { org: Org } }) {
 
 type Role = 'member' | 'lead' | 'secretary'
 
-/** Personen als Liste (D-068): Name, Einheit, Rolle als eine Auswahl statt zweier Kästchen; Sekretariat nur oben (D-012) */
+/** Personen als Liste (D-071): Name, Einheit, Rolle als eine Auswahl statt zweier Kästchen; Sekretariat nur oben (D-012) */
 function People({ org }: { org: Org }) {
   const units = new Map(org.units.map((u) => [u.id, u]))
   // Reihenfolge wie im Aufbau: oberste Stufe zuerst, je Einheit die Leitung zuerst
@@ -185,7 +185,7 @@ function UnitTree({ org, unit }: { org: Org; unit: Unit }) {
           </button>
         )}
       </div>
-      {/* Rollen ändern und entfernen im Reiter „Personen“ (D-068); hier nur, wer dazugehört */}
+      {/* Rollen ändern und entfernen im Reiter „Personen“ (D-071); hier nur, wer dazugehört */}
       {people.length > 0 && (
         <p className="people-names">
           {people.map((p, i) => (
@@ -206,7 +206,7 @@ function UnitTree({ org, unit }: { org: Org; unit: Unit }) {
   )
 }
 
-/** Hinzufügen (D-068): zuerst nur ein kleiner Knopf „+ …“, das Feld erscheint erst beim Antippen */
+/** Hinzufügen (D-071): zuerst nur ein kleiner Knopf „+ …“, das Feld erscheint erst beim Antippen */
 function AddInline({ label, onAdd }: { label: string; onAdd: (name: string) => void }) {
   const [name, setName] = useState('')
   const [open, setOpen] = useState(false)

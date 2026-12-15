@@ -8,7 +8,7 @@ export function ViewAs({ org, value, onChange }: { org: Org; value: string; onCh
   // Einheiten wie im Aufbau (D-040): jede Einheit, direkt darunter ihre Einheiten (Teams unter ihrer Abteilung)
   const units = tree(org)
   return (
-    // Personen-Chip (D-068): klein in der Kopfzeile, als Demo-Werkzeug gekennzeichnet; später das Konto-Menü
+    // Personen-Chip (D-071): klein in der Kopfzeile, als Demo-Werkzeug gekennzeichnet; später das Konto-Menü
     <label className="viewas" title={t('viewAs')}>
       <span className="viewas-tag" aria-hidden="true">
         Demo

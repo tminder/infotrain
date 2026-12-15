@@ -55,7 +55,7 @@ function statusOf(state: State, me: Person, r: Round, day = today()): { kind: Ki
   return { kind: 'wait', text: t('statusNothingYet') }
 }
 
-/** `inline`: auf der Karte im Eingang (D-068) derselbe Satz wie in der Runde, als Zeile in der Karte */
+/** `inline`: auf der Karte im Eingang (D-071) derselbe Satz wie in der Runde, als Zeile in der Karte */
 export function StatusLine({ state, me, r, inline }: { state: State; me: Person; r: Round; inline?: boolean }) {
   const s = statusOf(state, me, r)
   if (!s) return null
