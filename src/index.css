@@ -2916,3 +2916,36 @@ textarea.import-text {
     max-width: 440px;
   }
 }
+
+/* Teams-App und Firmenkonto (D-076): vorerst nur Anmeldung */
+.m365-card {
+  max-width: 36rem;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+.m365-card h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.m365-card p {
+  margin: 0;
+}
+.m365-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+.m365-facts dt {
+  color: var(--muted);
+}
+.m365-facts dd {
+  margin: 0;
+  word-break: break-all;
+}

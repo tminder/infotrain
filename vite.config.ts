@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -20,7 +21,9 @@ const CSP = [
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+  // Microsoft-Anmeldung und Graph für die Teams-App (D-076)
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://login.microsoftonline.com https://graph.microsoft.com",
+  "frame-src https://login.microsoftonline.com",
   "worker-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",
@@ -40,6 +43,15 @@ export default defineConfig({
   // Feste Uhr in den Tests (tests/setup.ts), damit feste Termine nicht irgendwann in der Vergangenheit liegen
   test: { setupFiles: ['tests/setup.ts'] },
   define: { __BUILD_ID__: JSON.stringify(BUILD_ID) },
+  // Zweite Seite: Rücksprung nach der Microsoft-Anmeldung (D-076)
+  build: {
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('index.html', import.meta.url)),
+        redirect: fileURLToPath(new URL('redirect.html', import.meta.url)),
+      },
+    },
+  },
   plugins: [
     react(),
     versionFile(),

@@ -82,6 +82,7 @@ Stand: 2026-12-15
 - D-069 · Infotrain zahlt Speicher und Aufrufe bei Microsoft
 - D-070 · Demo-Website löscht nach 7 Tagen ohne Besuch
 - D-073 · Anmeldung nur mit dem Firmenkonto, Personen aus dem Verzeichnis
+- D-076 · Teams-App aus demselben Build, Anmeldung per MSAL ohne Server
 
 ## Produkt
 
@@ -598,3 +599,9 @@ Stand: 2026-12-15
 - **Entscheidung:** Jede Einheit ausser Stabsstellen (D-067) kann ein Sekretariat haben, nicht nur die oberste. Es unterstützt die Leitung seiner Einheit: Es startet Runden für die eigene Einheit und darunter, wenn „Sekretariate“ unter „Runden starten“ angekreuzt ist (D-042, D-043), verwaltet diese Runden und sieht ihren Stand, passt die Fristen der Einheiten direkt darunter und der eigenen Mitglieder an (D-046), stellt Rückfragen zu Punkten aus Einheiten darunter (D-018) und gibt eine Verteilrunde, die bei seiner Einheit beginnt, weiter oder öffnet sie wieder (D-059). In der Sammelrunde trägt es wie ein Mitglied bei; Auswählen und Weitergeben an die Stufe darüber bleibt bei der Leitung. Die Verwaltung bleibt bei Sekretariat und Leitung der obersten Einheit. Wer in eine Stabsstelle wechselt, verliert die Rolle. In der Verwaltung ist es die dritte Wahl im Dropdown „Rolle“ (Mitglied, Leitung, Sekretariat); eine Person ist entweder Leitung oder Sekretariat, nicht beides.
 - **Begründung:** Vorgabe des Inhabers: „Sekretariat sollte nicht nur bei GL möglich sein“; gewählt „Assistenz der Leitung“: was nach oben weitergeht, entscheidet weiterhin die Leitung (Z-1, Z-2). Dropdown statt Kästchen ebenfalls vom Inhaber gewählt („Ja, ins Dropdown“).
 - **Folgen:** Die Demo-Firma hat weiterhin nur das Sekretariat der GL; ein Sekretariat weiter unten setzt man in der Verwaltung. Im Import gilt „Sekretariat“ in jeder Einheit ausser Stabsstellen (D-074).
+
+### D-076 · Teams-App aus demselben Build, Anmeldung per MSAL ohne Server
+
+- **Entscheidung:** Website und Teams-App sind ein Build („Zwei Wege, ein Code“, D-068). Die Adresse wählt den Modus: ohne Zusatz die Demo (D-006), `?host=teams` die Teams-App (so steht es im Teams-Manifest `teams/manifest.json`), `?m365` die Anmeldung mit dem Firmenkonto im Browser. Der Teil für Microsoft 365 (`src/m365/`) wird nur in diesen Modi geladen. Angemeldet wird mit MSAL.js: in Teams per Nested App Authentication (Single Sign-on ohne eigenen Server), im Browser per Popup mit der Rücksprungseite `redirect.html`. Eine App-Registrierung für alle Firmen (Authority `organizations`, nur Firmenkonten, D-073), delegierte Berechtigungen, vorerst nur `User.Read`. Für den Prototyp läuft die Teams-App von GitHub Pages; `npm run teams` packt das Manifest für den Upload in Teams.
+- **Begründung:** Plan aus der [Variante M365](betriebskonzept-m365.md). Nested App Authentication braucht keinen Server für den Token-Tausch (sonst wäre ein Dienst mit Zugriff auf Inhalte nötig, Risiko 2). Mehrmandantenfähig von Anfang an, damit später der zweite Test-Tenant und Kundenfirmen dieselbe Registrierung nutzen.
+- **Folgen:** Die Client-ID der Registrierung „Infotrain (Test)“ im Test-Tenant steht in `src/m365/config.ts`; ist sie leer, zeigt die App „noch nicht eingerichtet“. In Entra braucht es die SPA-Rücksprungadressen `https://tminder.github.io/infotrain/redirect.html`, `http://localhost:5173/redirect.html` und `brk-multihub://tminder.github.io`. Die Content-Security-Policy erlaubt `login.microsoftonline.com` und `graph.microsoft.com` (D-002). Die echte Anmeldung testen die Oberflächen-Tests nicht, nur den Modus (S-023). Hosting für den Betrieb: S-024.

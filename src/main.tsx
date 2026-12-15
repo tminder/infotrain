@@ -1,10 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.tsx'
+import Root from './Root.tsx'
 import { guessLang, setUiLang } from './i18n'
 import { registerSW } from 'virtual:pwa-register'
 import { reloadIfOutdated } from './lib/hardReload'
+import { appMode } from './lib/host'
 
 // Nach einem harten Neuladen (D-002) den Zeitstempel wieder aus der Adresse entfernen
 if (new URLSearchParams(location.search).has('r')) {
@@ -43,6 +44,7 @@ document.addEventListener('visibilitychange', () => {
 setUiLang(guessLang())
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {/* Demo oder Microsoft 365 je nach Adresse (D-076) */}
+    <Root mode={appMode(location.search)} />
   </StrictMode>,
 )
