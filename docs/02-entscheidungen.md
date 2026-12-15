@@ -403,7 +403,7 @@ Stand: 2026-12-15
 - **Entscheidung:**
   1. **Eine Zeile:** Über dem Bericht steht in der Sammelrunde eine einzige Zeile: eigene Frist, Fristen darunter (D-046) und „0 von 2 fertig“, als kleine Blöcke nebeneinander (D-056). Wer Fristen anpassen darf, klappt die Zeile auf. Wer noch nicht fertig ist, steht beim Darüberfahren über „0 von 2 fertig“ und in der aufgeklappten Zeile (für das Handy). Bei der obersten Einheit je ein Block pro Einheit darunter.
   2. **Hinweis erst beim Auswählen:** Der Hinweis für die Leitung erscheint erst nach „Weitergabe vorbereiten“: in der Sammelrunde „Häkchen entfernen, was nicht weitergehen soll, dann bestätigen.“, in der Verteilrunde „Wähle, was weitergehen darf. Vertrauliches abwählen.“ Der frühere Hinweis „Wähle, was die nächste Stufe wissen muss …“ fällt weg.
-  3. **Nur der passende Knopf:** Ohne Punkte steht nur „Nichts weitergeben“, mit Punkten nur „Weitergabe vorbereiten“. Im Weitergabe-Schritt steht „Nichts weitergeben“ als Textlink rechts neben „Weitergeben an …“ und „Abbrechen“.
+  3. **Nur der passende Knopf:** Ohne Punkte steht nur „Nichts weitergeben“, mit Punkten „Weitergabe vorbereiten“ und daneben „Nichts weitergeben“ als Textlink, denn es ist eine Alternative zur Weitergabe und kein Schritt darin. Im Weitergabe-Schritt stehen nur „Weitergeben an …“ und „Abbrechen“; die Aufgabenleiste (D-071) zeigt dann statt Frist, „Fertig“ und „Fristen anpassen“ nur den Hinweis zum Auswählen. Vorgabe des Inhabers: Die Leiste war im Weitergabe-Schritt „vielleicht doch zu kompakt“, Vorschlag bestätigt („ja“). „Fertig 1 von 2“ bleibt ausserhalb des Weitergabe-Schritts in der Leiste, weil Teams keinen „Stand“ haben (D-030).
   Gilt für Sammel- und Verteilrunde, soweit es dort Fristen und Hinweise gibt (D-038).
 - **Begründung:** Wunsch des Inhabers, die Ansicht zu entschlanken („können wir hier etwas entschlanken?“); von sechs Vorschlägen gewählt: 1 bis 5. Eine einzige Platzhalterzeile im leeren Bericht (Vorschlag 6) hat er nicht gewählt.
 - **Folgen:** Ist der Termin vorbei, lässt sich die Zeile nicht mehr aufklappen; wer noch offen ist, zeigt dann nur das Darüberfahren und „Stand“.
@@ -445,7 +445,7 @@ Stand: 2026-12-15
 
 - **Entscheidung:**
   1. **An alle verteilt:** Sobald oben etwas steht und alle Einheiten weitergegeben oder nichts weitergegeben haben, sieht die oberste Einheit über dem Bericht grün „An alle verteilt: Alle Einheiten haben weitergegeben.“, auf der Karte im Eingang „an alle verteilt“ und in „Stand“ denselben Stand. Vorher steht dort „verteilt“.
-  2. **Nichts weitergeben:** Im Weitergabe-Schritt der Verteilrunde steht unter dem Textlink, wer dann nichts erhält, z. B. „Mit „Nichts weitergeben“ erhalten Montage und Logistik nichts.“ (mit „deine Mitglieder“, falls es welche gibt). Die Mitglieder selbst sehen die Runde dann weiterhin nicht.
+  2. **Nichts weitergeben:** In der Verteilrunde steht unter dem Textlink „Nichts weitergeben“ (D-047), wer dann nichts erhält, z. B. „Mit „Nichts weitergeben“ erhalten Montage und Logistik nichts.“ (mit „deine Mitglieder“, falls es welche gibt). Die Mitglieder selbst sehen die Runde dann weiterhin nicht.
   3. **Leerer Eingang:** nur „Nichts zu tun.“, ohne Hinweis auf die Demo.
 - **Begründung:** Aus der Liste von Vorschlägen gewählt (11 bis 13). Die GL soll den Abschluss sehen wie in der Sammelrunde (D-052); wer nichts weitergibt, soll die Folgen kennen.
 - **Folgen:** `unitDone` der obersten Einheit gilt in der Verteilrunde erst, wenn es überall angekommen ist.

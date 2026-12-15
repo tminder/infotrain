@@ -2886,3 +2886,33 @@ textarea.import-text {
 .import-preview .issue {
   color: var(--s-late);
 }
+/* Die Warnung beim Weitergeben (D-037) darf die Leiste nicht zusammendrücken: Infos behalten ihren Platz, sonst bricht die Leiste um */
+@media (min-width: 601px) {
+  .taskbar {
+    flex-wrap: wrap;
+  }
+  .taskbar-info {
+    flex: 1 1 260px;
+  }
+  .taskbar-actions {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+  .taskbar-actions .status.warn {
+    flex-basis: 100%;
+    text-align: right;
+    margin: 0;
+  }
+  .taskbar-actions .hold-hint {
+    text-align: right;
+  }
+}
+/* „Nichts weitergeben“ steht als Textlink direkt neben „Weitergabe vorbereiten“ (D-047), der Hinweis klein darunter */
+.taskbar-actions button.link.hold {
+  margin-left: 0;
+}
+@media (min-width: 601px) {
+  .taskbar-actions {
+    max-width: 440px;
+  }
+}
