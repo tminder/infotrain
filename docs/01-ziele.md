@@ -26,7 +26,7 @@ Stand: 2026-12-15
 - Runden einer Abteilung verbinden sich nicht zu einer Kette mit Runden der GL: vielleicht später (D-012, D-043)
 - Keine Dokumentablage und kein Intranet
 - Keine Aufgabenverwaltung mit Fristen und Zuständigkeiten
-- Keine echten Firmendaten, bevor Anmeldung und Datenschutz geklärt sind (D-073, F-002)
+- Keine echten Firmendaten, bevor Anmeldung und Datenschutz geklärt sind (D-068, D-073)
 
 ## Abgrenzung zu bestehenden Tools
 

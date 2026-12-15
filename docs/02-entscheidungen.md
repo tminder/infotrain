@@ -269,7 +269,7 @@ Stand: 2026-12-15
 
 - **Entscheidung:** React 19, Vite, TypeScript, PWA (`vite-plugin-pwa`, vor allem für automatische Updates, D-002; nicht als Handy-App gedacht, D-011), später Supabase. Veröffentlicht auf GitHub Pages unter tminder.github.io/infotrain/ per Push auf `main`. Lint mit oxlint, Tests mit vitest und Playwright. Planung in `docs/01–05` wie bei Cart on the Road.
 - **Begründung:** Bewährtes Setup des Inhabers, ohne Kosten, ohne Installation für Testpersonen.
-- **Folgen:** GitHub Pages erlaubt keine kommerziellen Dienste; für den SaaS-Betrieb braucht es ein anderes Hosting (F-002). Eigene Domain offen (F-009).
+- **Folgen:** GitHub Pages erlaubt keine kommerziellen Dienste; für den SaaS-Betrieb braucht es ein anderes Hosting für die Teams-App (D-068). Eigene Domain offen (F-009).
 
 ### D-002 · Neue Versionen automatisch laden, Content-Security-Policy
 
@@ -280,7 +280,7 @@ Stand: 2026-12-15
 ### D-007 · Vorerst nur auf dem Gerät speichern, Supabase vorbereitet
 
 - **Entscheidung:** Organisationsstruktur und Runden liegen vorerst im `localStorage` des Browsers. `supabase/schema.sql` enthält erst `ping()` und `schema_version()`; der Workflow „Supabase wach halten“ läuft, sobald es ein Supabase-Projekt und `.env.production` gibt. Das Skript bleibt mehrfach ausführbar, jede Änderung erhöht `SCHEMA_VERSION`.
-- **Begründung:** Für die Demo reicht das Gerät (D-006). Echte Firmendaten brauchen zuerst Entscheide zu Anmeldung und Datenschutz (D-073, F-002).
+- **Begründung:** Für die Demo reicht das Gerät (D-006). Echte Firmendaten brauchen zuerst Entscheide zu Anmeldung und Datenschutz (D-073, D-068).
 - **Folgen:** Kein Teilen zwischen Geräten, Daten weg beim Löschen der Browserdaten (S-001).
 
 ### D-008 · Oberfläche auf Deutsch und Englisch
@@ -545,7 +545,7 @@ Stand: 2026-12-15
 
 - **Entscheidung:** Echte Firmendaten liegen in SharePoint Embedded im Microsoft 365 der Firma, ein Container pro Einheit. Die App greift nur im Namen der angemeldeten Person darauf zu (delegiert). Infotrain betreibt keinen Dienst mit Zugriff auf Inhalte. Die Website bleibt vorerst Demo im Browser, echte Daten gibt es nur in der Teams-App. Details: [Variante M365](betriebskonzept-m365.md).
 - **Begründung:** Vorgabe des Inhabers: Für eine Ein-Mann-Firma ist die Haftung als Betreiber eines Dienstes mit vertraulichen Firmendaten das grösste Problem. Die meisten Firmen der Zielgruppe arbeiten mit Microsoft 365 und Teams.
-- **Folgen:** Firmen ohne Microsoft 365 fallen vorerst weg. Die Regeln aus `flow.ts` gelten nur in der App, Microsoft setzt nur die Sichtbarkeit pro Container durch. Vor der Umsetzung bestätigen ein Prototyp im Test-Tenant und eine Abklärung mit einem Juristen die Richtung; scheitert der Prototyp, kommt der eigene Server aus dem [Betriebskonzept](betriebskonzept.md) zurück auf den Tisch (F-030).
+- **Folgen:** Wer die Daten sehen darf, regeln die Container pro Einheit; Infotrain hat keinen Zugriff. Zwei Punkte prüft Etappe 0: ob Container eines Schweizer Tenants in der Schweiz liegen (Prototyp) und ob Infotrain ohne Zugriff auf Inhalte kein Auftragsbearbeiter ist (Jurist). Firmen ohne Microsoft 365 fallen vorerst weg. Die Regeln aus `flow.ts` gelten nur in der App, Microsoft setzt nur die Sichtbarkeit pro Container durch. Vor der Umsetzung bestätigen ein Prototyp im Test-Tenant und eine Abklärung mit einem Juristen die Richtung; scheitert der Prototyp, kommt der eigene Server aus dem [Betriebskonzept](betriebskonzept.md) zurück auf den Tisch (F-030).
 
 ### D-069 · Infotrain zahlt Speicher und Aufrufe bei Microsoft
 

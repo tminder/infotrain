@@ -2,7 +2,7 @@
 
 Stand: 2026-12-15
 
-Rückfallebene: Entschieden ist die [Variante M365](betriebskonzept-m365.md) mit Daten im Microsoft 365 der Kunden (D-068). Dieses Konzept gilt nur, falls deren Prototyp scheitert. Die offenen Entscheide stehen am Ende und in [Offene Fragen](03-offene-fragen.md) (F-002, F-005, F-010, F-027 bis F-031). Den Vergleich mit den anderen geprüften Varianten (Daten im Microsoft 365 der Kunden, SharePoint Embedded, Ende-zu-Ende-Verschlüsselung, Nextcloud-App, Vertrieb über IT-Partner) gibt es als eigene Seite ausserhalb des Repos.
+Rückfallebene: Entschieden ist die [Variante M365](betriebskonzept-m365.md) mit Daten im Microsoft 365 der Kunden (D-068). Dieses Konzept gilt nur, falls deren Prototyp scheitert. Die offenen Entscheide stehen am Ende und in [Offene Fragen](03-offene-fragen.md) (F-005, F-010, F-027 bis F-031). Den Vergleich mit den anderen geprüften Varianten (Daten im Microsoft 365 der Kunden, SharePoint Embedded, Ende-zu-Ende-Verschlüsselung, Nextcloud-App, Vertrieb über IT-Partner) gibt es als eigene Seite ausserhalb des Repos.
 
 **Kurz:** Infotrain läuft auf einem eigenen kleinen Server in der Schweiz, der die Regeln aus `flow.ts` durchsetzt. Firmen nutzen die App im Browser oder als Teams-App. Die Teams-App meldet „Du bist dran“ direkt in Teams. Wer über Microsoft kaufen will, abonniert im Microsoft Marketplace, und Microsoft rechnet ab (3 % Gebühr). Die Daten liegen immer bei Infotrain, nie im Microsoft 365 der Firma.
 
@@ -90,7 +90,7 @@ Einmalige Kosten: Rechtstexte CHF 1'500–4'000, Domain. Laufend: Hosting und Da
 | --- | --- | --- |
 | Lizenzen in Infotrain oder bei Microsoft | in Infotrain | F-027 |
 | Preis und was eine Person zählt | pro Person, CHF 3–5, Mindestbetrag | F-010 |
-| Hosting in der Schweiz | verwaltetes Postgres bei einem Schweizer Anbieter | F-028, F-002 |
+| Hosting in der Schweiz | verwaltetes Postgres bei einem Schweizer Anbieter | F-028 |
 | Ende-zu-Ende-Verschlüsselung von Anfang an | erst nach den Gesprächen mit GL-Leuten entscheiden | F-029 |
 | Eigener Server statt Supabase | eigener Server | F-030 |
 | Firma für Partnerkonto und Verträge | Einzelfirma oder GmbH mit eigener Domain klären | F-031 |
