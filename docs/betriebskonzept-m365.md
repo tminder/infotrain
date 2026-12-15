@@ -103,7 +103,7 @@ Fixe Kosten für die Technik rund CHF 10–40 pro Monat statt CHF 110–220 mit 
 
 ## Empfehlung
 
-Die Richtung lohnt sich, weil sie das Haftungsproblem an der Wurzel löst und zum Markt passt. Zwei Bedingungen gehören dazu: Infotrain betreibt nie einen Dienst mit Zugriff auf Inhalte (Risiko 2), und die Kunden wissen, dass die Regeln in der App gelten und Änderungen über Versionen nachvollziehbar sind (Risiko 1). Vor dem Entscheid zuerst den Prototyp und die Abklärung mit dem Juristen machen. Erst danach F-030 und F-028 aus dem Betriebskonzept weiterverfolgen oder fallen lassen.
+Die Richtung lohnt sich, weil sie das Haftungsproblem an der Wurzel löst und zum Markt passt. Zwei Bedingungen gehören dazu: Infotrain betreibt nie einen Dienst mit Zugriff auf Inhalte (Risiko 2), und die Kunden wissen, dass die Regeln in der App gelten und Änderungen über Versionen nachvollziehbar sind (Risiko 1). Vor dem Entscheid zuerst den Prototyp und die Abklärung mit dem Juristen machen. Scheitert der Prototyp, gilt das Betriebskonzept mit eigenem Server als Rückfallebene.
 
 ## Quellen
 

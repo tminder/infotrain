@@ -1,4 +1,4 @@
-// Speicher (D-007): vorerst nur auf diesem Gerät (localStorage). Später Supabase für echte Firmen (F-001).
+// Speicher (D-007): Demo nur auf diesem Gerät (localStorage). Echte Firmen später im Microsoft 365 der Kunden (D-068).
 import { useSyncExternalStore } from 'react'
 import { demoState } from './demo'
 import { mergeQuestions } from './flow'
