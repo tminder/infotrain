@@ -6,7 +6,7 @@ import { store } from '../lib/store'
 import { Editable } from './Editable'
 import { Marks, Original } from './PointMarks'
 import { Md } from './Md'
-import { levelNameOf, unitById, type Person, type Round, type State } from '../lib/model'
+import { levelNameOf, personById, unitById, type Person, type Round, type State } from '../lib/model'
 import { Questions } from './Questions'
 import { fmtDue } from './format'
 
@@ -87,7 +87,8 @@ function Section({ state, me, r, station, sec, depth, select, slot }: SectionPro
                 text={p.text}
                 tail={
                   <>
-                    {p.from && <span className="by">{'\u00a0· '}{p.from}</span>}
+                    {/* Eigene Punkte der Einheit: nur die Person, die Einheiten zeigt die Gliederung (D-014) */}
+                    {p.by && personById(state.org, p.by) && <span className="by">{'\u00a0· '}{personById(state.org, p.by)!.name}</span>}
                     {p.withdrawn && <span className="by">{'\u00a0· '}{t('withdrawn')}</span>}
                     <Marks state={state} p={p} />
                   </>
