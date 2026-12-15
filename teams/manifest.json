@@ -1,0 +1,30 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.22/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.22",
+  "version": "0.1.0",
+  "id": "2eaeacaf-c903-4c9c-a5e1-ee13a4140db1",
+  "developer": {
+    "name": "Infotrain",
+    "websiteUrl": "https://tminder.github.io/infotrain/",
+    "privacyUrl": "https://tminder.github.io/infotrain/",
+    "termsOfUseUrl": "https://tminder.github.io/infotrain/"
+  },
+  "name": { "short": "Infotrain", "full": "Infotrain – Informationen Stufe für Stufe" },
+  "description": {
+    "short": "Informationen Stufe für Stufe teilen, vom Team bis zur Geschäftsleitung.",
+    "full": "Infotrain sammelt Punkte der Teams Stufe für Stufe bis zur Geschäftsleitung und verteilt deren Informationen wieder nach unten. Jede Stufe entscheidet, was weitergeht. Prototyp: Die Daten bleiben im Microsoft 365 der Firma."
+  },
+  "icons": { "color": "color.png", "outline": "outline.png" },
+  "accentColor": "#4338CA",
+  "staticTabs": [
+    {
+      "entityId": "infotrain",
+      "name": "Infotrain",
+      "contentUrl": "https://tminder.github.io/infotrain/?host=teams",
+      "websiteUrl": "https://tminder.github.io/infotrain/?m365",
+      "scopes": ["personal"]
+    }
+  ],
+  "permissions": ["identity"],
+  "validDomains": ["tminder.github.io"]
+}

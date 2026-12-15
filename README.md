@@ -13,6 +13,7 @@ npm test           # Unit-Tests (Abläufe, Aufbau, Texte, Datenbank-Schema)
 npm run e2e        # Oberflächen-Tests im Browser (Playwright)
 npm run lint
 npm run build
+npm run teams      # Teams-App packen (dist-teams/infotrain-teams.zip)
 ```
 
 Ein Push auf `main` prüft alles und veröffentlicht auf GitHub Pages.
@@ -25,6 +26,8 @@ Ein Push auf `main` prüft alles und veröffentlicht auf GitHub Pages.
 - `src/lib/structure.ts` – Organisationsstruktur bearbeiten
 - `src/lib/demo.ts` – Beispielfirma
 - `src/ui/` – Oberfläche (`Report.tsx`: Bericht, `StatusView.tsx`: Stand einer Runde, `Questions.tsx`: Rückfragen)
+- `src/m365/` – Teams-App und Anmeldung mit dem Firmenkonto (D-076): startet mit `?host=teams` (in Teams) oder `?m365` (im Browser), sonst läuft die Demo
+- `teams/` – Manifest und Icons der Teams-App
 - `supabase/schema.sql` – Datenbank (vorbereitet, noch ohne Firmendaten)
 
 ## Planung
