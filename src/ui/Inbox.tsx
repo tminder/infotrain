@@ -1,7 +1,8 @@
 // Eingang: Runden, bei denen die Person etwas tun muss, und Runden, die sie sehen darf (D-012).
 import { t } from '../i18n'
-import { canManage, inboxGroups, rootOf, today, waitingAt, type InboxEntry } from '../lib/flow'
-import { unitLabel, type Person, type Round, type State } from '../lib/model'
+import { inboxGroups, rootOf, today, type InboxEntry } from '../lib/flow'
+import { type Person, type Round, type State } from '../lib/model'
+import { StatusLine } from './RoundStatus'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { useState } from 'react'
 import { fmtDue, fmtShort } from './format'
@@ -10,11 +11,9 @@ export function Inbox({ state, me, onOpen, openId }: { state: State; me: Person;
   // Drei Gruppen (D-054): Zu erledigen, Aktuell, Abgeschlossen (zugeklappt, die neuesten 20)
   const { todo, current, closed } = inboxGroups(state, me)
   const [all, setAll] = useState(false)
-  // Wer die Runde verwaltet, sieht ihren Stand (D-023, D-043)
-  const status = (r: Round) => (canManage(state, r, me) ? statusOf(state, r) : '')
   // Verteilrunde, noch nicht geöffnet: „Neu“ (D-054)
   const fresh = (r: Round) => r.direction === 'down' && me.unitId !== rootOf(state, r) && !r.seen?.includes(me.id)
-  const props = { onOpen, openId, status, fresh }
+  const props = { state, me, onOpen, openId, fresh }
   return (
     <section>
       <h2>{t('todo')}</h2>
@@ -44,35 +43,30 @@ export function Inbox({ state, me, onOpen, openId }: { state: State; me: Person;
 
 const OLDER = 20
 
-function statusOf(state: State, r: Round): string {
-  const at = waitingAt(state, r)
-  return at.length ? t('waitingAt', { units: at.map((u) => unitLabel(state.org, u, t('staffUnit'))).join(', ') }) : t('nothingWaiting')
-}
+type ListProps = { state: State; me: Person; entries: InboxEntry[]; onOpen: (id: string) => void; openId?: string | null; fresh?: (r: Round) => boolean }
 
-type ListProps = { entries: InboxEntry[]; onOpen: (id: string) => void; openId?: string | null; status?: (r: Round) => string; fresh?: (r: Round) => boolean }
-
-function List({ entries, onOpen, openId, status, fresh }: ListProps) {
+function List({ state, me, entries, onOpen, openId, fresh }: ListProps) {
   const now = today()
   return (
     <ul className="cards">
-      {entries.map(({ round, action, deadline, questions, answers, complete }) => {
+      {entries.map(({ round, action, deadline, questions, answers }) => {
         // Karte (D-026): Titel zuerst, eine kurze Zeile mit Daten, darunter in einer Zeile, was zu tun ist
         const Dir = round.direction === 'up' ? ArrowUp : ArrowDown
-        const todo = [
-          action !== 'read' ? t(`action_${action}`) : '',
+        // Karte (D-026, D-068): Titel, derselbe Zustand wie im Kopf der Runde, Rückfragen, grau Termin und Frist
+        const extra = [
           questions && action !== 'answer' ? t('openQuestions', { n: questions }) : '',
-          answers && action !== 'answered' ? t('newAnswers', { n: answers }) : '',
+          action === 'answered' ? t('action_answered') : answers ? t('newAnswers', { n: answers }) : '',
         ].filter(Boolean)
         return (
           <li key={round.id}>
             <button className={'card' + (openId === round.id ? ' on' : '')} onClick={() => onOpen(round.id)}>
               <span className="card-head">
-                <span className={`dir k-${round.direction}`} title={t(`dir_${round.direction}`)}>
-                  <Dir size={14} aria-label={t(`dir_${round.direction}`)} />
-                </span>
+                <Dir size={14} className="dir-icon" aria-label={t(`dir_${round.direction}`)} />
                 <strong>{round.title}</strong>
                 {fresh?.(round) && <span className="fresh">{t('fresh')}</span>}
               </span>
+              <StatusLine state={state} me={me} r={round} inline />
+              {extra.length > 0 && <span className="action">{extra.join(' · ')}</span>}
               <span className="meta">
                 {t('cardMeeting', { date: fmtShort(round.date) })}
                 {deadline && (
@@ -84,10 +78,6 @@ function List({ entries, onOpen, openId, status, fresh }: ListProps) {
                   </>
                 )}
               </span>
-              {todo.length > 0 && <span className="action">{todo.join(' · ')}</span>}
-              {/* Für die oberste Einheit sichtbar, sobald alle weitergegeben haben (D-052) */}
-              {complete && action !== 'report' && <span className="action complete">{t(round.direction === 'up' ? 'state_rootComplete' : 'state_rootDownDone')}</span>}
-              {!complete && status?.(round) && <span className="meta">{status(round)}</span>}
             </button>
           </li>
         )

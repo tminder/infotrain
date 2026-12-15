@@ -22,7 +22,8 @@ export function Report({ state, me, r, unitId, select, slot }: { state: State; m
   const empty = !rep.own.length && !rep.children.length && !slot
   return (
     <article className="report">
-      <h3 className="report-title">
+      {/* Am Bildschirm sagt der Titel der Runde schon, worum es geht; der lange Titel steht im Export (D-014, D-068) */}
+      <h3 className="report-title export-only">
         {parent ? t('reportFromTo', { from: unit?.name ?? '', to: parent.name }) : t('reportTo', { unit: unit?.name ?? '' })}
       </h3>
       {empty ? <p className="empty">{t('noPointsYet')}</p> : <Section state={state} me={me} r={r} station={unitId} sec={rep} depth={0} select={select} slot={slot} />}
@@ -39,9 +40,25 @@ function Section({ state, me, r, station, sec, depth, select, slot }: SectionPro
   const unit = unitById(state.org, sec.unitId)
   const level = levelNameOf(state.org, unit, t('staffUnit'))
   const H = depth === 0 ? null : depth === 1 ? 'h4' : 'h5'
-  return (
-    <section className={`report-sec d${Math.min(depth, 3)}`}>
-      {H && <H>{t('reportFrom', { level, unit: unit?.name ?? '' })}</H>}
+  const n = count(sec)
+  // Am Bildschirm nur der Name und die Anzahl Punkte, im Export „Information von Team …“ (D-014, D-068)
+  const head = H && (
+    <div className="sec-head">
+      <H>
+        <span className="short no-print">{unit?.name ?? ''}</span>
+        <span className="export-only">{t('reportFrom', { level, unit: unit?.name ?? '' })}</span>
+      </H>
+      {n > 0 && <span className="sec-count no-print">{t('points', { n })}</span>}
+    </div>
+  )
+  const body = (
+    <>
+      {/* Eigene Einheit oben (D-068): Name wie bei den Einheiten darunter, damit klar ist, wem die ersten Punkte gehören */}
+      {!H && (own.length > 0 || slot) && (
+        <div className="sec-head sec-own no-print">
+          <strong>{unit?.name ?? ''}</strong>
+        </div>
+      )}
       {depth > 0 && !sec.own.length && !sec.children.length && (
         <p className={'report-missing' + (sec.state === 'open' && !sec.cutOff && sec.deadline && sec.deadline < today() ? ' late' : '')}>
           {/* Nichts weitergegeben oder alle Punkte darüber weggelassen: kein „fehlt noch“ (D-052) */}
@@ -121,6 +138,20 @@ function Section({ state, me, r, station, sec, depth, select, slot }: SectionPro
       {sec.children.map((c) => (
         <Section key={c.unitId} state={state} me={me} r={r} station={station} sec={c} depth={depth + 1} select={select} />
       ))}
-    </section>
+    </>
   )
+  // Einheiten darunter lassen sich zuklappen, offen ist der Normalfall (D-068)
+  return head ? (
+    <details className={`report-sec d${Math.min(depth, 3)}`} open>
+      <summary>{head}</summary>
+      {body}
+    </details>
+  ) : (
+    <section className={`report-sec d${Math.min(depth, 3)}`}>{body}</section>
+  )
+}
+
+/** Punkte eines Abschnitts mit allen Einheiten darunter, ohne zurückgezogene */
+function count(sec: ReportSection): number {
+  return sec.own.filter((p) => !p.withdrawn).length + sec.children.reduce((n, c) => n + count(c), 0)
 }

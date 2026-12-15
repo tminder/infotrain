@@ -1,12 +1,12 @@
 // Eine Runde aus Sicht der gewählten Person (D-012): beitragen, auswählen, weitergeben, Fristen.
 import { ArrowLeft, ChevronRight } from 'lucide-react'
 import { Export } from './Export'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { t } from '../i18n'
 import { canEditDistribute, canMarkDone, canPassTop, saveDistributePoints, canReopen, canWrite, isDone, notDone, setDone, myPoints, savePoints, type Block, deadlineOf, hold, markAnswersSeen, markSeen, newAnswers, passOn, passWarning, rootOf, reopen, stationOf, unitDone, canSetDeadline, canSetMemberDeadline, deadlineMax, memberDeadlineOf, setMemberDeadline, setUnitDeadline, today, todoIn, visiblePoints, waitingFor, lastTime } from '../lib/flow'
 import { childrenOf, decides, membersOf, isBottom, unitById, type Person, type Point, type Round, type State, type Station } from '../lib/model'
 import { store } from '../lib/store'
-import { DirBadge } from './bits'
+import { DirIcon } from './bits'
 import { Md } from './Md'
 import { LazyEditor as PointsEditor } from './LazyEditor'
 import type { EditorApi } from './PointsEditor'
@@ -37,69 +37,90 @@ export function Detail({ state, me, roundId, view, onView, onBack }: DetailProps
   if (!r) return null
   const st = stationOf(r, me.unitId)
   const sub = childrenOf(state.org, me.unitId).length > 0
-  const waiting = sub ? waitingFor(state, r, me.unitId, me.id) : []
-  // „Niemand muss mehr …“ nur, wenn auch die eigene Person nichts mehr schreiben oder weitergeben muss
+  // Umschalter „Bericht | Stand“ (D-030), nur wer Einheiten unter sich hat; steht in der Zeile mit „Eingang“ (D-068)
+  const tabs = sub ? (
+    <div className="scope no-print" role="group" aria-label={t('scope')}>
+      {(['team', 'stand'] as View[]).map((v) => (
+        <button key={v} className={view === v ? 'on' : ''} aria-pressed={view === v} onClick={() => onView(v)}>
+          {t(v === 'team' ? 'scope_team' : 'scope_status')}
+        </button>
+      ))}
+    </div>
+  ) : null
+  // Im Stand eine ruhige Zeile, wer noch etwas tun muss, nach Einheiten gruppiert, ohne die eigene Person (D-057, D-062)
+  const waiting = sub && view === 'stand' ? waitingFor(state, r, me.unitId, me.id) : []
   const myTodo = todoIn(state, me, r.id)
   const meToo = myTodo === 'contribute' || myTodo === 'decide'
+  const stand =
+    view === 'stand' && sub ? (
+      <>
+        {(waiting.length > 0 || !meToo) && (
+          <p className={'status waiting' + (waiting.length ? '' : ' ok')}>
+            {waiting.length
+              ? t('waitingFor', { names: waiting.map((g) => `${unitById(state.org, g.unitId)?.name ?? ''} (${g.people.map((p) => p.name).join(', ')})`).join(', ') })
+              : t('nobodyWaiting')}
+          </p>
+        )}
+        <StatusView state={state} me={me} r={r} />
+      </>
+    ) : null
   return (
     <section className="detail">
-      <button className="back no-print" onClick={onBack}>
-        <ArrowLeft size={18} aria-hidden="true" />
-        {t('back')}
-      </button>
-      <div className="row spread">
-        <span className="row">
-          <DirBadge dir={r.direction} />
-          <span className="meta">{t('meetingOn', { date: fmtDate(r.date) })}</span>
-        </span>
-        <Export title={r.title} source={() => document.querySelector<HTMLElement>('.detail')} />
+      {/* Eine Zeile (D-068): links schlicht „‹ Eingang“, rechts der Umschalter „Bericht | Stand“ als Segmente */}
+      <div className="round-nav no-print">
+        <button className="back" onClick={onBack}>
+          <ArrowLeft size={18} aria-hidden="true" />
+          {t('toInbox')}
+        </button>
+        {tabs}
       </div>
-      <h2 className="title">{r.title}</h2>
-      {/* Stand auf einen Blick (D-055): Statuszeile in festen Farben */}
-      <StatusLine state={state} me={me} r={r} />
-      {/* Umschalter „Bericht | Stand“ (D-030), nur wer Einheiten unter sich hat; darunter immer, wer noch etwas tun muss */}
-      {sub && (
-        <>
-          <div className="scope no-print" role="group" aria-label={t('scope')}>
-            {(['team', 'stand'] as View[]).map((v) => (
-              <button key={v} className={view === v ? 'on' : ''} aria-pressed={view === v} onClick={() => onView(v)}>
-                {t(v === 'team' ? 'scope_team' : 'scope_status')}
-              </button>
-            ))}
-          </div>
-          {/* Nur im Stand (D-062): im Bericht steht bei jeder Einheit, was fehlt */}
-          {view === 'stand' && (waiting.length > 0 || !meToo) && (
-            <p className={'status waiting' + (waiting.length ? '' : ' ok')}>
-              {waiting.length
-                ? // Nach Einheiten gruppiert, ohne die eigene Person (D-057)
-                  t('waitingFor', { names: waiting.map((g) => `${unitById(state.org, g.unitId)?.name ?? ''} (${g.people.map((p) => p.name).join(', ')})`).join(', ') })
-                : t('nobodyWaiting')}
-            </p>
-          )}
-        </>
-      )}
-      {view === 'stand' && sub ? (
-        <StatusView state={state} me={me} r={r} />
-      ) : (
-        <>
-          <MyStation state={state} me={me} r={r} st={st} />
-        </>
-      )}
+      {/* Kopf (D-068): Titel, darunter grau Art und Termin; kein farbiges Badge */}
+      <header className="round-head">
+        <div className="row spread">
+          <h2 className="title">{r.title}</h2>
+          <Export title={r.title} source={() => document.querySelector<HTMLElement>('.detail')} />
+        </div>
+        <p className="meta round-meta">
+          <DirIcon dir={r.direction} />
+          {t(`dir_${r.direction}`)} · {t('meetingOn', { date: fmtDate(r.date) })}
+        </p>
+      </header>
+      <MyStation state={state} me={me} r={r} st={st} tabs={null} stand={stand} />
     </section>
   )
 }
 
-function MyStation({ state, me, r, st }: { state: State; me: Person; r: Round; st: Station | undefined }) {
+/**
+ * Aufgabenleiste (D-068): Zustand (D-055) und Frist (D-056) links, der eine passende Knopf rechts. Am Computer bleibt
+ * sie beim Scrollen oben (D-051), am Handy stehen die Knöpfe in einer festen Leiste unten.
+ */
+function TaskBar({ status, facts, actions }: { status: ReactNode; facts?: ReactNode; actions?: ReactNode }) {
   return (
-    <>
-      {!st ? (
-        <p className="empty">{t('notAtYourUnit')}</p>
-      ) : r.direction === 'up' ? (
-        <Collect key={`${st.unitId}-${st.state}`} state={state} me={me} r={r} st={st} />
-      ) : (
-        <Distribute key={`${st.unitId}-${st.state}`} state={state} me={me} r={r} st={st} />
-      )}
-    </>
+    <div className={'taskbar' + (actions ? ' has-actions' : '')}>
+      <div className="taskbar-info">
+        {status}
+        {facts}
+      </div>
+      {actions && <div className="taskbar-actions no-print">{actions}</div>}
+    </div>
+  )
+}
+
+type Slots = { tabs: ReactNode; stand: ReactNode }
+
+function MyStation({ state, me, r, st, tabs, stand }: { state: State; me: Person; r: Round; st: Station | undefined } & Slots) {
+  if (!st)
+    return (
+      <>
+        <TaskBar status={<StatusLine state={state} me={me} r={r} />} />
+        {tabs}
+        {stand ?? <p className="empty">{t('notAtYourUnit')}</p>}
+      </>
+    )
+  return r.direction === 'up' ? (
+    <Collect key={`${st.unitId}-${st.state}`} state={state} me={me} r={r} st={st} tabs={tabs} stand={stand} />
+  ) : (
+    <Distribute key={`${st.unitId}-${st.state}`} state={state} me={me} r={r} st={st} tabs={tabs} stand={stand} />
   )
 }
 
@@ -197,7 +218,7 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
   onHold?: () => void
 }) {
   return choosing ? (
-    <div className="actions sticky">
+    <div className="actions">
       {/* Warnung (D-037): Frist läuft noch und nicht alle sind fertig */}
       {warning && (
         <p className="status warn" role="alert">
@@ -216,7 +237,7 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
       {holdHint && <p className="hold-hint">{holdHint}</p>}
     </div>
   ) : (
-    <div className="actions sticky">
+    <div className="actions">
       {hasPoints ? (
         <button className="primary" onClick={() => setChoosing(true)}>
           {t('preparePass')}
@@ -316,7 +337,7 @@ function LastTime({ last, take }: { last: { round: Round; points: Point[] }; tak
 }
 
 /** Sammelrunde: Punkte beitragen; Leitung wählt aus und gibt an die übergeordnete Einheit weiter */
-function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st: Station }) {
+function Collect({ state, me, r, st, tabs, stand }: { state: State; me: Person; r: Round; st: Station } & Slots) {
   const [keep, toggle] = useKeep(st)
   const unit = unitById(state.org, st.unitId)
   // Übergeordnete Einheit nur, wenn sie an der Runde beteiligt ist (D-043)
@@ -353,54 +374,64 @@ function Collect({ state, me, r, st }: { state: State; me: Person; r: Round; st:
     />
   )
 
+  // Ein Knopf an einem Ort (D-068): weitergeben, „Ich bin fertig“ (D-024) oder wieder öffnen
+  const reopenable = lead && canReopen(state, r, st.unitId) && !over
+  const actions = passUp || (canMarkDone(state, r, me) && !over ? (
+    <div className="actions">
+      {isDone(r, me) ? (
+        // „Fertig gemeldet“ steht in der Statuszeile (D-055); zurücknehmen geht, solange der Knopf da ist
+        <button onClick={() => store.set((s) => setDone(s, r.id, me.id, false))}>{t('undoDone')}</button>
+      ) : (
+        <button className="primary" onClick={() => store.set((s) => setDone(s, r.id, me.id, true))}>
+          {t('imDone')}
+        </button>
+      )}
+    </div>
+  ) : reopenable ? (
+    <div className="actions">
+      <button onClick={() => store.set((s) => reopen(s, r.id, me.id))}>{t('reopen')}</button>
+    </div>
+  ) : undefined)
   return (
     <>
-      <CollectLine state={state} me={me} r={r} st={st} deadline={deadline} finished={!open || isDone(r, me)} done={lead && open && parent && members.length > 0 ? { all: members.length, pending: pending.map((p) => p.name) } : undefined} />
-      {/* Nur beim Auswählen ein Hinweis; sonst erklären Titel, Platzhalter und Knöpfe genug (D-047, D-049) */}
-      {open && choosing && <p className="hint">{t('hintChoose')}</p>}
-      {/* Beide Schritte an derselben Stelle über dem Bericht, beim Scrollen oben sichtbar (D-051) */}
-      {deciding && passUp}
-      <Report
-        state={state}
-        me={me}
-        r={r}
-        unitId={st.unitId}
-        select={deciding && choosing ? { keep, toggle } : undefined}
-        slot={
-          canWrite(state, r, me) && !choosing && !over
-            ? { ids: new Set(myPoints(r, me).map((p) => p.id)), node: <AutoEditor key={me.id} label={t('myPoints')} state={state} me={me} r={r} points={myPoints(r, me)} save={(s, b) => savePoints(s, r.id, me.id, b)} /> }
-            : undefined
+      <TaskBar
+        status={<StatusLine state={state} me={me} r={r} />}
+        facts={
+          <>
+            <CollectLine state={state} me={me} r={r} st={st} deadline={deadline} finished={!open || isDone(r, me)} done={lead && open && parent && members.length > 0 ? { all: members.length, pending: pending.map((p) => p.name) } : undefined} />
+            {/* „Weitergegeben an …“ steht in der Statuszeile (D-055); hier nur, ob die Leitung noch wieder öffnen kann */}
+            {st.state !== 'open' && lead && parent && !over && (
+              <p className="meta">{canReopen(state, r, st.unitId) ? t('canReopen', { unit: parent.name }) : t('parentPassed', { unit: parent.name })}</p>
+            )}
+          </>
         }
+        actions={actions}
       />
-      {/* „Ich bin fertig“ (D-024): Mitglieder melden, dass ihre Punkte vollständig sind */}
-      {canMarkDone(state, r, me) && !over &&
-        (isDone(r, me) ? (
-          <div className="actions">
-            {/* „Fertig gemeldet“ steht in der Statuszeile (D-055); zurücknehmen geht, solange der Knopf da ist */}
-            <button onClick={() => store.set((s) => setDone(s, r.id, me.id, false))}>{t('undoDone')}</button>
-          </div>
-        ) : (
-          <div className="actions">
-            <button className="primary" onClick={() => store.set((s) => setDone(s, r.id, me.id, true))}>
-              {t('imDone')}
-            </button>
-          </div>
-        ))}
-      {/* „Weitergegeben an …“ steht in der Statuszeile (D-055); hier nur, ob die Leitung noch wieder öffnen kann */}
-      {st.state !== 'open' && lead && parent && !over && (
-        <p className="status">{canReopen(state, r, st.unitId) ? t('canReopen', { unit: parent.name }) : t('parentPassed', { unit: parent.name })}</p>
-      )}
-      {lead && canReopen(state, r, st.unitId) && !over && (
-        <div className="actions">
-          <button onClick={() => store.set((s) => reopen(s, r.id, me.id))}>{t('reopen')}</button>
-        </div>
+      {tabs}
+      {stand ?? (
+        <>
+          {/* Nur beim Auswählen ein Hinweis; sonst erklären Titel, Platzhalter und Knöpfe genug (D-047, D-049) */}
+          {open && choosing && <p className="hint">{t('hintChoose')}</p>}
+          <Report
+            state={state}
+            me={me}
+            r={r}
+            unitId={st.unitId}
+            select={deciding && choosing ? { keep, toggle } : undefined}
+            slot={
+              canWrite(state, r, me) && !choosing && !over
+                ? { ids: new Set(myPoints(r, me).map((p) => p.id)), node: <AutoEditor key={me.id} label={t('myPoints')} state={state} me={me} r={r} points={myPoints(r, me)} save={(s, b) => savePoints(s, r.id, me.id, b)} /> }
+                : undefined
+            }
+          />
+        </>
       )}
     </>
   )
 }
 
 /** Verteilrunde: Leitung lässt Vertrauliches weg und gibt nach unten weiter; Mitglieder lesen die weitergegebene Fassung */
-function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; st: Station }) {
+function Distribute({ state, me, r, st, tabs, stand }: { state: State; me: Person; r: Round; st: Station } & Slots) {
   const [keep, toggle] = useKeep(st)
   const unit = unitById(state.org, st.unitId)
   const root = unitById(state.org, rootOf(state, r) ?? null)
@@ -410,7 +441,15 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   const open = st.state === 'open' && passer
   const [choosing, setChoosing] = useState(false)
   const deciding = open && choosing
-  if (!me.lead && !atRoot && st.state !== 'passed') return <p className="empty">{t('notAtYourUnit')}</p>
+  const status = <StatusLine state={state} me={me} r={r} />
+  if (!me.lead && !atRoot && st.state !== 'passed')
+    return (
+      <>
+        <TaskBar status={status} />
+        {tabs}
+        {stand ?? <p className="empty">{t('notAtYourUnit')}</p>}
+      </>
+    )
   const targets = unit && !isBottom(state.org, unit) ? childrenOf(state.org, unit.id).map((u) => u.name) : []
   // Gleicher Aufbau wie die Sammelrunde (D-038): Hinweis, „Weitergabe vorbereiten“ über dem Bericht, Bestätigen an derselben Stelle (D-051), Stand am Ende
   const pass = open && (
@@ -428,19 +467,29 @@ function Distribute({ state, me, r, st }: { state: State; me: Person; r: Round; 
   const reopenable = atRoot && passer && canReopen(state, r, st.unitId)
   return (
     <>
-      {open && choosing && <p className="hint">{t('hintDown')}</p>}
-      {pass}
-      {/* Wieder öffnen (D-059), solange keine Einheit darunter weitergegeben hat */}
-      {reopenable && (
-        <div className="actions">
-          <button onClick={() => store.set((s) => reopen(s, r.id, me.id))}>{t('reopen')}</button>
-          <span className="meta">{t('canReopenDown')}</span>
-        </div>
+      <TaskBar
+        status={status}
+        facts={reopenable ? <p className="meta">{t('canReopenDown')}</p> : undefined}
+        actions={
+          pass ||
+          (reopenable ? (
+            // Wieder öffnen (D-059), solange keine Einheit darunter weitergegeben hat
+            <div className="actions">
+              <button onClick={() => store.set((s) => reopen(s, r.id, me.id))}>{t('reopen')}</button>
+            </div>
+          ) : undefined)
+        }
+      />
+      {tabs}
+      {stand ?? (
+        <>
+          {open && choosing && <p className="hint">{t('hintDown')}</p>}
+          <article className="report">
+            <h3 className="report-title export-only">{!atRoot && unit ? t('reportMeetingFor', { top: root?.name ?? '', unit: unit.name }) : t('reportMeeting', { top: unit?.name ?? '' })}</h3>
+            <Points state={state} me={me} r={r} st={st} deciding={deciding} keep={keep} toggle={toggle} />
+          </article>
+        </>
       )}
-      <article className="report">
-        <h3 className="report-title">{!atRoot && unit ? t('reportMeetingFor', { top: root?.name ?? '', unit: unit.name }) : t('reportMeeting', { top: unit?.name ?? '' })}</h3>
-        <Points state={state} me={me} r={r} st={st} deciding={deciding} keep={keep} toggle={toggle} />
-      </article>
     </>
   )
 }

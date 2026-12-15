@@ -160,12 +160,14 @@ test('Sammelrunde: Mitglied trägt bei, Stufen wählen aus, GL sieht den Input m
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await round(page, /Vor GL-Sitzung/).click()
   // Bericht: gegliedert nach Abteilung und Team
-  await expect(page.getByRole('heading', { name: 'Information für Geschäftsleitung' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Information von Abteilung Produktion' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Information von Team Montage' })).toBeVisible()
+  // Am Bildschirm nur der Name der Einheit, im Export „Information von Abteilung …“ (D-014, D-068)
+  await expect(page.getByRole('heading', { name: 'Produktion', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Montage', exact: true })).toBeVisible()
+  await expect(page.locator('.report-title')).toHaveText('Information für Geschäftsleitung')
+  await expect(page.locator('.report h4 .export-only', { hasText: 'Information von Abteilung Produktion' })).toHaveCount(1)
   await expect(page.getByText('Ferien Ende Januar, wenig Personal')).toBeVisible()
   // Fehlende Rückmeldung steht im Bericht
-  await expect(page.getByRole('heading', { name: 'Information von Abteilung Verkauf' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Verkauf', exact: true })).toBeVisible()
   await expect(page.getByText(/Rückmeldung fehlt noch, Frist/).first()).toBeVisible()
 
   // Oberste Stufe: kein Hinweistext (D-049), kein „0 von 2 fertig“, weil niemand weitergibt
@@ -369,7 +371,7 @@ test('Runde in der Adresse: Link öffnet die Runde, Zurück schliesst sie', asyn
   await page.goBack()
   await expect(page.getByRole('button', { name: 'Weitergabe vorbereiten' })).toHaveCount(0)
   await page.goto('/#/runde/demo-sammelrunde')
-  await expect(page.getByRole('heading', { name: 'Information von Verkauf für Geschäftsleitung' })).toBeVisible()
+  await expect(page.locator('.report-title')).toHaveText('Information von Verkauf für Geschäftsleitung')
 })
 
 test('Sammelrunde: Leitung öffnet wieder und ergänzt, solange die Abteilung noch sammelt', async ({ page }) => {
@@ -709,7 +711,7 @@ test('Ansehen als: Runde bleibt offen, wenn die Person sie sieht; Teams stehen u
   const pick = async (name: string) => select.selectOption((await select.locator('option').filter({ hasText: name }).first().getAttribute('value'))!)
   await pick('Ben Wyss')
   await expect(page.getByRole('heading', { name: /^Vor GL-Sitzung/ })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Information von Logistik für Produktion' })).toBeVisible()
+  await expect(page.locator('.report-title')).toHaveText('Information von Logistik für Produktion')
   // Verteilrunde ist bei Ben noch nicht angekommen: zurück zum Eingang
   await page.getByRole('button', { name: 'Infotrain' }).click()
   await pick('Peter Huber')
@@ -745,6 +747,7 @@ test('Verwaltung: wer Runden startet, wird nach Rolle festgelegt (D-042)', async
   await expect(tab(page, 'Neue Runde')).toHaveCount(0)
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await page.getByRole('button', { name: 'Verwaltung' }).click()
+  await page.getByRole('button', { name: 'Runden starten' }).click()
   await page.getByLabel('Alle Leitungen (auf allen Stufen)').check()
   await viewAs(page, 'Peter Huber (Leitung)')
   await expect(tab(page, 'Neue Runde')).toBeVisible()
@@ -768,7 +771,7 @@ test('Stabsstelle schreibt direkt in den Bericht der GL und empfängt nur (D-067
   // Ohne Weitergeben steht der Punkt schon im Bericht der GL
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.getByRole('heading', { name: 'Information von Stabsstelle Kommunikation' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Kommunikation', exact: true })).toBeVisible()
   await expect(page.getByText('Neues Logo ab März')).toBeVisible()
   // Verteilrunde: gleich erhalten, nichts weiterzugeben
   await viewAs(page, 'Nina Vogel (Leitung)')
@@ -780,7 +783,7 @@ test('Stabsstelle schreibt direkt in den Bericht der GL und empfängt nur (D-067
 test('Verwaltung: Stabsstelle an- und abwählen, im Bericht heisst sie Stabsstelle (D-067)', async ({ page }) => {
   await viewAs(page, 'Claudia Keller (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.getByRole('heading', { name: 'Information von Stabsstelle Kommunikation' })).toBeVisible()
+  await expect(page.locator('.report h4 .export-only', { hasText: 'Information von Stabsstelle Kommunikation' })).toHaveCount(1)
   await page.getByRole('button', { name: 'Verwaltung' }).click()
   const unit = (name: string) => page.locator(`.unit:has(> .unit-head > strong:text-is("${name}"))`)
   const staff = (name: string) => unit(name).locator(':scope > .unit-head').getByLabel('Stabsstelle')
@@ -790,15 +793,16 @@ test('Verwaltung: Stabsstelle an- und abwählen, im Bericht heisst sie Stabsstel
   await staff('Kommunikation').uncheck()
   await expect(unit('Kommunikation').locator(':scope > .unit-head .meta')).toHaveText('Abteilung')
   // Als gewöhnliche Einheit lassen sich wieder Einheiten darunter anlegen
-  await expect(unit('Kommunikation').getByPlaceholder('Neue Einheit (Team)')).toBeVisible()
+  await expect(unit('Kommunikation').getByRole('button', { name: '+ Neue Einheit (Team)' })).toBeVisible()
   await staff('Kommunikation').check()
   await expect(unit('Kommunikation').locator(':scope > .unit-head .meta')).toHaveText('Stabsstelle')
-  await expect(unit('Kommunikation').getByPlaceholder('Neue Einheit (Team)')).toHaveCount(0)
+  await expect(unit('Kommunikation').getByRole('button', { name: '+ Neue Einheit (Team)' })).toHaveCount(0)
 })
 
 test('Abteilungsleitung startet eine Verteilrunde ohne Punkte, schreibt sie in der Runde; die GL ist nicht beteiligt (D-043)', async ({ page }) => {
   await viewAs(page, 'Eva Roth (Sekretariat)')
   await page.getByRole('button', { name: 'Verwaltung' }).click()
+  await page.getByRole('button', { name: 'Runden starten' }).click()
   await page.getByLabel('Alle Leitungen (auf allen Stufen)').check()
   await viewAs(page, 'Peter Huber (Leitung)')
   await tab(page, 'Neue Runde').click()
@@ -808,7 +812,7 @@ test('Abteilungsleitung startet eine Verteilrunde ohne Punkte, schreibt sie in d
   await page.getByRole('button', { name: 'Runde starten' }).click()
   // Die neue Runde ist offen, die Punkte kommen jetzt
   await expect(page.getByRole('heading', { name: 'Info Produktion' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Information von Produktion' })).toBeVisible()
+  await expect(page.locator('.report-title')).toHaveText('Information von Produktion')
   await viewAs(page, 'Luca Baumann (Leitung)')
   await expect(round(page, /Info Produktion/)).toHaveCount(0)
   await viewAs(page, 'Peter Huber (Leitung)')

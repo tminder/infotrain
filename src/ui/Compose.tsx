@@ -24,6 +24,7 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
   const deadlines = date ? defaultDeadlines(state.org, date, root) : {}
   const candidates = previousCandidates(state, me, dir)
   const prev = prevSel ?? suggestPrevious(state, me, dir, shown)?.id ?? ''
+  const suggestions = t('titleSuggestions', { unit: (scoped ?? topUnit(state.org))?.name ?? '' }).split('|')
 
   return (
     <form
@@ -66,13 +67,19 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
         <input value={title} list="titles" placeholder={t('composeTitleHint', { unit: (scoped ?? topUnit(state.org))?.name ?? '' })} onChange={(e) => setTitle(e.target.value)} />
         <datalist id="titles">
           {/* Vorschläge mit dem Namen der eigenen obersten Einheit, keine festen Stufennamen (D-065) */}
-          {t('titleSuggestions', { unit: (scoped ?? topUnit(state.org))?.name ?? '' })
-            .split('|')
-            .map((o) => (
-              <option key={o} value={o} />
-            ))}
+          {suggestions.map((o) => (
+            <option key={o} value={o} />
+          ))}
         </datalist>
       </label>
+      {/* Vorschläge als Chips (D-068): ein Tippen statt Tippen */}
+      <div className="chips">
+        {suggestions.map((o) => (
+          <button key={o} type="button" className={'chip' + (title === o ? ' on' : '')} onClick={() => setTitle(o)}>
+            {o}
+          </button>
+        ))}
+      </div>
       <label className="field">
         <span>{t('composeDate')}</span>
         <DateField label={t('composeDate')} value={date} onChange={setDate} />
@@ -93,21 +100,33 @@ export function Compose({ state, me, onDone }: { state: State; me: Person; onDon
       )}
       {scoped && <p className="hint">{t('composeScope', { unit: scoped.name })}</p>}
       {dir === 'up' ? (
-        <p className="hint">
-          {t('composeDeadlines', {
-            list: state.org.levels
-              .filter((l) => l.id in deadlines)
-              .map((l) => `${l.name} ${fmtDue(deadlines[l.id])}`)
-              .join(', '),
-          })}
-        </p>
+        // Vorschau der Fristen als kleine Tabelle pro Stufe (D-068) statt als Satz
+        <div className="deadline-preview">
+          <span className="fact-label">{t('composeDeadlinesTitle')}</span>
+          <table>
+            <tbody>
+              {state.org.levels
+                .filter((l) => l.id in deadlines)
+                .map((l) => (
+                  <tr key={l.id}>
+                    <th scope="row">{l.name}</th>
+                    <td>{fmtDue(deadlines[l.id])}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+          <p className="hint">{t('composeDeadlinesHint')}</p>
+        </div>
       ) : (
         // Punkte erst in der Runde (D-043): wer sie verantwortet, schreibt sie dort, bevor die erste Einheit weitergibt
         <p className="hint">{t('composeDownHint')}</p>
       )}
-      <button className="primary" type="submit" disabled={!valid}>
-        {t('start')}
-      </button>
+      {/* Hauptknopf wie in der Runde: am Handy unten im Daumenbereich (D-068) */}
+      <div className="compose-actions">
+        <button className="primary" type="submit" disabled={!valid}>
+          {t('start')}
+        </button>
+      </div>
     </form>
   )
 }
