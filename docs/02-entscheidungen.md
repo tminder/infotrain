@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Stand: 2026-12-13
+Stand: 2026-12-15
 
 ## Übersicht
 
@@ -73,6 +73,8 @@ Stand: 2026-12-13
 - D-010 · Automatische Tests vor jedem Veröffentlichen
 - D-011 · Am Computer zuerst, jede Person sieht nur ihre Stufe und darunter
 - D-015 · Geöffnete Runde in der Adresse
+- D-066 · Firmendaten im Microsoft 365 der Kunden, nicht bei Infotrain
+- D-067 · Infotrain zahlt Speicher und Aufrufe bei Microsoft
 
 ## Produkt
 
@@ -527,3 +529,15 @@ Stand: 2026-12-13
 - **Entscheidung:** Die Oberfläche nennt Stufen und Einheiten nur mit den Namen aus der Organisationsstruktur (D-003). Fest sind nur die Rollen „Leitung“, „Mitglied“ und „Sekretariat“, weil der Ablauf auf ihnen beruht. Bei der Prüfung fanden sich drei feste Begriffe, die jetzt angepasst sind: „Alle Leitungen (auch Abteilungen und Teams)“ heisst „Alle Leitungen (auf allen Stufen)“; die Titelvorschläge „GL-Sitzung“ und „Abteilungssitzung“ sind ersetzt durch „Sitzung“ mit dem Namen der eigenen obersten Einheit (z. B. „Sitzung Geschäftsleitung“), ebenso das Beispiel im Titelfeld. Das Beispiel „z. B. Geschäftsleitung“ beim Anlegen der obersten Einheit bleibt als Beispiel.
 - **Begründung:** Auftrag des Inhabers: „Geschäftsleitung, abteilungsleitung etc sind bezeichnungen für hierarchiestufen die frei definierbar sind. Prüfe die ganze app ob diese flexibilität gegeben ist oder ob gewisse begriffe hardcoded sind“.
 - **Folgen:** Die Demo-Firma verwendet weiterhin „Geschäftsleitung“, „Abteilung“ und „Team“ und Titel wie „Vor GL-Sitzung“; das sind Beispieldaten, keine festen Begriffe. Kommentare im Code nennen sie ebenfalls als Beispiele.
+
+### D-066 · Firmendaten im Microsoft 365 der Kunden, nicht bei Infotrain
+
+- **Entscheidung:** Echte Firmendaten liegen in SharePoint Embedded im Microsoft 365 der Firma, ein Container pro Einheit. Die App greift nur im Namen der angemeldeten Person darauf zu (delegiert). Infotrain betreibt keinen Dienst mit Zugriff auf Inhalte. Die Website bleibt vorerst Demo im Browser, echte Daten gibt es nur in der Teams-App. Details: [Variante M365](betriebskonzept-m365.md).
+- **Begründung:** Vorgabe des Inhabers: Für eine Ein-Mann-Firma ist die Haftung als Betreiber eines Dienstes mit vertraulichen Firmendaten das grösste Problem. Die meisten Firmen der Zielgruppe arbeiten mit Microsoft 365 und Teams.
+- **Folgen:** Firmen ohne Microsoft 365 fallen vorerst weg. Die Regeln aus `flow.ts` gelten nur in der App, Microsoft setzt nur die Sichtbarkeit pro Container durch. Vor der Umsetzung bestätigen ein Prototyp im Test-Tenant und eine Abklärung mit einem Juristen die Richtung; scheitert der Prototyp, kommt der eigene Server aus dem [Betriebskonzept](betriebskonzept.md) zurück auf den Tisch (F-030).
+
+### D-067 · Infotrain zahlt Speicher und Aufrufe bei Microsoft
+
+- **Entscheidung:** Der Container-Typ von SharePoint Embedded wird mit Standard-Abrechnung angelegt: Infotrain zahlt Speicher und Graph-Aufrufe über ein eigenes Azure-Abo, die Kosten sind im Preis enthalten.
+- **Begründung:** Vorgabe des Inhabers. Viele KMU haben kein eigenes Azure-Abo; eine Hürde weniger bei der Einrichtung zählt mehr als die Kosten von rund 2–6 % des Umsatzes.
+- **Folgen:** Lässt sich nach dem Anlegen des Container-Typs nicht mehr ändern. Infotrain braucht ein Azure-Abo und trägt rund USD 5–20 pro Firma mit 80 Personen und Monat. Die App muss mit wenigen Graph-Aufrufen auskommen (kein Polling, eine Datei pro Runde und Einheit, Zwischenspeicher).

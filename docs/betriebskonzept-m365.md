@@ -1,8 +1,8 @@
 # Variante: Daten im Microsoft 365 der Kunden
 
-Stand: 2026-12-14
+Stand: 2026-12-15
 
-Eine Richtung, noch nicht entschieden (F-034). Sie ist eine Alternative zum [Betriebskonzept](betriebskonzept.md) mit eigenem Server. Anlass: Für eine Ein-Mann-Firma ist die Haftung als Betreiber eines Dienstes mit vertraulichen Firmendaten das grösste Problem. Die meisten Firmen der Zielgruppe (KMU in der Schweiz, 30–500 Mitarbeitende) arbeiten mit Microsoft 365 und Teams.
+Gewählte Richtung (D-066, D-067). Prototyp und Abklärung mit einem Juristen stehen noch aus. Rückfallebene ist das [Betriebskonzept](betriebskonzept.md) mit eigenem Server. Anlass: Für eine Ein-Mann-Firma ist die Haftung als Betreiber eines Dienstes mit vertraulichen Firmendaten das grösste Problem. Die meisten Firmen der Zielgruppe (KMU in der Schweiz, 30–500 Mitarbeitende) arbeiten mit Microsoft 365 und Teams.
 
 **Kurz:** Infotrain speichert selbst keine Firmendaten und betreibt keinen Server, der Inhalte sieht. Die Inhalte liegen in SharePoint Embedded im Microsoft 365 der Firma. Die App läuft im Browser und als Teams-App und greift mit dem Konto der angemeldeten Person darauf zu. `flow.ts` und `structure.ts` laufen weiterhin im Browser.
 
@@ -36,7 +36,7 @@ Eine Richtung, noch nicht entschieden (F-034). Sie ist eine Alternative zum [Bet
 | Posten | Bis zum Pilot | Mit 100 Firmen |
 | --- | --- | --- |
 | Test-Tenant | erster Monat gratis, danach eine Lizenz Business Basic, rund CHF 5–6 pro Monat. Testpersonen ohne Lizenz kosten nichts. | gleich |
-| SharePoint Embedded | Test-Container-Typ gratis (30 Tage, 5 Container, nur eigener Tenant), sonst Rappenbeträge | Graph-Aufrufe rund USD 5–20 pro Firma mit 80 Personen und Monat, also USD 500–2'000. Das sind etwa 2–6 % des Umsatzes. Zahlt die Firma über ein eigenes Azure-Abo, entfällt der Posten für Infotrain (F-035). |
+| SharePoint Embedded | Test-Container-Typ gratis (30 Tage, 5 Container, nur eigener Tenant), sonst Rappenbeträge | Graph-Aufrufe rund USD 5–20 pro Firma mit 80 Personen und Monat, also USD 500–2'000. Das sind etwa 2–6 % des Umsatzes. Infotrain zahlt, im Preis enthalten (D-067). |
 | Web-App (statisch) | gratis bis wenige Franken. GitHub Pages ist für kommerziellen Betrieb nicht erlaubt. | gleich |
 | Dienst für Abo und Marketplace | – | serverlos, gratis bis rund CHF 20 pro Monat |
 | Domain, Partnerkonto | Domain rund CHF 20–30 pro Jahr, Partnerkonto gratis | gleich |

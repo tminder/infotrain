@@ -1,12 +1,12 @@
 # Ziele
 
-Stand: 2026-12-14
+Stand: 2026-12-15
 
 **Kurz:** Eine Web-App für Firmen (SaaS, am Computer zuerst, D-011), mit der Informationen Stufe für Stufe weitergegeben werden, in zwei unabhängigen Runden (D-012). Anlass kann eine Sitzung der Geschäftsleitung sein, aber auch ein Monatsbericht, ein Stichtag oder eine Ankündigung (D-041). **Sammelrunde bis zu einem Termin:** Wer dafür freigegeben ist, startet sie für die ganze Firma oder die eigene Abteilung (D-042, D-043), die Teams liefern Punkte, jede Stufe lässt weg, was für die nächste unwichtig ist, und gibt gebündelt nach oben. **Verteilrunde:** Die Informationen der obersten Einheit gehen Stufe für Stufe nach unten, jede Stufe lässt Vertrauliches weg. Alle Runden richten sich nach einer Organisationsstruktur (D-003).
 
 **Zielgruppe:** Unternehmen als zahlende Kunden (Business-SaaS, nicht primär Handy-App), mit mehreren Hierarchiestufen (vorerst KMU in der Schweiz, etwa 30–500 Mitarbeitende). Genutzt wird die App vor allem von Leitungspersonen (Team-, Abteilungs-, Geschäftsleitung), die heute Protokolle, Berichte und Mails von Hand kürzen und weiterleiten. Mitglieder lesen und antworten.
 
-**Rahmen:** Infotrain ist eine Ein-Mann-Firma. Die Haftung als Betreiber eines Dienstes mit vertraulichen Firmendaten ist das grösste Problem, darum sollen Betrieb und Haftung klein bleiben (F-034).
+**Rahmen:** Infotrain ist eine Ein-Mann-Firma. Die Haftung als Betreiber eines Dienstes mit vertraulichen Firmendaten ist das grösste Problem, darum sollen Betrieb und Haftung klein bleiben: Firmendaten liegen im Microsoft 365 der Kunden (D-066).
 
 ## Kernziele
 
