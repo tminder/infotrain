@@ -1,6 +1,6 @@
 // App-Registrierung in Microsoft Entra (D-076). Die Client-ID ist nicht geheim, sie steht in jeder Anmeldung.
-// Leer: Die Teams-App zeigt „noch nicht eingerichtet“. Eintragen, sobald die Registrierung im Test-Tenant steht.
-export const CLIENT_ID = ''
+// App „Infotrain (Test)“ im Test-Tenant, mehrmandantenfähig. Leer: Die App zeigt „noch nicht eingerichtet“.
+export const CLIENT_ID = '6bdc626d-e4c9-47b6-a0ca-69cb5cbcf386'
 
 // Nur Firmenkonten (D-073), aus jeder Firma: Kundenfirmen melden sich mit ihrem eigenen Tenant an.
 export const AUTHORITY = 'https://login.microsoftonline.com/organizations'
