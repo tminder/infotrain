@@ -217,6 +217,7 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
   /** Fehlt bei der obersten Einheit der Verteilrunde: sie muss weitergeben (D-059) */
   onHold?: () => void
 }) {
+  // Beim Auswählen nur Bestätigen und Abbrechen (D-047); „Nichts weitergeben“ ist eine Alternative und steht davor
   return choosing ? (
     <div className="actions">
       {/* Warnung (D-037): Frist läuft noch und nicht alle sind fertig */}
@@ -229,22 +230,24 @@ function PassActions({ choosing, setChoosing, disabled, passLabel, onPass, onHol
         {passLabel}
       </button>
       <button onClick={() => setChoosing(false)}>{t('cancel')}</button>
-      {onHold && (
-        <button className="link hold" onClick={onHold}>
-          {t('hold')}
-        </button>
-      )}
-      {holdHint && <p className="hold-hint">{holdHint}</p>}
     </div>
   ) : (
     <div className="actions">
       {hasPoints ? (
-        <button className="primary" onClick={() => setChoosing(true)}>
-          {t('preparePass')}
-        </button>
+        <>
+          <button className="primary" onClick={() => setChoosing(true)}>
+            {t('preparePass')}
+          </button>
+          {onHold && (
+            <button className="link hold" onClick={onHold}>
+              {t('hold')}
+            </button>
+          )}
+        </>
       ) : (
         onHold && <button onClick={onHold}>{t('hold')}</button>
       )}
+      {onHold && holdHint && <p className="hold-hint">{holdHint}</p>}
     </div>
   )
 }
@@ -397,6 +400,10 @@ function Collect({ state, me, r, st, tabs, stand }: { state: State; me: Person; 
       <TaskBar
         status={<StatusLine state={state} me={me} r={r} />}
         facts={
+          // Beim Auswählen nur der Hinweis; Frist, „Fertig“ und „Fristen anpassen“ erst wieder danach (D-047)
+          open && choosing ? (
+            <p className="hint">{t('hintChoose')}</p>
+          ) : (
           <>
             <CollectLine state={state} me={me} r={r} st={st} deadline={deadline} finished={!open || isDone(r, me)} done={lead && open && parent && members.length > 0 ? { all: members.length, pending: pending.map((p) => p.name) } : undefined} />
             {/* „Weitergegeben an …“ steht in der Statuszeile (D-055); hier nur, ob die Leitung noch wieder öffnen kann */}
@@ -404,14 +411,13 @@ function Collect({ state, me, r, st, tabs, stand }: { state: State; me: Person; 
               <p className="meta">{canReopen(state, r, st.unitId) ? t('canReopen', { unit: parent.name }) : t('parentPassed', { unit: parent.name })}</p>
             )}
           </>
+          )
         }
         actions={actions}
       />
       {tabs}
       {stand ?? (
         <>
-          {/* Nur beim Auswählen ein Hinweis; sonst erklären Titel, Platzhalter und Knöpfe genug (D-047, D-049) */}
-          {open && choosing && <p className="hint">{t('hintChoose')}</p>}
           <Report
             state={state}
             me={me}
@@ -469,7 +475,7 @@ function Distribute({ state, me, r, st, tabs, stand }: { state: State; me: Perso
     <>
       <TaskBar
         status={status}
-        facts={reopenable ? <p className="meta">{t('canReopenDown')}</p> : undefined}
+        facts={deciding ? <p className="hint">{t('hintDown')}</p> : reopenable ? <p className="meta">{t('canReopenDown')}</p> : undefined}
         actions={
           pass ||
           (reopenable ? (
@@ -483,7 +489,6 @@ function Distribute({ state, me, r, st, tabs, stand }: { state: State; me: Perso
       {tabs}
       {stand ?? (
         <>
-          {open && choosing && <p className="hint">{t('hintDown')}</p>}
           <article className="report">
             <h3 className="report-title export-only">{!atRoot && unit ? t('reportMeetingFor', { top: root?.name ?? '', unit: unit.name }) : t('reportMeeting', { top: unit?.name ?? '' })}</h3>
             <Points state={state} me={me} r={r} st={st} deciding={deciding} keep={keep} toggle={toggle} />

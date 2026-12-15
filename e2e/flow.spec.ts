@@ -221,19 +221,25 @@ test('Stand auf einen Blick: Statuszeile in festen Farben (D-055)', async ({ pag
 test('Verteilrunde: bei „Nichts weitergeben“ steht, wer dann nichts erhält (D-053)', async ({ page }) => {
   await viewAs(page, 'Peter Huber (Leitung)')
   await round(page, /Nach GL-Sitzung/).click()
-  await page.getByRole('button', { name: 'Weitergabe vorbereiten' }).click()
+  // Der Hinweis steht bei „Nichts weitergeben“, also vor dem Weitergabe-Schritt (D-047)
   await expect(page.locator('.hold-hint')).toHaveText('Mit „Nichts weitergeben“ erhalten Montage und Logistik nichts.')
+  await page.getByRole('button', { name: 'Weitergabe vorbereiten' }).click()
+  await expect(page.locator('.hold-hint')).toHaveCount(0)
 })
 
-test('Leitung mit Punkten: nur „Weitergabe vorbereiten“, „Nichts weitergeben“ erst im Weitergabe-Schritt (D-047)', async ({ page }) => {
+test('Leitung mit Punkten: „Weitergabe vorbereiten“ und „Nichts weitergeben“; beim Auswählen nur Bestätigen und Abbrechen (D-047)', async ({ page }) => {
   await viewAs(page, 'Luca Baumann (Leitung)')
   await round(page, /Vor GL-Sitzung/).click()
-  await expect(page.getByRole('button', { name: 'Nichts weitergeben' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Nichts weitergeben' })).toBeVisible()
   await expect(page.getByText(/Wähle, was die nächste Stufe/)).toHaveCount(0)
   await expect(page.locator('details.deadlines summary')).toContainText(/^Deine Frist.*Fertig0 von 2.*Fristen anpassen$/)
   await page.getByRole('button', { name: 'Weitergabe vorbereiten' }).click()
   await expect(page.getByText('Häkchen entfernen, was nicht weitergehen soll, dann bestätigen.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Nichts weitergeben' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Nichts weitergeben' })).toHaveCount(0)
+  await expect(page.locator('details.deadlines')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Abbrechen' })).toBeVisible()
+  await page.getByRole('button', { name: 'Abbrechen' }).click()
+  await expect(page.locator('details.deadlines')).toHaveCount(1)
 })
 
 test('Fristen: Leitung zieht die Frist eines Teams vor, Stand zeigt sie bei jeder Einheit (D-046)', async ({ page }) => {
