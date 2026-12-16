@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Stand: 2026-12-15
+Stand: 2026-12-16
 
 ## Übersicht
 
@@ -83,6 +83,7 @@ Stand: 2026-12-15
 - D-070 · Demo-Website löscht nach 7 Tagen ohne Besuch
 - D-073 · Anmeldung nur mit dem Firmenkonto, Personen aus dem Verzeichnis
 - D-076 · Teams-App aus demselben Build, Anmeldung per MSAL ohne Server
+- D-077 · Teams-App: Einheiten sind Microsoft-365-Gruppen
 
 ## Produkt
 
@@ -586,7 +587,7 @@ Stand: 2026-12-15
 
 - **Entscheidung:** In der Teams-App melden sich alle mit ihrem Microsoft-Firmenkonto an (Entra ID, in Teams per Single Sign-on, im Browser per OpenID Connect). Das Sekretariat wählt die Personen der Organisationsstruktur aus dem Microsoft-Verzeichnis der Firma; erkannt werden sie an ihrer Microsoft-ID. Keine Gastkonten für Externe und kein E-Mail-Link.
 - **Begründung:** Entscheid des Inhabers. Ohne eigenen Server (D-068) gibt es keinen E-Mail-Link; Firmenkonten braucht es ohnehin für den Zugriff auf die Container.
-- **Folgen:** Personen im Modell brauchen eine Microsoft-ID (siehe D-072, F-037). Externe wie Verwaltungsrat oder Berater können vorerst nicht mitmachen; Gastkonten lassen sich später ohne Umbau ergänzen. „Ansehen als“ gibt es nur in der Demo (D-006).
+- **Folgen:** Personen im Modell tragen ihre Microsoft-ID, Einheiten und Personen kommen aus Gruppen (D-077). Externe wie Verwaltungsrat oder Berater können vorerst nicht mitmachen; Gastkonten lassen sich später ohne Umbau ergänzen. „Ansehen als“ gibt es nur in der Demo (D-006).
 
 ### D-074 · Personen und Einheiten aus Excel importieren
 
@@ -605,3 +606,9 @@ Stand: 2026-12-15
 - **Entscheidung:** Website und Teams-App sind ein Build („Zwei Wege, ein Code“, D-068). Die Adresse wählt den Modus: ohne Zusatz die Demo (D-006), `?host=teams` die Teams-App (so steht es im Teams-Manifest `teams/manifest.json`), `?m365` die Anmeldung mit dem Firmenkonto im Browser. Der Teil für Microsoft 365 (`src/m365/`) wird nur in diesen Modi geladen. Angemeldet wird mit MSAL.js: in Teams per Nested App Authentication (Single Sign-on ohne eigenen Server), im Browser per Popup mit der Rücksprungseite `redirect.html`. Eine App-Registrierung für alle Firmen (Authority `organizations`, nur Firmenkonten, D-073), delegierte Berechtigungen, vorerst nur `User.Read`. Für den Prototyp läuft die Teams-App von GitHub Pages; `npm run teams` packt das Manifest für den Upload in Teams.
 - **Begründung:** Plan aus der [Variante M365](betriebskonzept-m365.md). Nested App Authentication braucht keinen Server für den Token-Tausch (sonst wäre ein Dienst mit Zugriff auf Inhalte nötig, Risiko 2). Mehrmandantenfähig von Anfang an, damit später der zweite Test-Tenant und Kundenfirmen dieselbe Registrierung nutzen.
 - **Folgen:** Die Client-ID der Registrierung „Infotrain (Test)“ im Test-Tenant steht in `src/m365/config.ts`; ist sie leer, zeigt die App „noch nicht eingerichtet“. In Entra braucht es die SPA-Rücksprungadressen `https://tminder.github.io/infotrain/redirect.html`, `http://localhost:5173/redirect.html` und `brk-multihub://tminder.github.io`. Die Content-Security-Policy erlaubt `login.microsoftonline.com` und `graph.microsoft.com` (D-002). Die echte Anmeldung testen die Oberflächen-Tests nicht, nur den Modus (S-023). Hosting für den Betrieb: S-024.
+
+### D-077 · Teams-App: Einheiten sind Microsoft-365-Gruppen
+
+- **Entscheidung:** In der Teams-App ist jede Einheit eine Microsoft-365-Gruppe (jedes Team ist eine). In der Verwaltung ersetzt der Reiter „Aufbau“ die Gruppen: Beim ersten Start wählt jemand die Gruppe der obersten Einheit, danach hängt die Verwaltung Gruppen im Baum an oder entfernt sie und markiert Stabsstellen und Sekretariat. Besitzer der Gruppe sind Leitung, die übrigen Mitglieder Mitglieder. Ist eine Person in mehreren Gruppen, steht sie bei der Gruppe, die sie leitet, sonst bei der tiefsten; die Verwaltung zeigt das als Hinweis. Die Stufe ergibt sich aus der Tiefe im Baum; fehlende Stufen heissen „Stufe N“ und lassen sich umbenennen. Personen tragen ihre Microsoft-ID (D-073). „Aus Gruppen aktualisieren“ liest alle Gruppen in gebündelten Graph-Aufrufen neu (D-069). Danach läuft dieselbe App wie in der Demo, mit der angemeldeten Person statt „Ansehen als“. Berechtigung: `GroupMember.Read.All` (delegiert, Zustimmung eines Admins). Logik in `syncFromGroups` (`src/lib/structure.ts`).
+- **Begründung:** Vorschlag aus F-037, vom Inhaber bestätigt („alles umsetzen“). Personen und Leitungen pflegt die Firma ohnehin in Teams; Abtippen veraltet schnell. Gruppen lassen sich später direkt als Mitglieder der Container eintragen (Risiko 3 in der [Variante M365](betriebskonzept-m365.md)).
+- **Folgen:** Personen und Leitungen ändert man in Teams oder im Admin Center, nicht in Infotrain. Wer Besitzer einer Gruppe ist, aber nicht leitet (z. B. die IT), erscheint als Leitung und muss in Teams angepasst werden. Personen in mehreren Einheiten gehen weiterhin nicht (F-008). Ein Startvorschlag aus dem Verzeichnis (Vorgesetzte, Abteilung) wäre später möglich. Bis zur Ablage in SharePoint Embedded liegen die Daten nur im Browser (S-025).

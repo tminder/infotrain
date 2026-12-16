@@ -12,13 +12,22 @@ export type Level = { id: string; name: string; prepDays?: number }
  * `staff` = Stabsstelle (D-067): hängt direkt an einer Einheit und liegt auf der Stufe darunter, läuft in den Runden wie
  * jede Einheit dieser Stufe mit, hat aber keine Einheiten unter sich und heisst in der Oberfläche „Stabsstelle“ statt nach der Stufe.
  */
-export type Unit = { id: string; name: string; levelId: string; parentId: string | null; staff?: boolean }
+export type Unit = {
+  id: string
+  name: string
+  levelId: string
+  parentId: string | null
+  staff?: boolean
+  /** Teams-App (D-077): ID der Microsoft-365-Gruppe, aus der Name, Leitungen und Mitglieder stammen */
+  group?: string
+}
 
 /**
  * Person in genau einer Einheit. `lead` = leitet die Einheit und entscheidet, was weitergeht.
  * `secretary` = Sekretariat einer Einheit (D-012, D-075): unterstützt die Leitung, wählt aber in der Sammelrunde nicht aus.
  */
 export type Person = { id: string; name: string; unitId: string; lead: boolean; secretary?: boolean }
+// In der Teams-App ist `id` die Microsoft-ID (Objekt-ID in Entra) der Person (D-073, D-077).
 
 /**
  * Ein Punkt. Punkte werden beim Weitergeben weggelassen; die Leitung kann sie vorher bearbeiten (D-005, D-039).

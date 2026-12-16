@@ -1,4 +1,5 @@
-// Speicher (D-007): Demo nur auf diesem Gerät (localStorage). Echte Firmen später im Microsoft 365 der Kunden (D-068).
+// Speicher (D-007): Demo nur auf diesem Gerät (localStorage). Echte Firmen im Microsoft 365 der Kunden (D-068):
+// Die Teams-App verbindet den Store mit `connect` (D-077), dann gilt die angemeldete Person statt „Ansehen als“.
 import { useSyncExternalStore } from 'react'
 import { demoState } from './demo'
 import { mergeQuestions } from './flow'
@@ -29,7 +30,16 @@ let viewAs: string = (() => {
 })()
 const listeners = new Set<() => void>()
 
+/** Teams-App (D-077): wohin gespeichert wird und wer angemeldet ist. Ohne Verbindung: Demo im localStorage. */
+type Connection = { me: string; persist: (s: State) => void }
+let connection: Connection | null = null
+
 function save() {
+  if (connection) {
+    connection.persist(state)
+    listeners.forEach((l) => l())
+    return
+  }
   try {
     localStorage.setItem(KEY, JSON.stringify(state))
     localStorage.setItem(VIEW_KEY, viewAs)
@@ -43,7 +53,7 @@ function save() {
 // „Ansehen als“ bleibt pro Tab, damit man in zwei Tabs zwei Personen nebeneinander durchspielen kann.
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
-    if (e.key !== KEY && e.key !== null) return
+    if (connection || (e.key !== KEY && e.key !== null)) return
     state = load()
     listeners.forEach((l) => l())
   })
@@ -57,7 +67,19 @@ export const store = {
     state = next
     save()
   },
-  viewAs: () => viewAs,
+  viewAs: () => connection?.me ?? viewAs,
+  /** Teams-App: Store mit echten Daten und angemeldeter Person verbinden (D-077) */
+  connect(initial: State, me: string, persist: (s: State) => void) {
+    connection = { me, persist }
+    state = initial
+    listeners.forEach((l) => l())
+  },
+  /** Teams-App: Stand von aussen übernehmen (z. B. neu geladen), ohne zu speichern */
+  replace(next: State) {
+    state = next
+    listeners.forEach((l) => l())
+  },
+  connected: () => connection !== null,
   setViewAs(id: string) {
     viewAs = id
     save()
