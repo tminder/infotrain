@@ -1,14 +1,11 @@
-// Teams-App und Firmenkonto (D-076): Ohne App-Registrierung zeigt die App einen Hinweis statt der Demo.
-// Die echte Anmeldung lässt sich hier nicht testen; sie braucht den Test-Tenant.
-import { expect, test } from '@playwright/test'
+// Teams-App und Firmenkonto (D-076, D-077). Die echte Anmeldung braucht den Test-Tenant (S-023): Hier meldet der
+// Test-Build eine Person ohne Microsoft an, und der Test beantwortet die Aufrufe an Microsoft Graph mit erfundenen Gruppen.
+import { expect, test, type Page } from '@playwright/test'
 
-test('mit ?m365 startet die App für Firmenkonten statt der Demo', async ({ page }) => {
+test('ohne Anmeldung: Teams-App bzw. Firmenkonto statt der Demo', async ({ page }) => {
   await page.goto('/?m365')
   await expect(page.getByRole('heading', { name: 'Infotrain mit Firmenkonto' })).toBeVisible()
   await expect(page.getByLabel('Ansehen als')).toHaveCount(0)
-})
-
-test('in Teams startet die Teams-App', async ({ page }) => {
   await page.goto('/?host=teams')
   await expect(page.getByRole('heading', { name: 'Infotrain in Teams' })).toBeVisible()
 })
@@ -16,4 +13,83 @@ test('in Teams startet die Teams-App', async ({ page }) => {
 test('ohne Zusatz bleibt die Demo', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByLabel('Ansehen als')).toBeVisible()
+})
+
+const TENANT = 'tenant-test'
+const user = (id: string, displayName: string) => ({ id, displayName })
+const CLAUDIA = user('oid-claudia', 'Claudia Keller')
+const EVA = user('oid-eva', 'Eva Roth')
+const SANDRA = user('oid-sandra', 'Sandra Meier')
+const JONAS = user('oid-jonas', 'Jonas Weber')
+const MIA = user('oid-mia', 'Mia Schmid')
+const GROUPS = [
+  { id: 'g-gl', displayName: 'Geschäftsleitung', resourceProvisioningOptions: ['Team'] },
+  { id: 'g-vk', displayName: 'Verkauf', resourceProvisioningOptions: ['Team'] },
+  { id: 'g-out', displayName: 'Aussendienst', resourceProvisioningOptions: ['Team'] },
+]
+const ROSTER: Record<string, { owners: object[]; members: object[] }> = {
+  'g-gl': { owners: [CLAUDIA], members: [CLAUDIA, EVA, SANDRA] },
+  'g-vk': { owners: [SANDRA], members: [SANDRA, JONAS] },
+  'g-out': { owners: [JONAS], members: [JONAS, MIA] },
+}
+
+/** Als Person angemeldet, Graph mit erfundenen Gruppen */
+async function signedIn(page: Page, who: { id: string; displayName: string }) {
+  await page.addInitScript((a) => sessionStorage.setItem('it:fakeAccount', JSON.stringify(a)), { id: who.id, name: who.displayName, tenantId: TENANT })
+  await page.route('https://graph.microsoft.com/**', async (route) => {
+    const url = new URL(route.request().url())
+    if (url.pathname.endsWith('/organization')) return route.fulfill({ json: { value: [{ displayName: 'Test AG' }] } })
+    if (url.pathname.endsWith('/groups')) return route.fulfill({ json: { value: GROUPS } })
+    if (url.pathname.endsWith('/$batch')) {
+      const { requests } = route.request().postDataJSON() as { requests: { id: string; url: string }[] }
+      const responses = requests.map((r) => {
+        const [, , g, kind] = r.url.split('?')[0].split('/')
+        return { id: r.id, status: 200, body: { value: ROSTER[g]?.[kind as 'owners' | 'members'] ?? [] } }
+      })
+      return route.fulfill({ json: { responses } })
+    }
+    return route.fulfill({ status: 404, json: { error: { code: 'NotFound', message: url.pathname } } })
+  })
+}
+
+test('Einrichten: oberste Einheit aus einer Gruppe, weitere Gruppen anhängen, Sekretariat setzen (D-077)', async ({ page }) => {
+  await signedIn(page, CLAUDIA)
+  await page.goto('/?m365')
+  await expect(page.getByRole('heading', { name: 'Infotrain einrichten' })).toBeVisible()
+  await page.getByLabel('Oberste Einheit wählen').selectOption({ label: 'Geschäftsleitung' })
+  // Claudia ist Besitzerin der GL-Gruppe, also Leitung und darf verwalten
+  await expect(page.getByLabel('Ansehen als')).toHaveCount(0)
+  await expect(page.getByRole('banner')).toContainText('Claudia Keller')
+  await page.getByRole('button', { name: 'Verwaltung' }).click()
+  await page.getByLabel('+ Gruppe unter Geschäftsleitung').selectOption({ label: 'Verkauf' })
+  await page.getByLabel('+ Gruppe unter Verkauf').selectOption({ label: 'Aussendienst' })
+  const tree = page.locator('.m365-groups')
+  await expect(tree).toContainText('Aussendienst')
+  await expect(tree.locator('.m365-people li', { hasText: 'Mia Schmid' })).toContainText('Mitglied')
+  await expect(tree.locator('.m365-people li', { hasText: 'Jonas Weber' })).toContainText('Leitung')
+  // Sandra ist auch in der GL-Gruppe, leitet aber Verkauf
+  await expect(tree).toContainText('Sandra Meier ist in mehreren Gruppen und steht bei Verkauf.')
+  await tree.locator('.m365-people li', { hasText: 'Eva Roth' }).getByLabel('Sekretariat').check()
+  await expect(tree.locator('.m365-people li', { hasText: 'Eva Roth' })).toContainText('Sekretariat')
+  // Stufen kommen aus der Tiefe im Baum
+  await page.getByRole('button', { name: 'Stufen' }).click()
+  await expect(page.getByRole('textbox', { name: 'Name der Stufe' }).nth(2)).toHaveValue('Stufe 3')
+})
+
+test('Person ohne Einheit sieht einen Hinweis statt fremder Daten', async ({ page }) => {
+  await signedIn(page, MIA)
+  // Firma ist schon eingerichtet, aber ohne Mias Gruppe
+  await page.addInitScript(
+    ([key, state]) => localStorage.setItem(key, state),
+    [
+      `it:m365:${TENANT}`,
+      JSON.stringify({
+        org: { name: 'Test AG', levels: [{ id: 'l1', name: 'Stufe 1' }], units: [{ id: 'g-gl', name: 'Geschäftsleitung', levelId: 'l1', parentId: null, group: 'g-gl' }], people: [{ id: CLAUDIA.id, name: CLAUDIA.displayName, unitId: 'g-gl', lead: true }] },
+        rounds: [],
+      }),
+    ],
+  )
+  await page.goto('/?m365')
+  await expect(page.getByText('Mia Schmid, du gehörst noch zu keiner Einheit.')).toBeVisible()
+  await expect(page.getByText('Claudia Keller')).toHaveCount(0)
 })

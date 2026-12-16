@@ -252,9 +252,17 @@
   "m365_loading": "Signing in …",
   "m365_signIn": "Sign in with work account",
   "m365_signOut": "Sign out",
-  "m365_signedInAs": "Signed in as {name}",
-  "m365_account": "Account",
-  "m365_jobTitle": "Job title",
-  "m365_tenant": "Tenant ID",
-  "m365_error": "Sign-in failed: {msg}"
+  "m365_error": "Sign-in failed: {msg}",
+  "m365_groupNoTeam": "group without team",
+  "m365_removeGroup": "Remove",
+  "m365_noMembers": "No people in this group.",
+  "m365_addGroupBelow": "+ Group below {name}",
+  "m365_groupsHint": "Each unit is a Microsoft 365 group, for example a team. Group owners are the leads, the other members are members. Change people in Teams or the admin center, then refresh here.",
+  "m365_pickTop": "Choose the top unit (e.g. executive board)",
+  "m365_refresh": "Refresh from groups",
+  "m365_noteSeveral": "{name} is in several groups and is listed under {unit}.",
+  "m365_noteMissing": "The people of {unit} could not be read.",
+  "m365_notInOrg": "{name}, you don't belong to a unit yet. The secretariat adds you by adding you to a group in Teams.",
+  "m365_setupTitle": "Set up Infotrain",
+  "m365_setupText": "Choose the group of the top unit, for example the executive board's team. Add more units afterwards in the settings."
 }

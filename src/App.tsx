@@ -8,6 +8,7 @@ import { Compose } from './ui/Compose'
 import { Detail, type View } from './ui/Detail'
 import { Inbox } from './ui/Inbox'
 import { Structure } from './ui/Structure'
+import { useHost } from './ui/host'
 import { ViewAs } from './ui/ViewAs'
 
 type Tab = 'inbox' | 'compose' | 'structure'
@@ -37,6 +38,7 @@ function roundFromUrl(): Open {
 export default function App() {
   const s = useStore()
   const viewAs = useViewAs()
+  const host = useHost()
   const wide = useWide()
   const [tab, setTab] = useState<Tab>('inbox')
   const [route, setRoute] = useState<Open>(roundFromUrl)
@@ -55,7 +57,8 @@ export default function App() {
       window.removeEventListener('hashchange', sync)
     }
   }, [])
-  const me = personById(s.org, viewAs) ?? s.org.people[0]
+  // Teams-App: nur die angemeldete Person, nie ersatzweise jemand anderes (D-077)
+  const me = personById(s.org, viewAs) ?? (host.mode === 'demo' ? s.org.people[0] : undefined)
   const unit = me && unitById(s.org, me.unitId)
 
   // Neue Runde: wer Runden starten darf (D-042) · Verwaltung: Sekretariat und Leitung oben
@@ -112,6 +115,7 @@ export default function App() {
             <Settings size={22} />
           </button>
         )}
+        {host.account ?? (
         <ViewAs
           org={s.org}
           value={me?.id ?? ''}
@@ -121,6 +125,7 @@ export default function App() {
             if (!route || !next || !inbox(s, next).some((e) => e.round.id === route.id)) setOpen(null)
           }}
         />
+        )}
       </header>
       {tab !== 'inbox' && (
         <button className="back" onClick={() => go('inbox')}>
@@ -130,7 +135,7 @@ export default function App() {
       )}
       <main className={wide && list ? 'split' : undefined}>
         {!me || !unit ? (
-          <p className="empty">{t('noPeople')}</p>
+          (host.noUnit?.() ?? <p className="empty">{t('noPeople')}</p>)
         ) : wide && list ? (
           <>
             <div className="list-pane">{list}</div>

@@ -252,9 +252,17 @@
   "m365_loading": "Anmeldung läuft …",
   "m365_signIn": "Mit Firmenkonto anmelden",
   "m365_signOut": "Abmelden",
-  "m365_signedInAs": "Angemeldet als {name}",
-  "m365_account": "Konto",
-  "m365_jobTitle": "Funktion",
-  "m365_tenant": "Mandanten-ID",
-  "m365_error": "Anmeldung fehlgeschlagen: {msg}"
+  "m365_error": "Anmeldung fehlgeschlagen: {msg}",
+  "m365_groupNoTeam": "Gruppe ohne Team",
+  "m365_removeGroup": "Entfernen",
+  "m365_noMembers": "Keine Personen in dieser Gruppe.",
+  "m365_addGroupBelow": "+ Gruppe unter {name}",
+  "m365_groupsHint": "Jede Einheit ist eine Gruppe in Microsoft 365, zum Beispiel ein Team. Besitzer der Gruppe sind die Leitung, die übrigen Mitglieder die Mitglieder. Personen änderst du in Teams oder im Admin Center, dann hier aktualisieren.",
+  "m365_pickTop": "Oberste Einheit wählen (z. B. Geschäftsleitung)",
+  "m365_refresh": "Aus Gruppen aktualisieren",
+  "m365_noteSeveral": "{name} ist in mehreren Gruppen und steht bei {unit}.",
+  "m365_noteMissing": "Die Personen von {unit} konnten nicht gelesen werden.",
+  "m365_notInOrg": "{name}, du gehörst noch zu keiner Einheit. Das Sekretariat nimmt dich auf, indem es dich in Teams einer Gruppe hinzufügt.",
+  "m365_setupTitle": "Infotrain einrichten",
+  "m365_setupText": "Wähle die Gruppe der obersten Einheit, zum Beispiel das Team der Geschäftsleitung. Weitere Einheiten hängst du danach in der Verwaltung an."
 }

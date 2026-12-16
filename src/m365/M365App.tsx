@@ -1,39 +1,37 @@
-// Teams-App und Firmenkonto im Browser (D-068, D-076): vorerst nur das Grundgerüst mit Anmeldung.
-// Einheiten aus Teams-Gruppen (F-037) und Ablage in SharePoint Embedded folgen in eigenen Schritten.
-import { useEffect, useState } from 'react'
+// Teams-App und Firmenkonto im Browser (D-068, D-076, D-077): Anmeldung, dann dieselbe App wie in der Demo,
+// aber mit der angemeldeten Person und Einheiten aus Microsoft-365-Gruppen.
+import { useEffect, useMemo, useState } from 'react'
+import App from '../App'
 import { t } from '../i18n'
 import type { AppMode } from '../lib/host'
+import { store, useStore } from '../lib/store'
+import { HostContext, type Host } from '../ui/host'
+import { getToken, signIn, signOut, silentSignIn, type Session } from './auth'
 import { CLIENT_ID } from './config'
-import { fetchMe, signIn, signOut, silentSignIn, type Me, type Session } from './auth'
+import { graph, type Token } from './graph'
+import { GroupsTab, NoUnit } from './GroupsTab'
+import { loadLocal, saveLocal } from './local'
 
-type Status = { k: 'setup' } | { k: 'loading' } | { k: 'out' } | { k: 'in'; session: Session; me: Me | null } | { k: 'error'; msg: string }
+type Status = { k: 'setup' } | { k: 'loading' } | { k: 'out' } | { k: 'in'; session: Session } | { k: 'error'; msg: string }
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 export default function M365App({ mode }: { mode: Exclude<AppMode, 'demo'> }) {
   const inTeams = mode === 'teams'
   const [status, setStatus] = useState<Status>(CLIENT_ID ? { k: 'loading' } : { k: 'setup' })
-
-  const show = async (session: Session | null) => {
-    if (!session) return setStatus({ k: 'out' })
-    setStatus({ k: 'in', session, me: null })
-    try {
-      setStatus({ k: 'in', session, me: await fetchMe(session.token) })
-    } catch (e) {
-      setStatus({ k: 'error', msg: message(e) })
-    }
-  }
+  const fail = (e: unknown) => setStatus({ k: 'error', msg: message(e) })
 
   useEffect(() => {
     if (!CLIENT_ID) return
-    silentSignIn(inTeams).then(show, (e: unknown) => setStatus({ k: 'error', msg: message(e) }))
-    // oxlint-disable-next-line react/exhaustive-deps
+    silentSignIn(inTeams).then((s) => setStatus(s ? { k: 'in', session: s } : { k: 'out' }), fail)
   }, [inTeams])
 
   const login = () => {
     setStatus({ k: 'loading' })
-    signIn(inTeams).then(show, (e: unknown) => setStatus({ k: 'error', msg: message(e) }))
+    signIn(inTeams).then((s) => setStatus({ k: 'in', session: s }), fail)
   }
+
+  if (status.k === 'in') return <Signedin session={status.session} inTeams={inTeams} mode={mode} onOut={() => setStatus({ k: 'out' })} />
 
   return (
     <div className="app m365">
@@ -56,26 +54,6 @@ export default function M365App({ mode }: { mode: Exclude<AppMode, 'demo'> }) {
               {t('m365_signIn')}
             </button>
           )}
-          {status.k === 'in' && (
-            <>
-              <p role="status">{t('m365_signedInAs', { name: status.me?.displayName ?? status.session.account.name ?? '' })}</p>
-              <dl className="m365-facts">
-                <dt>{t('m365_account')}</dt>
-                <dd>{status.me?.userPrincipalName ?? status.session.account.username}</dd>
-                {status.me?.jobTitle && (
-                  <>
-                    <dt>{t('m365_jobTitle')}</dt>
-                    <dd>{status.me.jobTitle}</dd>
-                  </>
-                )}
-                <dt>{t('m365_tenant')}</dt>
-                <dd>{status.session.account.tenantId}</dd>
-              </dl>
-              {!inTeams && (
-                <button onClick={() => void signOut(inTeams).then(() => setStatus({ k: 'out' }))}>{t('m365_signOut')}</button>
-              )}
-            </>
-          )}
           {status.k === 'error' && (
             <>
               <p role="alert">{t('m365_error', { msg: status.msg })}</p>
@@ -85,5 +63,48 @@ export default function M365App({ mode }: { mode: Exclude<AppMode, 'demo'> }) {
         </section>
       </main>
     </div>
+  )
+}
+
+/** Angemeldet: Daten der Firma laden, Store verbinden, gemeinsame Oberfläche zeigen */
+function Signedin({ session, inTeams, mode, onOut }: { session: Session; inTeams: boolean; mode: AppMode; onOut: () => void }) {
+  const { account } = session
+  const tenant = account.tenantId
+  const me = account.localAccountId
+  const token: Token = useMemo(() => () => getToken(inTeams), [inTeams])
+  // Store sofort verbinden, damit die App nie die Demo-Daten zeigt
+  useState(() => store.connect(loadLocal(tenant), me, (s) => saveLocal(tenant, s)))
+
+  useEffect(() => {
+    // Name der Firma aus dem Verzeichnis, solange keiner gesetzt ist
+    if (!store.get().org.name)
+      graph<{ value: { displayName: string }[] }>(token, '/organization?$select=displayName')
+        .then((r) => {
+          const name = r.value[0]?.displayName
+          if (name) store.set((s) => ({ ...s, org: { ...s.org, name } }))
+        })
+        .catch(() => {})
+  }, [tenant, me, token])
+
+  const s = useStore()
+  const host: Host = {
+    mode,
+    account: (
+      <span className="m365-account" title={account.username}>
+        <span>{account.name ?? account.username}</span>
+        {!inTeams && (
+          <button className="link" onClick={() => void signOut(inTeams).then(onOut)}>
+            {t('m365_signOut')}
+          </button>
+        )}
+      </span>
+    ),
+    groupsTab: () => <GroupsTab org={s.org} token={token} />,
+    noUnit: () => <NoUnit org={s.org} token={token} name={account.name ?? account.username} />,
+  }
+  return (
+    <HostContext.Provider value={host}>
+      <App />
+    </HostContext.Provider>
   )
 }

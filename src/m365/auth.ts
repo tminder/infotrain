@@ -37,8 +37,23 @@ function client(inTeams: boolean): Promise<IPublicClientApplication> {
 
 export type Session = { account: AccountInfo; token: string }
 
+/**
+ * Nur im Build für die Oberflächen-Tests (vite --mode e2e): angemeldete Person aus sessionStorage statt Microsoft,
+ * Graph beantwortet der Test (S-023). Im normalen Build fällt dieser Teil weg.
+ */
+function fakeSession(): Session | null {
+  if (import.meta.env.MODE !== 'e2e') return null
+  const raw = sessionStorage.getItem('it:fakeAccount')
+  if (!raw) return null
+  const a = JSON.parse(raw) as { id: string; name: string; tenantId: string }
+  const account = { homeAccountId: `${a.id}.${a.tenantId}`, localAccountId: a.id, tenantId: a.tenantId, name: a.name, username: a.name, environment: 'e2e' } as AccountInfo
+  return { account, token: 'e2e' }
+}
+
 /** Ohne Klick anmelden: vorhandenes Konto oder Single Sign-on in Teams. null, wenn die Person klicken muss. */
 export async function silentSignIn(inTeams: boolean): Promise<Session | null> {
+  const fake = fakeSession()
+  if (fake) return fake
   const p = await client(inTeams)
   const account = p.getActiveAccount() ?? p.getAllAccounts()[0]
   try {
@@ -64,18 +79,16 @@ export async function signIn(inTeams: boolean): Promise<Session> {
   return { account: r.account, token: r.accessToken }
 }
 
+/** Gültiges Token für Graph: aus dem Zwischenspeicher von MSAL, bei Bedarf still erneuert */
+export async function getToken(inTeams: boolean): Promise<string> {
+  if (fakeSession()) return 'e2e'
+  const p = await client(inTeams)
+  const account = p.getActiveAccount()
+  if (!account) throw new Error('not signed in')
+  return (await p.acquireTokenSilent({ scopes: SCOPES, account })).accessToken
+}
+
 export async function signOut(inTeams: boolean): Promise<void> {
   const p = await client(inTeams)
   await p.clearCache()
-}
-
-export type Me = { displayName: string; mail: string | null; userPrincipalName: string; jobTitle: string | null }
-
-/** Eigenes Profil aus Microsoft Graph: zeigt, dass der Zugriff im Namen der Person klappt */
-export async function fetchMe(token: string): Promise<Me> {
-  const r = await fetch('https://graph.microsoft.com/v1.0/me?$select=displayName,mail,userPrincipalName,jobTitle', {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (!r.ok) throw new Error(`Graph ${r.status}`)
-  return (await r.json()) as Me
 }

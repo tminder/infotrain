@@ -2,7 +2,7 @@
 
 Priorität: **hoch**: vor dem Test mit echten Nutzern beheben · **mittel**: vor einem öffentlichen Start · **niedrig**: wenn es stört
 
-Stand: 2026-12-15 · Nur Schulden, die aktuell im Code bestehen.
+Stand: 2026-12-16 · Nur Schulden, die aktuell im Code bestehen.
 
 | ID | Schuld | Auswirkung | Lösungsidee | Prio |
 | --- | --- | --- | --- | --- |
@@ -20,5 +20,6 @@ Stand: 2026-12-15 · Nur Schulden, die aktuell im Code bestehen.
 | S-019 | Die Oberflächen-Tests laufen nur in Chromium (Desktop- und Handy-Format). Safari, das D-011 nennt, prüft nur der Durchgang von Hand (R-002). | Fehler, die nur in Safari oder auf dem iPhone auftreten (Editor, Datumsfeld, contenteditable), fallen erst Nutzern auf. | Zusätzliches Playwright-Projekt mit WebKit, zumindest für die Hauptabläufe. | niedrig |
 | S-021 | `src/lib/flow.ts` hat rund 1200 Zeilen und mischt Runden, Fristen, Rückfragen, Bearbeiten, Eingang und Bericht; `Detail.tsx` hat über 500 Zeilen. | Änderungen sind schwer zu überblicken; der Server soll Teile davon übernehmen (D-004). | `flow.ts` nach Themen aufteilen (`deadlines.ts`, `questions.ts`, `inbox.ts`, `report.ts`). | niedrig |
 | S-022 | Der Import (D-074) liest nur eingefügten Text und CSV, keine .xlsx-Dateien; CSV wird als UTF-8 gelesen, ältere Excel-CSV in Windows-1252 zeigen Umlaute falsch. Personen werden über den Namen gefunden, Namensgleiche nicht unterschieden. | Wer eine Datei statt Kopieren nimmt, sieht falsche Umlaute oder muss als „CSV UTF-8“ speichern. | Kodierung erkennen; .xlsx mit einer kleinen Bibliothek lesen; später über die Microsoft-ID abgleichen. | niedrig |
-| S-023 | Die Anmeldung mit dem Firmenkonto (D-076) prüfen die Tests nicht; sie prüfen nur, welcher Modus startet. | Fehler bei Anmeldung, Single Sign-on in Teams oder Graph-Aufrufen fallen erst im Test-Tenant auf. | Speicherschicht und Graph-Zugriffe gegen einen nachgebauten Graph testen ([Variante M365](betriebskonzept-m365.md)); Anmeldung von Hand im Test-Tenant (als `R-` aufnehmen, sobald sie läuft). | mittel |
+| S-023 | Die echte Anmeldung mit dem Firmenkonto (D-076) prüfen die Tests nicht. Der Test-Build meldet eine Person ohne Microsoft an, und die Tests beantworten Graph mit erfundenen Antworten (`e2e/m365.spec.ts`). | Fehler bei Anmeldung, Single Sign-on in Teams oder echten Graph-Antworten fallen erst im Test-Tenant auf. | Anmeldung und Gruppen von Hand im Test-Tenant prüfen (als `R-` aufnehmen, sobald der Prototyp steht). | mittel |
 | S-024 | Die Teams-App läuft von GitHub Pages (D-076). Für kommerziellen Betrieb ist GitHub Pages nicht erlaubt, und Teams-Manifest sowie Entra-Registrierung hängen an der Adresse `tminder.github.io`. | Beim Wechsel der Adresse müssen Manifest, Rücksprungadressen und `brk-multihub://` neu eingetragen und die App neu hochgeladen werden. | Vor dem ersten Pilot eigene Domain (F-009) und statisches Hosting, dann Manifest und Registrierung umstellen. | mittel |
+| S-025 | Die Teams-App speichert Organisationsstruktur und Runden vorerst im Browser der Person (`src/m365/local.ts`), pro Firma (D-077). | Jede Person sieht nur ihre eigene Fassung; echte Firmendaten liegen ungeschützt im Browser. Für den Prototyp mit Testdaten tragbar. | Ablage in SharePoint Embedded (D-068). | hoch |

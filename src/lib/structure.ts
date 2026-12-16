@@ -276,3 +276,97 @@ export function toCsv(rows: string[][]): string {
   const q = (v: string) => (/[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v)
   return '﻿' + rows.map((r) => r.map(q).join(';')).join('\r\n') + '\r\n'
 }
+
+/* ---------- Einheiten aus Microsoft-365-Gruppen (Teams-App, D-077) ---------- */
+
+/** Eine Einheit aus einer Gruppe: `parent` = Gruppe der übergeordneten Einheit, null = oberste Einheit */
+export type GroupNode = { group: string; name: string; parent: string | null; staff?: boolean }
+/** Person aus dem Verzeichnis: Microsoft-ID und Anzeigename */
+export type DirUser = { id: string; name: string }
+/** Besitzer und Mitglieder je Gruppe, wie Microsoft Graph sie liefert */
+export type GroupRoster = Record<string, { owners: DirUser[]; members: DirUser[] }>
+/**
+ * Hinweise nach dem Abgleich: `several` = Person ist in mehreren Gruppen und steht nur bei `unitId` ·
+ * `missing` = Mitglieder der Gruppe konnten nicht gelesen werden
+ */
+export type SyncNote = { kind: 'several'; person: string; unitId: string } | { kind: 'missing'; unitId: string }
+
+/** Gruppen-Einheiten der Org in Baumreihenfolge (Grundlage für den nächsten Abgleich) */
+export function groupNodes(org: Org): GroupNode[] {
+  const out: GroupNode[] = []
+  const walk = (u: { id: string; name: string; parentId: string | null; staff?: boolean; group?: string }) => {
+    if (!u.group) return
+    const parent = unitById(org, u.parentId)
+    out.push({ group: u.group, name: u.name, parent: parent?.group ?? null, ...(u.staff ? { staff: true } : {}) })
+    for (const c of childrenOf(org, u.id)) walk(c)
+  }
+  const top = org.units.find((u) => u.parentId === null)
+  if (top) walk(top)
+  return out
+}
+
+/**
+ * Organisationsstruktur aus Gruppen (D-077): Jede Gruppe ist eine Einheit, die Tiefe im Baum ergibt die Stufe.
+ * Besitzer der Gruppe sind Leitung, die übrigen Mitglieder Mitglieder. Ist jemand in mehreren Gruppen, gilt die Gruppe,
+ * die er leitet, sonst die tiefste (die genaueste). Sekretariat, Stufennamen, Fristen und Rechte bleiben erhalten.
+ * Fehlen nötige Stufen, kommen „Stufe N“ unten dazu. Gruppen ohne gültige übergeordnete Gruppe fallen weg.
+ */
+export function syncFromGroups(org: Org, nodes: GroupNode[], roster: GroupRoster): { org: Org; notes: SyncNote[] } {
+  const notes: SyncNote[] = []
+  const byGroup = new Map(nodes.map((n) => [n.group, n]))
+  const depth = new Map<string, number>()
+  const depthOf = (n: GroupNode, seen = new Set<string>()): number => {
+    if (depth.has(n.group)) return depth.get(n.group)!
+    if (n.parent === null) return 0
+    const p = byGroup.get(n.parent)
+    if (!p || seen.has(n.group)) return -1
+    seen.add(n.group)
+    const d = depthOf(p, seen)
+    return d < 0 ? -1 : d + 1
+  }
+  const tops = nodes.filter((n) => n.parent === null)
+  const valid = nodes.filter((n) => {
+    const d = depthOf(n)
+    if (d < 0 || (d === 0 && n !== tops[0])) return false
+    depth.set(n.group, d)
+    return true
+  })
+  const hasKids = new Set(valid.map((n) => n.parent))
+  const levels = [...org.levels]
+  const maxDepth = Math.max(-1, ...valid.map((n) => depth.get(n.group)!))
+  while (levels.length <= maxDepth) levels.push({ id: uid('l'), name: `Stufe ${levels.length + 1}` })
+  const units = valid.map((n) => ({
+    id: n.group,
+    name: n.name,
+    levelId: levels[depth.get(n.group)!].id,
+    parentId: n.parent,
+    group: n.group,
+    // Stabsstelle nur ohne Einheiten darunter und nie zuoberst (D-067)
+    ...(n.staff && n.parent !== null && !hasKids.has(n.group) ? { staff: true } : {}),
+  }))
+
+  // Jede Person in genau eine Einheit (F-008): Leitung vor Mitglied, dann die tiefste Einheit
+  type Place = { unitId: string; lead: boolean; depth: number; name: string }
+  const places = new Map<string, Place[]>()
+  for (const n of valid) {
+    const r = roster[n.group]
+    if (!r) {
+      notes.push({ kind: 'missing', unitId: n.group })
+      continue
+    }
+    const owners = new Set(r.owners.map((u) => u.id))
+    for (const u of [...r.owners, ...r.members.filter((m) => !owners.has(m.id))]) {
+      const list = places.get(u.id) ?? []
+      if (!list.some((p) => p.unitId === n.group)) list.push({ unitId: n.group, lead: owners.has(u.id), depth: depth.get(n.group)!, name: u.name })
+      places.set(u.id, list)
+    }
+  }
+  const people = [...places].map(([id, list]) => {
+    const best = [...list].sort((a, b) => Number(b.lead) - Number(a.lead) || b.depth - a.depth)[0]
+    if (list.length > 1) notes.push({ kind: 'several', person: id, unitId: best.unitId })
+    const before = org.people.find((p) => p.id === id)
+    const secretary = !best.lead && before?.unitId === best.unitId && before.secretary && !units.find((u) => u.id === best.unitId)?.staff
+    return { id, name: best.name, unitId: best.unitId, lead: best.lead, ...(secretary ? { secretary: true } : {}) }
+  })
+  return { org: { ...org, levels, units, people }, notes }
+}

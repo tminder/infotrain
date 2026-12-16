@@ -17,6 +17,7 @@ import {
   type Unit,
 } from '../lib/model'
 import { store } from '../lib/store'
+import { useHost } from './host'
 import { prepDaysOf } from '../lib/flow'
 import {
   addLevel,
@@ -43,27 +44,32 @@ import {
 
 const setOrg = (fn: (o: Org) => Org) => store.set((s) => ({ ...s, org: fn(s.org) }))
 
-type Tab = 'units' | 'import' | 'levels' | 'rights' | 'demo'
+type Tab = 'units' | 'groups' | 'import' | 'levels' | 'rights' | 'demo'
 const TABS: Tab[] = ['units', 'import', 'levels', 'rights', 'demo']
-const TAB_LABEL = { units: 'admin_build', import: 'admin_import', levels: 'levelsTitle', rights: 'admin_starters', demo: 'admin_demo' } as const
+// Teams-App (D-077): Einheiten und Personen kommen aus Gruppen; kein Import, keine Demo
+const TABS_M365: Tab[] = ['groups', 'levels', 'rights']
+const TAB_LABEL = { units: 'admin_build', groups: 'admin_build', import: 'admin_import', levels: 'levelsTitle', rights: 'admin_starters', demo: 'admin_demo' } as const
 
 export function Structure({ state }: { state: { org: Org } }) {
   const { org } = state
-  const [tab, setTab] = useState<Tab>('units')
+  const host = useHost()
+  const tabs = host.groupsTab ? TABS_M365 : TABS
+  const [tab, setTab] = useState<Tab>(tabs[0])
   const issues = problems(org)
   return (
     <section className="structure">
       <h2 className="title">{t('settings')}</h2>
       {/* Reiter wie „Bericht | Stand“ (D-071) */}
       <div className="scope tabs" role="group" aria-label={t('settings')}>
-        {TABS.map((k) => (
+        {tabs.map((k) => (
           <button key={k} className={tab === k ? 'on' : ''} aria-pressed={tab === k} onClick={() => setTab(k)}>
             {t(TAB_LABEL[k])}
-            {k === 'units' && issues.length > 0 && <span className="badge warn">{issues.length}</span>}
+            {(k === 'units' || k === 'groups') && issues.length > 0 && <span className="badge warn">{issues.length}</span>}
           </button>
         ))}
       </div>
       {tab === 'units' && <Units org={org} issues={issues} />}
+      {tab === 'groups' && host.groupsTab?.()}
       {tab === 'import' && <Import org={org} onDone={() => setTab('units')} />}
       {tab === 'levels' && <Levels org={org} />}
       {tab === 'rights' && <Rights org={org} />}
