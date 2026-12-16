@@ -27,6 +27,8 @@ Ein Push auf `main` prüft alles und veröffentlicht auf GitHub Pages.
 - `src/lib/demo.ts` – Beispielfirma
 - `src/ui/` – Oberfläche (`Report.tsx`: Bericht, `StatusView.tsx`: Stand einer Runde, `Questions.tsx`: Rückfragen)
 - `src/m365/` – Teams-App und Anmeldung mit dem Firmenkonto (D-076): startet mit `?host=teams` (in Teams) oder `?m365` (im Browser), sonst läuft die Demo
+- `src/lib/partition.ts` – Teams-App: Runden auf Container der Einheiten aufteilen und wieder zusammensetzen (D-078)
+- `scripts/spe-setup.mjs` – Teams-App: Container in SharePoint Embedded einrichten (führt ein Admin der Firma aus)
 - `teams/` – Manifest und Icons der Teams-App
 - `supabase/schema.sql` – Datenbank (vorbereitet, noch ohne Firmendaten)
 

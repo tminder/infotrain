@@ -282,7 +282,7 @@ export function toCsv(rows: string[][]): string {
 /** Eine Einheit aus einer Gruppe: `parent` = Gruppe der übergeordneten Einheit, null = oberste Einheit */
 export type GroupNode = { group: string; name: string; parent: string | null; staff?: boolean }
 /** Person aus dem Verzeichnis: Microsoft-ID und Anzeigename */
-export type DirUser = { id: string; name: string }
+export type DirUser = { id: string; name: string; upn?: string }
 /** Besitzer und Mitglieder je Gruppe, wie Microsoft Graph sie liefert */
 export type GroupRoster = Record<string, { owners: DirUser[]; members: DirUser[] }>
 /**
@@ -346,7 +346,7 @@ export function syncFromGroups(org: Org, nodes: GroupNode[], roster: GroupRoster
   }))
 
   // Jede Person in genau eine Einheit (F-008): Leitung vor Mitglied, dann die tiefste Einheit
-  type Place = { unitId: string; lead: boolean; depth: number; name: string }
+  type Place = { unitId: string; lead: boolean; depth: number; name: string; upn?: string }
   const places = new Map<string, Place[]>()
   for (const n of valid) {
     const r = roster[n.group]
@@ -357,7 +357,7 @@ export function syncFromGroups(org: Org, nodes: GroupNode[], roster: GroupRoster
     const owners = new Set(r.owners.map((u) => u.id))
     for (const u of [...r.owners, ...r.members.filter((m) => !owners.has(m.id))]) {
       const list = places.get(u.id) ?? []
-      if (!list.some((p) => p.unitId === n.group)) list.push({ unitId: n.group, lead: owners.has(u.id), depth: depth.get(n.group)!, name: u.name })
+      if (!list.some((p) => p.unitId === n.group)) list.push({ unitId: n.group, lead: owners.has(u.id), depth: depth.get(n.group)!, name: u.name, ...(u.upn ? { upn: u.upn } : {}) })
       places.set(u.id, list)
     }
   }
@@ -366,7 +366,7 @@ export function syncFromGroups(org: Org, nodes: GroupNode[], roster: GroupRoster
     if (list.length > 1) notes.push({ kind: 'several', person: id, unitId: best.unitId })
     const before = org.people.find((p) => p.id === id)
     const secretary = !best.lead && before?.unitId === best.unitId && before.secretary && !units.find((u) => u.id === best.unitId)?.staff
-    return { id, name: best.name, unitId: best.unitId, lead: best.lead, ...(secretary ? { secretary: true } : {}) }
+    return { id, name: best.name, unitId: best.unitId, lead: best.lead, ...(best.upn ? { upn: best.upn } : {}), ...(secretary ? { secretary: true } : {}) }
   })
   return { org: { ...org, levels, units, people }, notes }
 }

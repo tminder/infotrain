@@ -6,7 +6,7 @@ import { batch, graphAll, type Token } from './graph'
 export type Group = { id: string; displayName: string; team: boolean }
 
 type RawGroup = { id: string; displayName: string; resourceProvisioningOptions?: string[] }
-type RawUser = { id: string; displayName: string | null }
+type RawUser = { id: string; displayName: string | null; userPrincipalName?: string }
 
 /** Alle Microsoft-365-Gruppen der Firma (jedes Team ist eine), nach Name */
 export async function listGroups(token: Token): Promise<Group[]> {
@@ -17,11 +17,11 @@ export async function listGroups(token: Token): Promise<Group[]> {
 }
 
 const users = (body: unknown): DirUser[] =>
-  ((body as { value?: RawUser[] })?.value ?? []).map((u) => ({ id: u.id, name: u.displayName ?? u.id }))
+  ((body as { value?: RawUser[] })?.value ?? []).map((u) => ({ id: u.id, name: u.displayName ?? u.id, ...(u.userPrincipalName ? { upn: u.userPrincipalName } : {}) }))
 
 /** Besitzer und Mitglieder mehrerer Gruppen in einem gebündelten Aufruf je 10 Gruppen. Fehlt eine Gruppe, fehlt sie im Ergebnis. */
 export async function loadRoster(token: Token, groupIds: string[]): Promise<GroupRoster> {
-  const sel = 'microsoft.graph.user?$select=id,displayName&$top=999'
+  const sel = 'microsoft.graph.user?$select=id,displayName,userPrincipalName&$top=999'
   const res = await batch(
     token,
     groupIds.flatMap((g, i) => [

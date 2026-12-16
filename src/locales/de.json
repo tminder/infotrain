@@ -264,5 +264,9 @@
   "m365_noteMissing": "Die Personen von {unit} konnten nicht gelesen werden.",
   "m365_notInOrg": "{name}, du gehörst noch zu keiner Einheit. Das Sekretariat nimmt dich auf, indem es dich in Teams einer Gruppe hinzufügt.",
   "m365_setupTitle": "Infotrain einrichten",
-  "m365_setupText": "Wähle die Gruppe der obersten Einheit, zum Beispiel das Team der Geschäftsleitung. Weitere Einheiten hängst du danach in der Verwaltung an."
+  "m365_setupText": "Wähle die Gruppe der obersten Einheit, zum Beispiel das Team der Geschäftsleitung. Weitere Einheiten hängst du danach in der Verwaltung an.",
+  "m365_conflict": "Jemand hat inzwischen etwas geändert. Die App hat neu geladen, bitte nochmals versuchen.",
+  "m365_saveError": "Speichern fehlgeschlagen: {msg}",
+  "m365_noContainer": "Die Ablage in SharePoint Embedded ist noch nicht eingerichtet: Es fehlt der Container der Organisation, oder du bist dort noch nicht Mitglied. Die Verwaltung führt dafür das Einrichtungsskript aus.",
+  "m365_missingContainers": "Noch ohne Container: {units}. Das Einrichtungsskript nochmals ausführen, erst dann können diese Einheiten speichern."
 }
