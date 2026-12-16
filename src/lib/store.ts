@@ -31,12 +31,12 @@ let viewAs: string = (() => {
 const listeners = new Set<() => void>()
 
 /** Teams-App (D-077): wohin gespeichert wird und wer angemeldet ist. Ohne Verbindung: Demo im localStorage. */
-type Connection = { me: string; persist: (s: State) => void }
+type Connection = { me: string; persist: (next: State, prev: State) => void }
 let connection: Connection | null = null
 
-function save() {
+function save(prev?: State) {
   if (connection) {
-    connection.persist(state)
+    if (prev) connection.persist(state, prev)
     listeners.forEach((l) => l())
     return
   }
@@ -62,14 +62,15 @@ if (typeof window !== 'undefined') {
 export const store = {
   get: () => state,
   set(fn: (s: State) => State) {
+    const prev = state
     const next = fn(state)
     if (next === state) return
     state = next
-    save()
+    save(prev)
   },
   viewAs: () => connection?.me ?? viewAs,
   /** Teams-App: Store mit echten Daten und angemeldeter Person verbinden (D-077) */
-  connect(initial: State, me: string, persist: (s: State) => void) {
+  connect(initial: State, me: string, persist: (next: State, prev: State) => void) {
     connection = { me, persist }
     state = initial
     listeners.forEach((l) => l())

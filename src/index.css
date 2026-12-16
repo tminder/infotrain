@@ -2981,3 +2981,6 @@ textarea.import-text {
 .m365-groups select {
   max-width: 24rem;
 }
+.m365-problem {
+  color: var(--late, #b91c1c);
+}

@@ -35,7 +35,7 @@ function GroupPicker({ groups, used, label, onPick }: { groups: Group[]; used: S
   )
 }
 
-export function GroupsTab({ org, token }: { org: Org; token: Token }) {
+export function GroupsTab({ org, token, missing = [] }: { org: Org; token: Token; missing?: string[] }) {
   const { groups, error } = useGroups(token)
   const [busy, setBusy] = useState(false)
   const [notes, setNotes] = useState<SyncNote[]>([])
@@ -100,6 +100,8 @@ export function GroupsTab({ org, token }: { org: Org; token: Token }) {
   return (
     <section className="m365-groups">
       <p className="hint">{t('m365_groupsHint')}</p>
+      {/* SharePoint Embedded (D-078): Container legt das Einrichtungsskript an */}
+      {missing.length > 0 && <p role="status" className="m365-problem">{t('m365_missingContainers', { units: missing.join(', ') })}</p>}
       {error && <p role="alert">{t('m365_error', { msg: error })}</p>}
       {fail && <p role="alert">{t('m365_error', { msg: fail })}</p>}
       {!top && groups && <GroupPicker groups={groups} used={used} label={t('m365_pickTop')} onPick={(g) => run([{ group: g.id, name: g.displayName, parent: null }])} />}

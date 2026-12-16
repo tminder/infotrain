@@ -1,0 +1,154 @@
+// Ablage in SharePoint Embedded (D-078), mit nachgebautem SharePoint: Container pro Einheit, Freigaben einzelner Dateien.
+// Der Nachbau setzt Mitgliedschaften und Freigaben durch wie Microsoft: Wer weder Mitglied noch berechtigt ist, bekommt 404.
+// So prüft der Test, dass jede Person ihren Stand nur aus dem zusammensetzt, was sie lesen darf.
+import { expect, test, type Browser, type Page } from '@playwright/test'
+
+type File = { id: string; eTag: number; data: string; readers: Set<string> }
+const ORG = {
+  name: 'Test AG',
+  levels: [
+    { id: 'l1', name: 'Geschäftsleitung' },
+    { id: 'l2', name: 'Abteilung' },
+    { id: 'l3', name: 'Team' },
+  ],
+  units: [
+    { id: 'g-gl', name: 'Geschäftsleitung', levelId: 'l1', parentId: null, group: 'g-gl' },
+    { id: 'g-vk', name: 'Verkauf', levelId: 'l2', parentId: 'g-gl', group: 'g-vk' },
+    { id: 'g-out', name: 'Aussendienst', levelId: 'l3', parentId: 'g-vk', group: 'g-out' },
+  ],
+  people: [
+    { id: 'oid-claudia', name: 'Claudia Keller', unitId: 'g-gl', lead: true },
+    { id: 'oid-eva', name: 'Eva Roth', unitId: 'g-gl', lead: false, secretary: true },
+    { id: 'oid-sandra', name: 'Sandra Meier', unitId: 'g-vk', lead: true },
+    { id: 'oid-jonas', name: 'Jonas Weber', unitId: 'g-out', lead: true },
+    { id: 'oid-mia', name: 'Mia Schmid', unitId: 'g-out', lead: false },
+  ],
+}
+
+/** Nachgebautes SharePoint Embedded für einen Tenant */
+class FakeSpe {
+  files = new Map<string, File>()
+  next = 1
+  // Container: Organisation (alle lesen, Verwaltung schreibt) und einer pro Einheit (nur ihre Personen)
+  members(drive: string): { read: string[]; write: string[] } {
+    const all = ORG.people.map((p) => p.id)
+    if (drive === 'c-org') return { read: all, write: ['oid-claudia', 'oid-eva'] }
+    const unit = drive.slice(2)
+    const own = ORG.people.filter((p) => p.unitId === unit).map((p) => p.id)
+    return { read: own, write: own }
+  }
+  constructor() {
+    this.put('c-org', 'org.json', JSON.stringify(ORG))
+    this.put('c-org', 'container.json', JSON.stringify({ org: 'c-org', units: Object.fromEntries(ORG.units.map((u) => [u.id, `c-${u.id}`])) }))
+  }
+  put(drive: string, name: string, data: string) {
+    const key = `${drive}/${name}`
+    const old = this.files.get(key)
+    const f = { id: old?.id ?? `i${this.next++}`, eTag: (old?.eTag ?? 0) + 1, data, readers: old?.readers ?? new Set<string>() }
+    this.files.set(key, f)
+    return f
+  }
+  canRead(user: string, drive: string, f: File) {
+    return this.members(drive).read.includes(user) || f.readers.has(user)
+  }
+  /** Was eine Person insgesamt lesen kann */
+  readable(user: string): string {
+    return [...this.files].filter(([k, f]) => this.canRead(user, k.split('/')[0], f)).map(([, f]) => f.data).join('\n')
+  }
+
+  async attach(page: Page, user: string) {
+    await page.addInitScript(
+      ([id, name]) => {
+        sessionStorage.setItem('it:fakeAccount', JSON.stringify({ id, name, tenantId: 'tenant-test' }))
+        sessionStorage.setItem('it:fakeContainerType', 'ct-test')
+      },
+      [user, ORG.people.find((p) => p.id === user)!.name],
+    )
+    await page.route('https://fake.sharepoint.com/**', (route) => {
+      const key = decodeURIComponent(new URL(route.request().url()).pathname.slice(4))
+      const f = this.files.get(key)
+      return f ? route.fulfill({ body: f.data, contentType: 'application/json' }) : route.fulfill({ status: 404 })
+    })
+    await page.route('https://graph.microsoft.com/**', (route) => {
+      const req = route.request()
+      const url = new URL(req.url())
+      const p = url.pathname.replace('/v1.0', '')
+      if (p === '/organization') return route.fulfill({ json: { value: [{ displayName: 'Test AG' }] } })
+      if (p === '/storage/fileStorage/containers') {
+        const value = [{ id: 'c-org', displayName: 'Infotrain Organisation' }, ...ORG.units.map((u) => ({ id: `c-${u.id}`, displayName: u.name }))].filter((c) => this.members(c.id).read.includes(user))
+        return route.fulfill({ json: { value } })
+      }
+      if (p === '/$batch') {
+        const { requests } = req.postDataJSON() as { requests: { id: string; url: string }[] }
+        const responses = requests.map((r) => {
+          const m = r.url.split('?')[0].match(/^\/drives\/([^/]+)\/root:\/(.+)$/)
+          if (!m) return { id: r.id, status: 404, body: {} }
+          const name = decodeURIComponent(m[2])
+          const f = this.files.get(`${m[1]}/${name}`)
+          if (!f || !this.canRead(user, m[1], f)) return { id: r.id, status: 404, body: { error: { code: 'itemNotFound' } } }
+          return { id: r.id, status: 200, body: { id: f.id, eTag: String(f.eTag), '@microsoft.graph.downloadUrl': `https://fake.sharepoint.com/dl/${m[1]}/${encodeURIComponent(name)}` } }
+        })
+        return route.fulfill({ json: { responses } })
+      }
+      const put = p.match(/^\/drives\/([^/]+)\/root:\/(.+):\/content$/)
+      if (put && req.method() === 'PUT') {
+        const [, drive, raw] = put
+        const name = decodeURIComponent(raw)
+        if (!this.members(drive).write.includes(user)) return route.fulfill({ status: 403, json: { error: { code: 'accessDenied', message: 'no' } } })
+        const old = this.files.get(`${drive}/${name}`)
+        const match = req.headers()['if-match']
+        if (match && old && String(old.eTag) !== match) return route.fulfill({ status: 412, json: { error: { code: 'preconditionFailed', message: 'changed' } } })
+        const f = this.put(drive, name, req.postData() ?? '')
+        return route.fulfill({ json: { id: f.id, eTag: String(f.eTag) } })
+      }
+      const invite = p.match(/^\/drives\/([^/]+)\/items\/([^/]+)\/invite$/)
+      if (invite) {
+        const [, drive, itemId] = invite
+        const entry = [...this.files].find(([k, f]) => k.startsWith(`${drive}/`) && f.id === itemId)
+        if (!entry || !this.members(drive).write.includes(user)) return route.fulfill({ status: 403, json: { error: { code: 'accessDenied', message: 'no' } } })
+        for (const r of (req.postDataJSON() as { recipients: { objectId: string }[] }).recipients) entry[1].readers.add(r.objectId)
+        return route.fulfill({ json: { value: [] } })
+      }
+      return route.fulfill({ status: 404, json: { error: { code: 'NotFound', message: p } } })
+    })
+  }
+}
+
+async function as(browser: Browser, spe: FakeSpe, user: string): Promise<Page> {
+  const ctx = await browser.newContext({ locale: 'de-DE', viewport: { width: 1440, height: 900 } })
+  const page = await ctx.newPage()
+  await spe.attach(page, user)
+  await page.goto('/?m365')
+  return page
+}
+const card = (page: Page, name: RegExp) => page.getByRole('main').getByRole('button', { name }).first()
+
+test('Sammelrunde über Container: Runde kommt unten an, Punkte bleiben in der Einheit, bis sie weitergehen', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'desktop', 'mehrere Personen, einmal reicht')
+  const spe = new FakeSpe()
+  const eva = await as(browser, spe, 'oid-eva')
+  await eva.getByRole('button', { name: 'Neue Runde' }).click()
+  await eva.getByLabel('Titel').fill('Monatsbericht')
+  await eva.getByLabel('Termin', { exact: true }).fill('15.03.2030')
+  await eva.getByRole('button', { name: 'Runde starten' }).click()
+  await expect(card(eva, /Monatsbericht/)).toBeVisible()
+  // Gespeichert: eigene Datei der GL und je eine Datei an Verkauf und Aussendienst, freigegeben für deren Personen
+  await expect.poll(() => spe.files.has('c-g-gl/an-g-out.json')).toBe(true)
+  expect(spe.files.get('c-g-gl/an-g-out.json')!.readers).toEqual(new Set(['oid-jonas', 'oid-mia']))
+
+  const mia = await as(browser, spe, 'oid-mia')
+  await expect(card(mia, /Monatsbericht/)).toContainText('Punkte beitragen')
+  await card(mia, /Monatsbericht/).click()
+  const editor = mia.getByRole('textbox', { name: 'Meine Punkte' })
+  await editor.click()
+  await mia.keyboard.type('Kunde Alpina will früher liefern')
+  await expect(mia.getByText('Gespeichert')).toBeVisible()
+  await expect.poll(() => spe.readable('oid-jonas')).toContain('Kunde Alpina will früher liefern')
+  // Verkauf und GL können den Punkt nicht lesen, auch nicht direkt über Graph
+  expect(spe.readable('oid-sandra')).not.toContain('Kunde Alpina')
+  expect(spe.readable('oid-claudia')).not.toContain('Kunde Alpina')
+
+  const jonas = await as(browser, spe, 'oid-jonas')
+  await card(jonas, /Monatsbericht/).click()
+  await expect(jonas.getByText('Kunde Alpina will früher liefern')).toBeVisible()
+})

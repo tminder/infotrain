@@ -264,5 +264,9 @@
   "m365_noteMissing": "The people of {unit} could not be read.",
   "m365_notInOrg": "{name}, you don't belong to a unit yet. The secretariat adds you by adding you to a group in Teams.",
   "m365_setupTitle": "Set up Infotrain",
-  "m365_setupText": "Choose the group of the top unit, for example the executive board's team. Add more units afterwards in the settings."
+  "m365_setupText": "Choose the group of the top unit, for example the executive board's team. Add more units afterwards in the settings.",
+  "m365_conflict": "Someone changed something in the meantime. The app reloaded, please try again.",
+  "m365_saveError": "Saving failed: {msg}",
+  "m365_noContainer": "Storage in SharePoint Embedded is not set up yet: the organisation container is missing or you are not a member yet. Administrators run the setup script for this.",
+  "m365_missingContainers": "No container yet: {units}. Run the setup script again; only then can these units save."
 }

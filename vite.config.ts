@@ -21,8 +21,8 @@ const CSP = [
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
-  // Microsoft-Anmeldung und Graph für die Teams-App (D-076)
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://login.microsoftonline.com https://graph.microsoft.com",
+  // Microsoft-Anmeldung, Graph und Download aus SharePoint Embedded für die Teams-App (D-076, D-078)
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://login.microsoftonline.com https://graph.microsoft.com https://*.sharepoint.com",
   "frame-src https://login.microsoftonline.com",
   "worker-src 'self'",
   "manifest-src 'self'",

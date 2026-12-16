@@ -26,8 +26,8 @@ export type Unit = {
  * Person in genau einer Einheit. `lead` = leitet die Einheit und entscheidet, was weitergeht.
  * `secretary` = Sekretariat einer Einheit (D-012, D-075): unterstützt die Leitung, wählt aber in der Sammelrunde nicht aus.
  */
-export type Person = { id: string; name: string; unitId: string; lead: boolean; secretary?: boolean }
-// In der Teams-App ist `id` die Microsoft-ID (Objekt-ID in Entra) der Person (D-073, D-077).
+// In der Teams-App ist `id` die Microsoft-ID (Objekt-ID in Entra) der Person und `upn` ihr Anmeldename (D-073, D-077).
+export type Person = { id: string; name: string; unitId: string; lead: boolean; secretary?: boolean; upn?: string }
 
 /**
  * Ein Punkt. Punkte werden beim Weitergeben weggelassen; die Leitung kann sie vorher bearbeiten (D-005, D-039).
