@@ -10,11 +10,13 @@ export const AUTHORITY = 'https://login.microsoftonline.com/organizations'
 // FileStorageContainer.Selected: Ablage in SharePoint Embedded (D-078), nur in Containern, in denen die Person Mitglied ist.
 export const SCOPES = ['User.Read', 'GroupMember.Read.All', 'FileStorageContainer.Selected']
 
-// Container-Typ von Infotrain in SharePoint Embedded (D-078). Leer: Die Teams-App speichert noch im Browser (S-025).
-const CONTAINER_TYPE = ''
-// Im Build für die Oberflächen-Tests kann der Test einen Container-Typ setzen und SharePoint Embedded nachbauen (S-023)
+// Container-Typ von Infotrain in SharePoint Embedded (D-078), Test-Typ „Infotrain Test“ im Test-Tenant.
+// Leer: Die Teams-App speichert im Browser (S-025).
+const CONTAINER_TYPE = '72a0bbba-f3b6-44ff-8547-17156d2c2796'
+// Im Build für die Oberflächen-Tests setzt der Test den Container-Typ selbst und baut SharePoint Embedded nach (S-023).
+// Ohne Angabe speichern die Tests im Browser.
 export const containerType = (): string =>
-  (import.meta.env.MODE === 'e2e' ? sessionStorage.getItem('it:fakeContainerType') : null) ?? CONTAINER_TYPE
+  import.meta.env.MODE === 'e2e' ? (sessionStorage.getItem('it:fakeContainerType') ?? '') : CONTAINER_TYPE
 
 // Name des Containers mit Organisationsstruktur und Verzeichnis der Container (legt scripts/spe-setup.mjs an)
 export const ORG_CONTAINER = 'Infotrain Organisation'
