@@ -81,7 +81,8 @@ export async function signIn(inTeams: boolean): Promise<Session> {
 
 /** Gültiges Token für Graph: aus dem Zwischenspeicher von MSAL, bei Bedarf still erneuert */
 export async function getToken(inTeams: boolean): Promise<string> {
-  if (fakeSession()) return 'e2e'
+  // Die Oberflächen-Tests sehen die verlangten Berechtigungen und liefern wie Microsoft nur, was sie erlauben
+  if (fakeSession()) return `e2e ${SCOPES.join(' ')}`
   const p = await client(inTeams)
   const account = p.getActiveAccount()
   if (!account) throw new Error('not signed in')
