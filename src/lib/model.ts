@@ -202,6 +202,12 @@ export function canStartRounds(org: Org, person: Person): boolean {
 }
 
 /** Sekretariat und Leitung der obersten Einheit: Verwaltung und Überblick über alle Runden */
+/** Verwaltung hinter dem Zahnrad: alle Personen der obersten Einheit (D-011) */
+export function canManage(org: Org, person: Person): boolean {
+  const top = topUnit(org)
+  return !!top && person.unitId === top.id
+}
+
 export function isOrganizer(org: Org, person: Person): boolean {
   const top = topUnit(org)
   return !!top && person.unitId === top.id && (!!person.secretary || person.lead)

@@ -4,7 +4,7 @@
 //
 // Was es tut (mehrfach ausführbar):
 // 1. Container-Typ im Tenant registrieren
-// 2. Container „Infotrain Organisation“ anlegen; Verwaltung (ORGANIZERS) darf ihn verwalten, alle Personen lesen
+// 2. Container „Infotrain Organisation“ anlegen; die oberste Einheit und ORGANIZERS dürfen ihn verwalten, alle Personen lesen
 // 3. Für jede Einheit aus org.json einen Container anlegen; ihre Personen dürfen ihn lesen und schreiben, sonst niemand
 // 4. container.json (Einheit → Container) in den Container der Organisation schreiben
 //
@@ -144,6 +144,9 @@ const orgFile = await graph('GET', `/drives/${orgId}/root:/org.json:/content`, u
 const org = orgFile ?? { units: [], people: [] }
 const upnOf = (p) => p.upn?.toLowerCase()
 const orgWant = new Map(org.people.filter(upnOf).map((p) => [upnOf(p), 'reader']))
+// Verwaltung (D-011): alle Personen der obersten Einheit, dazu ORGANIZERS (z. B. wer die Einrichtung macht)
+const top = org.units.find((u) => u.parentId === null)
+for (const p of org.people) if (top && p.unitId === top.id && upnOf(p)) orgWant.set(upnOf(p), 'manager')
 for (const o of ORGANIZERS) orgWant.set(o, 'manager')
 await syncMembers(orgId, ORG_NAME, orgWant)
 

@@ -2,7 +2,7 @@ import { ArrowLeft, Plus, Settings } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { t } from './i18n'
 import { inbox } from './lib/flow'
-import { canStartRounds, isOrganizer, personById, unitById } from './lib/model'
+import { canManage, canStartRounds, personById, unitById } from './lib/model'
 import { useStore, useViewAs } from './lib/store'
 import { Compose } from './ui/Compose'
 import { Detail, type View } from './ui/Detail'
@@ -62,7 +62,7 @@ export default function App() {
   const unit = me && unitById(s.org, me.unitId)
 
   // Neue Runde: wer Runden starten darf (D-042) · Verwaltung: Sekretariat und Leitung oben
-  const allowed = tab === 'inbox' || (me && (tab === 'compose' ? canStartRounds(s.org, me) : isOrganizer(s.org, me)))
+  const allowed = tab === 'inbox' || (me && (tab === 'compose' ? canStartRounds(s.org, me) : canManage(s.org, me)))
   if (!allowed) setTab('inbox')
 
   const go = (next: Tab) => {
@@ -104,7 +104,7 @@ export default function App() {
             <span className="new-round-label">{t('tab_compose')}</span>
           </button>
         )}
-        {me && isOrganizer(s.org, me) && (
+        {me && canManage(s.org, me) && (
           <button
             className={'icon settings' + (tab === 'structure' ? ' on' : '')}
             aria-label={t('settings')}

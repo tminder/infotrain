@@ -1,6 +1,6 @@
 # Variante: Daten im Microsoft 365 der Kunden
 
-Stand: 2026-12-16
+Stand: 2026-12-17
 
 Gewählte Richtung (D-068, D-069). Prototyp und Abklärung mit einem Juristen stehen noch aus. Rückfallebene ist das [Betriebskonzept](betriebskonzept.md) mit eigenem Server. Anlass: Für eine Ein-Mann-Firma ist die Haftung als Betreiber eines Dienstes mit vertraulichen Firmendaten das grösste Problem. Die meisten Firmen der Zielgruppe (KMU in der Schweiz, 30–500 Mitarbeitende) arbeiten mit Microsoft 365 und Teams.
 
@@ -21,7 +21,7 @@ Gewählte Richtung (D-068, D-069). Prototyp und Abklärung mit einem Juristen st
 
 ## Wie es funktioniert
 
-- **Ablage:** Pro Einheit der Organisationsstruktur gibt es einen SharePoint-Embedded-Container. Die Organisationsstruktur liegt in einem eigenen Container, den nur Sekretariat und GL-Leitung bearbeiten können. Microsoft verschlüsselt die Daten im Ruhezustand, hält Versionen und einen Papierkorb. Die Container erscheinen nicht in SharePoint oder OneDrive, nur in Infotrain und in den Admin-Werkzeugen der Firma.
+- **Ablage:** Pro Einheit der Organisationsstruktur gibt es einen SharePoint-Embedded-Container. Die Organisationsstruktur liegt in einem eigenen Container, den nur die Personen der obersten Einheit bearbeiten können. Microsoft verschlüsselt die Daten im Ruhezustand, hält Versionen und einen Papierkorb. Die Container erscheinen nicht in SharePoint oder OneDrive, nur in Infotrain und in den Admin-Werkzeugen der Firma.
 - **Aufteilung der Runde (D-078):** Eine Runde bleibt im Code ein Objekt mit allen Stationen (`Round`, `Station` in `src/lib/model.ts`). Gespeichert schreibt jede Einheit nur in ihren Container: `eigen.json` mit ihrer Station und je Einheit darüber und darunter eine Datei `an-<Einheit>.json`, die nur deren Personen lesen. Beim Öffnen setzt die App daraus den Zustand für `flow.ts` zusammen (`src/lib/partition.ts`).
 - **Sichtbarkeit (D-011, D-030):** Den Container einer Einheit lesen nur ihre eigenen Personen. Vorgesetzte sehen Punkte nur, wenn sie bei ihnen ankommen, nicht was unterwegs weggelassen wurde. Für die Ansicht „Stand“ (offen oder erledigt, Frist, Anzahl Punkte) bekommt jede Einheit pro Runde eine kleine Statusdatei ohne Punkte, die per Freigabe einzelner Dateien für die Einheiten darüber lesbar ist. Microsoft setzt das durch, nicht die App. Ob die Freigabe einzelner Dateien dafür taugt, klärt der Prototyp. Ändert sich die Struktur, passt die App die Mitgliedschaften der Container mit dem Konto des Sekretariats an.
 - **Weitergeben:** Gibt eine Leitung Punkte nach unten oder oben weiter, schreibt die App sie in die Datei an die Ziel-Einheit im eigenen Container und gibt diese Datei für deren Personen frei. Niemand braucht Schreibrechte bei einer anderen Einheit. Was weggelassen wird, landet nie in einer Datei, die die nächste Stufe sehen kann.

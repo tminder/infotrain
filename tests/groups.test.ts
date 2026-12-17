@@ -1,6 +1,6 @@
 // Einheiten aus Microsoft-365-Gruppen (D-077, F-037)
 import { describe, expect, it } from 'vitest'
-import { isOrganizer, leadsOf, membersOf, type Org } from '../src/lib/model'
+import { canManage, isOrganizer, leadsOf, membersOf, type Org } from '../src/lib/model'
 import { groupNodes, syncFromGroups, type GroupNode, type GroupRoster } from '../src/lib/structure'
 
 const empty = (): Org => ({ name: 'Test AG', levels: [{ id: 'l1', name: 'Geschäftsleitung', prepDays: 0 }], units: [], people: [] })
@@ -88,5 +88,16 @@ describe('Einheiten aus Gruppen', () => {
       ['g-kom', true],
     ])
     expect(notes).toContainEqual({ kind: 'missing', unitId: 'g-kom' })
+  })
+
+  it('Verwaltung haben alle Personen der obersten Einheit, auch Mitglieder ohne Rolle (D-011)', () => {
+    const { org } = syncFromGroups(empty(), nodes, roster)
+    const person = (id: string) => org.people.find((p) => p.id === id)!
+    // Eva ist einfaches Mitglied der GL
+    expect(person(eva.id).lead || person(eva.id).secretary).toBeFalsy()
+    expect(canManage(org, person(eva.id))).toBe(true)
+    expect(canManage(org, person(claudia.id))).toBe(true)
+    expect(canManage(org, person(sandra.id))).toBe(false)
+    expect(canManage(org, person(mia.id))).toBe(false)
   })
 })
