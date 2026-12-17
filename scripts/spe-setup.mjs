@@ -89,7 +89,7 @@ console.log('Container-Typ registriert')
 
 // Eine frische Registrierung greift erst nach einigen Minuten; bis dahin antwortet Graph mit 403
 async function listContainers() {
-  const path = `/storage/fileStorage/containers?$filter=containerTypeId eq ${TYPE}`
+  const path = `/storage/fileStorage/containers?$filter=containerTypeId eq ${TYPE}&$select=id,displayName,description`
   for (let attempt = 1; ; attempt++) {
     try {
       return await all(path)
