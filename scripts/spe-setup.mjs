@@ -43,6 +43,18 @@ async function token() {
 }
 const TOKEN = await token()
 
+// Anwendungsberechtigungen im Token prüfen: Ohne Admin-Zustimmung fehlen sie, und Graph antwortet nur mit 401
+const roles = JSON.parse(Buffer.from(TOKEN.split('.')[1], 'base64url').toString()).roles ?? []
+const NEEDED = ['FileStorageContainer.Selected', 'FileStorageContainerTypeReg.Selected']
+const lacking = NEEDED.filter((r) => !roles.includes(r))
+if (lacking.length) {
+  console.error(`Im Token fehlen die Anwendungsberechtigungen: ${lacking.join(', ')}`)
+  console.error('In Entra bei der App unter API-Berechtigungen als Anwendungsberechtigung (nicht delegiert) hinzufügen')
+  console.error('und „Administratorzustimmung erteilen“ klicken. Danach einige Minuten warten und nochmals ausführen.')
+  process.exit(1)
+}
+console.log(`Anmeldung ok, Berechtigungen: ${roles.join(', ')}`)
+
 async function graph(method, path, body, ok = []) {
   const r = await fetch(path.startsWith('https://') ? path : G + path, {
     method,
@@ -68,10 +80,31 @@ const all = async (path) => {
 // 1. Registrieren: Infotrain darf im Namen von Personen (delegiert) und als Skript (App) auf die Container zugreifen
 await graph('PUT', `/storage/fileStorage/containerTypeRegistrations/${TYPE}`, {
   applicationPermissionGrants: [{ appId: CLIENT_ID, delegatedPermissions: ['full'], applicationPermissions: ['full'] }],
-}).catch((e) => console.warn(`Registrierung: ${e.message} (bei bestehender Registrierung meist unbedenklich)`))
+}).catch((e) => {
+  console.error(`Registrierung des Container-Typs fehlgeschlagen: ${e.message}`)
+  console.error('Prüfen: CONTAINER_TYPE_ID stimmt, der Container-Typ gehört zu dieser App (OwningApplicationId), TENANT_ID ist der Tenant des Container-Typs.')
+  process.exit(1)
+})
 console.log('Container-Typ registriert')
 
-const containers = await all(`/storage/fileStorage/containers?$filter=containerTypeId eq ${TYPE}&$select=id,displayName,description`)
+// Eine frische Registrierung greift erst nach einigen Minuten; bis dahin antwortet Graph mit 403
+async function listContainers() {
+  const path = `/storage/fileStorage/containers?$filter=containerTypeId eq ${TYPE}&$select=id,displayName,description`
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await all(path)
+    } catch (e) {
+      if (!String(e.message).includes(': 403 ') || attempt >= 10) {
+        if (String(e.message).includes(': 403 '))
+          console.error('Die Registrierung greift noch nicht. In einigen Minuten nochmals ausführen; bleibt der Fehler, die ganze Ausgabe an Claude schicken.')
+        throw e
+      }
+      console.log(`Registrierung greift noch nicht, neuer Versuch in 30 Sekunden (${attempt}/9)`)
+      await new Promise((r) => setTimeout(r, 30_000))
+    }
+  }
+}
+const containers = await listContainers()
 async function ensure(displayName, description) {
   const found = containers.find((c) => (description ? c.description === description : c.displayName === displayName))
   if (found) return found.id
