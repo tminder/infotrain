@@ -1,6 +1,6 @@
 # Entscheidungen
 
-Stand: 2026-12-16
+Stand: 2026-12-17
 
 ## Übersicht
 
@@ -310,7 +310,7 @@ Stand: 2026-12-16
 
 ### D-011 · Am Computer zuerst, jede Person sieht nur ihre Stufe und darunter
 
-- **Entscheidung:** Infotrain ist eine Business-Anwendung und wird zuerst für den Computer gebaut. Ab 1000 px Breite stehen im Eingang die Liste und die geöffnete Runde nebeneinander, die Runde in voller Breite. Schmaler bleibt die einspaltige Ansicht. Jede Person sieht nur ihre eigene Einheit und alles darunter, nichts darüber und nichts daneben (Ansicht „Stand“, D-030). „Neue Runde“ sehen nur Sekretariat und GL-Leitung; den Stand aller Runden zeigt ihnen der Eingang (D-023). Die Organisationsstruktur liegt nicht in einem Bereich, sondern hinter dem Zahnrad oben rechts („Verwaltung“), ebenfalls nur für Sekretariat und GL-Leitung; dort kommen später auch Benutzer und weitere Einstellungen hin. Die Oberflächen-Tests laufen am Bildschirm (1440×900) und zusätzlich im Handy-Format (390×760).
+- **Entscheidung:** Infotrain ist eine Business-Anwendung und wird zuerst für den Computer gebaut. Ab 1000 px Breite stehen im Eingang die Liste und die geöffnete Runde nebeneinander, die Runde in voller Breite. Schmaler bleibt die einspaltige Ansicht. Jede Person sieht nur ihre eigene Einheit und alles darunter, nichts darüber und nichts daneben (Ansicht „Stand“, D-030). „Neue Runde“ sehen nur Sekretariat und GL-Leitung; den Stand aller Runden zeigt ihnen der Eingang (D-023). Die Organisationsstruktur liegt nicht in einem Bereich, sondern hinter dem Zahnrad oben rechts („Verwaltung“), für alle Personen der obersten Einheit (`canManage`); dort kommen später auch Benutzer und weitere Einstellungen hin. Die Oberflächen-Tests laufen am Bildschirm (1440×900) und zusätzlich im Handy-Format (390×760).
 - **Begründung:** Vorgaben des Inhabers: SaaS für Firmen, nicht primär als Handy-App; jede Person soll höchstens bis zu ihrer Stufe sehen; die Organisationsstruktur soll versteckt statt als Bereich erscheinen. Leitungen arbeiten am Schreibtisch.
 - **Folgen:** Neue Ansichten zuerst für den Bildschirm entwerfen, aber auf dem Handy bedienbar halten. Die Prüfung von Hand (R-002) beginnt am Computer. „Ansehen als“ zeigt in der Demo weiterhin alle Personen. Die Sichtbarkeit gilt nur in der Oberfläche, die Daten liegen vollständig im Browser (S-009).
 
@@ -374,7 +374,7 @@ Stand: 2026-12-16
 
 - **Entscheidung:** In der Verwaltung gibt es den Abschnitt „Wer startet Runden“ mit vier Rollen zum Ankreuzen: Sekretariate (je für ihre Einheit, D-075), Leitung der obersten Einheit, alle in der obersten Einheit, alle Leitungen (auf allen Stufen). Standard sind Sekretariat und Leitung der obersten Einheit. Mindestens eine Rolle bleibt angekreuzt. Wer starten darf, sieht „+ Neue Runde“. Wer in der obersten Einheit startet, startet für die ganze Firma; eine Leitung weiter unten nur für ihre Einheit (D-043).
 - **Begründung:** Vorgabe des Inhabers: „wer runde erstell kann soll in einstellungen definiert werden“, präzisiert: „welche rolle, nicht welcher name“. Rollen bleiben richtig, wenn Personen wechseln.
-- **Folgen:** Die Verwaltung selbst bleibt bei Sekretariat und Leitung der obersten Einheit, damit sich niemand aussperrt. Die Einstellung liegt beim Aufbau (`Org.starters`) und gehört später in die Datenbank (S-001).
+- **Folgen:** Die Verwaltung selbst bleibt bei allen Personen der obersten Einheit (D-011), damit sich niemand aussperrt. Die Einstellung liegt beim Aufbau (`Org.starters`) und gehört später in die Datenbank (S-001).
 
 ### D-043 · Runden ab einer Abteilung, Verteilrunde startet ohne Punkte
 
@@ -598,7 +598,7 @@ Stand: 2026-12-16
 
 ### D-075 · Sekretariat in jeder Einheit, als Assistenz der Leitung
 
-- **Entscheidung:** Jede Einheit ausser Stabsstellen (D-067) kann ein Sekretariat haben, nicht nur die oberste. Es unterstützt die Leitung seiner Einheit: Es startet Runden für die eigene Einheit und darunter, wenn „Sekretariate“ unter „Runden starten“ angekreuzt ist (D-042, D-043), verwaltet diese Runden und sieht ihren Stand, passt die Fristen der Einheiten direkt darunter und der eigenen Mitglieder an (D-046), stellt Rückfragen zu Punkten aus Einheiten darunter (D-018) und gibt eine Verteilrunde, die bei seiner Einheit beginnt, weiter oder öffnet sie wieder (D-059). In der Sammelrunde trägt es wie ein Mitglied bei; Auswählen und Weitergeben an die Stufe darüber bleibt bei der Leitung. Die Verwaltung bleibt bei Sekretariat und Leitung der obersten Einheit. Wer in eine Stabsstelle wechselt, verliert die Rolle. In der Verwaltung ist es die dritte Wahl im Dropdown „Rolle“ (Mitglied, Leitung, Sekretariat); eine Person ist entweder Leitung oder Sekretariat, nicht beides.
+- **Entscheidung:** Jede Einheit ausser Stabsstellen (D-067) kann ein Sekretariat haben, nicht nur die oberste. Es unterstützt die Leitung seiner Einheit: Es startet Runden für die eigene Einheit und darunter, wenn „Sekretariate“ unter „Runden starten“ angekreuzt ist (D-042, D-043), verwaltet diese Runden und sieht ihren Stand, passt die Fristen der Einheiten direkt darunter und der eigenen Mitglieder an (D-046), stellt Rückfragen zu Punkten aus Einheiten darunter (D-018) und gibt eine Verteilrunde, die bei seiner Einheit beginnt, weiter oder öffnet sie wieder (D-059). In der Sammelrunde trägt es wie ein Mitglied bei; Auswählen und Weitergeben an die Stufe darüber bleibt bei der Leitung. Die Verwaltung bleibt bei allen Personen der obersten Einheit (D-011). Wer in eine Stabsstelle wechselt, verliert die Rolle. In der Verwaltung ist es die dritte Wahl im Dropdown „Rolle“ (Mitglied, Leitung, Sekretariat); eine Person ist entweder Leitung oder Sekretariat, nicht beides.
 - **Begründung:** Vorgabe des Inhabers: „Sekretariat sollte nicht nur bei GL möglich sein“; gewählt „Assistenz der Leitung“: was nach oben weitergeht, entscheidet weiterhin die Leitung (Z-1, Z-2). Dropdown statt Kästchen ebenfalls vom Inhaber gewählt („Ja, ins Dropdown“).
 - **Folgen:** Die Demo-Firma hat weiterhin nur das Sekretariat der GL; ein Sekretariat weiter unten setzt man in der Verwaltung. Im Import gilt „Sekretariat“ in jeder Einheit ausser Stabsstellen (D-074).
 
