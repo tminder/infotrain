@@ -87,7 +87,24 @@ await graph('PUT', `/storage/fileStorage/containerTypeRegistrations/${TYPE}`, {
 })
 console.log('Container-Typ registriert')
 
-const containers = await all(`/storage/fileStorage/containers?$filter=containerTypeId eq ${TYPE}&$select=id,displayName,description`)
+// Eine frische Registrierung greift erst nach einigen Minuten; bis dahin antwortet Graph mit 403
+async function listContainers() {
+  const path = `/storage/fileStorage/containers?$filter=containerTypeId eq ${TYPE}`
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await all(path)
+    } catch (e) {
+      if (!String(e.message).includes(': 403 ') || attempt >= 10) {
+        if (String(e.message).includes(': 403 '))
+          console.error('Die Registrierung greift noch nicht. In einigen Minuten nochmals ausführen; bleibt der Fehler, die ganze Ausgabe an Claude schicken.')
+        throw e
+      }
+      console.log(`Registrierung greift noch nicht, neuer Versuch in 30 Sekunden (${attempt}/9)`)
+      await new Promise((r) => setTimeout(r, 30_000))
+    }
+  }
+}
+const containers = await listContainers()
 async function ensure(displayName, description) {
   const found = containers.find((c) => (description ? c.description === description : c.displayName === displayName))
   if (found) return found.id
