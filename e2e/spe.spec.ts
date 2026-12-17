@@ -72,7 +72,7 @@ class FakeSpe {
     await page.route('https://graph.microsoft.com/**', (route) => {
       const req = route.request()
       const url = new URL(req.url())
-      const p = url.pathname.replace('/v1.0', '')
+      const p = url.pathname.replace(/^\/(v1\.0|beta)/, '')
       if (p === '/organization') return route.fulfill({ json: { value: [{ displayName: 'Test AG' }] } })
       if (p === '/storage/fileStorage/containers') {
         const value = [{ id: 'c-org', displayName: 'Infotrain Organisation' }, ...ORG.units.map((u) => ({ id: `c-${u.id}`, displayName: u.name }))].filter((c) => this.members(c.id).read.includes(user))
@@ -92,7 +92,8 @@ class FakeSpe {
         })
         return route.fulfill({ json: { responses } })
       }
-      const content = p.match(/^\/drives\/([^/]+)\/items\/([^/]+)\/content$/)
+      // /content leitet um (302) und geht im Browser nicht; die App nimmt contentStream
+      const content = url.pathname.startsWith('/beta/') && p.match(/^\/drives\/([^/]+)\/items\/([^/]+)\/contentStream$/)
       if (content && req.method() === 'GET') {
         const entry = [...this.files].find(([k, f]) => k.startsWith(`${content[1]}/`) && f.id === content[2])
         if (!entry || !this.canRead(user, content[1], entry[1])) return route.fulfill({ status: 404, json: { error: { code: 'itemNotFound' } } })
