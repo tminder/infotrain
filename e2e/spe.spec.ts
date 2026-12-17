@@ -86,9 +86,17 @@ class FakeSpe {
           const name = decodeURIComponent(m[2])
           const f = this.files.get(`${m[1]}/${name}`)
           if (!f || !this.canRead(user, m[1], f)) return { id: r.id, status: 404, body: { error: { code: 'itemNotFound' } } }
+          // Wie in echt fehlt die Download-Adresse manchmal: dann lädt die App den Inhalt über Graph
+          if (name === 'container.json') return { id: r.id, status: 200, body: { id: f.id, eTag: String(f.eTag) } }
           return { id: r.id, status: 200, body: { id: f.id, eTag: String(f.eTag), '@microsoft.graph.downloadUrl': `https://fake.sharepoint.com/dl/${m[1]}/${encodeURIComponent(name)}` } }
         })
         return route.fulfill({ json: { responses } })
+      }
+      const content = p.match(/^\/drives\/([^/]+)\/items\/([^/]+)\/content$/)
+      if (content && req.method() === 'GET') {
+        const entry = [...this.files].find(([k, f]) => k.startsWith(`${content[1]}/`) && f.id === content[2])
+        if (!entry || !this.canRead(user, content[1], entry[1])) return route.fulfill({ status: 404, json: { error: { code: 'itemNotFound' } } })
+        return route.fulfill({ body: entry[1].data, contentType: 'application/json' })
       }
       const put = p.match(/^\/drives\/([^/]+)\/root:\/(.+):\/content$/)
       if (put && req.method() === 'PUT') {
