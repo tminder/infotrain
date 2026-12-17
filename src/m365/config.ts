@@ -8,7 +8,8 @@ export const AUTHORITY = 'https://login.microsoftonline.com/organizations'
 // Delegierte Berechtigungen, immer im Namen der angemeldeten Person (D-068): eigenes Profil und
 // Gruppen mit Besitzern und Mitgliedern für die Einheiten (D-077, braucht die Zustimmung eines Admins).
 // FileStorageContainer.Selected: Ablage in SharePoint Embedded (D-078), nur in Containern, in denen die Person Mitglied ist.
-export const SCOPES = ['User.Read', 'GroupMember.Read.All', 'FileStorageContainer.Selected']
+// User.ReadBasic.All: Name und Anmeldename der Mitglieder; GroupMember.Read.All allein liefert nur deren ID.
+export const SCOPES = ['User.Read', 'User.ReadBasic.All', 'GroupMember.Read.All', 'FileStorageContainer.Selected']
 
 // Container-Typ von Infotrain in SharePoint Embedded (D-078), Test-Typ „Infotrain Test“ im Test-Tenant.
 // Leer: Die Teams-App speichert im Browser (S-025).
