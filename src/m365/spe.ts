@@ -21,9 +21,10 @@ export async function findOrgContainer(token: Token): Promise<string | null> {
   return list.find((c) => c.displayName === ORG_CONTAINER)?.id ?? null
 }
 
-async function download<T>(item: Item): Promise<T> {
+/** Inhalt laden: über die Download-Adresse ohne Token, sonst über Graph (liefert SharePoint Embedded nicht immer mit) */
+async function download<T>(token: Token, drive: string, item: Item): Promise<T> {
   const url = item['@microsoft.graph.downloadUrl']
-  if (!url) throw new Error('no download url')
+  if (!url) return graph<T>(token, `/drives/${drive}/items/${item.id}/content`)
   const r = await fetch(url)
   if (!r.ok) throw new Error(`download ${r.status}`)
   return (await r.json()) as T
@@ -33,7 +34,7 @@ async function download<T>(item: Item): Promise<T> {
 export async function readMany<T>(token: Token, files: { key: string; drive: string; name: string }[]): Promise<Map<string, Loaded<T>>> {
   const meta = await batch(
     token,
-    files.map((f, i) => ({ id: String(i), url: `${path(f.drive, f.name)}?$select=id,eTag,@microsoft.graph.downloadUrl` })),
+    files.map((f, i) => ({ id: String(i), url: path(f.drive, f.name) })),
   )
   const out = new Map<string, Loaded<T>>()
   await Promise.all(
@@ -41,7 +42,7 @@ export async function readMany<T>(token: Token, files: { key: string; drive: str
       const m = meta.get(String(i))
       if (m?.status !== 200) return out.set(f.key, null)
       const item = m.body as Item
-      out.set(f.key, { data: await download<T>(item), item })
+      out.set(f.key, { data: await download<T>(token, f.drive, item), item })
     }),
   )
   return out
