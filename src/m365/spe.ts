@@ -21,10 +21,13 @@ export async function findOrgContainer(token: Token): Promise<string | null> {
   return list.find((c) => c.displayName === ORG_CONTAINER)?.id ?? null
 }
 
-/** Inhalt laden: über die Download-Adresse ohne Token, sonst über Graph (liefert SharePoint Embedded nicht immer mit) */
+/**
+ * Inhalt laden: über die Download-Adresse ohne Token. SharePoint Embedded liefert sie nicht immer mit; dann über
+ * `contentStream` (Beta), denn `/content` leitet per 302 um, und das blockiert der Browser bei Anfragen mit Token (CORS).
+ */
 async function download<T>(token: Token, drive: string, item: Item): Promise<T> {
   const url = item['@microsoft.graph.downloadUrl']
-  if (!url) return graph<T>(token, `/drives/${drive}/items/${item.id}/content`)
+  if (!url) return graph<T>(token, `https://graph.microsoft.com/beta/drives/${drive}/items/${item.id}/contentStream`)
   const r = await fetch(url)
   if (!r.ok) throw new Error(`download ${r.status}`)
   return (await r.json()) as T

@@ -2,7 +2,7 @@
 
 Priorität: **hoch**: vor dem Test mit echten Nutzern beheben · **mittel**: vor einem öffentlichen Start · **niedrig**: wenn es stört
 
-Stand: 2026-12-16 · Nur Schulden, die aktuell im Code bestehen.
+Stand: 2026-12-17 · Nur Schulden, die aktuell im Code bestehen.
 
 | ID | Schuld | Auswirkung | Lösungsidee | Prio |
 | --- | --- | --- | --- | --- |
@@ -26,3 +26,4 @@ Stand: 2026-12-16 · Nur Schulden, die aktuell im Code bestehen.
 | S-026 | Rückfragen über Einheiten hinweg kommen in der Teams-App nicht an (D-078): Fragt die GL zu einem Punkt aus dem Aussendienst, bleibt die Frage im Stand der GL. Antworten innerhalb einer Einheit und Rückfragen, die mit dem Punkt nach oben gehen, funktionieren. | Rückfragen (D-017) sind in der Teams-App nur eingeschränkt nutzbar. | Fragen und Antworten als eigener Teil in den Dateien an die Einheit des Punkts und an die Einheiten auf dem Weg dazwischen. | hoch |
 | S-027 | Freigaben einzelner Dateien (D-078) werden nur hinzugefügt, nie entfernt, und pro Sitzung einmal neu gesetzt. Mitgliedschaften der Container passt nur das Einrichtungsskript an. | Wer die Einheit verlässt, kann freigegebene Dateien weiter lesen, bis jemand die Freigabe entfernt; ohne erneutes Skript fehlen neuen Personen die Rechte. | Freigaben mit Liste der Berechtigten abgleichen; Mitgliedschaften beim „Aus Gruppen aktualisieren“ durch die Verwaltung anpassen lassen. | mittel |
 | S-028 | Schreiben zwei Personen derselben Einheit gleichzeitig, gewinnt die erste; die zweite bekommt einen Hinweis, die App lädt neu und ihre Änderung ist weg (D-078). Was andere Einheiten schicken, ist erst nach deren nächstem Speichern aktuell. | Selten bei wenigen Personen pro Einheit, aber ärgerlich bei längeren Texten. | Bei einem Konflikt neu laden und die Änderung erneut anwenden (die Abläufe sind reine Funktionen). | mittel |
+| S-029 | Liefert SharePoint Embedded zu einer Datei keine Download-Adresse, lädt die Teams-App den Inhalt über `contentStream` aus der Beta-Schnittstelle von Graph (`src/m365/spe.ts`); `/content` geht im Browser nicht (Umleitung mit Token, CORS). Warum die Adresse fehlt, ist nicht geklärt. | Beta-Schnittstellen kann Microsoft ändern; ein zusätzlicher Graph-Aufruf pro Datei (D-069). | Ursache klären (z. B. Adresse ohne `$batch` abfragen) oder auf `contentStream` in v1.0 wechseln, sobald es das gibt. | mittel |
