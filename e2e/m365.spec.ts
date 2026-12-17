@@ -42,9 +42,12 @@ async function signedIn(page: Page, who: { id: string; displayName: string }) {
     if (url.pathname.endsWith('/groups')) return route.fulfill({ json: { value: GROUPS } })
     if (url.pathname.endsWith('/$batch')) {
       const { requests } = route.request().postDataJSON() as { requests: { id: string; url: string }[] }
+      // Wie Microsoft: ohne User.ReadBasic.All nur die IDs der Mitglieder, ohne Namen
+      const basic = (route.request().headers()['authorization'] ?? '').includes('User.ReadBasic.All')
       const responses = requests.map((r) => {
         const [, , g, kind] = r.url.split('?')[0].split('/')
-        return { id: r.id, status: 200, body: { value: ROSTER[g]?.[kind as 'owners' | 'members'] ?? [] } }
+        const list = (ROSTER[g]?.[kind as 'owners' | 'members'] ?? []) as { id: string }[]
+        return { id: r.id, status: 200, body: { value: basic ? list : list.map((u) => ({ id: u.id })) } }
       })
       return route.fulfill({ json: { responses } })
     }

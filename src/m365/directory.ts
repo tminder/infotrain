@@ -1,4 +1,4 @@
-// Gruppen und ihre Personen aus dem Verzeichnis der Firma (D-077). Braucht GroupMember.Read.All (delegiert).
+// Gruppen und ihre Personen aus dem Verzeichnis der Firma (D-077). Braucht GroupMember.Read.All und User.ReadBasic.All (delegiert).
 import { store } from '../lib/store'
 import { syncFromGroups, type DirUser, type GroupNode, type GroupRoster, type SyncNote } from '../lib/structure'
 import { batch, graphAll, type Token } from './graph'
