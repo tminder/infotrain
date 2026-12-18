@@ -1,18 +1,27 @@
 // Gruppen und ihre Personen aus dem Verzeichnis der Firma (D-077). Braucht GroupMember.Read.All und User.ReadBasic.All (delegiert).
 import { store } from '../lib/store'
-import { suggestFromManagers, syncFromGroups, type DirUser, type GroupNode, type GroupRoster, type Managers, type SyncNote } from '../lib/structure'
-import { batch, graphAll, GraphError, type Token } from './graph'
+import { suggestFromManagers, syncFromGroups, type DirUser, type GroupNode, type GroupRoster, type Managers, type Suggestion, type SyncNote } from '../lib/structure'
+import { batch, graphAll, type Token } from './graph'
 
-export type Group = { id: string; displayName: string; team: boolean }
+/** `system`: von Microsoft angelegte Gruppe, keine Einheit (Viva Engage: „All Company“, „Group for Answers …“) */
+export type Group = { id: string; displayName: string; team: boolean; system?: boolean }
 
 type RawGroup = { id: string; displayName: string; resourceProvisioningOptions?: string[] }
 type RawUser = { id: string; displayName: string | null; userPrincipalName?: string }
+
+// Gruppen, die Viva Engage selbst anlegt. Graph v1.0 kennzeichnet sie nicht, darum am Namen.
+const SYSTEM_GROUP = /^(All Company|Group for Answers in Viva Engage\b.*DO NOT DELETE.*)$/i
 
 /** Alle Microsoft-365-Gruppen der Firma (jedes Team ist eine), nach Name */
 export async function listGroups(token: Token): Promise<Group[]> {
   const raw = await graphAll<RawGroup>(token, "/groups?$filter=groupTypes/any(c:c eq 'Unified')&$select=id,displayName,resourceProvisioningOptions&$top=999")
   return raw
-    .map((g) => ({ id: g.id, displayName: g.displayName, team: !!g.resourceProvisioningOptions?.includes('Team') }))
+    .map((g) => ({
+      id: g.id,
+      displayName: g.displayName,
+      team: !!g.resourceProvisioningOptions?.includes('Team'),
+      ...(SYSTEM_GROUP.test(g.displayName) ? { system: true } : {}),
+    }))
     .sort((a, b) => a.displayName.localeCompare(b.displayName))
 }
 
@@ -54,37 +63,26 @@ export async function applyGroups(token: Token, nodes: GroupNode[]): Promise<Syn
 }
 
 /**
- * Vorgesetzte der Personen aus Entra (D-080), gebündelt je 20 Personen. Ohne Eintrag liefert Graph 404, die Person fehlt
- * dann im Ergebnis. Braucht User.Read.All; fehlt die Zustimmung, kommt 403 und der Aufruf schlägt fehl.
+ * Vorgesetzte aller Personen aus Entra (D-080): eine Liste mit Seiten statt eines Aufrufs pro Person. Personen ohne
+ * Eintrag fehlen im Ergebnis. Braucht User.Read.All; fehlt die Zustimmung, antwortet Graph mit 403.
  */
-export async function loadManagers(token: Token, userIds: string[]): Promise<Managers> {
-  const res = await batch(
-    token,
-    userIds.map((id, i) => ({ id: `u${i}`, url: `/users/${id}/manager?$select=id` })),
-  )
+export async function loadManagers(token: Token): Promise<Managers> {
+  const raw = await graphAll<{ id: string; manager?: { id?: string } | null }>(token, '/users?$select=id&$expand=manager($select=id)&$top=100')
   const out: Managers = {}
-  userIds.forEach((id, i) => {
-    const r = res.get(`u${i}`)
-    if (r?.status === 403) throw new GraphError(403, 'Authorization_RequestDenied', 'manager')
-    const m = (r?.status === 200 ? (r.body as { id?: string }) : null)?.id
-    if (m) out[id] = m
-  })
+  for (const u of raw) if (u.manager?.id) out[u.id] = u.manager.id
   return out
 }
 
 /** Vorschlag für die Hierarchie: alle Gruppen mit Besitzern und Mitgliedern, Vorgesetzte der Besitzer (D-080) */
-export async function suggestGroups(token: Token, managerToken: Token, groups: Group[], existing: GroupNode[]): Promise<GroupNode[]> {
+export async function suggestGroups(token: Token, managerToken: Token, groups: Group[], existing: GroupNode[]): Promise<Suggestion[]> {
   const roster = await loadRoster(
     token,
-    groups.map((g) => g.id),
+    groups.filter((g) => !g.system).map((g) => g.id),
   )
-  // Vorgesetzte nur von Besitzern der Gruppen, die noch nicht im Baum sind
-  const inTree = new Set(existing.map((n) => n.group))
-  const owners = [...new Set(Object.entries(roster).flatMap(([g, r]) => (inTree.has(g) ? [] : r.owners.map((u) => u.id))))]
-  const managers = await loadManagers(managerToken, owners)
+  const managers = await loadManagers(managerToken)
   return suggestFromManagers(
     existing,
-    groups.map((g) => ({ id: g.id, name: g.displayName })),
+    groups.map((g) => ({ id: g.id, name: g.displayName, ...(g.system ? { system: true } : {}) })),
     roster,
     managers,
   )

@@ -282,9 +282,10 @@
   "m365_suggestDenied": "Microsoft refused to read the managers. An admin must grant Infotrain the User.Read.All permission. Until then, add the groups by hand.",
   "m365_suggestEmpty": "No suggestion possible: none of the other groups' owners has a manager in Entra who belongs to a unit. Add the groups by hand or fill in the field in Entra.",
   "m365_suggestTitle": "Suggestion from managers",
-  "m365_suggestCheck": "Untick what isn't a unit (e.g. projects) and correct the unit above where needed.",
+  "m365_suggestCheck": "Preselected are groups whose members report to the group's lead. Untick what isn't a unit and correct the unit above where needed.",
   "m365_suggestParent": "Unit above {name}",
   "m365_suggestUnder": "under {name}",
   "m365_suggestApply": "{n, plural, one {Apply # group} other {Apply # groups}}",
-  "m365_suggestDiscard": "Discard"
+  "m365_suggestDiscard": "Discard",
+  "m365_suggestOther": "More groups whose owners report to someone in a unit. Their members don't report to the owners, so they are probably not units (e.g. company-wide or project groups). Only tick them if they are."
 }
