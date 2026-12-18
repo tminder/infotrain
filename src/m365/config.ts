@@ -11,6 +11,11 @@ export const AUTHORITY = 'https://login.microsoftonline.com/organizations'
 // User.ReadBasic.All: Name und Anmeldename der Mitglieder; GroupMember.Read.All allein liefert nur deren ID.
 export const SCOPES = ['User.Read', 'User.ReadBasic.All', 'GroupMember.Read.All', 'FileStorageContainer.Selected']
 
+// Nur für den Vorschlag der Hierarchie aus den Vorgesetzten (D-080), erst beim Klick verlangt: Das Feld „Vorgesetzte/r“
+// anderer Personen liest Graph erst mit User.Read.All (delegiert, Zustimmung eines Admins). Ohne diese Zustimmung
+// funktioniert alles andere wie bisher.
+export const MANAGER_SCOPES = ['User.Read.All']
+
 // Container-Typ von Infotrain in SharePoint Embedded (D-078), Test-Typ „Infotrain Test“ im Test-Tenant.
 // Leer: Die Teams-App speichert im Browser (S-025).
 const CONTAINER_TYPE = '72a0bbba-f3b6-44ff-8547-17156d2c2796'

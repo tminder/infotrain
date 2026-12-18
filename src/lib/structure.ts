@@ -370,3 +370,81 @@ export function syncFromGroups(org: Org, nodes: GroupNode[], roster: GroupRoster
   })
   return { org: { ...org, levels, units, people }, notes }
 }
+
+/** Vorgesetzte aus Entra (Feld „Vorgesetzte/r“): Microsoft-ID der Person → Microsoft-ID der oder des Vorgesetzten */
+export type Managers = Record<string, string>
+
+/**
+ * Vorschlag für die Hierarchie aus den Vorgesetzten der Gruppenbesitzer (D-080). Für jede noch nicht verwendete Gruppe
+ * zählen die Vorgesetzten ihrer Besitzer. Darüber kommt die Gruppe, die eine solche Person besitzt (leitet), sonst eine,
+ * in der sie Mitglied ist. Bei Gleichstand gewinnt die Gruppe mit mehr Treffern, dann die, in der die Besitzer selbst
+ * Mitglied sind, dann der Name. Vorgeschlagen werden nur Gruppen, die so mit dem bestehenden Baum verbunden sind;
+ * unter Stabsstellen hängt nichts (D-067). Ergebnis in Baumreihenfolge, Geschwister nach Name.
+ */
+export function suggestFromManagers(existing: GroupNode[], groups: { id: string; name: string }[], roster: GroupRoster, managers: Managers): GroupNode[] {
+  const inTree = new Set(existing.map((n) => n.group))
+  const staff = new Set(existing.filter((n) => n.staff).map((n) => n.group))
+  const names = new Map(groups.map((g) => [g.id, g.name]))
+  const owners = (g: string) => new Set((roster[g]?.owners ?? []).map((u) => u.id))
+  const members = (g: string) => new Set((roster[g]?.members ?? []).map((u) => u.id))
+  const bosses = new Map<string, Set<string>>()
+  for (const g of groups) {
+    if (inTree.has(g.id) || !roster[g.id]) continue
+    const own = owners(g.id)
+    const b = new Set([...own].map((o) => managers[o]).filter((m): m is string => !!m && !own.has(m)))
+    if (b.size) bosses.set(g.id, b)
+  }
+  const parentCandidates = [...existing.map((n) => n.group).filter((g) => !staff.has(g) && roster[g]), ...bosses.keys()]
+
+  const best = (g: string, pool: Set<string>): string | null => {
+    const b = bosses.get(g)!
+    const own = owners(g)
+    let top: { h: string; key: number[] } | null = null
+    for (const h of parentCandidates) {
+      if (h === g || (!inTree.has(h) && !pool.has(h))) continue
+      const ho = owners(h)
+      const hm = members(h)
+      const lead = [...b].filter((x) => ho.has(x)).length
+      const member = [...b].filter((x) => hm.has(x) && !ho.has(x)).length
+      if (!lead && !member) continue
+      const key = [lead ? 1 : 0, lead || member, [...own].filter((o) => hm.has(o)).length]
+      const cmp = top ? key.findIndex((k, i) => k !== top!.key[i]) : 0
+      const better = !top || (cmp >= 0 ? key[cmp] > top.key[cmp] : (names.get(h) ?? h).localeCompare(names.get(top.h) ?? top.h) < 0)
+      if (better) top = { h, key }
+    }
+    return top?.h ?? null
+  }
+
+  // Gruppen, deren Kette nicht im Baum endet, fallen weg; dann für die übrigen neu rechnen, bis nichts mehr wegfällt
+  let pool = new Set(bosses.keys())
+  let parent = new Map<string, string>()
+  for (;;) {
+    parent = new Map()
+    for (const g of pool) {
+      const p = best(g, pool)
+      if (p) parent.set(g, p)
+    }
+    const reaches = (g: string): boolean => {
+      const seen = new Set<string>()
+      for (let x: string | undefined = g; x !== undefined && !seen.has(x); x = parent.get(x)) {
+        if (inTree.has(x)) return true
+        seen.add(x)
+      }
+      return false
+    }
+    const next = new Set([...pool].filter(reaches))
+    if (next.size === pool.size) break
+    pool = next
+  }
+
+  const out: GroupNode[] = []
+  const walk = (p: string) => {
+    const kids = [...pool].filter((g) => parent.get(g) === p).sort((a, b) => (names.get(a) ?? a).localeCompare(names.get(b) ?? b))
+    for (const k of kids) {
+      out.push({ group: k, name: names.get(k) ?? k, parent: p })
+      walk(k)
+    }
+  }
+  for (const n of existing) walk(n.group)
+  return out
+}

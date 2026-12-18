@@ -6,8 +6,8 @@ import { t, type MessageKey } from '../i18n'
 import type { AppMode } from '../lib/host'
 import { store, useStore } from '../lib/store'
 import { HostContext, type Host } from '../ui/host'
-import { getToken, signIn, signOut, silentSignIn, type Session } from './auth'
-import { CLIENT_ID, containerType } from './config'
+import { getExtraToken, getToken, signIn, signOut, silentSignIn, type Session } from './auth'
+import { CLIENT_ID, containerType, MANAGER_SCOPES } from './config'
 import { graph, type Token } from './graph'
 import { GroupsTab, NoUnit } from './GroupsTab'
 import { loadLocal, saveLocal } from './local'
@@ -160,7 +160,7 @@ function Signedin({ session, inTeams, mode, onOut }: { session: Session; inTeams
         )}
       </span>
     ),
-    groupsTab: () => <GroupsTab org={s.org} token={token} missing={speRef.current?.dir ? s.org.units.filter((u) => !speRef.current?.dir?.units[u.id]).map((u) => u.name) : []} />,
+    groupsTab: () => <GroupsTab org={s.org} token={token} managerToken={(interactive) => getExtraToken(inTeams, MANAGER_SCOPES, interactive)} missing={speRef.current?.dir ? s.org.units.filter((u) => !speRef.current?.dir?.units[u.id]).map((u) => u.name) : []} />,
     noUnit: () => <NoUnit org={s.org} token={token} name={name} />,
   }
   return (
