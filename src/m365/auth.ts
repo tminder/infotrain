@@ -91,6 +91,28 @@ export async function getToken(inTeams: boolean): Promise<string> {
   return (await p.acquireTokenSilent({ scopes: SCOPES, account })).accessToken
 }
 
+/**
+ * Token mit zusätzlichen Berechtigungen, die erst bei Bedarf verlangt werden (D-080). Ohne `interactive` still,
+ * null, wenn die Person zustimmen muss; mit `interactive` (nur nach einem Klick) öffnet sich das Zustimmungsfenster.
+ */
+export async function getExtraToken(inTeams: boolean, scopes: string[], interactive: boolean): Promise<string | null> {
+  if (fakeSession()) {
+    // Oberflächen-Tests: Zustimmung erst nach dem Klick, dann wie Microsoft mit allen Berechtigungen im Token
+    if (interactive) sessionStorage.setItem('it:fakeConsent', '1')
+    return sessionStorage.getItem('it:fakeConsent') ? `e2e ${[...SCOPES, ...scopes].join(' ')}` : null
+  }
+  const p = await client(inTeams)
+  const account = p.getActiveAccount()
+  if (!account) throw new Error('not signed in')
+  if (interactive) return (await p.acquireTokenPopup({ scopes, account, loginHint, overrideInteractionInProgress: true })).accessToken
+  try {
+    return (await p.acquireTokenSilent({ scopes, account })).accessToken
+  } catch (e) {
+    if (e instanceof InteractionRequiredAuthError) return null
+    throw e
+  }
+}
+
 export async function signOut(inTeams: boolean): Promise<void> {
   const p = await client(inTeams)
   await p.clearCache()

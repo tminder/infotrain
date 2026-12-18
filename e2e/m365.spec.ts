@@ -33,6 +33,9 @@ const ROSTER: Record<string, { owners: object[]; members: object[] }> = {
   'g-out': { owners: [JONAS], members: [JONAS, MIA] },
 }
 
+// Feld „Vorgesetzte/r“ in Entra: Sandra ist Claudia unterstellt, Jonas Sandra
+const MANAGERS: Record<string, string> = { [SANDRA.id]: CLAUDIA.id, [JONAS.id]: SANDRA.id, [MIA.id]: JONAS.id }
+
 /** Als Person angemeldet, Graph mit erfundenen Gruppen */
 async function signedIn(page: Page, who: { id: string; displayName: string }) {
   await page.addInitScript((a) => sessionStorage.setItem('it:fakeAccount', JSON.stringify(a)), { id: who.id, name: who.displayName, tenantId: TENANT })
@@ -43,9 +46,16 @@ async function signedIn(page: Page, who: { id: string; displayName: string }) {
     if (url.pathname.endsWith('/$batch')) {
       const { requests } = route.request().postDataJSON() as { requests: { id: string; url: string }[] }
       // Wie Microsoft: ohne User.ReadBasic.All nur die IDs der Mitglieder, ohne Namen
-      const basic = (route.request().headers()['authorization'] ?? '').includes('User.ReadBasic.All')
+      const auth = route.request().headers()['authorization'] ?? ''
+      const basic = auth.includes('User.ReadBasic.All')
       const responses = requests.map((r) => {
-        const [, , g, kind] = r.url.split('?')[0].split('/')
+        const [, coll, g, kind] = r.url.split('?')[0].split('/')
+        // Vorgesetzte (D-080): wie Microsoft nur mit User.Read.All, ohne Eintrag 404
+        if (coll === 'users') {
+          if (!auth.includes('User.Read.All')) return { id: r.id, status: 403, body: { error: { code: 'Authorization_RequestDenied' } } }
+          const m = MANAGERS[g]
+          return m ? { id: r.id, status: 200, body: { id: m } } : { id: r.id, status: 404, body: { error: { code: 'Request_ResourceNotFound' } } }
+        }
         const list = (ROSTER[g]?.[kind as 'owners' | 'members'] ?? []) as { id: string }[]
         return { id: r.id, status: 200, body: { value: basic ? list : list.map((u) => ({ id: u.id })) } }
       })
@@ -95,4 +105,30 @@ test('Person ohne Einheit sieht einen Hinweis statt fremder Daten', async ({ pag
   await page.goto('/?m365')
   await expect(page.getByText('Mia Schmid, du gehörst noch zu keiner Einheit.')).toBeVisible()
   await expect(page.getByText('Claudia Keller')).toHaveCount(0)
+})
+
+test('Einrichten: Hierarchie aus den Vorgesetzten vorschlagen, prüfen und übernehmen (D-080)', async ({ page }) => {
+  await signedIn(page, CLAUDIA)
+  await page.goto('/?m365')
+  await page.getByLabel('Oberste Einheit wählen').selectOption({ label: 'Geschäftsleitung' })
+  await page.getByRole('button', { name: 'Verwaltung' }).click()
+  // Zuerst fehlt die Zustimmung für die Vorgesetzten; die übrige App braucht sie nicht
+  await page.getByRole('button', { name: 'Aufbau aus Vorgesetzten vorschlagen' }).click()
+  await expect(page.getByText('Dafür braucht Infotrain die Berechtigung, Vorgesetzte zu lesen')).toBeVisible()
+  await page.getByRole('button', { name: 'Berechtigung erteilen und vorschlagen' }).click()
+  const box = page.locator('.m365-suggest')
+  await expect(box.getByRole('heading', { name: 'Vorschlag aus den Vorgesetzten' })).toBeVisible()
+  await expect(page.getByLabel('Einheit über Verkauf')).toHaveValue('g-gl')
+  await expect(page.getByLabel('Einheit über Aussendienst')).toHaveValue('g-vk')
+  // Korrigieren: Aussendienst direkt unter die GL, dann übernehmen
+  await page.getByLabel('Einheit über Aussendienst').selectOption({ label: 'unter Geschäftsleitung' })
+  await box.getByRole('button', { name: '2 Gruppen übernehmen' }).click()
+  const tree = page.locator('.m365-groups > .m365-tree')
+  await expect(tree.locator('.m365-people li', { hasText: 'Mia Schmid' })).toContainText('Mitglied')
+  await expect(box.getByRole('heading', { name: 'Vorschlag aus den Vorgesetzten' })).toHaveCount(0)
+  await expect(page.getByLabel('+ Gruppe unter Verkauf')).toBeVisible()
+  await expect(page.getByLabel('+ Gruppe unter Aussendienst')).toBeVisible()
+  // Beide hängen direkt unter der GL: nur zwei Stufen
+  await page.getByRole('button', { name: 'Stufen' }).click()
+  await expect(page.getByRole('textbox', { name: 'Name der Stufe' })).toHaveCount(2)
 })

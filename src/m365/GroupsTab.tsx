@@ -5,8 +5,11 @@ import { t } from '../i18n'
 import { childrenOf, membersOf, personById, unitById, type Org, type Unit } from '../lib/model'
 import { store } from '../lib/store'
 import { groupNodes, updatePerson, setStaff, type GroupNode, type SyncNote } from '../lib/structure'
-import { applyGroups, listGroups, type Group } from './directory'
-import type { Token } from './graph'
+import { applyGroups, listGroups, suggestGroups, type Group } from './directory'
+import { GraphError, type Token } from './graph'
+
+/** Token mit der Berechtigung für Vorgesetzte (D-080): still oder nach Klick mit Zustimmung; null = Zustimmung nötig */
+export type ManagerToken = (interactive: boolean) => Promise<string | null>
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
@@ -35,7 +38,7 @@ function GroupPicker({ groups, used, label, onPick }: { groups: Group[]; used: S
   )
 }
 
-export function GroupsTab({ org, token, missing = [] }: { org: Org; token: Token; missing?: string[] }) {
+export function GroupsTab({ org, token, managerToken, missing = [] }: { org: Org; token: Token; managerToken?: ManagerToken; missing?: string[] }) {
   const { groups, error } = useGroups(token)
   const [busy, setBusy] = useState(false)
   const [notes, setNotes] = useState<SyncNote[]>([])
@@ -106,6 +109,7 @@ export function GroupsTab({ org, token, missing = [] }: { org: Org; token: Token
       {fail && <p role="alert">{t('m365_error', { msg: fail })}</p>}
       {!top && groups && <GroupPicker groups={groups} used={used} label={t('m365_pickTop')} onPick={(g) => run([{ group: g.id, name: g.displayName, parent: null }])} />}
       {top && <ul className="m365-tree">{row(top, 0)}</ul>}
+      {top && groups && managerToken && <Suggest groups={groups} nodes={nodes} token={token} managerToken={managerToken} busy={busy} onApply={(add) => run([...nodes, ...add])} />}
       {top && (
         <button disabled={busy} onClick={() => run(nodes)}>
           {busy ? t('m365_loading') : t('m365_refresh')}
@@ -123,6 +127,125 @@ export function GroupsTab({ org, token, missing = [] }: { org: Org; token: Token
         </ul>
       )}
     </section>
+  )
+}
+
+type SuggestState =
+  | { k: 'idle' }
+  | { k: 'loading' }
+  | { k: 'consent' }
+  | { k: 'denied' }
+  | { k: 'error'; msg: string }
+  | { k: 'empty' }
+  | { k: 'proposal'; items: GroupNode[]; off: Set<string> }
+
+/**
+ * Hierarchie aus den Vorgesetzten in Entra vorschlagen (D-080). Die Verwaltung bestätigt, wählt Gruppen ab oder hängt sie
+ * unter eine andere Einheit; Anhängen von Hand bleibt daneben möglich.
+ */
+function Suggest({ groups, nodes, token, managerToken, busy, onApply }: { groups: Group[]; nodes: GroupNode[]; token: Token; managerToken: ManagerToken; busy: boolean; onApply: (add: GroupNode[]) => void }) {
+  const [st, setSt] = useState<SuggestState>({ k: 'idle' })
+  const start = (interactive: boolean) => {
+    setSt({ k: 'loading' })
+    managerToken(interactive)
+      .then((tok) => {
+        if (!tok) return setSt({ k: 'consent' })
+        return suggestGroups(token, () => Promise.resolve(tok), groups, nodes).then((items) => setSt(items.length ? { k: 'proposal', items, off: new Set() } : { k: 'empty' }))
+      })
+      // 403 von Graph oder Anmeldefenster ohne Admin-Zustimmung (AADSTS65001, AADSTS90094)
+      .catch((e: unknown) => setSt((e instanceof GraphError && e.status === 403) || /AADSTS(65001|90094)/.test(message(e)) ? { k: 'denied' } : { k: 'error', msg: message(e) }))
+  }
+
+  if (st.k !== 'proposal')
+    return (
+      <div className="m365-suggest">
+        <p className="hint">{t('m365_suggestHint')}</p>
+        {st.k === 'consent' ? (
+          <>
+            <p role="status">{t('m365_suggestConsent')}</p>
+            <button onClick={() => start(true)}>{t('m365_suggestConsentButton')}</button>
+          </>
+        ) : (
+          <button disabled={busy || st.k === 'loading'} onClick={() => start(false)}>
+            {st.k === 'loading' ? t('m365_suggestLoading') : t('m365_suggest')}
+          </button>
+        )}
+        {st.k === 'denied' && <p role="alert">{t('m365_suggestDenied')}</p>}
+        {st.k === 'empty' && <p role="status">{t('m365_suggestEmpty')}</p>}
+        {st.k === 'error' && <p role="alert">{t('m365_error', { msg: st.msg })}</p>}
+      </div>
+    )
+
+  const { items, off } = st
+  const names = new Map([...nodes, ...items].map((n) => [n.group, n.name]))
+  const set = (next: GroupNode[], nextOff = off) => setSt({ k: 'proposal', items: next, off: nextOff })
+  // Abgewählt: Gruppen darunter rücken eine Stufe hinauf, damit sie nicht wegfallen
+  const toggle = (n: GroupNode, on: boolean) => {
+    const nextOff = new Set(off)
+    if (on) nextOff.delete(n.group)
+    else nextOff.add(n.group)
+    set(on ? items : items.map((x) => (x.parent === n.group ? { ...x, parent: n.parent } : x)), nextOff)
+  }
+  const below = (g: string): Set<string> => {
+    const out = new Set([g])
+    for (let grew = true; grew; ) {
+      grew = false
+      for (const x of items)
+        if (x.parent && out.has(x.parent) && !out.has(x.group)) {
+          out.add(x.group)
+          grew = true
+        }
+    }
+    return out
+  }
+  const targets = (n: GroupNode) => {
+    const not = below(n.group)
+    return [...nodes.filter((x) => !x.staff), ...items.filter((x) => !off.has(x.group))].filter((x) => !not.has(x.group))
+  }
+  const depth = (n: GroupNode): number => {
+    let d = 0
+    for (let p = items.find((x) => x.group === n.parent); p; p = items.find((x) => x.group === p!.parent)) d++
+    return d
+  }
+  const chosen = items.filter((x) => !off.has(x.group))
+  return (
+    <div className="m365-suggest">
+      <h3>{t('m365_suggestTitle')}</h3>
+      <p className="hint">{t('m365_suggestCheck')}</p>
+      <ul className="m365-tree">
+        {items.map((n) => (
+          <li key={n.group} className="m365-suggest-row" style={{ marginLeft: `${depth(n) * 1.25}rem` }}>
+            <label>
+              <input type="checkbox" checked={!off.has(n.group)} onChange={(e) => toggle(n, e.target.checked)} /> <strong>{n.name}</strong>
+            </label>
+            {!off.has(n.group) && (
+              <select aria-label={t('m365_suggestParent', { name: n.name })} value={n.parent ?? ''} onChange={(e) => set(items.map((x) => (x.group === n.group ? { ...x, parent: e.target.value } : x)))}>
+                {targets(n).map((x) => (
+                  <option key={x.group} value={x.group}>
+                    {t('m365_suggestUnder', { name: names.get(x.group) ?? x.group })}
+                  </option>
+                ))}
+              </select>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="m365-unit-head">
+        <button
+          className="primary"
+          disabled={busy || chosen.length === 0}
+          onClick={() => {
+            onApply(chosen)
+            setSt({ k: 'idle' })
+          }}
+        >
+          {t('m365_suggestApply', { n: chosen.length })}
+        </button>
+        <button className="link" onClick={() => setSt({ k: 'idle' })}>
+          {t('m365_suggestDiscard')}
+        </button>
+      </div>
+    </div>
   )
 }
 
