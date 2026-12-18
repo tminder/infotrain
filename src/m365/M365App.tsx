@@ -2,7 +2,7 @@
 // aber mit der angemeldeten Person und Einheiten aus Microsoft-365-Gruppen.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import App from '../App'
-import { t } from '../i18n'
+import { t, type MessageKey } from '../i18n'
 import type { AppMode } from '../lib/host'
 import { store, useStore } from '../lib/store'
 import { HostContext, type Host } from '../ui/host'
@@ -74,6 +74,7 @@ function Signedin({ session, inTeams, mode, onOut }: { session: Session; inTeams
   const name = account.name ?? account.username
   const [phase, setPhase] = useState<'loading' | 'ready' | 'noContainer'>(containerType() ? 'loading' : 'ready')
   const [problem, setProblem] = useState<string | null>(null)
+  const [step, setStep] = useState<MessageKey | ''>('')
   const speRef = useRef<SpeStore | null>(null)
 
   // Ohne Container-Typ: Zwischenschritt im Browser (S-025). Store sofort verbinden, damit nie die Demo erscheint.
@@ -85,6 +86,7 @@ function Signedin({ session, inTeams, mode, onOut }: { session: Session; inTeams
   useEffect(() => {
     if (!containerType()) return
     const spe = new SpeStore(token, account.localAccountId)
+    spe.onStep = setStep
     speRef.current = spe
     let queue = Promise.resolve()
     const reload = () =>
@@ -136,7 +138,7 @@ function Signedin({ session, inTeams, mode, onOut }: { session: Session; inTeams
         <main>
           <section className="m365-card">
             <h1>{t(inTeams ? 'm365_titleTeams' : 'm365_titleBrowser')}</h1>
-            {problem ? <p role="alert">{t('m365_error', { msg: problem })}</p> : <p role="status">{t(phase === 'loading' ? 'm365_loading' : 'm365_noContainer')}</p>}
+            {problem ? <p role="alert">{t('m365_error', { msg: problem })}</p> : <p role="status">{phase === 'loading' ? t('m365_loadingData', { step: step ? t(step) : '…' }) : t('m365_noContainer')}</p>}
           </section>
         </main>
       </div>
