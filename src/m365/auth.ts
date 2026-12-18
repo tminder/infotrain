@@ -74,7 +74,9 @@ export async function silentSignIn(inTeams: boolean): Promise<Session | null> {
 /** Anmelden nach Klick (Popup, in Teams öffnet Teams das Fenster) */
 export async function signIn(inTeams: boolean): Promise<Session> {
   const p = await client(inTeams)
-  const r = await p.acquireTokenPopup({ scopes: SCOPES, loginHint })
+  // Nur nach einem Klick: Ein abgebrochenes Anmeldefenster (z. B. bei der Einrichtung der Zwei-Faktor-Anmeldung)
+  // hinterlässt sonst „interaction_in_progress“, und die Anmeldung geht bis zum Schliessen des Browsers nicht mehr
+  const r = await p.acquireTokenPopup({ scopes: SCOPES, loginHint, overrideInteractionInProgress: true })
   p.setActiveAccount(r.account)
   return { account: r.account, token: r.accessToken }
 }
