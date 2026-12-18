@@ -18,7 +18,7 @@ export type Unit = {
   levelId: string
   parentId: string | null
   staff?: boolean
-  /** Teams-App (D-077): ID der Microsoft-365-Gruppe, aus der Name, Leitungen und Mitglieder stammen */
+  /** Teams-App (D-077): ID der Microsoft-365-Gruppe, aus der Name, Leitungen und Mitglieder stammen; bei Einheiten aus den Vorgesetzten `m-<ID der Leitung>` (D-080) */
   group?: string
 }
 
@@ -138,7 +138,15 @@ export const STARTER_ROLES: StarterRole[] = ['secretary', 'topLead', 'topMember'
 export const DEFAULT_STARTERS: StarterRole[] = ['secretary', 'topLead']
 
 /** `starters` = Rollen, die Runden starten (Einstellung in der Verwaltung, ohne Angabe DEFAULT_STARTERS) */
-export type Org = { name: string; levels: Level[]; units: Unit[]; people: Person[]; starters?: StarterRole[] }
+export type Org = {
+  name: string
+  levels: Level[]
+  units: Unit[]
+  people: Person[]
+  starters?: StarterRole[]
+  /** Teams-App, Einheiten aus den Vorgesetzten (D-080): Leitungen, deren Einheit in der Einheit darüber aufgeht */
+  merged?: string[]
+}
 
 export type State = { org: Org; rounds: Round[] }
 

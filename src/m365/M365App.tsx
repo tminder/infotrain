@@ -71,6 +71,7 @@ export default function M365App({ mode }: { mode: Exclude<AppMode, 'demo'> }) {
 function Signedin({ session, inTeams, mode, onOut }: { session: Session; inTeams: boolean; mode: AppMode; onOut: () => void }) {
   const { account } = session
   const token: Token = useMemo(() => () => getToken(inTeams), [inTeams])
+  const managerToken = useMemo(() => (interactive: boolean) => getExtraToken(inTeams, MANAGER_SCOPES, interactive), [inTeams])
   const name = account.name ?? account.username
   const [phase, setPhase] = useState<'loading' | 'ready' | 'noContainer'>(containerType() ? 'loading' : 'ready')
   const [problem, setProblem] = useState<string | null>(null)
@@ -160,8 +161,8 @@ function Signedin({ session, inTeams, mode, onOut }: { session: Session; inTeams
         )}
       </span>
     ),
-    groupsTab: () => <GroupsTab org={s.org} token={token} managerToken={(interactive) => getExtraToken(inTeams, MANAGER_SCOPES, interactive)} missing={speRef.current?.dir ? s.org.units.filter((u) => !speRef.current?.dir?.units[u.id]).map((u) => u.name) : []} />,
-    noUnit: () => <NoUnit org={s.org} token={token} name={name} />,
+    groupsTab: () => <GroupsTab org={s.org} token={token} managerToken={managerToken} me={account.localAccountId} missing={speRef.current?.dir ? s.org.units.filter((u) => !speRef.current?.dir?.units[u.id]).map((u) => u.name) : []} />,
+    noUnit: () => <NoUnit org={s.org} token={token} name={name} managerToken={managerToken} me={account.localAccountId} />,
   }
   return (
     <HostContext.Provider value={host}>

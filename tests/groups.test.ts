@@ -1,7 +1,7 @@
 // Einheiten aus Microsoft-365-Gruppen (D-077, F-037)
 import { describe, expect, it } from 'vitest'
 import { canManage, isOrganizer, leadsOf, membersOf, type Org } from '../src/lib/model'
-import { groupNodes, suggestFromManagers, syncFromGroups, type GroupNode, type GroupRoster, type Managers } from '../src/lib/structure'
+import { groupNodes, isManagerOrg, managerRoots, managerUnits, syncFromGroups, type DirPerson, type GroupNode, type GroupRoster } from '../src/lib/structure'
 
 const empty = (): Org => ({ name: 'Test AG', levels: [{ id: 'l1', name: 'Geschäftsleitung', prepDays: 0 }], units: [], people: [] })
 const u = (id: string, name: string) => ({ id, name })
@@ -102,85 +102,65 @@ describe('Einheiten aus Gruppen', () => {
   })
 })
 
-describe('Hierarchie aus den Vorgesetzten in Entra (D-080)', () => {
+describe('Einheiten aus den Vorgesetzten in Entra (D-080)', () => {
   const ruth = u('oid-ruth', 'Ruth Graf')
   const leo = u('oid-leo', 'Leo Frei')
-  const groups = [
-    { id: 'g-gl', name: 'Geschäftsleitung' },
-    { id: 'g-markt', name: 'Markt' },
-    { id: 'g-vk', name: 'Verkauf' },
-    { id: 'g-out', name: 'Aussendienst' },
-    { id: 'g-alle', name: 'Alle Mitarbeitenden' },
-    { id: 'g-proj', name: 'Projekt Messe' },
-    { id: 'g-a', name: 'Kreis A' },
-    { id: 'g-b', name: 'Kreis B' },
+  const tom = u('oid-tom', 'Tom Admin')
+  // Claudia leitet die Firma; Eva (Assistenz) und Sandra (Verkauf) unterstehen ihr, Jonas Sandra, Mia Jonas
+  const people: DirPerson[] = [
+    { ...claudia, department: 'Geschäftsleitung' },
+    { ...eva, manager: claudia.id, department: 'Geschäftsleitung' },
+    { ...sandra, manager: claudia.id, department: 'Verkauf' },
+    { ...jonas, manager: sandra.id, department: 'Verkauf' },
+    { ...mia, manager: jonas.id, department: 'Verkauf' },
+    { ...ruth, manager: claudia.id },
+    { ...leo, manager: ruth.id },
+    // Ohne Vorgesetzte und ohne Unterstellte (z. B. Admin): gehört zu keiner Einheit
+    tom,
   ]
-  const roster: GroupRoster = {
-    'g-gl': { owners: [claudia], members: [claudia, eva, sandra] },
-    // Eva leitet Markt, Sandra (Verkauf) ist ihr unterstellt
-    'g-markt': { owners: [eva], members: [eva, sandra] },
-    'g-vk': { owners: [sandra], members: [sandra, jonas] },
-    'g-out': { owners: [jonas], members: [jonas, mia] },
-    // Besitzt Claudia selbst: Sie hat keine Vorgesetzte, also kein Vorschlag
-    'g-alle': { owners: [claudia], members: [claudia, eva, sandra, jonas, mia] },
-    // Sandra besitzt auch ein Projekt; Jonas ist dort nicht Mitglied, darum kommt Aussendienst unter Verkauf
-    'g-proj': { owners: [sandra], members: [sandra, mia] },
-    // Ruth und Leo sind sich gegenseitig unterstellt: Kreis ohne Verbindung zum Baum
-    'g-a': { owners: [ruth], members: [ruth, leo] },
-    'g-b': { owners: [leo], members: [leo, ruth] },
-  }
-  const managers: Managers = { [eva.id]: claudia.id, [sandra.id]: eva.id, [jonas.id]: sandra.id, [mia.id]: jonas.id, [ruth.id]: leo.id, [leo.id]: ruth.id }
-  const top: GroupNode[] = [{ group: 'g-gl', name: 'Geschäftsleitung', parent: null }]
 
-  it('hängt jede Gruppe unter die Gruppe, die die oder der Vorgesetzte ihrer Leitung leitet', () => {
-    expect(suggestFromManagers(top, groups, roster, managers).map((n) => [n.name, n.parent, n.sure])).toEqual([
-      ['Markt', 'g-gl', true],
-      ['Verkauf', 'g-markt', true],
-      ['Aussendienst', 'g-vk', true],
-      // Mia untersteht nicht Sandra: wohl keine Einheit, nicht vorausgewählt, am Schluss
-      ['Projekt Messe', 'g-markt', false],
+  it('jede Person mit Unterstellten leitet eine Einheit, direkt Unterstellte sind Mitglieder', () => {
+    const { nodes, roster } = managerUnits(people, claudia.id)
+    expect(nodes.map((n) => [n.group, n.name, n.parent])).toEqual([
+      ['m-oid-claudia', 'Geschäftsleitung', null],
+      // Zweimal „Verkauf“: Die Leitung steht dahinter
+      ['m-oid-sandra', 'Verkauf (Sandra Meier)', 'm-oid-claudia'],
+      ['m-oid-jonas', 'Verkauf (Jonas Weber)', 'm-oid-sandra'],
+      // Ohne Abteilung: nach der Leitung
+      ['m-oid-ruth', 'Team Ruth Graf', 'm-oid-claudia'],
     ])
+    expect(roster['m-oid-claudia'].members.map((p) => p.name)).toEqual(['Eva Roth'])
+    expect(roster['m-oid-jonas']).toEqual({ owners: [jonas], members: [mia] })
+    const { org } = syncFromGroups(empty(), nodes, roster)
+    expect(isManagerOrg(org)).toBe(true)
+    expect(leadsOf(org, 'm-oid-sandra').map((p) => p.name)).toEqual(['Sandra Meier'])
+    expect(org.people.map((p) => p.id)).not.toContain(tom.id)
+    expect(org.levels).toHaveLength(3)
   })
 
-  it('Gruppen eines Admins: nicht vorausgewählt, Systemgruppen fallen weg, Einheiten darunter rücken hinauf', () => {
-    const tom = u('oid-tom', 'Tom Admin')
-    const more = [...groups, { id: 'g-firma', name: 'Andere Firma' }, { id: 'g-viva', name: 'All Company', system: true }, { id: 'g-team', name: 'Team Nord' }]
-    const r: GroupRoster = {
-      ...roster,
-      // Tom (IT, Claudia unterstellt) besitzt Gruppen, deren Mitglieder ihm nicht unterstehen
-      'g-firma': { owners: [tom], members: [tom, jonas] },
-      'g-viva': { owners: [tom], members: [tom, claudia, mia] },
-      // Team Nord: Leitung Ruth untersteht Tom, also an einer unsicheren Gruppe; Leo untersteht Ruth
-      'g-team': { owners: [ruth], members: [ruth, leo] },
-    }
-    const m: Managers = { ...managers, [tom.id]: claudia.id, [ruth.id]: tom.id, [leo.id]: ruth.id }
-    const s = suggestFromManagers(top, more, r, m)
-    expect(s.map((n) => n.group)).not.toContain('g-viva')
-    expect(s.find((n) => n.group === 'g-firma')).toMatchObject({ parent: 'g-gl', sure: false })
-    // Team Nord wäre unter Toms Gruppe; die ist unsicher, darum direkt unter der nächsten sicheren Einheit
-    expect(s.find((n) => n.group === 'g-team')).toMatchObject({ parent: 'g-gl', sure: true })
+  it('zusammengelegte Einheiten gehen in der Einheit darüber auf, Einheiten darunter rücken hinauf; Stabsstellen bleiben', () => {
+    const { nodes, roster } = managerUnits(people, claudia.id, [sandra.id], new Set(['m-oid-ruth']))
+    expect(nodes.map((n) => [n.group, n.parent, !!n.staff])).toEqual([
+      ['m-oid-claudia', null, false],
+      ['m-oid-jonas', 'm-oid-claudia', false],
+      ['m-oid-ruth', 'm-oid-claudia', true],
+    ])
+    expect(roster['m-oid-claudia'].members.map((p) => p.name)).toEqual(['Eva Roth', 'Sandra Meier'])
+    // Die oberste Leitung lässt sich nicht zusammenlegen
+    expect(managerUnits(people, claudia.id, [claudia.id]).nodes[0].group).toBe('m-oid-claudia')
   })
 
-  it('ohne geleitete Gruppe zählt die Mitgliedschaft der oder des Vorgesetzten', () => {
-    // Eva leitet keine Gruppe, ist aber Mitglied der GL: Verkauf kommt direkt unter die GL
-    const noMarkt = groups.filter((g) => g.id !== 'g-markt')
-    const s = suggestFromManagers(top, noMarkt, roster, managers)
-    expect(s.find((n) => n.group === 'g-vk')?.parent).toBe('g-gl')
+  it('oberste Leitung: ohne Vorgesetzte, mit den meisten Personen darunter; Kreise brechen ab', () => {
+    expect(managerRoots(people).map((r) => [r.id, r.size])).toEqual([[claudia.id, 7]])
+    const loop: DirPerson[] = [
+      { ...ruth, manager: leo.id },
+      { ...leo, manager: ruth.id },
+    ]
+    expect(managerRoots(loop)).toEqual([])
+    expect(managerUnits(loop, ruth.id).nodes.map((n) => n.group)).toEqual(['m-oid-ruth'])
   })
 
-  it('lässt bestehende Einheiten, Stabsstellen und Gruppen ohne Vorgesetzte in Ruhe', () => {
-    const existing: GroupNode[] = [...top, { group: 'g-markt', name: 'Markt', parent: 'g-gl', staff: true }]
-    const s = suggestFromManagers(existing, groups, roster, managers)
-    // Unter die Stabsstelle Markt hängt nichts; Verkauf geht über Sandras Mitgliedschaft in der GL
-    expect(s.map((n) => n.group)).not.toContain('g-markt')
-    expect(s.find((n) => n.group === 'g-vk')?.parent).toBe('g-gl')
-    expect(suggestFromManagers(top, groups, roster, {})).toEqual([])
-  })
-
-  it('der Vorschlag ergibt mit dem Abgleich einen gültigen Baum', () => {
-    const s = suggestFromManagers(top, groups, roster, managers).filter((n) => n.sure)
-    const { org } = syncFromGroups(empty(), [...top, ...s], roster)
-    expect(groupNodes(org).map((n) => n.group)).toEqual(['g-gl', 'g-markt', 'g-vk', 'g-out'])
-    expect(leadsOf(org, 'g-markt').map((p) => p.name)).toEqual(['Eva Roth'])
+  it('Gruppen-Org ist keine Org aus Vorgesetzten', () => {
+    expect(isManagerOrg(syncFromGroups(empty(), nodes, roster).org)).toBe(false)
   })
 })

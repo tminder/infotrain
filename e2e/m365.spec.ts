@@ -38,8 +38,9 @@ const ROSTER: Record<string, { owners: object[]; members: object[] }> = {
   'g-proj': { owners: [SANDRA], members: [SANDRA, MIA] },
 }
 
-// Feld „Vorgesetzte/r“ in Entra: Sandra ist Claudia unterstellt, Jonas Sandra
-const MANAGERS: Record<string, string> = { [SANDRA.id]: CLAUDIA.id, [JONAS.id]: SANDRA.id, [MIA.id]: JONAS.id }
+// Felder „Vorgesetzte/r“ und „Abteilung“ in Entra (D-080): Eva und Sandra unterstehen Claudia, Jonas Sandra, Mia Jonas
+const MANAGERS: Record<string, string> = { [EVA.id]: CLAUDIA.id, [SANDRA.id]: CLAUDIA.id, [JONAS.id]: SANDRA.id, [MIA.id]: JONAS.id }
+const DEPARTMENTS: Record<string, string> = { [CLAUDIA.id]: 'Geschäftsleitung', [SANDRA.id]: 'Verkauf', [JONAS.id]: 'Aussendienst' }
 
 /** Als Person angemeldet, Graph mit erfundenen Gruppen */
 async function signedIn(page: Page, who: { id: string; displayName: string }) {
@@ -53,7 +54,8 @@ async function signedIn(page: Page, who: { id: string; displayName: string }) {
       if (!(route.request().headers()['authorization'] ?? '').includes('User.Read.All'))
         return route.fulfill({ status: 403, json: { error: { code: 'Authorization_RequestDenied', message: 'Insufficient privileges' } } })
       const people = [CLAUDIA, EVA, SANDRA, JONAS, MIA]
-      return route.fulfill({ json: { value: people.map((p) => ({ id: p.id, manager: MANAGERS[p.id] ? { id: MANAGERS[p.id] } : null })) } })
+      const value = people.map((p) => ({ ...p, userPrincipalName: `${p.id}@test`, accountEnabled: true, department: DEPARTMENTS[p.id] ?? null, manager: MANAGERS[p.id] ? { id: MANAGERS[p.id] } : null }))
+      return route.fulfill({ json: { value } })
     }
     if (url.pathname.endsWith('/$batch')) {
       const { requests } = route.request().postDataJSON() as { requests: { id: string; url: string }[] }
@@ -112,36 +114,41 @@ test('Person ohne Einheit sieht einen Hinweis statt fremder Daten', async ({ pag
   await expect(page.getByText('Claudia Keller')).toHaveCount(0)
 })
 
-test('Einrichten: Hierarchie aus den Vorgesetzten vorschlagen, prüfen und übernehmen (D-080)', async ({ page }) => {
+test('Einrichten: Einheiten aus den Vorgesetzten vorschlagen, übernehmen und zusammenlegen (D-080)', async ({ page }) => {
   await signedIn(page, CLAUDIA)
   await page.goto('/?m365')
-  await page.getByLabel('Oberste Einheit wählen').selectOption({ label: 'Geschäftsleitung' })
-  await page.getByRole('button', { name: 'Verwaltung' }).click()
+  await expect(page.getByRole('heading', { name: 'Infotrain einrichten' })).toBeVisible()
   // Zuerst fehlt die Zustimmung für die Vorgesetzten; die übrige App braucht sie nicht
-  await page.getByRole('button', { name: 'Aufbau aus Vorgesetzten vorschlagen' }).click()
+  await page.getByRole('button', { name: 'Einheiten aus Vorgesetzten vorschlagen' }).click()
   await expect(page.getByText('Dafür braucht Infotrain die Berechtigung, Vorgesetzte zu lesen')).toBeVisible()
   await page.getByRole('button', { name: 'Berechtigung erteilen und vorschlagen' }).click()
   const box = page.locator('.m365-suggest')
-  await expect(box.getByRole('heading', { name: 'Vorschlag aus den Vorgesetzten' })).toBeVisible()
+  await expect(box.getByRole('heading', { name: 'Einheiten aus den Vorgesetzten' })).toBeVisible()
   // Mit erteilter Berechtigung erscheint der Vorschlag beim nächsten Öffnen von selbst
   await page.reload()
+  await expect(box.getByRole('heading', { name: 'Einheiten aus den Vorgesetzten' })).toBeVisible()
+  await expect(box.locator('.m365-suggest-row', { hasText: 'Geschäftsleitung' })).toContainText('Leitung Claudia Keller · 1 Mitglied')
+  await expect(box.locator('.m365-suggest-row', { hasText: 'Aussendienst' })).toContainText('Leitung Jonas Weber · 1 Mitglied')
+  // Verkauf abhaken: Sandra gehört dann zur GL
+  await box.getByLabel('Verkauf').uncheck()
+  await expect(box.locator('.m365-suggest-row', { hasText: 'Verkauf' })).toContainText('gehört zur Einheit darüber')
+  await box.getByLabel('Verkauf').check()
+  await box.getByRole('button', { name: '3 Einheiten übernehmen' }).click()
+
+  // Claudia leitet die oberste Einheit und verwaltet
   await page.getByRole('button', { name: 'Verwaltung' }).click()
-  await expect(box.getByRole('heading', { name: 'Vorschlag aus den Vorgesetzten' })).toBeVisible()
-  // Systemgruppe fehlt; das Projekt (Mia untersteht nicht Sandra) steht da, ist aber nicht angehakt
-  await expect(box).not.toContainText('All Company')
-  await expect(box.getByLabel('Projekt Messe', { exact: true })).not.toBeChecked()
-  await expect(box.getByLabel('Verkauf', { exact: true })).toBeChecked()
-  await expect(page.getByLabel('Einheit über Verkauf')).toHaveValue('g-gl')
-  await expect(page.getByLabel('Einheit über Aussendienst')).toHaveValue('g-vk')
-  // Korrigieren: Aussendienst direkt unter die GL, dann übernehmen
-  await page.getByLabel('Einheit über Aussendienst').selectOption({ label: 'unter Geschäftsleitung' })
-  await box.getByRole('button', { name: '2 Gruppen übernehmen' }).click()
   const tree = page.locator('.m365-groups > .m365-tree')
+  await expect(page.getByText('Die Einheiten kommen aus dem Feld „Vorgesetzte/r“ in Entra')).toBeVisible()
   await expect(tree.locator('.m365-people li', { hasText: 'Mia Schmid' })).toContainText('Mitglied')
-  await expect(box.getByRole('heading', { name: 'Vorschlag aus den Vorgesetzten' })).toHaveCount(0)
-  await expect(page.getByLabel('+ Gruppe unter Verkauf')).toBeVisible()
-  await expect(page.getByLabel('+ Gruppe unter Aussendienst')).toBeVisible()
-  // Beide hängen direkt unter der GL: nur zwei Stufen
+  await expect(tree.locator('.m365-people li', { hasText: 'Sandra Meier' })).toContainText('Leitung')
   await page.getByRole('button', { name: 'Stufen' }).click()
-  await expect(page.getByRole('textbox', { name: 'Name der Stufe' })).toHaveCount(2)
+  await expect(page.getByRole('textbox', { name: 'Name der Stufe' })).toHaveCount(3)
+  await page.getByRole('button', { name: 'Aufbau' }).click()
+
+  // Verkauf mit der GL zusammenlegen: Sandra wird Mitglied der GL, Aussendienst rückt hinauf
+  await page.getByRole('button', { name: 'Verkauf mit Einheit darüber zusammenlegen' }).click()
+  await expect(page.getByText('Zusammengelegt (keine eigene Einheit):')).toBeVisible()
+  await expect(tree.locator('.m365-people li', { hasText: 'Sandra Meier' })).toContainText('Mitglied')
+  await page.getByRole('button', { name: 'Wieder eigene Einheit' }).click()
+  await expect(tree.locator('.m365-people li', { hasText: 'Sandra Meier' })).toContainText('Leitung')
 })
