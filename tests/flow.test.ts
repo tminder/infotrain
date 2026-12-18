@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addPoint, originLabel, canManage, canMarkDone, canSetMemberDeadline, canEditPoint, isAnswerer, canReply, canCloseQuestion, canReopenQuestion, canDeleteQuestion, canPassTop, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, cutOff, inboxGroups, markSeen, startCollect, startDistribute, stationOf, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone, setConfidential, visiblePoints, canReopen, lastTime, previousCandidates, suggestPrevious } from '../src/lib/flow'
+import { addDays, addPoint, originLabel, canManage, canMarkDone, canSetMemberDeadline, canEditPoint, isAnswerer, canReply, canCloseQuestion, canReopenQuestion, canDeleteQuestion, canPassTop, canEditDistribute, answerQuestion, canRevise, revisePoint, canEditQuestion as canEditQ, saveDistributePoints, waitingAt, notDone, setDone, canWrite as canWrite2, canWrite, editPoint, myPoints, savePoints, editQuestion, askQuestion, canAnswer, canAsk, canForward, canSee, closeQuestion, deleteQuestion, reopenQuestion, forwardQuestion, markAnswersSeen, newAnswers, openQuestions, questionState, reopen, defaultDeadlines, report, stationPointFor, hold, inbox, missing, openCount, todoIn, waitingFor, passOn, setUnitDeadline, setMemberDeadline, canSetDeadline, memberDeadlineOf, addWorkdays, workdaysBetween, daysUntil, cutOff, inboxGroups, markSeen, startCollect, startDistribute, stationOf, mergeQuestions, deadlineOf, passWarning, canLeadEdit, leadEditPoint, unitDone, notArrived, setConfidential, visiblePoints, canReopen, lastTime, previousCandidates, suggestPrevious } from '../src/lib/flow'
 import { demoOrg, demoState } from '../src/lib/demo'
 import { today } from '../src/lib/flow'
 import { leadsOf, personById, type State } from '../src/lib/model'
@@ -1110,5 +1110,25 @@ describe('Herkunft als Verweis (D-004)', () => {
     expect(originLabel(s, s.rounds[0], st(s, 'u-pr-mo').points[0])).toBe('Elena Fischer-Huber')
     const d = startDistribute(fresh(), 'p-eva', 'Nach GL', '2027-01-15', ['Info'])
     expect(originLabel(d, d.rounds[0], d.rounds[0].stations[0].points[0])).toBeUndefined()
+  })
+})
+
+describe('Verteilrunde: noch nicht angekommen oder nichts erhalten (D-061)', () => {
+  it('„wartet“, solange die Einheit darüber offen ist; „nichts erhalten“, wenn sie nichts weitergegeben hat', () => {
+    let s = sent(startDistribute(fresh(), 'p-eva', 'Nach GL', '2099-01-15', ['A']))
+    const id = s.rounds[0].id
+    expect(notArrived(s, s.rounds[0], 'u-vk')).toBeUndefined()
+    expect(notArrived(s, s.rounds[0], 'u-vk-out')).toBe('waiting')
+    s = holdU(s, id, 'u-vk')
+    expect(notArrived(s, s.rounds[0], 'u-vk-out')).toBe('none')
+    expect(notArrived(s, s.rounds[0], 'u-pr-mo')).toBe('waiting')
+    // Die GL hat trotzdem an alle verteilt, die nichts mehr erhalten, halten nichts auf
+    s = passOnU(s, id, 'u-pr', ids(s, 'u-pr'))
+    expect(unitDone(s, s.rounds[0], 'u-gl')).toBe(false)
+    for (const u of ['u-pr-mo', 'u-pr-lo']) s = passOnU(s, id, u, ids(s, u))
+    expect(unitDone(s, s.rounds[0], 'u-gl')).toBe(true)
+    // Sammelrunde kennt das nicht
+    const c = startCollect(fresh(), 'p-eva', 'Vor GL', '2099-01-15')
+    expect(notArrived(c, c.rounds[0], 'u-vk-out')).toBeUndefined()
   })
 })

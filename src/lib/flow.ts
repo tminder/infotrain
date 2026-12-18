@@ -1224,6 +1224,20 @@ export function mergeQuestions(s: State): State {
 }
 
 /**
+ * Verteilrunde, Einheit ohne Station (D-061): „wartet“, solange die nächste Einheit darüber, bei der die Runde
+ * angekommen ist, noch offen ist. Hat sie schon entschieden (nichts weitergegeben, oder die Einheit kam erst danach dazu),
+ * kommt hier in dieser Runde nichts mehr an. Sonst undefined (Sammelrunde oder schon angekommen).
+ */
+export function notArrived(s: State, r: Round, unitId: string): 'waiting' | 'none' | undefined {
+  if (r.direction !== 'down' || stationOf(r, unitId)) return undefined
+  for (let u = unitById(s.org, unitId); u?.parentId; u = unitById(s.org, u.parentId)) {
+    const pst = stationOf(r, u.parentId)
+    if (pst) return pst.state === 'open' ? 'waiting' : 'none'
+  }
+  return 'waiting'
+}
+
+/**
  * Stand einer Einheit in „Stand“ (D-045): nur erledigt oder offen. Erledigt = die Leitung hat weitergegeben (oder bewusst
  * nichts); bei der Einheit, bei der die Runde beginnt: wenn alle Einheiten darunter erledigt sind, in der Verteilrunde erst, wenn
  * oben etwas steht und es überall angekommen ist („an alle verteilt“, D-053).

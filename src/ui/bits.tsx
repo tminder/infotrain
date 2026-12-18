@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { t } from '../i18n'
-import { rootOf, stationOf, unitDone } from '../lib/flow'
+import { notArrived, rootOf, stationOf, unitDone } from '../lib/flow'
 import { type Direction, type Round, type State } from '../lib/model'
 
 /** Sammelrunde (nach oben) oder Verteilrunde (nach unten), D-012: nur der Pfeil, ohne Farbe (D-071) */
@@ -20,6 +20,8 @@ export function StateChip({ state, round, unitId }: { state: State; round: Round
     return <span className="state s-root">{t(key)}</span>
   }
   // Verteilrunde: noch nicht angekommen, weil darüber noch niemand weitergegeben hat (D-061)
-  if (round.direction === 'down' && !st) return <span className="state s-wait">{t('state_waiting')}</span>
+  // Hat die Einheit darüber nichts weitergegeben, kommt nichts mehr an (D-061)
+  const away = notArrived(state, round, unitId)
+  if (away) return <span className={'state ' + (away === 'none' ? 's-none' : 's-wait')}>{t(away === 'none' ? 'state_nothing' : 'state_waiting')}</span>
   return <span className={`state ${done ? 's-done' : 's-open'}`}>{t(done ? 'state_done' : 'state_open')}</span>
 }

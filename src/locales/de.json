@@ -200,6 +200,7 @@
   "composePrevNone": "Keine (neue Serie)",
   "composePrevHint": "Wer schreibt, kann Punkte aus dieser Runde übernehmen.",
   "state_waiting": "wartet",
+  "state_nothing": "nichts erhalten",
   "state_rootWriting": "noch nicht weitergegeben",
   "deadlinesAdjust": "Fristen anpassen",
   "staffUnit": "Stabsstelle",
