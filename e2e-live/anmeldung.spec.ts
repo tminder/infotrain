@@ -21,14 +21,16 @@ async function microsoft(popup: Page, user: string, password: string) {
   await popup.locator('#idSIButton9').click()
   for (let i = 0; i < 10 && !popup.isClosed(); i++) {
     // Je nach Einstellung im Tenant: Aufforderung zur Zwei-Faktor-Einrichtung, „Angemeldet bleiben?“
-    const skip = popup.getByRole('link', { name: /Setup überspringen|Skip setup|Jetzt überspringen|Skip for now/ })
-    const later = popup.getByRole('button', { name: /^(Weiter|Next)$/ })
+    // „Setup überspringen“ ist je nach Seite ein Link oder eine Schaltfläche: darum über den Text
+    const skip = popup.getByText(/^\s*(Setup überspringen|Skip setup|Jetzt überspringen|Skip for now|Später fragen|Ask later)\s*$/).first()
+    const later = popup.getByRole('button', { name: /^(Weiter|Next)$/ }).first()
     const stay = popup.locator('#idBtn_Back')
     await popup.waitForTimeout(1500).catch(() => {})
     if (popup.isClosed()) break
     if (await skip.isVisible().catch(() => false)) await skip.click()
     else if (await stay.isVisible().catch(() => false)) await stay.click()
-    else if (await later.isVisible().catch(() => false)) await later.click()
+    // „Weiter“ nur, wenn es geht: Auf der Seite für die Telefonnummer ist es gesperrt, dort gilt „Setup überspringen“
+    else if ((await later.isVisible().catch(() => false)) && (await later.isEnabled().catch(() => false))) await later.click()
   }
 }
 
