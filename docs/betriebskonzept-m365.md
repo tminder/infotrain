@@ -1,6 +1,6 @@
 # Variante: Daten im Microsoft 365 der Kunden
 
-Stand: 2026-12-17
+Stand: 2026-12-18
 
 Gewählte Richtung (D-068, D-069). Prototyp und Abklärung mit einem Juristen stehen noch aus. Rückfallebene ist das [Betriebskonzept](betriebskonzept.md) mit eigenem Server. Anlass: Für eine Ein-Mann-Firma ist die Haftung als Betreiber eines Dienstes mit vertraulichen Firmendaten das grösste Problem. Die meisten Firmen der Zielgruppe (KMU in der Schweiz, 30–500 Mitarbeitende) arbeiten mit Microsoft 365 und Teams.
 
@@ -89,7 +89,7 @@ Fixe Kosten für die Technik rund CHF 10–40 pro Monat statt CHF 110–220 mit 
 ## Vorgehen und Test
 
 1. **Testumgebung (Inhaber):** Eigener Test-Tenant, nicht das produktive M365. Die Sandbox im Microsoft 365 Developer Program gibt es nur noch mit Visual-Studio-Abo oder als Partner, darum eine Testversion von Business Basic oder Standard. Die Personen der Demo-Firma als Benutzer ohne Lizenz anlegen. App-Registrierung in Entra und Container-Typ anlegen. Für mehr als 5 Einheiten ein Azure-Abo nach Verbrauch. Später ein zweiter Test-Tenant als „Kundenfirma“, um die Einrichtung durch einen fremden Admin durchzuspielen.
-2. **Prototyp (3–5 Tage):** Speicherschicht in der App (lokal für die Demo, SharePoint Embedded für echte Daten), `flow.ts` unverändert. Ein Container pro Einheit, Anmeldung mit Microsoft, Weitergeben als Kopie. Als Teams-App, die der Inhaber im Test-Tenant selbst hochlädt. Die Speicherschicht lässt sich ohne Tenant gegen einen nachgebauten Graph-Speicher entwickeln und testen. Reihenfolge: zuerst Grundgerüst mit Anmeldung (D-076), dann Einheiten aus Teams-Gruppen (D-077), dann Ablage in Containern (D-078), zuletzt Rückfragen über Einheiten hinweg (S-026).
+2. **Prototyp (3–5 Tage):** Speicherschicht in der App (lokal für die Demo, SharePoint Embedded für echte Daten), `flow.ts` unverändert. Ein Container pro Einheit, Anmeldung mit Microsoft, Weitergeben als Kopie. Als Teams-App, die der Inhaber im Test-Tenant selbst hochlädt. Die Speicherschicht lässt sich ohne Tenant gegen einen nachgebauten Graph-Speicher entwickeln und testen. Reihenfolge: zuerst Grundgerüst mit Anmeldung (D-076), dann Einheiten aus Teams-Gruppen (D-077), dann Ablage in Containern (D-078), zuletzt Rückfragen über Einheiten hinweg.
 3. **Testen:** Statt „Ansehen als“ echt als verschiedene Personen anmelden (Browser-Profile oder private Fenster) und eine Sammelrunde ganz durchspielen. Gezielt prüfen: Sieht ein Mitglied nichts aus der Nachbareinheit, auch nicht direkt über Graph? Was passiert beim Verschieben einer Person? Wie aufwendig ist die Einrichtung im zweiten Tenant? Wie viele Graph-Aufrufe braucht das Öffnen der App?
 4. **Parallel:** In den Gesprächen mit GL-Leuten fragen, wie sie das heute lösen, ob „Daten bleiben in Ihrem M365“ überzeugt und ob Risiko 1 tragbar ist. Abklärung mit einem Juristen.
 

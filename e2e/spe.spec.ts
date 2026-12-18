@@ -131,8 +131,22 @@ async function as(browser: Browser, spe: FakeSpe, user: string): Promise<Page> {
   return page
 }
 const card = (page: Page, name: RegExp) => page.getByRole('main').getByRole('button', { name }).first()
+/** Rückfrage stellen: Punkt anklicken, dann im Menü am Punkt „Rückfrage“ (D-032) */
+async function ask(page: Page, point: RegExp) {
+  const li = page.getByRole('listitem').filter({ hasText: point }).last()
+  await li.locator(':scope > span, :scope > label > span').first().click()
+  await li.getByRole('button', { name: 'Rückfrage' }).click()
+}
+/** Rückfragen in der Randspalte aufklappen (D-027, D-035) */
+async function openThread(page: Page) {
+  await expect(page.locator('.report').first()).toBeVisible()
+  const t = page.locator('.q-toggle').first()
+  if ((await t.count()) && (await t.isVisible())) await t.click()
+  const compact = page.locator('.q-compact').filter({ visible: true })
+  while (await compact.count()) await compact.first().click()
+}
 
-test('Sammelrunde über Container: Runde kommt unten an, Punkte bleiben in der Einheit, bis sie weitergehen', async ({ browser }, info) => {
+test('Sammelrunde über Container: Runde kommt unten an, Punkte bleiben in der Einheit, bis sie weitergehen, landen im Bericht der GL; Rückfrage über zwei Stufen', async ({ browser }, info) => {
   test.skip(info.project.name !== 'desktop', 'mehrere Personen, einmal reicht')
   const spe = new FakeSpe()
   const eva = await as(browser, spe, 'oid-eva')
@@ -157,7 +171,102 @@ test('Sammelrunde über Container: Runde kommt unten an, Punkte bleiben in der E
   expect(spe.readable('oid-sandra')).not.toContain('Kunde Alpina')
   expect(spe.readable('oid-claudia')).not.toContain('Kunde Alpina')
 
+  await mia.getByRole('button', { name: 'Ich bin fertig' }).click()
+
   const jonas = await as(browser, spe, 'oid-jonas')
   await card(jonas, /Monatsbericht/).click()
   await expect(jonas.getByText('Kunde Alpina will früher liefern')).toBeVisible()
+  await expect(jonas.getByRole('group')).toContainText(/Fertig\s*1 von 1/)
+  await jonas.getByRole('button', { name: 'Weitergabe vorbereiten' }).click()
+  await jonas.getByRole('button', { name: 'Weitergeben an Verkauf' }).click()
+  await expect(jonas.getByText(/Weitergegeben an Sandra Meier/).first()).toBeVisible()
+  await expect.poll(() => spe.readable('oid-sandra')).toContain('Kunde Alpina will früher liefern')
+  expect(spe.readable('oid-claudia')).not.toContain('Kunde Alpina')
+
+  const sandra = await as(browser, spe, 'oid-sandra')
+  await card(sandra, /Monatsbericht/).click()
+  await expect(sandra.getByText('Kunde Alpina will früher liefern')).toBeVisible()
+  await sandra.getByRole('button', { name: 'Weitergabe vorbereiten' }).click()
+  await sandra.getByRole('button', { name: 'Weitergeben an Geschäftsleitung' }).click()
+  await expect(sandra.getByText(/Weitergegeben an Claudia Keller/).first()).toBeVisible()
+  await expect.poll(() => spe.readable('oid-claudia')).toContain('Kunde Alpina will früher liefern')
+
+  // Am Schluss im Bericht der GL, mit Herkunft; auch das Sekretariat sieht ihn
+  for (const who of ['oid-claudia', 'oid-eva']) {
+    const gl = await as(browser, spe, who)
+    await expect(card(gl, /Monatsbericht/)).toContainText('Bericht bereit')
+    await card(gl, /Monatsbericht/).click()
+    await expect(gl.getByRole('listitem').filter({ hasText: 'Kunde Alpina will früher liefern' })).toContainText('Mia Schmid')
+  }
+
+  // Rückfrage über zwei Stufen: Claudia fragt, Mia antwortet, ohne dass Verkauf oder Aussendienst dazwischen speichern
+  const claudia = await as(browser, spe, 'oid-claudia')
+  await card(claudia, /Monatsbericht/).click()
+  await ask(claudia, /Kunde Alpina/)
+  await claudia.getByLabel('Deine Rückfrage').fill('Wie viel früher?')
+  await claudia.getByRole('button', { name: 'Fragen' }).click()
+  await expect.poll(() => spe.readable('oid-mia')).toContain('Wie viel früher?')
+
+  const mia2 = await as(browser, spe, 'oid-mia')
+  await expect(card(mia2, /Monatsbericht/)).toContainText('Rückfrage beantworten')
+  await card(mia2, /Monatsbericht/).click()
+  await openThread(mia2)
+  await mia2.getByRole('button', { name: 'Antworten', exact: true }).filter({ visible: true }).first().click()
+  await mia2.getByLabel('Deine Antwort').fill('Zwei Wochen')
+  await mia2.getByLabel('Deine Antwort').press('Enter')
+  await expect.poll(() => spe.readable('oid-claudia')).toContain('Zwei Wochen')
+
+  for (const who of ['oid-claudia', 'oid-sandra']) {
+    const p = await as(browser, spe, who)
+    await card(p, /Monatsbericht/).click()
+    await openThread(p)
+    await expect(p.getByText('Zwei Wochen')).toBeVisible()
+  }
+})
+
+test('Verteilrunde über Container: Abgewähltes erreicht die Teams nicht, auch nicht über Graph', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'desktop', 'mehrere Personen, einmal reicht')
+  const spe = new FakeSpe()
+  const claudia = await as(browser, spe, 'oid-claudia')
+  await claudia.getByRole('button', { name: 'Neue Runde' }).click()
+  await claudia.getByText('Verteilrunde', { exact: true }).click()
+  await claudia.getByLabel('Titel').fill('Info Dezember')
+  await claudia.getByRole('button', { name: 'Runde starten' }).click()
+  await expect(claudia.getByRole('heading', { name: 'Info Dezember' })).toBeVisible()
+  const box = claudia.getByRole('textbox', { name: 'Informationen zum Weitergeben' })
+  await box.click()
+  await claudia.keyboard.type('Betriebsferien ab 24.12.')
+  await claudia.keyboard.press('Enter')
+  await claudia.keyboard.press('Enter')
+  await claudia.keyboard.type('Nur für die Leitung Verkauf')
+  await expect(claudia.getByText('Gespeichert')).toBeVisible()
+  // Vor dem Weitergeben liest unten niemand mit (D-059)
+  expect(spe.readable('oid-sandra')).not.toContain('Betriebsferien')
+  await claudia.getByRole('button', { name: 'Weitergabe vorbereiten' }).click()
+  await claudia.getByRole('button', { name: 'Weitergeben an Verkauf' }).click()
+  await expect.poll(() => spe.readable('oid-sandra')).toContain('Nur für die Leitung Verkauf')
+
+  const sandra = await as(browser, spe, 'oid-sandra')
+  await card(sandra, /Info Dezember/).click()
+  await expect(sandra.getByText('Nur für die Leitung Verkauf')).toBeVisible()
+  await sandra.getByRole('button', { name: 'Weitergabe vorbereiten' }).click()
+  await sandra.getByLabel(/Nur für die Leitung Verkauf/).uncheck()
+  await sandra.getByRole('button', { name: 'Weitergeben an Aussendienst' }).click()
+  await expect.poll(() => spe.readable('oid-jonas')).toContain('Betriebsferien ab 24.12.')
+  expect(spe.readable('oid-jonas')).not.toContain('Nur für die Leitung Verkauf')
+
+  const jonas = await as(browser, spe, 'oid-jonas')
+  await card(jonas, /Info Dezember/).click()
+  await expect(jonas.getByText('Betriebsferien ab 24.12.')).toBeVisible()
+  await expect(jonas.getByText('Nur für die Leitung Verkauf')).toHaveCount(0)
+  await jonas.getByRole('button', { name: 'Weitergabe vorbereiten' }).click()
+  await jonas.getByRole('button', { name: 'An die Mitglieder weitergeben' }).click()
+  await expect.poll(() => spe.readable('oid-mia')).toContain('Betriebsferien ab 24.12.')
+  expect(spe.readable('oid-mia')).not.toContain('Nur für die Leitung Verkauf')
+
+  const mia = await as(browser, spe, 'oid-mia')
+  await expect(card(mia, /Info Dezember/)).toContainText('Information erhalten')
+  await card(mia, /Info Dezember/).click()
+  await expect(mia.getByText('Betriebsferien ab 24.12.')).toBeVisible()
+  await expect(mia.getByText('Nur für die Leitung Verkauf')).toHaveCount(0)
 })

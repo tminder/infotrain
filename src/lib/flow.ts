@@ -639,7 +639,7 @@ export function canCloseQuestion(s: State, r: Round, person: Person, pointId: st
 export function closeQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string): State {
   const f = lookup(s, roundId, pointId, questionId, personId)
   if (!f || !canCloseQuestion(s, f.r, f.p, pointId, f.q)) return s
-  return updateQuestion(s, roundId, pointId, questionId, (q) => ({ ...q, done: true }))
+  return updateQuestion(s, roundId, pointId, questionId, (q) => ({ ...q, done: true, doneAt: now(), doneBy: personId }))
 }
 
 /** „Erledigt“ wieder öffnen (D-029, D-033): wer erledigt setzen darf, vor der Frist. Fragende öffnen mit einer neuen Rückfrage. */
@@ -649,7 +649,7 @@ export const canReopenQuestion = (s: State, r: Round, person: Person, pointId: s
 export function reopenQuestion(s: State, roundId: string, pointId: string, questionId: string, personId: string): State {
   const f = lookup(s, roundId, pointId, questionId, personId)
   if (!f || !canReopenQuestion(s, f.r, f.p, pointId, f.q)) return s
-  return updateQuestion(s, roundId, pointId, questionId, (q) => ({ ...q, done: false }))
+  return updateQuestion(s, roundId, pointId, questionId, (q) => ({ ...q, done: false, doneAt: now(), doneBy: personId }))
 }
 
 /** Verteilrunde: die angefragte Leitung gibt die Rückfrage eine Stufe weiter nach oben */
