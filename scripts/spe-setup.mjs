@@ -159,7 +159,7 @@ for (const u of org.units) {
   await syncMembers(id, u.name, want)
 }
 const missing = org.people.filter((p) => !upnOf(p))
-if (missing.length) console.warn(`Ohne Anmeldename, nicht berechtigt: ${missing.map((p) => p.name).join(', ')} (in Infotrain „Aus Gruppen aktualisieren“)`)
+if (missing.length) console.warn(`Ohne Anmeldename, nicht berechtigt: ${missing.map((p) => p.name).join(', ')} (in Infotrain „Aus Entra aktualisieren“ bzw. „Aus Gruppen aktualisieren“)`)
 
 // 4. Verzeichnis der Container
 await graph('PUT', `/drives/${orgId}/root:/container.json:/content`, { org: orgId, units })

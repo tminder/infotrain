@@ -2871,6 +2871,20 @@ textarea.import-text {
   gap: 0.75rem;
   padding: 0.25rem 0;
 }
+.m365-undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.m365-undo-banner {
+  margin: 0.5rem 1rem;
+}
 .m365-problem {
   color: var(--late, #b91c1c);
 }

@@ -29,6 +29,7 @@ const GROUPS = [
   // Keine Einheiten: Systemgruppe von Viva Engage und ein Projekt
   { id: 'g-all', displayName: 'All Company', resourceProvisioningOptions: [] },
   { id: 'g-proj', displayName: 'Projekt Messe', resourceProvisioningOptions: ['Team'] },
+  { id: 'g-assist', displayName: 'Assistenz', resourceProvisioningOptions: ['Team'] },
 ]
 const ROSTER: Record<string, { owners: object[]; members: object[] }> = {
   'g-gl': { owners: [CLAUDIA], members: [CLAUDIA, EVA, SANDRA] },
@@ -36,10 +37,13 @@ const ROSTER: Record<string, { owners: object[]; members: object[] }> = {
   'g-out': { owners: [JONAS], members: [JONAS, MIA] },
   'g-all': { owners: [SANDRA], members: [CLAUDIA, EVA, SANDRA, JONAS, MIA] },
   'g-proj': { owners: [SANDRA], members: [SANDRA, MIA] },
+  // Eva ist Mitglied der GL und besitzt diese Gruppe
+  'g-assist': { owners: [EVA], members: [EVA] },
 }
 
-// Feld „Vorgesetzte/r“ in Entra: Sandra ist Claudia unterstellt, Jonas Sandra
-const MANAGERS: Record<string, string> = { [SANDRA.id]: CLAUDIA.id, [JONAS.id]: SANDRA.id, [MIA.id]: JONAS.id }
+// Felder „Vorgesetzte/r“ und „Abteilung“ in Entra (D-080): Eva und Sandra unterstehen Claudia, Jonas Sandra, Mia Jonas
+const MANAGERS: Record<string, string> = { [EVA.id]: CLAUDIA.id, [SANDRA.id]: CLAUDIA.id, [JONAS.id]: SANDRA.id, [MIA.id]: JONAS.id }
+const DEPARTMENTS: Record<string, string> = { [CLAUDIA.id]: 'Geschäftsleitung', [SANDRA.id]: 'Verkauf', [JONAS.id]: 'Aussendienst' }
 
 /** Als Person angemeldet, Graph mit erfundenen Gruppen */
 async function signedIn(page: Page, who: { id: string; displayName: string }) {
@@ -53,7 +57,8 @@ async function signedIn(page: Page, who: { id: string; displayName: string }) {
       if (!(route.request().headers()['authorization'] ?? '').includes('User.Read.All'))
         return route.fulfill({ status: 403, json: { error: { code: 'Authorization_RequestDenied', message: 'Insufficient privileges' } } })
       const people = [CLAUDIA, EVA, SANDRA, JONAS, MIA]
-      return route.fulfill({ json: { value: people.map((p) => ({ id: p.id, manager: MANAGERS[p.id] ? { id: MANAGERS[p.id] } : null })) } })
+      const value = people.map((p) => ({ ...p, userPrincipalName: `${p.id}@test`, accountEnabled: true, department: DEPARTMENTS[p.id] ?? null, manager: MANAGERS[p.id] ? { id: MANAGERS[p.id] } : null }))
+      return route.fulfill({ json: { value } })
     }
     if (url.pathname.endsWith('/$batch')) {
       const { requests } = route.request().postDataJSON() as { requests: { id: string; url: string }[] }
@@ -112,36 +117,100 @@ test('Person ohne Einheit sieht einen Hinweis statt fremder Daten', async ({ pag
   await expect(page.getByText('Claudia Keller')).toHaveCount(0)
 })
 
-test('Einrichten: Hierarchie aus den Vorgesetzten vorschlagen, prüfen und übernehmen (D-080)', async ({ page }) => {
+test('Einrichten: Einheiten aus den Vorgesetzten vorschlagen, übernehmen und zusammenlegen (D-080)', async ({ page }) => {
   await signedIn(page, CLAUDIA)
   await page.goto('/?m365')
-  await page.getByLabel('Oberste Einheit wählen').selectOption({ label: 'Geschäftsleitung' })
-  await page.getByRole('button', { name: 'Verwaltung' }).click()
+  await expect(page.getByRole('heading', { name: 'Infotrain einrichten' })).toBeVisible()
   // Zuerst fehlt die Zustimmung für die Vorgesetzten; die übrige App braucht sie nicht
-  await page.getByRole('button', { name: 'Aufbau aus Vorgesetzten vorschlagen' }).click()
+  await page.getByRole('button', { name: 'Einheiten aus Vorgesetzten vorschlagen' }).click()
   await expect(page.getByText('Dafür braucht Infotrain die Berechtigung, Vorgesetzte zu lesen')).toBeVisible()
   await page.getByRole('button', { name: 'Berechtigung erteilen und vorschlagen' }).click()
   const box = page.locator('.m365-suggest')
-  await expect(box.getByRole('heading', { name: 'Vorschlag aus den Vorgesetzten' })).toBeVisible()
+  await expect(box.getByRole('heading', { name: 'Einheiten aus den Vorgesetzten' })).toBeVisible()
   // Mit erteilter Berechtigung erscheint der Vorschlag beim nächsten Öffnen von selbst
   await page.reload()
+  await expect(box.getByRole('heading', { name: 'Einheiten aus den Vorgesetzten' })).toBeVisible()
+  await expect(box.locator('.m365-suggest-row', { hasText: 'Geschäftsleitung' })).toContainText('Leitung Claudia Keller · 1 Mitglied')
+  await expect(box.locator('.m365-suggest-row', { hasText: 'Aussendienst' })).toContainText('Leitung Jonas Weber · 1 Mitglied')
+  // Verkauf abhaken: Sandra gehört dann zur GL
+  await box.getByLabel('Verkauf').uncheck()
+  await expect(box.locator('.m365-suggest-row', { hasText: 'Verkauf' })).toContainText('gehört zur Einheit darüber')
+  await box.getByLabel('Verkauf').check()
+  await box.getByRole('button', { name: '3 Einheiten übernehmen' }).click()
+
+  // Claudia leitet die oberste Einheit und verwaltet
   await page.getByRole('button', { name: 'Verwaltung' }).click()
-  await expect(box.getByRole('heading', { name: 'Vorschlag aus den Vorgesetzten' })).toBeVisible()
-  // Systemgruppe fehlt; das Projekt (Mia untersteht nicht Sandra) steht da, ist aber nicht angehakt
-  await expect(box).not.toContainText('All Company')
-  await expect(box.getByLabel('Projekt Messe', { exact: true })).not.toBeChecked()
-  await expect(box.getByLabel('Verkauf', { exact: true })).toBeChecked()
-  await expect(page.getByLabel('Einheit über Verkauf')).toHaveValue('g-gl')
-  await expect(page.getByLabel('Einheit über Aussendienst')).toHaveValue('g-vk')
-  // Korrigieren: Aussendienst direkt unter die GL, dann übernehmen
-  await page.getByLabel('Einheit über Aussendienst').selectOption({ label: 'unter Geschäftsleitung' })
-  await box.getByRole('button', { name: '2 Gruppen übernehmen' }).click()
   const tree = page.locator('.m365-groups > .m365-tree')
+  await expect(page.getByText('Die Einheiten kommen aus dem Feld „Vorgesetzte/r“ in Entra')).toBeVisible()
   await expect(tree.locator('.m365-people li', { hasText: 'Mia Schmid' })).toContainText('Mitglied')
-  await expect(box.getByRole('heading', { name: 'Vorschlag aus den Vorgesetzten' })).toHaveCount(0)
-  await expect(page.getByLabel('+ Gruppe unter Verkauf')).toBeVisible()
-  await expect(page.getByLabel('+ Gruppe unter Aussendienst')).toBeVisible()
-  // Beide hängen direkt unter der GL: nur zwei Stufen
+  await expect(tree.locator('.m365-people li', { hasText: 'Sandra Meier' })).toContainText('Leitung')
   await page.getByRole('button', { name: 'Stufen' }).click()
-  await expect(page.getByRole('textbox', { name: 'Name der Stufe' })).toHaveCount(2)
+  await expect(page.getByRole('textbox', { name: 'Name der Stufe' })).toHaveCount(3)
+  await page.getByRole('button', { name: 'Aufbau' }).click()
+
+  // Verkauf mit der GL zusammenlegen: Sandra wird Mitglied der GL, Aussendienst rückt hinauf
+  await page.getByRole('button', { name: 'Verkauf mit Einheit darüber zusammenlegen' }).click()
+  await expect(page.getByText('Zusammengelegt (keine eigene Einheit):')).toBeVisible()
+  await expect(tree.locator('.m365-people li', { hasText: 'Sandra Meier' })).toContainText('Mitglied')
+  await page.getByRole('button', { name: 'Wieder eigene Einheit' }).click()
+  await expect(tree.locator('.m365-people li', { hasText: 'Sandra Meier' })).toContainText('Leitung')
+  // Zurückstellen (D-081): wieder der Stand vor dem letzten Schritt, Verkauf zusammengelegt
+  await page.getByRole('button', { name: 'Zurückstellen' }).click()
+  await expect(tree.locator('.m365-people li', { hasText: 'Sandra Meier' })).toContainText('Mitglied')
+})
+
+test('eine Änderung, die die eigene Verwaltung aussperrt, wird nicht übernommen', async ({ page }) => {
+  await signedIn(page, EVA)
+  await page.addInitScript(
+    ([key, state]) => localStorage.setItem(key, state),
+    [
+      `it:m365:${TENANT}`,
+      JSON.stringify({
+        org: {
+          name: 'Test AG',
+          levels: [{ id: 'l1', name: 'Stufe 1' }],
+          units: [{ id: 'g-gl', name: 'Geschäftsleitung', levelId: 'l1', parentId: null, group: 'g-gl' }],
+          people: [
+            { id: CLAUDIA.id, name: CLAUDIA.displayName, unitId: 'g-gl', lead: true },
+            { id: EVA.id, name: EVA.displayName, unitId: 'g-gl', lead: false },
+          ],
+        },
+        rounds: [],
+      }),
+    ],
+  )
+  await page.goto('/?m365')
+  await page.getByRole('button', { name: 'Verwaltung' }).click()
+  // Eva leitet „Assistenz“: Darunter gehängt, stünde sie dort statt in der GL
+  await page.getByLabel('+ Gruppe unter Geschäftsleitung').selectOption({ label: 'Assistenz' })
+  await expect(page.getByRole('alert')).toContainText('Nicht übernommen')
+  await expect(page.locator('.m365-unit-head strong', { hasText: 'Assistenz' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Verwaltung' })).toBeVisible()
+})
+
+test('wer sich mit einer Änderung ausgesperrt hat, kann sie selbst zurückstellen (D-081)', async ({ page }) => {
+  await signedIn(page, EVA)
+  const units = [{ id: 'g-gl', name: 'Geschäftsleitung', levelId: 'l1', parentId: null, group: 'g-gl' }]
+  const before = {
+    name: 'Test AG',
+    levels: [{ id: 'l1', name: 'Stufe 1' }, { id: 'l2', name: 'Stufe 2' }],
+    units,
+    people: [
+      { id: CLAUDIA.id, name: CLAUDIA.displayName, unitId: 'g-gl', lead: true },
+      { id: EVA.id, name: EVA.displayName, unitId: 'g-gl', lead: false },
+    ],
+  }
+  // Eva hat vor einer Stunde „Assistenz“ angehängt und steht seither dort statt in der GL
+  const after = {
+    ...before,
+    units: [...units, { id: 'g-assist', name: 'Assistenz', levelId: 'l2', parentId: 'g-gl', group: 'g-assist' }],
+    people: [before.people[0], { id: EVA.id, name: EVA.displayName, unitId: 'g-assist', lead: true }],
+    undo: { org: before, by: EVA.id, at: new Date(Date.now() - 3600_000).toISOString() },
+  }
+  await page.addInitScript(([key, state]) => localStorage.setItem(key, state), [`it:m365:${TENANT}`, JSON.stringify({ org: after, rounds: [] })])
+  await page.goto('/?m365')
+  await expect(page.getByRole('button', { name: 'Verwaltung' })).toHaveCount(0)
+  await expect(page.getByText('bist seither nicht mehr in der obersten Einheit')).toBeVisible()
+  await page.getByRole('button', { name: 'Zurückstellen' }).click()
+  await expect(page.getByRole('button', { name: 'Verwaltung' })).toBeVisible()
 })

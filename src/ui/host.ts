@@ -12,6 +12,8 @@ export type Host = {
   groupsTab?: () => ReactNode
   /** Hinweis, wenn die angemeldete Person in keiner Einheit ist (z. B. Einrichten) */
   noUnit?: () => ReactNode
+  /** Hinweis über dem Inhalt, z. B. „Zurückstellen“ für eine Person, die sich aus der Verwaltung ausgesperrt hat (D-081) */
+  banner?: () => ReactNode
 }
 
 export const HostContext = createContext<Host>({ mode: 'demo' })

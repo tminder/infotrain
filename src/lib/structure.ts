@@ -1,6 +1,6 @@
 // Aufbau der Firma bearbeiten (D-003): Anzahl und Namen der Stufen, Einheiten und Personen frei festlegbar.
 // Reine Funktionen: Org rein, neue Org raus. Ungültige Änderungen geben die Org unverändert zurück.
-import { canHaveChildren, childrenOf, levelIndex, membersOf, uid, unitById, type Org, DEFAULT_STARTERS, STARTER_ROLES, type StarterRole } from './model'
+import { canHaveChildren, canManage, childrenOf, levelIndex, membersOf, uid, unitById, type Org, DEFAULT_STARTERS, STARTER_ROLES, type StarterRole } from './model'
 
 export function renameLevel(org: Org, levelId: string, name: string): Org {
   if (!name.trim()) return org
@@ -291,6 +291,41 @@ export type GroupRoster = Record<string, { owners: DirUser[]; members: DirUser[]
  */
 export type SyncNote = { kind: 'several'; person: string; unitId: string } | { kind: 'missing'; unitId: string }
 
+/**
+ * Würde `after` die Person `me` aus der Verwaltung aussperren? Verwalten darf, wer in der obersten Einheit ist (D-011);
+ * eine Änderung am Aufbau darf das der Person, die sie macht, nicht nehmen.
+ */
+export function locksOut(before: Org, after: Org, me: string): boolean {
+  const was = before.people.find((p) => p.id === me)
+  const now = after.people.find((p) => p.id === me)
+  return !!was && canManage(before, was) && !(now && canManage(after, now))
+}
+
+/** So lange darf die Person, die den Aufbau geändert hat, die Änderung auch ohne Verwaltung zurückstellen (D-081) */
+export const UNDO_HOURS = 24
+
+/** Änderung am Aufbau mit dem bisherigen Stand zum Zurückstellen (D-081); nur ein Schritt, ältere fallen weg */
+export function withUndo(before: Org, after: Org, by: string, at: string): Org {
+  const { undo: _old, ...prev } = before
+  return { ...after, undo: { org: prev, by, at } }
+}
+
+/**
+ * Darf `me` die letzte Änderung am Aufbau zurückstellen? Wer verwalten darf, immer; die Person, die geändert hat,
+ * auch ohne Verwaltung während UNDO_HOURS, damit sie sich nach einem Versehen selbst wieder hineinbringt.
+ */
+export function canUndo(org: Org, me: string, now: Date): boolean {
+  if (!org.undo) return false
+  const p = org.people.find((x) => x.id === me)
+  if (p && canManage(org, p)) return true
+  return org.undo.by === me && now.getTime() - new Date(org.undo.at).getTime() < UNDO_HOURS * 3600_000
+}
+
+/** Letzte Änderung am Aufbau zurückstellen: der Stand davor, ohne weiteren Schritt zurück */
+export function undoStructure(org: Org): Org {
+  return org.undo ? { ...org.undo.org } : org
+}
+
 /** Gruppen-Einheiten der Org in Baumreihenfolge (Grundlage für den nächsten Abgleich) */
 export function groupNodes(org: Org): GroupNode[] {
   const out: GroupNode[] = []
@@ -307,8 +342,8 @@ export function groupNodes(org: Org): GroupNode[] {
 
 /**
  * Organisationsstruktur aus Gruppen (D-077): Jede Gruppe ist eine Einheit, die Tiefe im Baum ergibt die Stufe.
- * Besitzer der Gruppe sind Leitung, die übrigen Mitglieder Mitglieder. Ist jemand in mehreren Gruppen, gilt die Gruppe,
- * die er leitet, sonst die tiefste (die genaueste). Sekretariat, Stufennamen, Fristen und Rechte bleiben erhalten.
+ * Besitzer der Gruppe sind Leitung, die übrigen Mitglieder Mitglieder. Ist jemand in mehreren Gruppen, gilt die oberste
+ * Gruppe, die die Person leitet, sonst die tiefste (die genaueste). Sekretariat, Stufennamen, Fristen und Rechte bleiben erhalten.
  * Fehlen nötige Stufen, kommen „Stufe N“ unten dazu. Gruppen ohne gültige übergeordnete Gruppe fallen weg.
  */
 export function syncFromGroups(org: Org, nodes: GroupNode[], roster: GroupRoster): { org: Org; notes: SyncNote[] } {
@@ -345,7 +380,7 @@ export function syncFromGroups(org: Org, nodes: GroupNode[], roster: GroupRoster
     ...(n.staff && n.parent !== null && !hasKids.has(n.group) ? { staff: true } : {}),
   }))
 
-  // Jede Person in genau eine Einheit (F-008): Leitung vor Mitglied, dann die tiefste Einheit
+  // Jede Person in genau eine Einheit (F-008): Leitung vor Mitglied, als Leitung die oberste, als Mitglied die tiefste Einheit
   type Place = { unitId: string; lead: boolean; depth: number; name: string; upn?: string }
   const places = new Map<string, Place[]>()
   for (const n of valid) {
@@ -362,7 +397,8 @@ export function syncFromGroups(org: Org, nodes: GroupNode[], roster: GroupRoster
     }
   }
   const people = [...places].map(([id, list]) => {
-    const best = [...list].sort((a, b) => Number(b.lead) - Number(a.lead) || b.depth - a.depth)[0]
+    // Wer mehrere Einheiten leitet, bleibt bei der obersten (z. B. GL statt eigenes Team); Mitglieder bei der tiefsten
+    const best = [...list].sort((a, b) => Number(b.lead) - Number(a.lead) || (a.lead ? a.depth - b.depth : b.depth - a.depth))[0]
     if (list.length > 1) notes.push({ kind: 'several', person: id, unitId: best.unitId })
     const before = org.people.find((p) => p.id === id)
     const secretary = !best.lead && before?.unitId === best.unitId && before.secretary && !units.find((u) => u.id === best.unitId)?.staff
@@ -371,103 +407,79 @@ export function syncFromGroups(org: Org, nodes: GroupNode[], roster: GroupRoster
   return { org: { ...org, levels, units, people }, notes }
 }
 
-/** Vorgesetzte aus Entra (Feld „Vorgesetzte/r“): Microsoft-ID der Person → Microsoft-ID der oder des Vorgesetzten */
-export type Managers = Record<string, string>
+/* ---------- Einheiten aus den Vorgesetzten in Entra (Teams-App, D-080) ---------- */
+
+/** Person aus dem Verzeichnis mit Abteilung und Microsoft-ID der oder des Vorgesetzten (Entra-Feld „Vorgesetzte/r“) */
+export type DirPerson = DirUser & { manager?: string; department?: string }
+
+/** Einheiten aus Vorgesetzten tragen statt einer Gruppen-ID `m-` und die Microsoft-ID ihrer Leitung */
+const MGR = 'm-'
+export const managerUnitId = (leadId: string) => MGR + leadId
+export const leadOfUnit = (unitId: string): string | null => (unitId.startsWith(MGR) ? unitId.slice(MGR.length) : null)
+
+/** Kommt der Aufbau aus den Vorgesetzten (statt aus Gruppen)? */
+export function isManagerOrg(org: Org): boolean {
+  const top = org.units.find((u) => u.parentId === null)
+  return !!top?.group && leadOfUnit(top.group) !== null
+}
+
+/** Mögliche oberste Leitungen: Personen ohne (bekannte) Vorgesetzte, aber mit Unterstellten; grösste Organisation zuerst */
+export function managerRoots(people: DirPerson[]): { id: string; name: string; size: number }[] {
+  const ids = new Set(people.map((p) => p.id))
+  const reports = reportsOf(people)
+  const size = (id: string, seen = new Set<string>()): number => {
+    if (seen.has(id)) return 0
+    seen.add(id)
+    return 1 + (reports.get(id) ?? []).reduce((n, r) => n + size(r.id, seen), 0)
+  }
+  return people
+    .filter((p) => (!p.manager || !ids.has(p.manager)) && reports.has(p.id))
+    .map((p) => ({ id: p.id, name: p.name, size: size(p.id) }))
+    .sort((a, b) => b.size - a.size || a.name.localeCompare(b.name))
+}
+
+function reportsOf(people: DirPerson[]): Map<string, DirPerson[]> {
+  const ids = new Set(people.map((p) => p.id))
+  const out = new Map<string, DirPerson[]>()
+  for (const p of people) if (p.manager && ids.has(p.manager) && p.manager !== p.id) out.set(p.manager, [...(out.get(p.manager) ?? []), p])
+  return out
+}
 
 /**
- * Vorschlag für die Hierarchie aus den Vorgesetzten der Gruppenbesitzer (D-080). Für jede noch nicht verwendete Gruppe
- * zählen die Vorgesetzten ihrer Besitzer. Darüber kommt die Gruppe, die eine solche Person besitzt (leitet), sonst eine,
- * in der sie Mitglied ist. Bei Gleichstand gewinnt die Gruppe mit mehr Treffern, dann die, in der die Besitzer selbst
- * Mitglied sind, dann der Name. Vorgeschlagen werden nur Gruppen, die so mit dem bestehenden Baum verbunden sind;
- * unter Stabsstellen hängt nichts (D-067), Systemgruppen (`system`, z. B. von Viva Engage) fallen weg.
- * `sure`: Die Gruppe sieht aus wie eine Einheit, weil mindestens ein Mitglied einer Person untersteht, die die Gruppe
- * besitzt. Nur diese wählt die Verwaltung vorab aus; andere (Firmen-, Projekt- oder Admin-Gruppen) hängen an der nächsten
- * sicheren Einheit darüber. Ergebnis: sichere Gruppen in Baumreihenfolge (Geschwister nach Name), danach die übrigen nach Name.
+ * Einheiten aus den Vorgesetzten (D-080): Unter der obersten Leitung `top` leitet jede Person mit Unterstellten eine
+ * Einheit; ihre direkt Unterstellten ohne eigene Unterstellte sind Mitglieder, die übrigen leiten Einheiten darunter.
+ * `merged` = Leitungen, deren Einheit in der Einheit darüber aufgeht (sie und ihre Leute werden dort Mitglieder).
+ * `staff` = Einheiten, die Stabsstellen bleiben. Name: Abteilung der Leitung aus Entra, sonst „Team <Leitung>“; gibt es
+ * einen Namen mehrfach, steht die Leitung dahinter. Ergebnis wie bei Gruppen, für `syncFromGroups`.
  */
-export type Suggestion = GroupNode & { sure: boolean }
-export function suggestFromManagers(
-  existing: GroupNode[],
-  groups: { id: string; name: string; system?: boolean }[],
-  roster: GroupRoster,
-  managers: Managers,
-): Suggestion[] {
-  const inTree = new Set(existing.map((n) => n.group))
-  const staff = new Set(existing.filter((n) => n.staff).map((n) => n.group))
-  const names = new Map(groups.map((g) => [g.id, g.name]))
-  const owners = (g: string) => new Set((roster[g]?.owners ?? []).map((u) => u.id))
-  const members = (g: string) => new Set((roster[g]?.members ?? []).map((u) => u.id))
-  const bosses = new Map<string, Set<string>>()
-  for (const g of groups) {
-    if (g.system || inTree.has(g.id) || !roster[g.id]) continue
-    const own = owners(g.id)
-    const b = new Set([...own].map((o) => managers[o]).filter((m): m is string => !!m && !own.has(m)))
-    if (b.size) bosses.set(g.id, b)
+export function managerUnits(people: DirPerson[], top: string, merged: string[] = [], staff: Set<string> = new Set()): { nodes: GroupNode[]; roster: GroupRoster } {
+  const byId = new Map(people.map((p) => [p.id, p]))
+  const reports = reportsOf(people)
+  const skip = new Set(merged)
+  const nodes: GroupNode[] = []
+  const roster: GroupRoster = {}
+  const seen = new Set<string>()
+  const user = (p: DirPerson): DirUser => ({ id: p.id, name: p.name, ...(p.upn ? { upn: p.upn } : {}) })
+  const visit = (p: DirPerson, unit: string | null) => {
+    if (seen.has(p.id)) return
+    seen.add(p.id)
+    const kids = (reports.get(p.id) ?? []).filter((k) => !seen.has(k.id))
+    let here = unit
+    if (unit === null || (kids.length && !skip.has(p.id))) {
+      here = managerUnitId(p.id)
+      nodes.push({ group: here, name: '', parent: unit, ...(staff.has(here) ? { staff: true } : {}) })
+      roster[here] = { owners: [user(p)], members: [] }
+    } else roster[unit].members.push(user(p))
+    for (const k of kids) visit(k, here)
   }
-  const parentCandidates = [...existing.map((n) => n.group).filter((g) => !staff.has(g) && roster[g]), ...bosses.keys()]
-
-  const best = (g: string, pool: Set<string>): string | null => {
-    const b = bosses.get(g)!
-    const own = owners(g)
-    let top: { h: string; key: number[] } | null = null
-    for (const h of parentCandidates) {
-      if (h === g || (!inTree.has(h) && !pool.has(h))) continue
-      const ho = owners(h)
-      const hm = members(h)
-      const lead = [...b].filter((x) => ho.has(x)).length
-      const member = [...b].filter((x) => hm.has(x) && !ho.has(x)).length
-      if (!lead && !member) continue
-      const key = [lead ? 1 : 0, lead || member, [...own].filter((o) => hm.has(o)).length]
-      const cmp = top ? key.findIndex((k, i) => k !== top!.key[i]) : 0
-      const better = !top || (cmp >= 0 ? key[cmp] > top.key[cmp] : (names.get(h) ?? h).localeCompare(names.get(top.h) ?? top.h) < 0)
-      if (better) top = { h, key }
-    }
-    return top?.h ?? null
+  const root = byId.get(top)
+  if (root) visit(root, null)
+  const base = (n: GroupNode) => {
+    const lead = byId.get(leadOfUnit(n.group)!)!
+    return lead.department?.trim() || `Team ${lead.name}`
   }
-
-  // Gruppen, deren Kette nicht im Baum endet, fallen weg; dann für die übrigen neu rechnen, bis nichts mehr wegfällt
-  let pool = new Set(bosses.keys())
-  let parent = new Map<string, string>()
-  for (;;) {
-    parent = new Map()
-    for (const g of pool) {
-      const p = best(g, pool)
-      if (p) parent.set(g, p)
-    }
-    const reaches = (g: string): boolean => {
-      const seen = new Set<string>()
-      for (let x: string | undefined = g; x !== undefined && !seen.has(x); x = parent.get(x)) {
-        if (inTree.has(x)) return true
-        seen.add(x)
-      }
-      return false
-    }
-    const next = new Set([...pool].filter(reaches))
-    if (next.size === pool.size) break
-    pool = next
-  }
-
-  // Sicher: Ein Mitglied untersteht einer Person, die die Gruppe besitzt (wie bei einem Team mit seiner Leitung)
-  const sure = new Set(
-    [...pool].filter((g) => {
-      const own = owners(g)
-      return [...members(g)].some((m) => !own.has(m) && own.has(managers[m] ?? ''))
-    }),
-  )
-  // Jede Gruppe hängt an der nächsten sicheren Gruppe oder Einheit darüber
-  const lifted = (g: string): string => {
-    let p = parent.get(g)!
-    while (!inTree.has(p) && !sure.has(p)) p = parent.get(p)!
-    return p
-  }
-  const byName = (a: string, b: string) => (names.get(a) ?? a).localeCompare(names.get(b) ?? b)
-  const out: Suggestion[] = []
-  const walk = (p: string) => {
-    for (const k of [...sure].filter((g) => lifted(g) === p).sort(byName)) {
-      out.push({ group: k, name: names.get(k) ?? k, parent: p, sure: true })
-      walk(k)
-    }
-  }
-  for (const n of existing) walk(n.group)
-  for (const k of [...pool].filter((g) => !sure.has(g)).sort(byName)) out.push({ group: k, name: names.get(k) ?? k, parent: lifted(k), sure: false })
-  return out
+  const count = new Map<string, number>()
+  for (const n of nodes) count.set(base(n), (count.get(base(n)) ?? 0) + 1)
+  for (const n of nodes) n.name = count.get(base(n))! > 1 ? `${base(n)} (${byId.get(leadOfUnit(n.group)!)!.name})` : base(n)
+  return { nodes, roster }
 }
