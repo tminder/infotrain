@@ -2,6 +2,7 @@
 // Jede Person liest und schreibt mit ihrem eigenen Konto (delegiert); was sie nicht lesen darf, liefert Microsoft nicht.
 // Dateien: Organisation `org.json` (Struktur) und `container.json` (Einheit → Container, schreibt das Einrichtungsskript);
 // pro Einheit `eigen.json`, `an-<Einheit>.json` und `an-<Einheit>-leitung.json` (siehe src/lib/partition.ts).
+import type { MessageKey } from '../i18n'
 import type { Org, Person, State } from '../lib/model'
 import { assemble, publish, senders, type Bundle, type Files } from '../lib/partition'
 import { containerType, ORG_CONTAINER } from './config'
@@ -76,6 +77,16 @@ export class SpeStore {
   private shared = new Map<string, Set<string>>()
   dir: Directory | null = null
   orgDrive = ''
+  /** Meldet, woran load() gerade arbeitet, als Schlüssel der Oberflächentexte (Anzeige beim Laden, Dauer in der Konsole) */
+  onStep: (step: MessageKey | '') => void = () => {}
+  private began = 0
+  private mark(step: MessageKey | '') {
+    const now = performance.now()
+    if (this.began) console.info(`[Infotrain] ${Math.round(now - this.began)} ms`)
+    this.began = now
+    if (step) console.info(`[Infotrain] ${step}`)
+    this.onStep(step)
+  }
 
   private token: Token
   private me: string
@@ -87,13 +98,28 @@ export class SpeStore {
 
   /** Alles laden. null, wenn es den Container der Organisation (noch) nicht gibt. */
   async load(): Promise<State | null> {
-    const orgDrive = this.orgDrive || (await findOrgContainer(this.token))
-    if (!orgDrive) return null
+    // Container der Organisation einmal suchen und im Browser merken: die Suche ist der langsamste Aufruf
+    const cacheKey = `it:m365:orgDrive:${containerType()}:${this.me}`
+    const readBase = (drive: string) =>
+      readMany<unknown>(this.token, [
+        { key: 'org', drive, name: 'org.json' },
+        { key: 'dir', drive, name: 'container.json' },
+      ])
+    let orgDrive = this.orgDrive || localStorage.getItem(cacheKey) || ''
+    this.mark('m365_stepOrg')
+    let base = orgDrive ? await readBase(orgDrive) : null
+    if (!base?.get('dir')) {
+      this.mark('m365_stepFind')
+      orgDrive = (await findOrgContainer(this.token)) ?? ''
+      if (!orgDrive) {
+        localStorage.removeItem(cacheKey)
+        return null
+      }
+      this.mark('m365_stepOrg')
+      base = await readBase(orgDrive)
+    }
+    localStorage.setItem(cacheKey, orgDrive)
     this.orgDrive = orgDrive
-    const base = await readMany<unknown>(this.token, [
-      { key: 'org', drive: orgDrive, name: 'org.json' },
-      { key: 'dir', drive: orgDrive, name: 'container.json' },
-    ])
     const orgFile = base.get('org') as Loaded<Org>
     this.dir = (base.get('dir') as Loaded<Directory>)?.data ?? null
     if (orgFile) this.etags.set('org', orgFile.item.eTag)
@@ -102,6 +128,7 @@ export class SpeStore {
     const myDrive = person && this.dir?.units[person.unitId]
     if (!person || !myDrive) return { org, rounds: [] }
     const from = senders(org, person.unitId).filter((u) => this.dir?.units[u])
+    this.mark('m365_stepUnit')
     const files = await readMany<Bundle>(this.token, [
       { key: 'eigen', drive: myDrive, name: 'eigen.json' },
       ...from.map((u) => ({ key: `post:${u}`, drive: this.dir!.units[u], name: postName(person.unitId) })),
@@ -115,6 +142,7 @@ export class SpeStore {
         return f ? [{ from: u, bundle: f.data }] : []
       }),
     )
+    this.mark('')
     return { org, rounds: assemble(org, person.unitId, eigen?.data, inbox) }
   }
 

@@ -90,14 +90,16 @@ export default function App() {
   return (
     <div className={wide ? 'app wide' : 'app'}>
       <header className="top">
-        {/* Klick auf den Namen führt zurück zum Eingang */}
-        <button className="brand" onClick={() => go('inbox')}>
-          <span className="logo" aria-hidden="true">
-            ⇅
-          </span>
-          <span>Infotrain</span>
-        </button>
-        {/* Neue Runde: wer Runden starten darf (D-042); Verwaltung: Sekretariat und Leitung oben (D-011). Keine Tabs, der Eingang ist die Startseite */}
+        {/* Klick auf den Namen führt zurück zum Eingang. In Teams zeigt Teams Logo und Namen schon selbst (D-076) */}
+        {host.mode !== 'teams' && (
+          <button className="brand" onClick={() => go('inbox')}>
+            <span className="logo" aria-hidden="true">
+              ⇅
+            </span>
+            <span>Infotrain</span>
+          </button>
+        )}
+        {/* Neue Runde: wer Runden starten darf (D-042); Verwaltung: alle der obersten Einheit (D-011). Keine Tabs, der Eingang ist die Startseite */}
         {me && canStartRounds(s.org, me) && (
           <button className={'new-round' + (tab === 'compose' ? ' on' : '')} aria-current={tab === 'compose' ? 'page' : undefined} aria-label={t('tab_compose')} title={t('tab_compose')} onClick={() => go('compose')}>
             <Plus size={16} aria-hidden="true" />
