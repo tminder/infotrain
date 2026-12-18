@@ -1,6 +1,8 @@
 // Gruppen und ihre Personen aus dem Verzeichnis der Firma (D-077). Braucht GroupMember.Read.All und User.ReadBasic.All (delegiert).
 import { store } from '../lib/store'
-import { managerUnits, syncFromGroups, type DirPerson, type DirUser, type GroupNode, type GroupRoster, type SyncNote } from '../lib/structure'
+import { t } from '../i18n'
+import type { Org } from '../lib/model'
+import { locksOut, managerUnits, syncFromGroups, type DirPerson, type DirUser, type GroupNode, type GroupRoster, type SyncNote } from '../lib/structure'
 import { batch, graphAll, type Token } from './graph'
 
 export type Group = { id: string; displayName: string; team: boolean }
@@ -42,19 +44,29 @@ export async function loadRoster(token: Token, groupIds: string[]): Promise<Grou
   return out
 }
 
+/** Die Änderung würde die angemeldete Person aus der Verwaltung aussperren und wurde nicht gespeichert */
+export class LockoutError extends Error {
+  constructor() {
+    super(t('m365_lockout'))
+  }
+}
+
+/** Neue Organisationsstruktur speichern, ausser sie sperrt die Person aus, die sie macht (D-011) */
+function commit(make: (org: Org) => { org: Org; notes: SyncNote[] }): SyncNote[] {
+  const s = store.get()
+  const r = make(s.org)
+  if (store.connected() && locksOut(s.org, r.org, store.viewAs())) throw new LockoutError()
+  store.set((x) => ({ ...x, org: r.org }))
+  return r.notes
+}
+
 /** Gruppen neu lesen und die Organisationsstruktur danach ausrichten */
 export async function applyGroups(token: Token, nodes: GroupNode[]): Promise<SyncNote[]> {
   const roster = await loadRoster(
     token,
     nodes.map((n) => n.group),
   )
-  let notes: SyncNote[] = []
-  store.set((s) => {
-    const r = syncFromGroups(s.org, nodes, roster)
-    notes = r.notes
-    return { ...s, org: r.org }
-  })
-  return notes
+  return commit((org) => syncFromGroups(org, nodes, roster))
 }
 
 /**
@@ -77,9 +89,9 @@ export async function loadPeople(token: Token): Promise<DirPerson[]> {
 
 /** Aufbau aus den Vorgesetzten übernehmen oder neu lesen (D-080). Stabsstellen, Sekretariat und Stufen bleiben. */
 export function applyPeople(people: DirPerson[], top: string, merged: string[]): void {
-  store.set((s) => {
-    const staff = new Set(s.org.units.filter((u) => u.staff).map((u) => u.id))
+  commit((org) => {
+    const staff = new Set(org.units.filter((u) => u.staff).map((u) => u.id))
     const { nodes, roster } = managerUnits(people, top, merged, staff)
-    return { ...s, org: syncFromGroups({ ...s.org, merged }, nodes, roster).org }
+    return syncFromGroups({ ...org, merged }, nodes, roster)
   })
 }

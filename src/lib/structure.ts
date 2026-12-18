@@ -1,6 +1,6 @@
 // Aufbau der Firma bearbeiten (D-003): Anzahl und Namen der Stufen, Einheiten und Personen frei festlegbar.
 // Reine Funktionen: Org rein, neue Org raus. Ungültige Änderungen geben die Org unverändert zurück.
-import { canHaveChildren, childrenOf, levelIndex, membersOf, uid, unitById, type Org, DEFAULT_STARTERS, STARTER_ROLES, type StarterRole } from './model'
+import { canHaveChildren, canManage, childrenOf, levelIndex, membersOf, uid, unitById, type Org, DEFAULT_STARTERS, STARTER_ROLES, type StarterRole } from './model'
 
 export function renameLevel(org: Org, levelId: string, name: string): Org {
   if (!name.trim()) return org
@@ -291,6 +291,16 @@ export type GroupRoster = Record<string, { owners: DirUser[]; members: DirUser[]
  */
 export type SyncNote = { kind: 'several'; person: string; unitId: string } | { kind: 'missing'; unitId: string }
 
+/**
+ * Würde `after` die Person `me` aus der Verwaltung aussperren? Verwalten darf, wer in der obersten Einheit ist (D-011);
+ * eine Änderung am Aufbau darf das der Person, die sie macht, nicht nehmen.
+ */
+export function locksOut(before: Org, after: Org, me: string): boolean {
+  const was = before.people.find((p) => p.id === me)
+  const now = after.people.find((p) => p.id === me)
+  return !!was && canManage(before, was) && !(now && canManage(after, now))
+}
+
 /** Gruppen-Einheiten der Org in Baumreihenfolge (Grundlage für den nächsten Abgleich) */
 export function groupNodes(org: Org): GroupNode[] {
   const out: GroupNode[] = []
@@ -307,8 +317,8 @@ export function groupNodes(org: Org): GroupNode[] {
 
 /**
  * Organisationsstruktur aus Gruppen (D-077): Jede Gruppe ist eine Einheit, die Tiefe im Baum ergibt die Stufe.
- * Besitzer der Gruppe sind Leitung, die übrigen Mitglieder Mitglieder. Ist jemand in mehreren Gruppen, gilt die Gruppe,
- * die er leitet, sonst die tiefste (die genaueste). Sekretariat, Stufennamen, Fristen und Rechte bleiben erhalten.
+ * Besitzer der Gruppe sind Leitung, die übrigen Mitglieder Mitglieder. Ist jemand in mehreren Gruppen, gilt die oberste
+ * Gruppe, die die Person leitet, sonst die tiefste (die genaueste). Sekretariat, Stufennamen, Fristen und Rechte bleiben erhalten.
  * Fehlen nötige Stufen, kommen „Stufe N“ unten dazu. Gruppen ohne gültige übergeordnete Gruppe fallen weg.
  */
 export function syncFromGroups(org: Org, nodes: GroupNode[], roster: GroupRoster): { org: Org; notes: SyncNote[] } {
@@ -345,7 +355,7 @@ export function syncFromGroups(org: Org, nodes: GroupNode[], roster: GroupRoster
     ...(n.staff && n.parent !== null && !hasKids.has(n.group) ? { staff: true } : {}),
   }))
 
-  // Jede Person in genau eine Einheit (F-008): Leitung vor Mitglied, dann die tiefste Einheit
+  // Jede Person in genau eine Einheit (F-008): Leitung vor Mitglied, als Leitung die oberste, als Mitglied die tiefste Einheit
   type Place = { unitId: string; lead: boolean; depth: number; name: string; upn?: string }
   const places = new Map<string, Place[]>()
   for (const n of valid) {
@@ -362,7 +372,8 @@ export function syncFromGroups(org: Org, nodes: GroupNode[], roster: GroupRoster
     }
   }
   const people = [...places].map(([id, list]) => {
-    const best = [...list].sort((a, b) => Number(b.lead) - Number(a.lead) || b.depth - a.depth)[0]
+    // Wer mehrere Einheiten leitet, bleibt bei der obersten (z. B. GL statt eigenes Team); Mitglieder bei der tiefsten
+    const best = [...list].sort((a, b) => Number(b.lead) - Number(a.lead) || (a.lead ? a.depth - b.depth : b.depth - a.depth))[0]
     if (list.length > 1) notes.push({ kind: 'several', person: id, unitId: best.unitId })
     const before = org.people.find((p) => p.id === id)
     const secretary = !best.lead && before?.unitId === best.unitId && before.secretary && !units.find((u) => u.id === best.unitId)?.staff

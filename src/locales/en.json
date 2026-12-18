@@ -296,5 +296,6 @@
   "m365_mergedList": "Merged (no unit of their own):",
   "m365_unmerge": "Own unit again",
   "m365_refreshManagers": "Refresh from Entra",
-  "m365_mergeUnitLabel": "Merge {name} with unit above"
+  "m365_mergeUnitLabel": "Merge {name} with unit above",
+  "m365_lockout": "Not applied: you would no longer be in the top unit and could not open the settings anymore. Remove yourself from the other unit in Teams or Entra, or let someone from the top unit make the change."
 }

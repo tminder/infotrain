@@ -5,7 +5,7 @@ import { t } from '../i18n'
 import { childrenOf, membersOf, personById, type Org, type Unit } from '../lib/model'
 import { store } from '../lib/store'
 import { leadOfUnit, managerRoots, managerUnits, setStaff, updatePerson, type DirPerson } from '../lib/structure'
-import { applyPeople, loadPeople } from './directory'
+import { applyPeople, loadPeople, LockoutError } from './directory'
 import { GraphError } from './graph'
 
 /** Token mit der Berechtigung für Vorgesetzte (D-080): still oder nach Klick mit Zustimmung; null = Zustimmung nötig */
@@ -140,8 +140,12 @@ export function FromManagers({ org, managerToken, me }: { org: Org; managerToken
           className="primary"
           disabled={!inTop}
           onClick={() => {
-            applyPeople(list, top, [...merged])
-            close()
+            try {
+              applyPeople(list, top, [...merged])
+              close()
+            } catch (e) {
+              setSt({ k: 'error', msg: message(e) })
+            }
           }}
         >
           {t('m365_suggestApply', { n: result.nodes.length })}
@@ -171,7 +175,7 @@ export function ManagerTree({ org, managerToken, missing }: { org: Org; managerT
       .then((list) => {
         if (list) applyPeople(list, lead, nextMerged)
       })
-      .catch((e: unknown) => setFail(denied(e) ? t('m365_suggestDenied') : t('m365_error', { msg: message(e) })))
+      .catch((e: unknown) => setFail(denied(e) ? t('m365_suggestDenied') : e instanceof LockoutError ? message(e) : t('m365_error', { msg: message(e) })))
       .finally(() => setBusy(false))
   }
 

@@ -29,6 +29,7 @@ const GROUPS = [
   // Keine Einheiten: Systemgruppe von Viva Engage und ein Projekt
   { id: 'g-all', displayName: 'All Company', resourceProvisioningOptions: [] },
   { id: 'g-proj', displayName: 'Projekt Messe', resourceProvisioningOptions: ['Team'] },
+  { id: 'g-assist', displayName: 'Assistenz', resourceProvisioningOptions: ['Team'] },
 ]
 const ROSTER: Record<string, { owners: object[]; members: object[] }> = {
   'g-gl': { owners: [CLAUDIA], members: [CLAUDIA, EVA, SANDRA] },
@@ -36,6 +37,8 @@ const ROSTER: Record<string, { owners: object[]; members: object[] }> = {
   'g-out': { owners: [JONAS], members: [JONAS, MIA] },
   'g-all': { owners: [SANDRA], members: [CLAUDIA, EVA, SANDRA, JONAS, MIA] },
   'g-proj': { owners: [SANDRA], members: [SANDRA, MIA] },
+  // Eva ist Mitglied der GL und besitzt diese Gruppe
+  'g-assist': { owners: [EVA], members: [EVA] },
 }
 
 // Felder „Vorgesetzte/r“ und „Abteilung“ in Entra (D-080): Eva und Sandra unterstehen Claudia, Jonas Sandra, Mia Jonas
@@ -151,4 +154,33 @@ test('Einrichten: Einheiten aus den Vorgesetzten vorschlagen, übernehmen und zu
   await expect(tree.locator('.m365-people li', { hasText: 'Sandra Meier' })).toContainText('Mitglied')
   await page.getByRole('button', { name: 'Wieder eigene Einheit' }).click()
   await expect(tree.locator('.m365-people li', { hasText: 'Sandra Meier' })).toContainText('Leitung')
+})
+
+test('eine Änderung, die die eigene Verwaltung aussperrt, wird nicht übernommen', async ({ page }) => {
+  await signedIn(page, EVA)
+  await page.addInitScript(
+    ([key, state]) => localStorage.setItem(key, state),
+    [
+      `it:m365:${TENANT}`,
+      JSON.stringify({
+        org: {
+          name: 'Test AG',
+          levels: [{ id: 'l1', name: 'Stufe 1' }],
+          units: [{ id: 'g-gl', name: 'Geschäftsleitung', levelId: 'l1', parentId: null, group: 'g-gl' }],
+          people: [
+            { id: CLAUDIA.id, name: CLAUDIA.displayName, unitId: 'g-gl', lead: true },
+            { id: EVA.id, name: EVA.displayName, unitId: 'g-gl', lead: false },
+          ],
+        },
+        rounds: [],
+      }),
+    ],
+  )
+  await page.goto('/?m365')
+  await page.getByRole('button', { name: 'Verwaltung' }).click()
+  // Eva leitet „Assistenz“: Darunter gehängt, stünde sie dort statt in der GL
+  await page.getByLabel('+ Gruppe unter Geschäftsleitung').selectOption({ label: 'Assistenz' })
+  await expect(page.getByRole('alert')).toContainText('Nicht übernommen')
+  await expect(page.locator('.m365-unit-head strong', { hasText: 'Assistenz' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Verwaltung' })).toBeVisible()
 })

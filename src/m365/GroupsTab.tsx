@@ -5,7 +5,7 @@ import { t } from '../i18n'
 import { childrenOf, membersOf, personById, unitById, type Org, type Unit } from '../lib/model'
 import { store } from '../lib/store'
 import { groupNodes, isManagerOrg, updatePerson, setStaff, type GroupNode, type SyncNote } from '../lib/structure'
-import { applyGroups, listGroups, type Group } from './directory'
+import { applyGroups, listGroups, LockoutError, type Group } from './directory'
 import type { Token } from './graph'
 import { FromManagers, ManagerTree, type ManagerToken } from './ManagersTab'
 
@@ -52,7 +52,9 @@ function GroupTree({ org, token, managerToken, me, missing = [] }: { org: Org; t
   const run = (next: GroupNode[]) => {
     setBusy(true)
     setFail(null)
-    applyGroups(token, next).then(setNotes, (e: unknown) => setFail(message(e))).finally(() => setBusy(false))
+    applyGroups(token, next)
+      .then(setNotes, (e: unknown) => setFail(e instanceof LockoutError ? message(e) : t('m365_error', { msg: message(e) })))
+      .finally(() => setBusy(false))
   }
   const top = org.units.find((u) => u.parentId === null)
 
@@ -110,7 +112,7 @@ function GroupTree({ org, token, managerToken, me, missing = [] }: { org: Org; t
       {/* SharePoint Embedded (D-078): Container legt das Einrichtungsskript an */}
       {missing.length > 0 && <p role="status" className="m365-problem">{t('m365_missingContainers', { units: missing.join(', ') })}</p>}
       {error && <p role="alert">{t('m365_error', { msg: error })}</p>}
-      {fail && <p role="alert">{t('m365_error', { msg: fail })}</p>}
+      {fail && <p role="alert">{fail}</p>}
       {!top && groups && <GroupPicker groups={groups} used={used} label={t('m365_pickTop')} onPick={(g) => run([{ group: g.id, name: g.displayName, parent: null }])} />}
       {top && <ul className="m365-tree">{row(top, 0)}</ul>}
       {top && (

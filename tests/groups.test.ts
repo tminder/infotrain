@@ -1,7 +1,7 @@
 // Einheiten aus Microsoft-365-Gruppen (D-077, F-037)
 import { describe, expect, it } from 'vitest'
 import { canManage, isOrganizer, leadsOf, membersOf, type Org } from '../src/lib/model'
-import { groupNodes, isManagerOrg, managerRoots, managerUnits, syncFromGroups, type DirPerson, type GroupNode, type GroupRoster } from '../src/lib/structure'
+import { groupNodes, isManagerOrg, locksOut, managerRoots, managerUnits, syncFromGroups, type DirPerson, type GroupNode, type GroupRoster } from '../src/lib/structure'
 
 const empty = (): Org => ({ name: 'Test AG', levels: [{ id: 'l1', name: 'Geschäftsleitung', prepDays: 0 }], units: [], people: [] })
 const u = (id: string, name: string) => ({ id, name })
@@ -88,6 +88,21 @@ describe('Einheiten aus Gruppen', () => {
       ['g-kom', true],
     ])
     expect(notes).toContainEqual({ kind: 'missing', unitId: 'g-kom' })
+  })
+
+  it('wer mehrere Gruppen leitet, bleibt bei der obersten; eine Änderung, die die eigene Verwaltung aussperrt, wird erkannt', () => {
+    // Claudia besitzt die GL und zusätzlich eine weitere Gruppe darunter
+    const more: GroupNode[] = [...nodes, { group: 'g-firma', name: 'Andere Firma', parent: 'g-gl' }]
+    const withFirm = syncFromGroups(empty(), more, { ...roster, 'g-firma': { owners: [claudia], members: [claudia] } }).org
+    expect(withFirm.people.find((p) => p.id === claudia.id)?.unitId).toBe('g-gl')
+    // Eva (Mitglied der GL) leitet neu eine Gruppe darunter: Sie wäre nicht mehr in der GL
+    const before = syncFromGroups(empty(), nodes, roster).org
+    const after = syncFromGroups(before, more, { ...roster, 'g-firma': { owners: [eva], members: [eva] } }).org
+    expect(after.people.find((p) => p.id === eva.id)?.unitId).toBe('g-firma')
+    expect(locksOut(before, after, eva.id)).toBe(true)
+    expect(locksOut(before, after, claudia.id)).toBe(false)
+    // Wer vorher nicht verwalten durfte, wird nicht ausgesperrt
+    expect(locksOut(before, after, mia.id)).toBe(false)
   })
 
   it('Verwaltung haben alle Personen der obersten Einheit, auch Mitglieder ohne Rolle (D-011)', () => {
