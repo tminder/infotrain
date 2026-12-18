@@ -379,9 +379,18 @@ export type Managers = Record<string, string>
  * zählen die Vorgesetzten ihrer Besitzer. Darüber kommt die Gruppe, die eine solche Person besitzt (leitet), sonst eine,
  * in der sie Mitglied ist. Bei Gleichstand gewinnt die Gruppe mit mehr Treffern, dann die, in der die Besitzer selbst
  * Mitglied sind, dann der Name. Vorgeschlagen werden nur Gruppen, die so mit dem bestehenden Baum verbunden sind;
- * unter Stabsstellen hängt nichts (D-067). Ergebnis in Baumreihenfolge, Geschwister nach Name.
+ * unter Stabsstellen hängt nichts (D-067), Systemgruppen (`system`, z. B. von Viva Engage) fallen weg.
+ * `sure`: Die Gruppe sieht aus wie eine Einheit, weil mindestens ein Mitglied einer Person untersteht, die die Gruppe
+ * besitzt. Nur diese wählt die Verwaltung vorab aus; andere (Firmen-, Projekt- oder Admin-Gruppen) hängen an der nächsten
+ * sicheren Einheit darüber. Ergebnis: sichere Gruppen in Baumreihenfolge (Geschwister nach Name), danach die übrigen nach Name.
  */
-export function suggestFromManagers(existing: GroupNode[], groups: { id: string; name: string }[], roster: GroupRoster, managers: Managers): GroupNode[] {
+export type Suggestion = GroupNode & { sure: boolean }
+export function suggestFromManagers(
+  existing: GroupNode[],
+  groups: { id: string; name: string; system?: boolean }[],
+  roster: GroupRoster,
+  managers: Managers,
+): Suggestion[] {
   const inTree = new Set(existing.map((n) => n.group))
   const staff = new Set(existing.filter((n) => n.staff).map((n) => n.group))
   const names = new Map(groups.map((g) => [g.id, g.name]))
@@ -389,7 +398,7 @@ export function suggestFromManagers(existing: GroupNode[], groups: { id: string;
   const members = (g: string) => new Set((roster[g]?.members ?? []).map((u) => u.id))
   const bosses = new Map<string, Set<string>>()
   for (const g of groups) {
-    if (inTree.has(g.id) || !roster[g.id]) continue
+    if (g.system || inTree.has(g.id) || !roster[g.id]) continue
     const own = owners(g.id)
     const b = new Set([...own].map((o) => managers[o]).filter((m): m is string => !!m && !own.has(m)))
     if (b.size) bosses.set(g.id, b)
@@ -437,14 +446,28 @@ export function suggestFromManagers(existing: GroupNode[], groups: { id: string;
     pool = next
   }
 
-  const out: GroupNode[] = []
+  // Sicher: Ein Mitglied untersteht einer Person, die die Gruppe besitzt (wie bei einem Team mit seiner Leitung)
+  const sure = new Set(
+    [...pool].filter((g) => {
+      const own = owners(g)
+      return [...members(g)].some((m) => !own.has(m) && own.has(managers[m] ?? ''))
+    }),
+  )
+  // Jede Gruppe hängt an der nächsten sicheren Gruppe oder Einheit darüber
+  const lifted = (g: string): string => {
+    let p = parent.get(g)!
+    while (!inTree.has(p) && !sure.has(p)) p = parent.get(p)!
+    return p
+  }
+  const byName = (a: string, b: string) => (names.get(a) ?? a).localeCompare(names.get(b) ?? b)
+  const out: Suggestion[] = []
   const walk = (p: string) => {
-    const kids = [...pool].filter((g) => parent.get(g) === p).sort((a, b) => (names.get(a) ?? a).localeCompare(names.get(b) ?? b))
-    for (const k of kids) {
-      out.push({ group: k, name: names.get(k) ?? k, parent: p })
+    for (const k of [...sure].filter((g) => lifted(g) === p).sort(byName)) {
+      out.push({ group: k, name: names.get(k) ?? k, parent: p, sure: true })
       walk(k)
     }
   }
   for (const n of existing) walk(n.group)
+  for (const k of [...pool].filter((g) => !sure.has(g)).sort(byName)) out.push({ group: k, name: names.get(k) ?? k, parent: lifted(k), sure: false })
   return out
 }

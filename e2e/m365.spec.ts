@@ -26,11 +26,16 @@ const GROUPS = [
   { id: 'g-gl', displayName: 'Geschäftsleitung', resourceProvisioningOptions: ['Team'] },
   { id: 'g-vk', displayName: 'Verkauf', resourceProvisioningOptions: ['Team'] },
   { id: 'g-out', displayName: 'Aussendienst', resourceProvisioningOptions: ['Team'] },
+  // Keine Einheiten: Systemgruppe von Viva Engage und ein Projekt
+  { id: 'g-all', displayName: 'All Company', resourceProvisioningOptions: [] },
+  { id: 'g-proj', displayName: 'Projekt Messe', resourceProvisioningOptions: ['Team'] },
 ]
 const ROSTER: Record<string, { owners: object[]; members: object[] }> = {
   'g-gl': { owners: [CLAUDIA], members: [CLAUDIA, EVA, SANDRA] },
   'g-vk': { owners: [SANDRA], members: [SANDRA, JONAS] },
   'g-out': { owners: [JONAS], members: [JONAS, MIA] },
+  'g-all': { owners: [SANDRA], members: [CLAUDIA, EVA, SANDRA, JONAS, MIA] },
+  'g-proj': { owners: [SANDRA], members: [SANDRA, MIA] },
 }
 
 // Feld „Vorgesetzte/r“ in Entra: Sandra ist Claudia unterstellt, Jonas Sandra
@@ -43,19 +48,19 @@ async function signedIn(page: Page, who: { id: string; displayName: string }) {
     const url = new URL(route.request().url())
     if (url.pathname.endsWith('/organization')) return route.fulfill({ json: { value: [{ displayName: 'Test AG' }] } })
     if (url.pathname.endsWith('/groups')) return route.fulfill({ json: { value: GROUPS } })
+    // Vorgesetzte aller Personen (D-080): wie Microsoft nur mit User.Read.All
+    if (url.pathname.endsWith('/users')) {
+      if (!(route.request().headers()['authorization'] ?? '').includes('User.Read.All'))
+        return route.fulfill({ status: 403, json: { error: { code: 'Authorization_RequestDenied', message: 'Insufficient privileges' } } })
+      const people = [CLAUDIA, EVA, SANDRA, JONAS, MIA]
+      return route.fulfill({ json: { value: people.map((p) => ({ id: p.id, manager: MANAGERS[p.id] ? { id: MANAGERS[p.id] } : null })) } })
+    }
     if (url.pathname.endsWith('/$batch')) {
       const { requests } = route.request().postDataJSON() as { requests: { id: string; url: string }[] }
       // Wie Microsoft: ohne User.ReadBasic.All nur die IDs der Mitglieder, ohne Namen
-      const auth = route.request().headers()['authorization'] ?? ''
-      const basic = auth.includes('User.ReadBasic.All')
+      const basic = (route.request().headers()['authorization'] ?? '').includes('User.ReadBasic.All')
       const responses = requests.map((r) => {
-        const [, coll, g, kind] = r.url.split('?')[0].split('/')
-        // Vorgesetzte (D-080): wie Microsoft nur mit User.Read.All, ohne Eintrag 404
-        if (coll === 'users') {
-          if (!auth.includes('User.Read.All')) return { id: r.id, status: 403, body: { error: { code: 'Authorization_RequestDenied' } } }
-          const m = MANAGERS[g]
-          return m ? { id: r.id, status: 200, body: { id: m } } : { id: r.id, status: 404, body: { error: { code: 'Request_ResourceNotFound' } } }
-        }
+        const [, , g, kind] = r.url.split('?')[0].split('/')
         const list = (ROSTER[g]?.[kind as 'owners' | 'members'] ?? []) as { id: string }[]
         return { id: r.id, status: 200, body: { value: basic ? list : list.map((u) => ({ id: u.id })) } }
       })
@@ -118,6 +123,14 @@ test('Einrichten: Hierarchie aus den Vorgesetzten vorschlagen, prüfen und über
   await page.getByRole('button', { name: 'Berechtigung erteilen und vorschlagen' }).click()
   const box = page.locator('.m365-suggest')
   await expect(box.getByRole('heading', { name: 'Vorschlag aus den Vorgesetzten' })).toBeVisible()
+  // Mit erteilter Berechtigung erscheint der Vorschlag beim nächsten Öffnen von selbst
+  await page.reload()
+  await page.getByRole('button', { name: 'Verwaltung' }).click()
+  await expect(box.getByRole('heading', { name: 'Vorschlag aus den Vorgesetzten' })).toBeVisible()
+  // Systemgruppe fehlt; das Projekt (Mia untersteht nicht Sandra) steht da, ist aber nicht angehakt
+  await expect(box).not.toContainText('All Company')
+  await expect(box.getByLabel('Projekt Messe', { exact: true })).not.toBeChecked()
+  await expect(box.getByLabel('Verkauf', { exact: true })).toBeChecked()
   await expect(page.getByLabel('Einheit über Verkauf')).toHaveValue('g-gl')
   await expect(page.getByLabel('Einheit über Aussendienst')).toHaveValue('g-vk')
   // Korrigieren: Aussendienst direkt unter die GL, dann übernehmen

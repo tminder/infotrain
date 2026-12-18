@@ -282,9 +282,10 @@
   "m365_suggestDenied": "Microsoft hat das Lesen der Vorgesetzten abgelehnt. Ein Admin muss Infotrain die Berechtigung User.Read.All erteilen. Bis dahin hängst du die Gruppen von Hand an.",
   "m365_suggestEmpty": "Kein Vorschlag möglich: Bei den Besitzern der übrigen Gruppen ist in Entra keine Vorgesetzte und kein Vorgesetzter eingetragen, die zu einer Einheit gehören. Hänge die Gruppen von Hand an oder ergänze das Feld in Entra.",
   "m365_suggestTitle": "Vorschlag aus den Vorgesetzten",
-  "m365_suggestCheck": "Wähle ab, was keine Einheit ist (z. B. Projekte), und korrigiere, wo nötig, die Einheit darüber.",
+  "m365_suggestCheck": "Vorausgewählt sind Gruppen, in denen Mitglieder der Leitung der Gruppe unterstehen. Wähle ab, was keine Einheit ist, und korrigiere, wo nötig, die Einheit darüber.",
   "m365_suggestParent": "Einheit über {name}",
   "m365_suggestUnder": "unter {name}",
   "m365_suggestApply": "{n, plural, one {# Gruppe übernehmen} other {# Gruppen übernehmen}}",
-  "m365_suggestDiscard": "Verwerfen"
+  "m365_suggestDiscard": "Verwerfen",
+  "m365_suggestOther": "Weitere Gruppen, deren Besitzer jemandem in einer Einheit unterstehen. Ihre Mitglieder unterstehen aber nicht den Besitzern, darum sind sie wohl keine Einheiten (z. B. Firmen- oder Projektgruppen). Nur anhaken, wenn es doch eine ist."
 }

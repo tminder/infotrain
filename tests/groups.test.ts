@@ -133,12 +133,32 @@ describe('Hierarchie aus den Vorgesetzten in Entra (D-080)', () => {
   const top: GroupNode[] = [{ group: 'g-gl', name: 'Geschäftsleitung', parent: null }]
 
   it('hängt jede Gruppe unter die Gruppe, die die oder der Vorgesetzte ihrer Leitung leitet', () => {
-    expect(suggestFromManagers(top, groups, roster, managers).map((n) => [n.name, n.parent])).toEqual([
-      ['Markt', 'g-gl'],
-      ['Projekt Messe', 'g-markt'],
-      ['Verkauf', 'g-markt'],
-      ['Aussendienst', 'g-vk'],
+    expect(suggestFromManagers(top, groups, roster, managers).map((n) => [n.name, n.parent, n.sure])).toEqual([
+      ['Markt', 'g-gl', true],
+      ['Verkauf', 'g-markt', true],
+      ['Aussendienst', 'g-vk', true],
+      // Mia untersteht nicht Sandra: wohl keine Einheit, nicht vorausgewählt, am Schluss
+      ['Projekt Messe', 'g-markt', false],
     ])
+  })
+
+  it('Gruppen eines Admins: nicht vorausgewählt, Systemgruppen fallen weg, Einheiten darunter rücken hinauf', () => {
+    const tom = u('oid-tom', 'Tom Admin')
+    const more = [...groups, { id: 'g-firma', name: 'Andere Firma' }, { id: 'g-viva', name: 'All Company', system: true }, { id: 'g-team', name: 'Team Nord' }]
+    const r: GroupRoster = {
+      ...roster,
+      // Tom (IT, Claudia unterstellt) besitzt Gruppen, deren Mitglieder ihm nicht unterstehen
+      'g-firma': { owners: [tom], members: [tom, jonas] },
+      'g-viva': { owners: [tom], members: [tom, claudia, mia] },
+      // Team Nord: Leitung Ruth untersteht Tom, also an einer unsicheren Gruppe; Leo untersteht Ruth
+      'g-team': { owners: [ruth], members: [ruth, leo] },
+    }
+    const m: Managers = { ...managers, [tom.id]: claudia.id, [ruth.id]: tom.id, [leo.id]: ruth.id }
+    const s = suggestFromManagers(top, more, r, m)
+    expect(s.map((n) => n.group)).not.toContain('g-viva')
+    expect(s.find((n) => n.group === 'g-firma')).toMatchObject({ parent: 'g-gl', sure: false })
+    // Team Nord wäre unter Toms Gruppe; die ist unsicher, darum direkt unter der nächsten sicheren Einheit
+    expect(s.find((n) => n.group === 'g-team')).toMatchObject({ parent: 'g-gl', sure: true })
   })
 
   it('ohne geleitete Gruppe zählt die Mitgliedschaft der oder des Vorgesetzten', () => {
@@ -158,7 +178,7 @@ describe('Hierarchie aus den Vorgesetzten in Entra (D-080)', () => {
   })
 
   it('der Vorschlag ergibt mit dem Abgleich einen gültigen Baum', () => {
-    const s = suggestFromManagers(top, groups, roster, managers).filter((n) => n.group !== 'g-proj')
+    const s = suggestFromManagers(top, groups, roster, managers).filter((n) => n.sure)
     const { org } = syncFromGroups(empty(), [...top, ...s], roster)
     expect(groupNodes(org).map((n) => n.group)).toEqual(['g-gl', 'g-markt', 'g-vk', 'g-out'])
     expect(leadsOf(org, 'g-markt').map((p) => p.name)).toEqual(['Eva Roth'])
