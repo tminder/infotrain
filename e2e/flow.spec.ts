@@ -225,6 +225,16 @@ test('Verteilrunde: bei „Nichts weitergeben“ steht, wer dann nichts erhält 
   await expect(page.locator('.hold-hint')).toHaveText('Mit „Nichts weitergeben“ erhalten Montage und Logistik nichts.')
   await page.getByRole('button', { name: 'Weitergabe vorbereiten' }).click()
   await expect(page.locator('.hold-hint')).toHaveCount(0)
+  // Im Stand heisst das bei den Teams darunter „nichts erhalten“ statt „wartet“ (D-061)
+  await page.getByRole('button', { name: 'Abbrechen' }).click()
+  await page.getByRole('button', { name: 'Nichts weitergeben' }).click()
+  await viewAs(page, 'Claudia Keller (Leitung)')
+  await page.goto('/#/runde/demo-verteilrunde/stand')
+  const state = (name: RegExp) => page.locator('.status-row').filter({ has: page.getByRole('heading', { name }) }).locator('.status-head .state')
+  await expect(state(/^Produktion/)).toHaveText('erledigt')
+  await expect(state(/^Montage/)).toHaveText('nichts erhalten')
+  await expect(state(/^Logistik/)).toHaveText('nichts erhalten')
+  await expect(state(/^Innendienst/)).toHaveText('wartet')
 })
 
 test('Leitung mit Punkten: „Weitergabe vorbereiten“ und „Nichts weitergeben“; beim Auswählen nur Bestätigen und Abbrechen (D-047)', async ({ page }) => {
@@ -325,20 +335,20 @@ test('Umschalter „Bericht | Stand“: jede Einheit eine Zeile, aufgeklappt nur
   await page.getByRole('button', { name: 'Stand', exact: true }).click()
   await expect(page.getByText(/^Wartet auf: Verkauf \(Sandra Meier\), Aussendienst \(Jonas Weber\), .*Montage \(Elena Fischer, Tim Moser\)/)).toBeVisible()
   await expect(page).toHaveURL(/#\/runde\/demo-sammelrunde\/stand$/)
-  // Organigramm (D-066): am Bildschirm die Abteilungen als Spalten nebeneinander, am Handy untereinander
-  const cols = page.locator('.org-col')
-  await expect(cols).toHaveCount(2)
-  const [a, b] = [await cols.nth(0).boundingBox(), await cols.nth(1).boundingBox()]
-  if ((page.viewportSize()?.width ?? 0) >= 1000) expect(b!.y).toBe(a!.y)
-  else expect(b!.y).toBeGreaterThan(a!.y + a!.height - 1)
-  await expect(cols.nth(1).getByRole('heading', { name: /^Montage/ })).toBeVisible()
-  // Stabsstelle (D-067): keine eigene Spalte, seitlich zwischen GL und Spalten, am Bildschirm rechts der Mitte
-  const kom = page.locator('.org-staff-unit')
-  await expect(kom.getByRole('heading', { name: /^Kommunikation/ })).toBeVisible()
-  const [k, top] = [await kom.boundingBox(), await page.locator('.org-top').boundingBox()]
-  expect(k!.y).toBeGreaterThan(top!.y + top!.height - 1)
-  expect(k!.y + k!.height).toBeLessThan(a!.y)
-  if ((page.viewportSize()?.width ?? 0) >= 1000) expect(k!.x).toBeGreaterThan(top!.x + top!.width / 2)
+  // Eingerückte Liste (D-066): alle Zeilen gleich breit, jede Stufe weiter eingerückt, Stabsstelle (D-067) direkt unter der GL
+  const items = page.locator('.org-item')
+  await expect(items).toHaveCount(8)
+  await expect(items.getByRole('heading')).toHaveText([/^Geschäftsleitung/, /^Kommunikation/, /^Verkauf/, /^Innendienst/, /^Aussendienst/, /^Produktion/, /^Montage/, /^Logistik/])
+  const box = async (name: RegExp) => (await items.filter({ has: page.getByRole('heading', { name }) }).boundingBox())!
+  const head = async (name: RegExp) => (await page.getByRole('heading', { name }).boundingBox())!
+  const [gl, vk, pr] = [await box(/^Geschäftsleitung/), await box(/^Verkauf/), await box(/^Produktion/)]
+  expect(vk.width).toBe(gl.width)
+  expect(pr.x).toBe(gl.x)
+  expect((await head(/^Verkauf/)).x).toBeGreaterThan((await head(/^Geschäftsleitung/)).x + 8)
+  expect((await head(/^Innendienst/)).x).toBeGreaterThan((await head(/^Verkauf/)).x + 8)
+  expect((await head(/^Kommunikation/)).x).toBe((await head(/^Verkauf/)).x)
+  // Nichts kursiv, auch nicht auf der untersten Stufe
+  await expect(page.getByRole('heading', { name: /^Montage/ })).toHaveCSS('font-style', 'normal')
   await expect(page.getByText(/^Wartet auf: .*Sandra Meier/)).toBeVisible()
   // Stand und offene Aufgaben in der Zeile der Einheit
   // Stand nur pro Einheit: offen oder erledigt (D-045)

@@ -1,86 +1,43 @@
-// „Stand“ (D-030, D-045, D-066): Organigramm der Einheiten ab der eigenen, je eine Zeile mit Stand (offen / erledigt),
-// Frist, Anzahl eigener Punkte und Personen. Keine Punkte: den Inhalt zeigt der Bericht.
+// „Stand“ (D-030, D-045, D-066): eingerückte Liste der Einheiten ab der eigenen, je eine Zeile mit Stand (offen / erledigt),
+// Frist und Personen. Keine Punkte: den Inhalt zeigt der Bericht.
 import { t } from '../i18n'
 import { deadlineOf, today, unitDone } from '../lib/flow'
-import { childrenOf, levelNameOf, membersOf, unitById, type Person, type Round, type State, type Unit } from '../lib/model'
+import { childrenOf, levelNameOf, membersOf, unitById, type Org, type Person, type Round, type State, type Unit } from '../lib/model'
 import { StateChip } from './bits'
 import { fmtDue, personName } from './format'
+
+/** Reihenfolge der Zeilen (D-066): Einheit, darunter zuerst ihre Stabsstellen (D-067), dann die Einheiten der Linie, jeweils mit allem darunter */
+function statusRows(org: Org, top: Unit, depth = 0): { unit: Unit; depth: number }[] {
+  const all = childrenOf(org, top.id)
+  const kids = [...all.filter((u) => u.staff), ...all.filter((u) => !u.staff)]
+  return [{ unit: top, depth }, ...kids.flatMap((c) => statusRows(org, c, depth + 1))]
+}
 
 export function StatusView({ state, me, r }: { state: State; me: Person; r: Round }) {
   const top = unitById(state.org, me.unitId)
   if (!top) return null
-  const all = childrenOf(state.org, top.id)
-  // Stabsstellen (D-067) hängen seitlich an der Linie zwischen der eigenen Einheit und den Spalten
-  const staff = all.filter((u) => u.staff)
-  const kids = all.filter((u) => !u.staff)
-  // Organigramm (D-066): eigene Einheit oben, die Einheiten darunter als Spalten nebeneinander, in jeder Spalte die
-  // weiteren Stufen untereinander als Baum. Ist der Platz zu schmal (Handy), stehen die Spalten untereinander.
+  // Eingerückte Liste (D-066): alle Zeilen gleich breit, jede Stufe eine Linie links mehr
   return (
     <article className="report status-view">
-      <div className={'org-top' + (all.length ? ' has-kids' : '')}>
-        <Row state={state} me={me} r={r} unit={top} depth={0} />
+      <div className="org-list">
+        {statusRows(state.org, top).map(({ unit, depth }) => (
+          <div key={unit.id} className={'org-item' + (unit.staff ? ' staff' : '')}>
+            {depth > 0 && (
+              <span className="org-rails" aria-hidden="true">
+                {Array.from({ length: depth }, (_, i) => (
+                  <span key={i} className="org-rail" />
+                ))}
+              </span>
+            )}
+            <Row state={state} r={r} unit={unit} depth={depth} />
+          </div>
+        ))}
       </div>
-      {staff.length > 0 && (
-        <div className={'org-staff' + (kids.length ? ' has-cols' : '')}>
-          {staff.map((c) => (
-            <div key={c.id} className="org-staff-unit">
-              <Row state={state} me={me} r={r} unit={c} depth={1} />
-            </div>
-          ))}
-        </div>
-      )}
-      {kids.length > 0 && (
-        <div className="org-cols" style={{ '--n': kids.length } as React.CSSProperties}>
-          {kids.map((c) => (
-            <div key={c.id} className="org-col">
-              <Rows state={state} me={me} r={r} unit={c} depth={1} base={1} rails={[]} last />
-            </div>
-          ))}
-        </div>
-      )}
     </article>
   )
 }
 
-type RowProps = { state: State; me: Person; r: Round; unit: Unit; depth: number }
-/**
- * Baum in einer Spalte (D-066): `base` = Tiefe der Spaltenspitze (ohne Linien), `rails` = je Stufe darüber, ob dort die
- * Linie weiterläuft (es folgen noch Geschwister); `last` = letzte Einheit ihrer Ebene
- */
-type TreeProps = RowProps & { base: number; rails: boolean[]; last: boolean }
-
-/** Flach statt verschachtelt: Zuklappen einer Einheit versteckt nicht die Einheiten darunter; Linien zeigen trotzdem den Baum (D-066) */
-function Rows({ base, rails, last, ...props }: TreeProps) {
-  const kids = childrenOf(props.state.org, props.unit.id)
-  return (
-    <>
-      <div className={'tree-row' + (kids.length ? ' has-kids' : '')}>
-        {props.depth > base && (
-          <span className="tree-guides" aria-hidden="true">
-            {rails.map((on, i) => (
-              <span key={i} className={'tree-g' + (on ? ' rail' : '')} />
-            ))}
-            <span className={'tree-g ' + (last ? 'elbow' : 'tee')} />
-          </span>
-        )}
-        <Row {...props} />
-      </div>
-      {kids.map((c, i) => (
-        <Rows
-          key={c.id}
-          {...props}
-          unit={c}
-          depth={props.depth + 1}
-          base={base}
-          rails={props.depth > base ? [...rails, !last] : []}
-          last={i === kids.length - 1}
-        />
-      ))}
-    </>
-  )
-}
-
-function Row({ state, r, unit, depth }: RowProps) {
+function Row({ state, r, unit, depth }: { state: State; r: Round; unit: Unit; depth: number }) {
   const level = levelNameOf(state.org, unit, t('staffUnit'))
   // Frist bei jeder Einheit (D-046); rot, wenn sie vorbei ist und die Einheit noch sammelt
   const due = deadlineOf(state, r, unit.id)

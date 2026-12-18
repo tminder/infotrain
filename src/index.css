@@ -945,214 +945,71 @@ button.icon.settings.on {
   font-weight: normal;
 }
 /*
- * Organigramm (D-066): eigene Einheit oben, darunter die Einheiten als Spalten (Karten) mit Verbindungslinien,
- * in jeder Spalte die tieferen Stufen als Baum. Jede Spalte ist ein eigener Container: in schmalen Spalten stehen
- * Rückfragen als Sprechblase am Punkt statt in der Randspalte.
+ * Eingerückte Liste (D-066): alle Einheiten als gleich breite Zeilen in einer Karte, jede Stufe etwas weiter eingerückt
+ * mit einer Linie links pro Stufe darüber. Stabsstellen (D-067) mit gestrichelter Linie. Jede Zeile ist ein eigener Container.
  */
 .status-view {
   container-name: stand;
-}
-.org-top {
-  position: relative;
   container-type: inline-size;
+  --rail: color-mix(in srgb, var(--accent) 35%, transparent);
+  --indent: 22px;
 }
-@container stand (min-width: 640px) {
-  /* Oben in der Mitte als Karte wie die Spalten darunter */
-  .org-top {
-    width: min(100%, 560px);
-    margin: 0 auto;
-    padding: 2px 12px 4px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--card);
+@container stand (max-width: 480px) {
+  .status-view {
+    --indent: 14px;
   }
 }
-.org-top > .status-row {
-  border-bottom: none;
-}
-.org-cols {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 8px;
-}
-.org-col {
-  position: relative;
-  container-type: inline-size;
-  min-width: 0;
-  padding: 2px 6px 4px;
+.org-list {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--card);
+  overflow: hidden;
 }
-.org-col > .tree-row:last-child > .status-row {
-  border-bottom: none;
-}
-@container stand (min-width: 640px) {
-  .org-top.has-kids::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    bottom: -9px;
-    height: 9px;
-    border-left: 1px solid var(--muted);
-    opacity: 0.5;
-  }
-  .org-col {
-    padding: 2px 12px 4px;
-  }
-  .org-cols {
-    display: grid;
-    grid-template-columns: repeat(var(--n), minmax(240px, 1fr));
-    gap: 0 16px;
-    margin-top: 8px;
-    padding-top: 18px;
-    overflow-x: auto;
-  }
-  /* Senkrechter Strich über jeder Spalte und waagrechte Linie von der ersten bis zur letzten Spalte */
-  .org-col::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: -17px;
-    height: 17px;
-    border-left: 1px solid var(--muted);
-    opacity: 0.5;
-  }
-  .org-col::after {
-    content: '';
-    position: absolute;
-    top: -17px;
-    left: -9px;
-    right: -9px;
-    border-top: 1px solid var(--muted);
-    opacity: 0.5;
-  }
-  .org-col:first-child::after {
-    left: 50%;
-  }
-  .org-col:last-child::after {
-    right: 50%;
-  }
-  .org-col:only-child::after {
-    display: none;
-  }
-}
-/*
- * Stabsstellen (D-067): gestrichelte Karten zwischen der eigenen Einheit und den Spalten, am Bildschirm rechts der
- * senkrechten Linie und mit einem Querstrich daran angehängt
- */
-.org-staff {
-  position: relative;
+.org-item {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 8px;
+  align-items: stretch;
 }
-.org-staff-unit {
+.org-rails {
+  display: flex;
+  flex: none;
+  padding-left: 14px;
+}
+.org-rail {
   position: relative;
-  container-type: inline-size;
-  min-width: 0;
-  padding: 2px 6px 4px;
-  border: 1px dashed var(--muted);
-  border-radius: var(--radius);
-  background: var(--card);
+  width: var(--indent);
 }
-.org-staff-unit > .status-row {
-  border-bottom: none;
+.org-rail::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: 2px solid var(--rail);
 }
-@container stand (min-width: 640px) {
-  .org-staff::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: -9px;
-    bottom: 50%;
-    border-left: 1px solid var(--muted);
-    opacity: 0.5;
-  }
-  .org-staff.has-cols::before {
-    bottom: -9px;
-  }
-  .org-staff-unit {
-    width: min(calc(50% - 24px), 420px);
-    margin-left: calc(50% + 24px);
-    padding: 2px 12px 4px;
-  }
-  .org-staff-unit::before {
-    content: '';
-    position: absolute;
-    left: -25px;
-    width: 24px;
-    top: 50%;
-    border-top: 1px solid var(--muted);
-    opacity: 0.5;
-  }
+.org-item.staff .org-rail:last-child::before {
+  border-left-style: dashed;
 }
-/* Als Baum (D-066): Linien links verbinden jede Einheit mit der darüber, die Zeilen bleiben flach */
+/* Trennlinie erst ab der Einrückung, damit die Linien links durchgehen */
+.org-item + .org-item > .status-row {
+  border-top: 1px solid var(--line);
+}
 .tree-row {
   display: flex;
   align-items: stretch;
 }
-.tree-guides {
-  display: flex;
-  flex: none;
-}
-.tree-g {
-  position: relative;
-  width: 18px;
-}
-.tree-g.rail::before,
-.tree-g.tee::before,
-.tree-g.elbow::before {
-  content: '';
-  position: absolute;
-  left: 8px;
-  top: 0;
-  bottom: 0;
-  border-left: 1px solid var(--muted);
-  opacity: 0.5;
-}
-.tree-g.elbow::before {
-  bottom: auto;
-  height: 18px;
-}
-.tree-g.tee::after,
-.tree-g.elbow::after {
-  content: '';
-  position: absolute;
-  left: 8px;
-  top: 18px;
-  width: 9px;
-  border-top: 1px solid var(--muted);
-  opacity: 0.5;
-}
 .status-row {
-  position: relative;
   flex: 1;
   min-width: 0;
-  border-bottom: 1px solid var(--line);
+  container-type: inline-size;
+  padding: 8px 14px;
 }
-/* Linie von der Einheit hinunter zu den Einheiten darunter */
-.tree-row.has-kids > .status-row::after {
-  content: '';
-  position: absolute;
-  left: 8px;
-  top: 26px;
-  bottom: 0;
-  border-left: 1px solid var(--muted);
-  opacity: 0.5;
+.org-item:not(:first-child) .status-row {
+  padding-left: 0;
 }
 .status-head {
-  /* Spalte 1: Pfeil zum Aufklappen, Spalte 2: Name, Stand, Zusammenfassung, Personen (bleiben beim Umbruch bündig) */
-  display: grid;
-  grid-template-columns: 18px 1fr;
-  align-items: baseline;
-  padding: 6px 0 4px;
-}
-.status-head::before {
-  content: '';
-  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .status-line {
   display: flex;
@@ -1164,7 +1021,13 @@ button.icon.settings.on {
 .status-head h4,
 .status-head h5 {
   margin: 0;
+  padding: 0;
+  border: none;
   font-size: 1rem;
+  font-style: normal;
+}
+.status-head h3 {
+  font-size: 1.05rem;
 }
 .status-due {
   font-size: 0.85rem;
@@ -1176,7 +1039,6 @@ button.icon.settings.on {
   color: var(--muted);
 }
 .status-head .all-people {
-  grid-column: 2;
   margin: 0;
 }
 .all-people {
@@ -2022,6 +1884,11 @@ button.icon.edit:focus-visible {
 .state.s-wait {
   background: var(--s-wait-soft);
   color: var(--s-wait);
+}
+/* Verteilrunde: kommt nichts mehr an, weil darüber nichts weitergegeben wurde (D-061), grau */
+.state.s-none {
+  background: var(--line);
+  color: var(--muted);
 }
 
 /* Kopf der Runde: Titel, darunter grau Art und Termin */
