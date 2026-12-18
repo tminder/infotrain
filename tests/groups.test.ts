@@ -1,7 +1,7 @@
 // Einheiten aus Microsoft-365-Gruppen (D-077, F-037)
 import { describe, expect, it } from 'vitest'
 import { canManage, isOrganizer, leadsOf, membersOf, type Org } from '../src/lib/model'
-import { groupNodes, isManagerOrg, locksOut, managerRoots, managerUnits, syncFromGroups, type DirPerson, type GroupNode, type GroupRoster } from '../src/lib/structure'
+import { canUndo, groupNodes, isManagerOrg, locksOut, undoStructure, withUndo, managerRoots, managerUnits, syncFromGroups, type DirPerson, type GroupNode, type GroupRoster } from '../src/lib/structure'
 
 const empty = (): Org => ({ name: 'Test AG', levels: [{ id: 'l1', name: 'Geschäftsleitung', prepDays: 0 }], units: [], people: [] })
 const u = (id: string, name: string) => ({ id, name })
@@ -103,6 +103,27 @@ describe('Einheiten aus Gruppen', () => {
     expect(locksOut(before, after, claudia.id)).toBe(false)
     // Wer vorher nicht verwalten durfte, wird nicht ausgesperrt
     expect(locksOut(before, after, mia.id)).toBe(false)
+  })
+
+  it('Zurückstellen: ein Schritt zurück; die ändernde Person darf es 24 Stunden lang auch ohne Verwaltung (D-081)', () => {
+    const before = syncFromGroups(empty(), nodes, roster).org
+    const changed = syncFromGroups(before, nodes.slice(0, 2), roster).org
+    const first = withUndo(before, changed, eva.id, '2026-12-18T10:00:00Z')
+    const second = withUndo(first, syncFromGroups(first, nodes.slice(0, 1), roster).org, claudia.id, '2026-12-18T11:00:00Z')
+    // Nur ein Schritt: der Stand davor trägt keinen eigenen Schritt zurück
+    expect(second.undo && 'undo' in second.undo.org).toBe(false)
+    expect(undoStructure(second).units.map((x) => x.id)).toEqual(['g-gl', 'g-vk'])
+    expect(undoStructure(first)).toEqual(before)
+    const soon = new Date('2026-12-18T20:00:00Z')
+    const late = new Date('2026-12-19T12:00:00Z')
+    // Sandra steht nicht in der GL: nur weil sie geändert hat, und nur innerhalb von 24 Stunden
+    const bySandra = withUndo(before, changed, sandra.id, '2026-12-18T10:00:00Z')
+    expect(canUndo(bySandra, sandra.id, soon)).toBe(true)
+    expect(canUndo(bySandra, sandra.id, late)).toBe(false)
+    expect(canUndo(bySandra, jonas.id, soon)).toBe(false)
+    // Wer verwaltet, darf immer
+    expect(canUndo(bySandra, eva.id, late)).toBe(true)
+    expect(canUndo(before, eva.id, soon)).toBe(false)
   })
 
   it('Verwaltung haben alle Personen der obersten Einheit, auch Mitglieder ohne Rolle (D-011)', () => {

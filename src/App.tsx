@@ -135,6 +135,7 @@ export default function App() {
           {t('toInbox')}
         </button>
       )}
+      {host.banner?.()}
       <main className={wide && list ? 'split' : undefined}>
         {!me || !unit ? (
           (host.noUnit?.() ?? <p className="empty">{t('noPeople')}</p>)

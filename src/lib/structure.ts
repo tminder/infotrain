@@ -301,6 +301,31 @@ export function locksOut(before: Org, after: Org, me: string): boolean {
   return !!was && canManage(before, was) && !(now && canManage(after, now))
 }
 
+/** So lange darf die Person, die den Aufbau geändert hat, die Änderung auch ohne Verwaltung zurückstellen (D-081) */
+export const UNDO_HOURS = 24
+
+/** Änderung am Aufbau mit dem bisherigen Stand zum Zurückstellen (D-081); nur ein Schritt, ältere fallen weg */
+export function withUndo(before: Org, after: Org, by: string, at: string): Org {
+  const { undo: _old, ...prev } = before
+  return { ...after, undo: { org: prev, by, at } }
+}
+
+/**
+ * Darf `me` die letzte Änderung am Aufbau zurückstellen? Wer verwalten darf, immer; die Person, die geändert hat,
+ * auch ohne Verwaltung während UNDO_HOURS, damit sie sich nach einem Versehen selbst wieder hineinbringt.
+ */
+export function canUndo(org: Org, me: string, now: Date): boolean {
+  if (!org.undo) return false
+  const p = org.people.find((x) => x.id === me)
+  if (p && canManage(org, p)) return true
+  return org.undo.by === me && now.getTime() - new Date(org.undo.at).getTime() < UNDO_HOURS * 3600_000
+}
+
+/** Letzte Änderung am Aufbau zurückstellen: der Stand davor, ohne weiteren Schritt zurück */
+export function undoStructure(org: Org): Org {
+  return org.undo ? { ...org.undo.org } : org
+}
+
 /** Gruppen-Einheiten der Org in Baumreihenfolge (Grundlage für den nächsten Abgleich) */
 export function groupNodes(org: Org): GroupNode[] {
   const out: GroupNode[] = []

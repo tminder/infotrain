@@ -2,9 +2,9 @@
 // sind Mitglieder. Vorschlag beim Einrichten und in der Verwaltung, danach Verwaltung des Aufbaus. Gruppen bleiben Rückfall (D-077).
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { t } from '../i18n'
-import { childrenOf, membersOf, personById, type Org, type Unit } from '../lib/model'
+import { canManage, childrenOf, membersOf, personById, type Org, type Unit } from '../lib/model'
 import { store } from '../lib/store'
-import { leadOfUnit, managerRoots, managerUnits, setStaff, updatePerson, type DirPerson } from '../lib/structure'
+import { canUndo, leadOfUnit, managerRoots, managerUnits, setStaff, undoStructure, updatePerson, type DirPerson } from '../lib/structure'
 import { applyPeople, loadPeople, LockoutError } from './directory'
 import { GraphError } from './graph'
 
@@ -159,7 +159,7 @@ export function FromManagers({ org, managerToken, me }: { org: Org; managerToken
 }
 
 /** Verwaltung, wenn der Aufbau aus den Vorgesetzten kommt: Einheiten zusammenlegen, Stabsstellen und Sekretariat setzen */
-export function ManagerTree({ org, managerToken, missing }: { org: Org; managerToken: ManagerToken; missing: string[] }) {
+export function ManagerTree({ org, managerToken, me, missing }: { org: Org; managerToken: ManagerToken; me: string; missing: string[] }) {
   const [busy, setBusy] = useState(false)
   const [fail, setFail] = useState<string | null>(null)
   const top = org.units.find((u) => u.parentId === null)
@@ -221,6 +221,7 @@ export function ManagerTree({ org, managerToken, missing }: { org: Org; managerT
 
   return (
     <section className="m365-groups">
+      <UndoBar org={org} me={me} />
       <p className="hint">{t('m365_managersHint')}</p>
       {missing.length > 0 && <p role="status" className="m365-problem">{t('m365_missingContainers', { units: missing.join(', ') })}</p>}
       {fail && <p role="alert">{fail}</p>}
@@ -244,5 +245,25 @@ export function ManagerTree({ org, managerToken, missing }: { org: Org; managerT
         {busy ? t('m365_loading') : t('m365_refreshManagers')}
       </button>
     </section>
+  )
+}
+
+/**
+ * Letzte Änderung am Aufbau zurückstellen (D-081). In der Verwaltung für alle, die verwalten; als Hinweis über der App
+ * (`banner`) für die Person, die geändert hat und sich damit ausgesperrt hat.
+ */
+export function UndoBar({ org, me, banner = false }: { org: Org; me: string; banner?: boolean }) {
+  const [now] = useState(() => new Date())
+  const undo = org.undo
+  const person = org.people.find((p) => p.id === me)
+  if (!undo || !canUndo(org, me, now)) return null
+  if (banner && person && canManage(org, person)) return null
+  const by = org.people.find((p) => p.id === undo.by)?.name ?? undo.org.people.find((p) => p.id === undo.by)?.name ?? '?'
+  const at = new Date(undo.at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
+  return (
+    <div className={banner ? 'm365-undo m365-undo-banner' : 'm365-undo'} role={banner ? 'status' : undefined}>
+      <span>{t(banner ? 'm365_undoBanner' : 'm365_undoText', { name: by, at })}</span>
+      <button onClick={() => store.set((s) => ({ ...s, org: undoStructure(s.org) }))}>{t('m365_undo')}</button>
+    </div>
   )
 }

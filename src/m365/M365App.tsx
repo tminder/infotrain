@@ -10,6 +10,7 @@ import { getExtraToken, getToken, signIn, signOut, silentSignIn, type Session } 
 import { CLIENT_ID, containerType, MANAGER_SCOPES } from './config'
 import { graph, type Token } from './graph'
 import { GroupsTab, NoUnit } from './GroupsTab'
+import { UndoBar } from './ManagersTab'
 import { loadLocal, saveLocal } from './local'
 import { isConflict, SpeStore } from './spe'
 
@@ -162,6 +163,7 @@ function Signedin({ session, inTeams, mode, onOut }: { session: Session; inTeams
       </span>
     ),
     groupsTab: () => <GroupsTab org={s.org} token={token} managerToken={managerToken} me={account.localAccountId} missing={speRef.current?.dir ? s.org.units.filter((u) => !speRef.current?.dir?.units[u.id]).map((u) => u.name) : []} />,
+    banner: () => <UndoBar org={s.org} me={account.localAccountId} banner />,
     noUnit: () => <NoUnit org={s.org} token={token} name={name} managerToken={managerToken} me={account.localAccountId} />,
   }
   return (

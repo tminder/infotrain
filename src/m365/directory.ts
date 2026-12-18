@@ -2,7 +2,7 @@
 import { store } from '../lib/store'
 import { t } from '../i18n'
 import type { Org } from '../lib/model'
-import { locksOut, managerUnits, syncFromGroups, type DirPerson, type DirUser, type GroupNode, type GroupRoster, type SyncNote } from '../lib/structure'
+import { locksOut, managerUnits, withUndo, syncFromGroups, type DirPerson, type DirUser, type GroupNode, type GroupRoster, type SyncNote } from '../lib/structure'
 import { batch, graphAll, type Token } from './graph'
 
 export type Group = { id: string; displayName: string; team: boolean }
@@ -55,8 +55,10 @@ export class LockoutError extends Error {
 function commit(make: (org: Org) => { org: Org; notes: SyncNote[] }): SyncNote[] {
   const s = store.get()
   const r = make(s.org)
-  if (store.connected() && locksOut(s.org, r.org, store.viewAs())) throw new LockoutError()
-  store.set((x) => ({ ...x, org: r.org }))
+  const me = store.viewAs()
+  if (store.connected() && locksOut(s.org, r.org, me)) throw new LockoutError()
+  // Zum Zurückstellen den Stand davor mitspeichern (D-081)
+  store.set((x) => ({ ...x, org: withUndo(s.org, r.org, me, new Date().toISOString()) }))
   return r.notes
 }
 

@@ -154,6 +154,9 @@ test('Einrichten: Einheiten aus den Vorgesetzten vorschlagen, übernehmen und zu
   await expect(tree.locator('.m365-people li', { hasText: 'Sandra Meier' })).toContainText('Mitglied')
   await page.getByRole('button', { name: 'Wieder eigene Einheit' }).click()
   await expect(tree.locator('.m365-people li', { hasText: 'Sandra Meier' })).toContainText('Leitung')
+  // Zurückstellen (D-081): wieder der Stand vor dem letzten Schritt, Verkauf zusammengelegt
+  await page.getByRole('button', { name: 'Zurückstellen' }).click()
+  await expect(tree.locator('.m365-people li', { hasText: 'Sandra Meier' })).toContainText('Mitglied')
 })
 
 test('eine Änderung, die die eigene Verwaltung aussperrt, wird nicht übernommen', async ({ page }) => {
@@ -182,5 +185,32 @@ test('eine Änderung, die die eigene Verwaltung aussperrt, wird nicht übernomme
   await page.getByLabel('+ Gruppe unter Geschäftsleitung').selectOption({ label: 'Assistenz' })
   await expect(page.getByRole('alert')).toContainText('Nicht übernommen')
   await expect(page.locator('.m365-unit-head strong', { hasText: 'Assistenz' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Verwaltung' })).toBeVisible()
+})
+
+test('wer sich mit einer Änderung ausgesperrt hat, kann sie selbst zurückstellen (D-081)', async ({ page }) => {
+  await signedIn(page, EVA)
+  const units = [{ id: 'g-gl', name: 'Geschäftsleitung', levelId: 'l1', parentId: null, group: 'g-gl' }]
+  const before = {
+    name: 'Test AG',
+    levels: [{ id: 'l1', name: 'Stufe 1' }, { id: 'l2', name: 'Stufe 2' }],
+    units,
+    people: [
+      { id: CLAUDIA.id, name: CLAUDIA.displayName, unitId: 'g-gl', lead: true },
+      { id: EVA.id, name: EVA.displayName, unitId: 'g-gl', lead: false },
+    ],
+  }
+  // Eva hat vor einer Stunde „Assistenz“ angehängt und steht seither dort statt in der GL
+  const after = {
+    ...before,
+    units: [...units, { id: 'g-assist', name: 'Assistenz', levelId: 'l2', parentId: 'g-gl', group: 'g-assist' }],
+    people: [before.people[0], { id: EVA.id, name: EVA.displayName, unitId: 'g-assist', lead: true }],
+    undo: { org: before, by: EVA.id, at: new Date(Date.now() - 3600_000).toISOString() },
+  }
+  await page.addInitScript(([key, state]) => localStorage.setItem(key, state), [`it:m365:${TENANT}`, JSON.stringify({ org: after, rounds: [] })])
+  await page.goto('/?m365')
+  await expect(page.getByRole('button', { name: 'Verwaltung' })).toHaveCount(0)
+  await expect(page.getByText('bist seither nicht mehr in der obersten Einheit')).toBeVisible()
+  await page.getByRole('button', { name: 'Zurückstellen' }).click()
   await expect(page.getByRole('button', { name: 'Verwaltung' })).toBeVisible()
 })

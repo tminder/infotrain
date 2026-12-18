@@ -297,5 +297,8 @@
   "m365_unmerge": "Wieder eigene Einheit",
   "m365_refreshManagers": "Aus Entra aktualisieren",
   "m365_mergeUnitLabel": "{name} mit Einheit darüber zusammenlegen",
-  "m365_lockout": "Nicht übernommen: Damit wärst du nicht mehr in der obersten Einheit und könntest die Verwaltung nicht mehr öffnen. Nimm dich in Teams oder Entra aus der anderen Einheit heraus, oder lass jemanden aus der obersten Einheit die Änderung machen."
+  "m365_lockout": "Nicht übernommen: Damit wärst du nicht mehr in der obersten Einheit und könntest die Verwaltung nicht mehr öffnen. Nimm dich in Teams oder Entra aus der anderen Einheit heraus, oder lass jemanden aus der obersten Einheit die Änderung machen.",
+  "m365_undoText": "Letzte Änderung am Aufbau: {at}, von {name}.",
+  "m365_undoBanner": "Du hast am {at} den Aufbau geändert und bist seither nicht mehr in der obersten Einheit. Mit „Zurückstellen“ gilt wieder der Aufbau davor.",
+  "m365_undo": "Zurückstellen"
 }

@@ -7,7 +7,7 @@ import { store } from '../lib/store'
 import { groupNodes, isManagerOrg, updatePerson, setStaff, type GroupNode, type SyncNote } from '../lib/structure'
 import { applyGroups, listGroups, LockoutError, type Group } from './directory'
 import type { Token } from './graph'
-import { FromManagers, ManagerTree, type ManagerToken } from './ManagersTab'
+import { FromManagers, ManagerTree, UndoBar, type ManagerToken } from './ManagersTab'
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
@@ -38,7 +38,7 @@ function GroupPicker({ groups, used, label, onPick }: { groups: Group[]; used: S
 
 export function GroupsTab(props: { org: Org; token: Token; managerToken: ManagerToken; me: string; missing?: string[] }) {
   // Aufbau aus den Vorgesetzten (D-080) statt aus Gruppen
-  return isManagerOrg(props.org) ? <ManagerTree org={props.org} managerToken={props.managerToken} missing={props.missing ?? []} /> : <GroupTree {...props} />
+  return isManagerOrg(props.org) ? <ManagerTree org={props.org} managerToken={props.managerToken} me={props.me} missing={props.missing ?? []} /> : <GroupTree {...props} />
 }
 
 function GroupTree({ org, token, managerToken, me, missing = [] }: { org: Org; token: Token; managerToken: ManagerToken; me: string; missing?: string[] }) {
@@ -107,6 +107,7 @@ function GroupTree({ org, token, managerToken, me, missing = [] }: { org: Org; t
 
   return (
     <section className="m365-groups">
+      <UndoBar org={org} me={me} />
       <FromManagers org={org} managerToken={managerToken} me={me} />
       <p className="hint">{t('m365_groupsHint')}</p>
       {/* SharePoint Embedded (D-078): Container legt das Einrichtungsskript an */}

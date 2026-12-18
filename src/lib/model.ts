@@ -146,6 +146,8 @@ export type Org = {
   starters?: StarterRole[]
   /** Teams-App, Einheiten aus den Vorgesetzten (D-080): Leitungen, deren Einheit in der Einheit darüber aufgeht */
   merged?: string[]
+  /** Teams-App (D-081): Aufbau vor der letzten Änderung, `by` = Person, die geändert hat, `at` = Zeitpunkt (ISO) */
+  undo?: { org: Omit<Org, 'undo'>; by: string; at: string }
 }
 
 export type State = { org: Org; rounds: Round[] }
