@@ -78,6 +78,9 @@ export type Question = {
   seenBy?: string[]
   to?: string
   edited?: string
+  /** Zuletzt „erledigt“ gesetzt oder wieder geöffnet: Zeitpunkt und Person (Teams-App: späteste Angabe gilt, D-078) */
+  doneAt?: string
+  doneBy?: string
 }
 
 /**
@@ -97,6 +100,8 @@ export type Station = {
   deadline?: string
   /** Sammelrunde: Frist der Mitglieder, von der eigenen Leitung gesetzt (D-046); ohne Angabe ein Arbeitstag vor `deadline` */
   memberDeadline?: string
+  /** Nur Teams-App (D-078): ursprüngliche Punkte, die bei der Einheit angekommen sind, wie sie es selbst meldet */
+  holds?: string[]
 }
 
 /** up = Sammelrunde (bis zum Termin nach oben) · down = Verteilrunde (nach unten) */

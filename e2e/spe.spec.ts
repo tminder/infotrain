@@ -131,8 +131,22 @@ async function as(browser: Browser, spe: FakeSpe, user: string): Promise<Page> {
   return page
 }
 const card = (page: Page, name: RegExp) => page.getByRole('main').getByRole('button', { name }).first()
+/** Rückfrage stellen: Punkt anklicken, dann im Menü am Punkt „Rückfrage“ (D-032) */
+async function ask(page: Page, point: RegExp) {
+  const li = page.getByRole('listitem').filter({ hasText: point }).last()
+  await li.locator(':scope > span, :scope > label > span').first().click()
+  await li.getByRole('button', { name: 'Rückfrage' }).click()
+}
+/** Rückfragen in der Randspalte aufklappen (D-027, D-035) */
+async function openThread(page: Page) {
+  await expect(page.locator('.report').first()).toBeVisible()
+  const t = page.locator('.q-toggle').first()
+  if ((await t.count()) && (await t.isVisible())) await t.click()
+  const compact = page.locator('.q-compact').filter({ visible: true })
+  while (await compact.count()) await compact.first().click()
+}
 
-test('Sammelrunde über Container: Runde kommt unten an, Punkte bleiben in der Einheit, bis sie weitergehen, und landen im Bericht der GL', async ({ browser }, info) => {
+test('Sammelrunde über Container: Runde kommt unten an, Punkte bleiben in der Einheit, bis sie weitergehen, landen im Bericht der GL; Rückfrage über zwei Stufen', async ({ browser }, info) => {
   test.skip(info.project.name !== 'desktop', 'mehrere Personen, einmal reicht')
   const spe = new FakeSpe()
   const eva = await as(browser, spe, 'oid-eva')
@@ -183,6 +197,30 @@ test('Sammelrunde über Container: Runde kommt unten an, Punkte bleiben in der E
     await expect(card(gl, /Monatsbericht/)).toContainText('Bericht bereit')
     await card(gl, /Monatsbericht/).click()
     await expect(gl.getByRole('listitem').filter({ hasText: 'Kunde Alpina will früher liefern' })).toContainText('Mia Schmid')
+  }
+
+  // Rückfrage über zwei Stufen: Claudia fragt, Mia antwortet, ohne dass Verkauf oder Aussendienst dazwischen speichern
+  const claudia = await as(browser, spe, 'oid-claudia')
+  await card(claudia, /Monatsbericht/).click()
+  await ask(claudia, /Kunde Alpina/)
+  await claudia.getByLabel('Deine Rückfrage').fill('Wie viel früher?')
+  await claudia.getByRole('button', { name: 'Fragen' }).click()
+  await expect.poll(() => spe.readable('oid-mia')).toContain('Wie viel früher?')
+
+  const mia2 = await as(browser, spe, 'oid-mia')
+  await expect(card(mia2, /Monatsbericht/)).toContainText('Rückfrage beantworten')
+  await card(mia2, /Monatsbericht/).click()
+  await openThread(mia2)
+  await mia2.getByRole('button', { name: 'Antworten', exact: true }).filter({ visible: true }).first().click()
+  await mia2.getByLabel('Deine Antwort').fill('Zwei Wochen')
+  await mia2.getByLabel('Deine Antwort').press('Enter')
+  await expect.poll(() => spe.readable('oid-claudia')).toContain('Zwei Wochen')
+
+  for (const who of ['oid-claudia', 'oid-sandra']) {
+    const p = await as(browser, spe, who)
+    await card(p, /Monatsbericht/).click()
+    await openThread(p)
+    await expect(p.getByText('Zwei Wochen')).toBeVisible()
   }
 })
 

@@ -3,7 +3,30 @@
 // ihre Einheit ihre Dateien neu. So muss Microsoft (Container und Freigaben) die Sichtbarkeit durchsetzen, nicht die App.
 import { describe, expect, it } from 'vitest'
 import { demoOrg } from '../src/lib/demo'
-import { addPoint, deadlineOf, inbox, originLabel, passOn, reopen, report, setUnitDeadline, startCollect, startDistribute, saveDistributePoints, stationOf } from '../src/lib/flow'
+import {
+  addPoint,
+  answerQuestion,
+  askQuestion,
+  closeQuestion,
+  deadlineOf,
+  deleteQuestion,
+  forwardQuestion,
+  inbox,
+  markAnswersSeen,
+  newAnswers,
+  openQuestions,
+  originLabel,
+  originOf,
+  passOn,
+  reopen,
+  report,
+  revisePoint,
+  setUnitDeadline,
+  startCollect,
+  startDistribute,
+  saveDistributePoints,
+  stationOf,
+} from '../src/lib/flow'
 import { personById, type Org, type State } from '../src/lib/model'
 import { assemble, publish, senders, type Bundle, type Files } from '../src/lib/partition'
 
@@ -33,6 +56,19 @@ class Tenant {
     const unitId = personById(this.org, personId)!.unitId
     this.files.set(unitId, publish(after, unitId))
     return after
+  }
+  /** Rückfrage-Verlauf zu einem Punkt, wie ihn eine Person sieht */
+  thread(personId: string, pointId: string) {
+    return originOf(this.view(personId).rounds[0], pointId)?.point.questions?.[0]
+  }
+  /** Was eine Einheit insgesamt lesen kann (Dateien in ihrem Container und an sie), als Text */
+  readable(unitId: string, lead = false): string {
+    const own = JSON.stringify(this.files.get(unitId)?.eigen ?? {})
+    const mails = senders(this.org, unitId).map((from) => {
+      const f = this.files.get(from)
+      return JSON.stringify([f?.post[unitId] ?? {}, lead ? (f?.leads[unitId] ?? {}) : {}])
+    })
+    return [own, ...mails].join('\n')
   }
   /** Alle Texte, die eine Person irgendwo in ihrem Stand sehen könnte */
   texts(personId: string): string[] {
@@ -131,8 +167,106 @@ describe('Verteilrunde über Container', () => {
     expect(t.texts('p-jonas')).toContain('Neue Schicht ab Februar')
     expect(t.texts('p-jonas')).not.toContain('Übernahme in Prüfung')
     t.act('p-jonas', (s) => passOn(s, id, 'p-jonas', ['p1']))
-    expect(t.texts('p-mia')).toEqual(['Neue Schicht ab Februar'])
+    expect(new Set(t.texts('p-mia'))).toEqual(new Set(['Neue Schicht ab Februar']))
     // Die GL sieht, dass Verkauf weitergegeben hat
     expect(stationOf(t.view('p-claudia').rounds[0], 'u-vk')!.state).toBe('passed')
+  })
+})
+
+describe('Rückfragen über Container (D-078)', () => {
+  /** Sammelrunde: Mias Punkt ist bis in die GL weitergegeben */
+  function collected() {
+    const t = new Tenant(demoOrg())
+    t.act('p-eva', (s) => startCollect(s, 'p-eva', 'Vor GL', '2099-01-15'))
+    const id = roundId(t, 'p-eva')
+    t.act('p-mia', (s) => addPoint(s, id, 'p-mia', 'Kunde Alpina will früher liefern'))
+    const point = stationOf(t.view('p-jonas').rounds[0], 'u-vk-out')!.points[0].id
+    t.act('p-jonas', (s) => passOn(s, id, 'p-jonas', [point]))
+    const copy = stationOf(t.view('p-sandra').rounds[0], 'u-vk')!.points[0].id
+    t.act('p-sandra', (s) => passOn(s, id, 'p-sandra', [copy]))
+    return { t, id, point }
+  }
+
+  it('GL fragt, Mia antwortet direkt, die Leitung dazwischen sieht beides', () => {
+    const { t, id, point } = collected()
+    t.act('p-claudia', (s) => askQuestion(s, id, point, 'p-claudia', 'Wie viel früher?'))
+    // Kommt direkt bei Mia an, ohne dass Verkauf oder der Aussendienst etwas speichern muss
+    expect(t.thread('p-mia', point)?.text).toBe('Wie viel früher?')
+    const mia = personById(t.org, 'p-mia')!
+    expect(openQuestions(t.view('p-mia'), t.view('p-mia').rounds[0], mia)).toBe(1)
+    expect(t.thread('p-sandra', point)?.text).toBe('Wie viel früher?')
+    const q = t.thread('p-mia', point)!.id
+    t.act('p-mia', (s) => answerQuestion(s, id, point, q, 'p-mia', 'Zwei Wochen'))
+    expect(t.thread('p-claudia', point)?.replies?.map((m) => m.text)).toEqual(['Zwei Wochen'])
+    expect(t.thread('p-sandra', point)?.replies?.map((m) => m.text)).toEqual(['Zwei Wochen'])
+    // Antwort erhalten, bis Claudia sie gesehen hat; bleibt gesehen, auch wenn Mias Einheit neu schreibt
+    const claudia = personById(t.org, 'p-claudia')!
+    expect(newAnswers(t.view('p-claudia').rounds[0], claudia)).toBe(1)
+    t.act('p-claudia', (s) => markAnswersSeen(s, id, 'p-claudia'))
+    t.act('p-mia', (s) => s)
+    expect(newAnswers(t.view('p-claudia').rounds[0], claudia)).toBe(0)
+    // Erledigt setzt Mia; Claudia fragt nach und öffnet damit wieder
+    t.act('p-mia', (s) => closeQuestion(s, id, point, q, 'p-mia'))
+    expect(t.thread('p-claudia', point)?.done).toBe(true)
+    t.act('p-claudia', (s) => askQuestion(s, id, point, 'p-claudia', 'Und ab wann?'))
+    expect(t.thread('p-mia', point)?.done).toBeFalsy()
+    expect(t.thread('p-mia', point)?.replies?.map((m) => m.text)).toEqual(['Zwei Wochen', 'Und ab wann?'])
+    // Andere Abteilungen lesen nichts davon
+    expect(t.readable('u-pr', true)).not.toContain('Wie viel früher?')
+  })
+
+  it('Neue Fassung nach Rückfrage erreicht die Kopie im Bericht der GL', () => {
+    const { t, id, point } = collected()
+    t.act('p-claudia', (s) => askQuestion(s, id, point, 'p-claudia', 'Welcher Kunde genau?'))
+    const q = t.thread('p-mia', point)!.id
+    t.act('p-mia', (s) => revisePoint(s, id, point, q, 'p-mia', 'Kunde Alpina AG will zwei Wochen früher liefern'))
+    const claudia = t.view('p-claudia')
+    expect(stationOf(claudia.rounds[0], 'u-gl')!.points[0].text).toBe('Kunde Alpina AG will zwei Wochen früher liefern')
+  })
+
+  it('Rückfrage der Teamleitung bleibt im Team, solange der Punkt nicht weitergegangen ist', () => {
+    const t = new Tenant(demoOrg())
+    t.act('p-eva', (s) => startCollect(s, 'p-eva', 'Vor GL', '2099-01-15'))
+    const id = roundId(t, 'p-eva')
+    t.act('p-mia', (s) => addPoint(s, id, 'p-mia', 'Punkt A'))
+    const point = stationOf(t.view('p-jonas').rounds[0], 'u-vk-out')!.points[0].id
+    t.act('p-jonas', (s) => askQuestion(s, id, point, 'p-jonas', 'Geheime Teamfrage'))
+    expect(t.thread('p-mia', point)?.text).toBe('Geheime Teamfrage')
+    expect(t.readable('u-vk', true)).not.toContain('Geheime Teamfrage')
+    expect(t.readable('u-gl', true)).not.toContain('Geheime Teamfrage')
+    // Nach dem Weitergeben sieht Verkauf den Verlauf zum Punkt (D-018: wer den Punkt sieht, sieht den Verlauf)
+    t.act('p-jonas', (s) => passOn(s, id, 'p-jonas', [point]))
+    expect(t.thread('p-sandra', point)?.text).toBe('Geheime Teamfrage')
+    expect(t.readable('u-gl', true)).not.toContain('Geheime Teamfrage')
+  })
+
+  it('Gelöschte Rückfrage kommt nicht zurück', () => {
+    const { t, id, point } = collected()
+    t.act('p-claudia', (s) => askQuestion(s, id, point, 'p-claudia', 'Versehentlich'))
+    t.act('p-mia', (s) => s)
+    const q = t.thread('p-claudia', point)!.id
+    t.act('p-claudia', (s) => deleteQuestion(s, id, point, q, 'p-claudia'))
+    t.act('p-mia', (s) => s)
+    expect(t.thread('p-claudia', point)).toBeUndefined()
+    expect(t.thread('p-mia', point)).toBeUndefined()
+  })
+
+  it('Verteilrunde: Mia fragt ihre Leitung, Jonas gibt die Frage weiter, Sandra antwortet', () => {
+    const t = new Tenant(demoOrg())
+    t.act('p-eva', (s) => startDistribute(s, 'p-eva', 'Aus der GL', '2026-11-30'))
+    const id = roundId(t, 'p-eva')
+    t.act('p-claudia', (s) => saveDistributePoints(s, id, 'p-claudia', [{ id: 'p1', text: 'Neue Schicht ab Februar' }]))
+    t.act('p-claudia', (s) => passOn(s, id, 'p-claudia', ['p1']))
+    t.act('p-sandra', (s) => passOn(s, id, 'p-sandra', ['p1']))
+    t.act('p-jonas', (s) => passOn(s, id, 'p-jonas', ['p1']))
+    t.act('p-mia', (s) => askQuestion(s, id, 'p1', 'p-mia', 'Auch für Teilzeit?'))
+    const jonas = personById(t.org, 'p-jonas')!
+    expect(openQuestions(t.view('p-jonas'), t.view('p-jonas').rounds[0], jonas)).toBe(1)
+    const q = t.thread('p-jonas', 'p1')!.id
+    t.act('p-jonas', (s) => forwardQuestion(s, id, 'p1', q, 'p-jonas'))
+    const sandra = personById(t.org, 'p-sandra')!
+    expect(openQuestions(t.view('p-sandra'), t.view('p-sandra').rounds[0], sandra)).toBe(1)
+    t.act('p-sandra', (s) => answerQuestion(s, id, 'p1', q, 'p-sandra', 'Ja'))
+    expect(t.thread('p-mia', 'p1')?.replies?.map((m) => m.text)).toEqual(['Ja'])
   })
 })
