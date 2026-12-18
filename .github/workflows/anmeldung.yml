@@ -1,0 +1,37 @@
+# Anmeldung im Test-Tenant (D-079): meldet nachts die Testkonten echt bei Microsoft an, gegen die veröffentlichte App.
+# Braucht das Secret M365_TEST_ACCOUNTS (eine Zeile pro Konto: „anmeldename passwort“). Von Hand: Actions → „Anmeldung im
+# Test-Tenant“ → Run workflow. Keine Artefakte: Bilder könnten Anmeldenamen zeigen, und das Repository ist öffentlich.
+
+name: Anmeldung im Test-Tenant
+
+on:
+  schedule:
+    - cron: '30 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # Anmeldenamen und Passwörter einzeln in der Ausgabe verbergen (das ganze Secret allein reicht nicht)
+      - run: |
+          while read -r user pw; do
+            if [ -n "$user" ]; then echo "::add-mask::$user"; fi
+            if [ -n "$pw" ]; then echo "::add-mask::$pw"; fi
+          done <<< "$M365_TEST_ACCOUNTS"
+        env:
+          M365_TEST_ACCOUNTS: ${{ secrets.M365_TEST_ACCOUNTS }}
+      - run: npm ci
+      - run: sudo apt-get update
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test -c playwright.live.config.ts
+        env:
+          M365_TEST_ACCOUNTS: ${{ secrets.M365_TEST_ACCOUNTS }}
